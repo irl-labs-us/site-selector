@@ -41,6 +41,7 @@ function initBrowseMap(){
         .bindPopup('<strong>'+esc(p.name)+'</strong><br>'+esc(p.category.replaceAll('_',' '))).addTo(map);
     }
   }
+  updateCensusOverlay();
   const action=$('search-map-area');
   map.on('moveend',()=>{if(action?.isConnected)action.hidden=false;});
   action.onclick=()=>{

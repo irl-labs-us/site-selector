@@ -1,6 +1,6 @@
 // Search settings live in memory on this device. Only explicitly saved catalog IDs sync.
 const radiusSearch = {
-  center:null, miles:0.5, day:'weekday', weights:{traffic:1,households:1,jobs:1,cafes:0},
+  heatmap:'householdDensity', heatOpacity:.6, center:null, miles:0.5, day:'weekday', weights:{traffic:1,households:1,jobs:1,cafes:0},
   cafePreference:'fewer', showPlaces:false, moveCenter:false, limit:5, result:null, choices:[], request:0
 };
 const radiusLabels = {traffic:'Morning foot traffic', households:'Households', jobs:'Jobs', cafes:'Cafés'};
@@ -93,7 +93,7 @@ function radiusResults(){
     (!r.count?'<p>No measured stretches here. Try a wider radius or another location.</p>':'')+
     (r.count&&!r.blocks.some(b=>b.score!==null)?'<p>Showing nearby blocks. Enable a priority to rank them; each active metric needs five measurements.</p>':'')+
     radiusCards(r)+(r.count>a.limit?'<button id="more-blocks">Show more blocks</button>':'')+'</section>'+
-    '<section class="browse-map"><div id="browse-map" aria-label="Map of recommended Brooklyn blocks"></div><button id="search-map-area" class="map-search" hidden>Search this area</button><p class="map-legend">Numbers link to recommended blocks · rust dots are mapped cafés</p></section></div>';
+    '<section class="browse-map"><div class="heat-controls"><label for="heatmap-layer">Census heat map</label><select id="heatmap-layer">'+radiusOptions([['off','Off'],...Object.entries(censusLayers).map(([key,v])=>[key,v.label])],a.heatmap)+'</select><label for="heatmap-opacity">Opacity</label><input id="heatmap-opacity" aria-label="Heat map opacity" type="range" min=".1" max=".85" step=".05" value="'+a.heatOpacity+'"></div><div id="browse-map"  aria-label="Map of recommended Brooklyn blocks"></div><button id="search-map-area" class="map-search" hidden>Search this area</button><div id="census-legend" class="census-legend" hidden></div><p class="map-legend">Numbers link to recommended blocks · rust dots are mapped cafés</p></section></div>';
 }
 function discoveryPage(){
   return '<div class="area-search"><div class="search-toolbar"><button id="choose-area" class="location-pill"><span>Where would you open?</span><strong>'+esc(radiusSearch.center?.label||'Explore Brooklyn')+'</strong></button><button id="open-filters">Filters'+(radiusSearch.center?' · '+num(radiusSearch.miles,2)+' mi':'')+'</button></div>'+
@@ -118,6 +118,7 @@ function refreshRadius(){
   disposeBrowseMap();
   $('area-results').innerHTML=radiusResults();
   initBrowseMap();
+  bindCensusControls();
   $('choose-area').querySelector('strong').textContent=radiusSearch.center?.label||'Explore Brooklyn';
   $('open-filters').textContent='Filters'+(radiusSearch.center?' · '+num(radiusSearch.miles,2)+' mi':'');
 }
@@ -182,4 +183,5 @@ function bindRadiusSearch(){
   };
   $('area-results').onclick=e=>{if(e.target.closest('#more-blocks')){a.limit+=10;refreshRadius();}};
   initBrowseMap();
+  bindCensusControls();
 }
