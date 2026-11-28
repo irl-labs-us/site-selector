@@ -1,0 +1,13 @@
+Brooklyn places in Site Selector
+
+Derived November 28, 2026 from Overture Maps Foundation, Places release 2026-11-18.0, schema v2.0.0.
+https://docs.overturemaps.org/guides/places/
+https://docs.overturemaps.org/attribution/#places
+
+Site Selector filtered named point records to the NYC Department of City Planning's Brooklyn borough boundary, selected the primary categories shown below, retained place confidence strictly above 0.70, and excluded records marked closed. Coordinates are rounded to six decimal places. Each record retains its GERS ID and source datasets.
+
+Contributing sources in this extract include Meta, Microsoft, Uberall, BrightQuery, Overture and Overture-signals (CDLA Permissive 2.0), AllThePlaces (CC0 1.0) and Foursquare (Apache 2.0). See accompanying licenses and the full Foursquare notice. Overture transformed Foursquare data to the Overture schema.
+
+Cafés include records primarily classified as cafe or coffee_shop. Destinations include selected primary school, college, library and transit-station categories. Counts reflect catalog entries. Duplicates, unrecorded businesses, closures and incomplete categories are possible. Unknown operating status is retained. Confidence is Overture's confidence in a place's existence. It does not measure popularity, physical customer demand, or competitive impact.
+
+NYC DCP Borough Boundaries (water areas excluded); clip to Brooklyn. https://data.cityofnewyork.us/d/gthc-hcne

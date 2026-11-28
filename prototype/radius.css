@@ -1,0 +1,27 @@
+.area-search {margin:1rem 0 2rem}
+.area-search form {display:flex;gap:.5rem;align-items:end;flex-wrap:wrap}
+.area-search form label {flex:1 1 16rem;margin:0}
+.area-search input,.area-search select {min-height:44px}
+.area-search .choices {display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin:.8rem 0}
+.area-search .choices button {padding:.45rem .8rem}
+.area-search .search-fields {max-width:50rem}
+.area-search .radius-layout {display:grid;grid-template-columns:minmax(250px,.9fr) minmax(0,1.2fr);gap:1.25rem;align-items:start;margin-top:1.3rem}
+.area-search figure {margin:0;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+#radius-map {display:block;width:100%;max-height:480px}
+#radius-map [data-map-block] {cursor:pointer}
+.area-search figcaption {padding:.7rem 1rem;color:var(--muted);font-size:.9rem}
+.area-search fieldset {border:0;padding:0;margin:.75rem 0}
+.area-search legend {font-weight:650}
+.area-search .weights {display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.6rem}
+.area-search .weights label {font-size:.9rem;margin:0}
+.radius-card {border-top:1px solid var(--line);padding:1rem 0}
+.radius-card h4 {font:1.2rem Georgia;margin:.2rem 0}
+.radius-card ul,.radius-reasons {padding-left:1.2rem}
+.radius-card li {margin:.3rem 0}
+.area-search [aria-pressed=true] {background:var(--green);color:#fff}
+.area-search .results-title {margin-top:.2rem}
+.area-search .places-toggle {font-size:.9rem;margin:.5rem 0}
+.area-search .places-toggle input {width:auto;min-height:0}
+.area-search .radius-legend {font-size:.88rem}
+@media(max-width:720px){.area-search .radius-layout{grid-template-columns:1fr}.area-search .weights{grid-template-columns:repeat(2,minmax(0,1fr))}.area-search h3{font-size:1.4rem}}
+.area-search [hidden]{display:none}#radius-map [data-map-place]{cursor:pointer}
