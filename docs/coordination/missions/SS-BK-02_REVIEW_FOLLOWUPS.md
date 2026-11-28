@@ -1,6 +1,6 @@
 # Site Selector Lightweight Mission · SS-BK-02 review follow-ups
 
-**Prepared November 28, 2026 for Angela Orthmeyer, from a review of `codex/owner-journeys` at `a5c863f` and the Magic Patterns project.** Status: draft. This packet authorizes nothing until Angela approves it and answers the decisions in Gate 0.
+**Prepared November 28, 2026 for Angela Orthmeyer, from a review of `codex/owner-journeys` at `a5c863f` and the Magic Patterns project.** Angela approved implementation and local verification on November 28. She authorized the baseline commit including the pilot documents and rehearsal review, option A for the tests, local behavior and data with Magic Patterns visuals and copy, a written frame change list, and both proposed rent bands. See the [verification and change list](../evidence/ss-bk-02/README.md).
 
 Read `AGENTS.md` and `docs/coordination/AGENT_STARTUP.md` before starting. The context lives in [SS-BK-01](BROOKLYN_PROTOTYPE.md), [strategy v1.0](../../strategy/STRATEGY.md) and the [rehearsal review](../../pilot/Rehearsal%20review.md).
 

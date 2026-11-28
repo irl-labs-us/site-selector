@@ -55,7 +55,7 @@ Local fixtures exercised an unavailable network, an unmatched address and one fa
 
 ## Design and verification handoff · November 28, 2026
 
-[Working prototype](../../../prototype/index.html) · [Magic Patterns walkthrough](https://www.magicpatterns.com/os/nyDPXwFsovopHs1AidvJMc?file=si1nAejP7v5hTUtonvhYWe) · [Discovery data and methods](../../research/BROOKLYN_DISCOVERY.md)
+[Working prototype](../../../prototype/index.html) · [Site Selector design frames](#magic-patterns-design-frames) · [Discovery data and methods](../../research/BROOKLYN_DISCOVERY.md)
 
 Applied [framework §III.10](../../../FRAMEWORK.md) and [the pilot design guidance](../../design/AI_OUTPUT_DISCIPLINE.md). The reference is a Brooklyn street map centered on Seventh Avenue. The home screen uses two owner decisions. A separate critic reviewed rendered desktop screens and identified a buried ranking explanation, the ambiguous “nearby regulars” label and a map glyph error. The revision brings the main ranking reason onto each card, compacts the desktop controls, names the measured households and jobs, and redraws the north marker. Angela owns the final copy and visual edit.
 
@@ -68,3 +68,12 @@ Applied [framework §III.10](../../../FRAMEWORK.md) and [the pilot design guidan
 | Decision-sensitive exception | 651 Fourth Avenue Space C is held out of the rent-led café recommendations. The published listing describes office/community-facility use and the broker lists a monthly $605 charge. Confirm use and charges before relying on the site economics. [Broker listing](https://tristatecr.com/properties/651-4th-avenue-brooklyn-ny-11232-JLWYtVoqOghwvGs2ZzHY) · [Space C listing detail](https://www.loopnet.com/Listing/651-4th-Ave-Brooklyn-NY/40853128/) |
 
 The linked Magic Patterns prototype is the design walkthrough. The local prototype carries the full offline OCR, owner workspace and borough data. The Git work remains local. External publication, commercial reuse clearance for the modeled dataset, a physical phone rehearsal, Angela’s review and pilot findings are open.
+
+### Magic Patterns design frames
+
+The project canvas is named Page 1. It contains the Site Selector prototype and its four frames. The earlier walkthrough ID `si1nAejP7v5hTUtonvhYWe` opens the parent prototype. Use the named frames below for individual screen reviews.
+
+- [Owner Workspace](https://www.magicpatterns.com/os/nyDPXwFsovopHs1AidvJMc/xufvhLqsh6VghR5NZT7vPm)
+- [Find a Block](https://www.magicpatterns.com/os/nyDPXwFsovopHs1AidvJMc/jyvG1RZPeXHCFiTBnCb7Ua)
+- [Capture a Lead](https://www.magicpatterns.com/os/nyDPXwFsovopHs1AidvJMc/b1NhDPKke4kzg7rBR1whRY)
+- [Assess Storefront](https://www.magicpatterns.com/os/nyDPXwFsovopHs1AidvJMc/sHbbh4BNUW9VzfvJ9KqbgC)
