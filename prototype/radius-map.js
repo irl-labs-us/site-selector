@@ -1,34 +1,63 @@
-// A local street map keeps the selected center and device fix off external tile services.
-function radiusMap(result) {
-  const [lon, lat] = radiusSearch.center.pin;
-  const dx = 195 * 69.093 * Math.cos(lat * Math.PI / 180) / radiusSearch.miles;
-  const dy = 195 * 69.093 / radiusSearch.miles;
-  const project = ([x,y]) => [230+(x-lon)*dx, 212-(y-lat)*dy];
-  const nearby = radiusStreets.filter(row=>{
-    const coords=row[7];
-    return coords.some(pin=>{
-      const [x,y]=project(pin);
-      return x>=-10 && x<=470 && y>=-10 && y<=434;
-    });
+let browseMap=null;
+function disposeBrowseMap(){if(browseMap){browseMap.remove();browseMap=null;}}
+function initBrowseMap(){
+  disposeBrowseMap();
+  const target=$('browse-map');
+  if(!target)return;
+  const a=radiusSearch,r=a.result;
+  browseMap=L.map(target,{scrollWheelZoom:true}).setView([40.65,-73.95],12);
+  const map=browseMap;
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{
+    maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+    referrerPolicy:'strict-origin-when-cross-origin'
+  }).addTo(map).on('tileerror',()=>{target.setAttribute('aria-label','Map tiles unavailable. Block markers and the results list remain available.');});
+  if(a.center){
+    const [lon,lat]=a.center.pin;
+    const circle=L.circle([lat,lon],{radius:a.miles*1609.344,color:'#24634d',weight:2,fillOpacity:.045}).addTo(map);
+    L.circleMarker([lat,lon],{radius:6,color:'#fff',weight:2,fillColor:'#2563eb',fillOpacity:1}).addTo(map);
+    map.fitBounds(circle.getBounds(),{padding:[28,28],animate:false});
+  }
+  const renderer=L.canvas({padding:.5});
+  r.blocks.forEach((b,i)=>{
+    const marker=L.circleMarker([b.pin[1],b.pin[0]],{radius:i<5?6:2,color:'#29654d',weight:1,fillOpacity:.25,renderer}).addTo(map);
+    marker.on('click',()=>selectMapBlock(b,i));
   });
-  const streets = nearby.map(row=>row[7].map((pin,i)=>{
-    const [x,y]=project(pin);
-    return (i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1);
-  }).join('')).join('');
-  const locations = result.blocks.map((block,index)=>{
-    const [x,y] = project(block.pin);
-    return '<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="2.6" fill="#628a80" data-map-block="'+index+'"><title>'+esc(corridorLabel(block))+'</title></circle>';
-  });
-  const leaders = result.blocks.slice(0,3).map((block,i)=>{
-    if(block.score===null)return '';
-    const [x,y]=project(block.pin);
-    return '<g data-map-block="'+i+'" transform="translate('+x+' '+y+')"><circle r="10" fill="#164e42" stroke="white" stroke-width="2"/><text y="4" fill="white" text-anchor="middle" font-size="12">'+(i+1)+'</text></g>';
-  });
-  const places = radiusSearch.showPlaces && typeof brooklynPlaces!=='undefined' ? brooklynPlaces.places.map((place,i)=>{
-    if(!(Number.isFinite(place.confidence)&&place.confidence>0.70))return '';
-    const [x,y]=project([place.lon,place.lat]);
-    if(Math.hypot(x-230,y-212)>195)return '';
-    return '<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" data-map-place="'+i+'" r="3.2" fill="'+(place.kind==='cafe'?'#a04422':'#795da3')+'"><title>'+esc(place.name)+' · '+esc(place.category)+'</title></circle>';
-  }).join('') : '';
-  return '<svg id="radius-map" viewBox="0 0 460 424" role="img" aria-label="Brooklyn street map, search circle, and ranked block midpoints"><rect width="460" height="424" fill="#f3f1e9"/><circle cx="230" cy="212" r="195" fill="#e4eee0"/><path d="'+streets+'" stroke="#b2b9aa" stroke-width="1" fill="none"/><circle cx="230" cy="212" r="195" stroke="#658976" fill="none" stroke-dasharray="4 4"/>'+locations.join('')+places+leaders.join('')+'<path d="M223 212h14m-7-7v14" stroke="#202e29" stroke-width="2"/><text x="436" y="28" fill="#34483d" text-anchor="middle">N ↑</text></svg>';
+  const ranked=r.blocks.filter(b=>b.score!==null);
+  // Separate overlapping pills while retaining all eligible points underneath.
+  const placed=[];
+  for(const b of ranked){
+    const point=map.latLngToContainerPoint([b.pin[1],b.pin[0]]);
+    if(placed.some(p=>p.distanceTo(point)<55))continue;
+    placed.push(point);
+    const i=r.blocks.indexOf(b);
+    L.marker([b.pin[1],b.pin[0]],{icon:L.divIcon({className:'block-pin',html:'<button aria-label="'+esc(corridorLabel(b))+'">'+(i+1)+'</button>',iconSize:[36,30],iconAnchor:[18,15]})}).addTo(map).on('click',()=>selectMapBlock(b,i));
+    if(placed.length>=20)break;
+  }
+  if(a.showPlaces&&typeof brooklynPlaces!=='undefined'){
+    const bounds=map.getBounds();
+    for(const p of brooklynPlaces.places){
+      if(!(p.confidence>.70)||!bounds.contains([p.lat,p.lon]))continue;
+      L.circleMarker([p.lat,p.lon],{radius:3,color:p.kind==='cafe'?'#b85a39':'#716491',weight:1,fillOpacity:.85,renderer})
+        .bindPopup('<strong>'+esc(p.name)+'</strong><br>'+esc(p.category.replaceAll('_',' '))).addTo(map);
+    }
+  }
+  const action=$('search-map-area');
+  map.on('moveend',()=>{if(action?.isConnected)action.hidden=false;});
+  action.onclick=()=>{
+    const c=map.getCenter();
+    setAreaCenter({label:'Selected map area',pin:[c.lng,c.lat]});
+  };
+  requestAnimationFrame(()=>{if(browseMap===map)map.invalidateSize();});
+}
+function selectMapBlock(block,index){
+  const content=document.createElement('div');
+  const title=document.createElement('strong');
+  title.textContent=corridorLabel(block);
+  const explanation=document.createElement('p');
+  explanation.textContent=(block.score===null?'Unranked':'#'+(index+1)+' · '+num(block.score,1)+'/100')+' · '+num(block.values.traffic)+' morning pedestrians';
+  const inspect=document.createElement('button');
+  inspect.textContent='Inspect block';
+  inspect.onclick=()=>{activeBlockId=block.id;navigate('Block detail');};
+  content.append(title,explanation,inspect);
+  L.popup().setLatLng([block.pin[1],block.pin[0]]).setContent(content).openOn(browseMap);
 }

@@ -1,7 +1,7 @@
 // Search settings live in memory on this device. Only explicitly saved catalog IDs sync.
 const radiusSearch = {
   center:null, miles:0.5, day:'weekday', weights:{traffic:1,households:1,jobs:1,cafes:0},
-  cafePreference:'fewer', showPlaces:true, moveCenter:false, limit:5, result:null, choices:[], request:0
+  cafePreference:'fewer', showPlaces:false, moveCenter:false, limit:5, result:null, choices:[], request:0
 };
 const radiusLabels = {traffic:'Morning foot traffic', households:'Households', jobs:'Jobs', cafes:'Cafés'};
 let radiusPlaceGrid;
@@ -38,7 +38,7 @@ function radiusOptions(values,current) {
 }
 function radiusRanking(){
   const a=radiusSearch;
-  a.result=rankRadiusBlocks(a.center?.pin,a.miles,a.day,a.weights,a.cafePreference);
+  a.result=rankRadiusBlocks(a.center?.pin||[-73.95,40.65],a.center?a.miles:10,a.day,a.weights,a.cafePreference);
   return a.result;
 }
 function radiusEvidence(block,result) {
@@ -74,99 +74,112 @@ function radiusCards(result) {
     const strongest=active[0];
     const reason=b.score===null?'Listed by distance.':strongest && b.percentiles[strongest]>50?
       'Largest advantage: '+(strongest==='cafes'&&radiusSearch.cafePreference==='fewer'?'fewer nearby cafés':radiusLabels[strongest].toLowerCase())+'.':'No active signal is above the area midpoint for your preferences.';
-    return '<article class="radius-card"><small>'+ (b.score===null?'Unranked':'Rank '+(i+1)+' · '+num(b.score,1)+'/100')+' · '+num(b.distanceMiles,2)+' mi from center</small><h4>'+esc(corridorLabel(b))+'</h4><p>'+reason+'</p><details '+(i===0?'open':'')+'><summary>Why this block?</summary>'+radiusEvidence(b,result)+'</details>'+blockActions(b)+'</article>';
+    return '<article class="radius-card"><small>'+ (b.score===null?'Unranked':'Rank '+(i+1)+' · '+num(b.score,1)+'/100')+' · '+num(b.distanceMiles,2)+' mi from center</small><h4>'+esc(corridorLabel(b))+'</h4><p>'+reason+'</p><details><summary>Why this block?</summary>'+radiusEvidence(b,result)+'</details>'+blockActions(b)+'</article>';
   }).join('');
 }
-function radiusResults() {
-  const a=radiusSearch,r=radiusRanking();
-  const ranked=r.blocks.some(b=>b.score!==null);
-  return '<h3>'+esc(a.center.label)+'</h3><p class="meta">'+num(r.count)+' Brooklyn street stretches within '+num(a.miles,2)+' straight-line miles. Eligibility uses the stretch midpoint. Coverage ends at Brooklyn’s boundary.</p>'+
-    '<div class="radius-layout"><div><figure>'+radiusMap(r)+'<figcaption>Numbers show the leading blocks. Green dots mark eligible midpoints. The cross marks your center. Streets: U.S. Census TIGER/Line 2025.</figcaption></figure>'+
-    '<div class="choices"><button id="move-radius" aria-pressed="'+a.moveCenter+'">'+(a.moveCenter?'Cancel moving center':'Choose center on map')+'</button></div>'+
-    (a.moveCenter?'<p>Tap the map to set your new center.</p>':'')+
-    (typeof brooklynPlaces!=='undefined'?'<label class="places-toggle"><input type="checkbox" id="show-places" '+(a.showPlaces?'checked':'')+'> Show cafés and destinations</label><small>Rust dots are cafés. Purple dots are other destinations. <a href="https://overturemaps.org/">Overture Maps</a> · '+esc(brooklynPlaces.release)+' · confidence &gt; 0.70. <a href="licenses/NOTICE.txt">Sources and licenses</a></small>':'')+
-    '<p id="map-place-info" aria-live="polite"></p></div><section><h3 class="results-title">'+(ranked?'Highest-potential blocks':'Blocks in this area')+'</h3>'+
-    (!r.count?'<p>No measured Brooklyn stretches in this circle. Increase the radius or choose another location.</p>':
-    (!ranked?'<p>Ranking needs an enabled metric and at least five measured stretches for each active metric. Showing nearby blocks first.</p>':'')+radiusCards(r))+
-    (r.count>a.limit?'<button id="more-blocks">Show more blocks</button>':'')+'</section></div>';
+function recommendedAreas(){
+  const names=['Greenpoint','Williamsburg','Bushwick','Bedford-Stuyvesant','Downtown Brooklyn','Fort Greene','Park Slope','Sunset Park','Bay Ridge','Crown Heights','Flatbush','Brighton Beach'];
+  return names.map(name=>{
+    const location=brooklynLocationSearch.resolve(name)[0];
+    if(!location)return null;
+    const result=rankRadiusBlocks(location.pin,0.5,radiusSearch.day,radiusSearch.weights,radiusSearch.cafePreference);
+    const top=result.blocks[0];
+    return top?{...location,name,top}:null;
+  }).filter(Boolean).sort((a,b)=>(b.top.score??-1)-(a.top.score??-1)).slice(0,4);
+}
+function radiusResults(){
+  const a=radiusSearch, r=radiusRanking();
+  return '<div class="browse-layout"><section class="block-list"><div class="list-heading"><h3>'+(a.center?'Top blocks in your area':'Recommended blocks in Brooklyn')+'</h3><p>'+num(r.count)+' measured stretches'+(a.center?' within '+num(a.miles,2)+' miles':' across Brooklyn')+'</p></div>'+
+    (!r.count?'<p>No measured stretches here. Try a wider radius or another location.</p>':'')+
+    (r.count&&!r.blocks.some(b=>b.score!==null)?'<p>Showing nearby blocks. Enable a priority to rank them; each active metric needs five measurements.</p>':'')+
+    radiusCards(r)+(r.count>a.limit?'<button id="more-blocks">Show more blocks</button>':'')+'</section>'+
+    '<section class="browse-map"><div id="browse-map" aria-label="Map of recommended Brooklyn blocks"></div><button id="search-map-area" class="map-search" hidden>Search this area</button><p class="map-legend">Numbers link to recommended blocks · rust dots are mapped cafés</p></section></div>';
 }
 function discoveryPage(){
+  return '<div class="area-search"><div class="search-toolbar"><button id="choose-area" class="location-pill"><span>Where would you open?</span><strong>'+esc(radiusSearch.center?.label||'Explore Brooklyn')+'</strong></button><button id="open-filters">Filters'+(radiusSearch.center?' · '+num(radiusSearch.miles,2)+' mi':'')+'</button></div>'+
+    '<section id="area-results">'+radiusResults()+'</section>'+
+    '<dialog id="location-dialog" class="search-dialog"><div class="dialog-heading"><h3>Where would you open?</h3><button type="button" data-close-dialog="location-dialog" aria-label="Close location search">×</button></div>'+
+    '<form id="location-search"><label for="area-query">Address, intersection or neighborhood</label><div class="address-row"><input id="area-query" autocomplete="off" placeholder="Search Brooklyn" required><button class="primary">Search</button></div></form>'+
+    '<button id="detect-area" class="nearby-choice"><strong>Nearby</strong><span>Find blocks around your current location</span></button><p id="area-feedback" role="status"></p><div id="area-choices"></div>'+
+    '<h4>Areas to explore</h4><p class="meta">Strong measured blocks within ½ mile of each area’s named intersection.</p><div id="suggested-areas"></div></dialog>'+
+    '<dialog id="filter-dialog" class="search-dialog"><div class="dialog-heading"><h3>Filters and priorities</h3><button type="button" data-close-dialog="filter-dialog" aria-label="Close filters">×</button></div><form id="filter-form"><div id="filter-fields"></div><div class="filter-footer"><button type="button" id="reset-filters">Reset</button><button class="primary">Show blocks</button></div></form></dialog></div>';
+}
+function filterFields(){
   const a=radiusSearch;
-  const radiusValues=[[0.25,'¼ mile'],[0.5,'½ mile'],[1,'1 mile'],[2,'2 miles'],['custom','Custom']];
-  const custom=!radiusValues.slice(0,4).some(([v])=>v===a.miles);
-  const choices=Object.entries(radiusLabels).filter(([k])=>k!=='cafes'||typeof brooklynPlaces!=='undefined');
-  return '<div class="area-search"><section class="search-fields"><form id="location-search"><label>Brooklyn address, intersection or neighborhood<input id="area-query" autocomplete="off" placeholder="e.g. Bedford Ave &amp; N 7th St" required></label><button class="primary">Find location</button></form>'+
-    '<div class="choices"><button id="detect-area">Use my location</button><button data-example="Downtown Brooklyn">Downtown Brooklyn</button><button data-example="Williamsburg">Williamsburg</button></div><div id="area-feedback" role="status"></div><div id="area-choices"></div>'+
-    '<div class="weights"><label>Search radius<select id="area-radius">'+radiusOptions(radiusValues,custom?'custom':a.miles)+'</select></label><label id="custom-label" '+(custom?'':'hidden')+'>Radius in miles<input id="custom-radius" type="number" min=".05" max="10" step="any" value="'+a.miles+'"></label><label>8–9 a.m. traffic<select id="area-day">'+radiusOptions([['weekday','Weekday'],['weekend','Weekend']],a.day)+'</select></label></div>'+
-    '<fieldset><legend>What matters for this search?</legend><div class="weights">'+choices.map(([k,label])=>'<label>'+label+'<select data-weight="'+k+'">'+radiusOptions([[0,'Off'],[1,'Standard'],[2,'High'],[3,'Highest']],a.weights[k])+'</select></label>').join('')+
-    (typeof brooklynPlaces!=='undefined'?'<label>Café preference<select id="cafe-preference">'+radiusOptions([['fewer','Fewer competitors'],['more','Café clusters']],a.cafePreference)+'</select></label>':'')+'</div></fieldset>'+
-    '<details><summary>How blocks are compared</summary><p>Each active measure is ranked against the stretches in your circle. Standard, High and Highest give it one, two or three votes in the weighted average. Ties go to the nearer midpoint. With fewer than five measured stretches we withhold a score.</p><p>Traffic is modeled pedestrians from 8–9 a.m. (2018–19). Households (2020–24), jobs (2023) and mapped cafés use a fixed 400 m catchment around each stretch. Mapped cafés include open and unverified-status listings. Coverage stops at Brooklyn’s boundary. Confirm competitors and count pedestrians at the actual entrance before comparing a storefront’s rent.</p></details></section>'+
-    '<section id="area-results">'+(a.center?radiusResults():'<p>Choose a location to compare the blocks around it.</p>')+'</section><p>'+routeButton('Manage other blocks on your radar','Blocks')+'</p></div>';
+  return '<label for="area-radius">Search radius <output id="radius-value">'+num(a.miles,2)+' miles</output></label><input id="area-radius" type="range" min=".1" max="5" step=".1" value="'+a.miles+'"><div class="range-ends"><span>0.1 mi</span><span>5 mi</span></div>'+
+    '<fieldset><legend>Morning traffic · 8–9 a.m.</legend><div class="segmented">'+['weekday','weekend'].map(day=>'<label><input type="radio" name="day" value="'+day+'" '+(a.day===day?'checked':'')+'>'+day[0].toUpperCase()+day.slice(1)+'</label>').join('')+'</div></fieldset>'+
+    '<fieldset><legend>What matters for your business?</legend><p class="meta">Adjust each priority independently. Slide to zero to turn it off.</p>'+Object.entries(radiusLabels).map(([k,label])=>'<div class="priority-slider"><label for="weight-'+k+'">'+label+'<output id="weight-value-'+k+'">'+['Off','Standard','High','Highest'][a.weights[k]]+'</output></label><input id="weight-'+k+'" data-weight="'+k+'" type="range" min="0" max="3" step="1" value="'+a.weights[k]+'"><div class="range-ends"><span>Off</span><span>Highest</span></div></div>').join('')+'</fieldset>'+
+    '<fieldset><legend>Café preference</legend><div class="segmented">'+[['fewer','Fewer competitors'],['more','Café clusters']].map(([v,label])=>'<label><input type="radio" name="cafes" value="'+v+'" '+(a.cafePreference===v?'checked':'')+'>'+label+'</label>').join('')+'</div></fieldset>'+
+    '<label class="places-toggle"><input id="show-places" type="checkbox" '+(a.showPlaces?'checked':'')+'> Show cafés and destinations on the map</label>'+
+    '<details><summary>Sources and comparison method</summary><p>Active priorities give one, two or three votes to each metric’s percentile within your area. Traffic is modeled for 2018–19; households use 2020–24 estimates; jobs use 2023 data. Household, job and café counts use a fixed 400 m catchment.</p><p>Overture Places '+esc(brooklynPlaces.release)+' records have confidence above 0.70. Open and unknown operating status are included. Coverage ends at Brooklyn’s boundary. <a href="licenses/NOTICE.txt">Sources and licenses</a></p></details>';
 }
 function refreshRadius(){
-  if(view==='Discovery'&&$('area-results'))$('area-results').innerHTML=radiusResults();
+  if(view!=='Discovery'||!$('area-results'))return;
+  disposeBrowseMap();
+  $('area-results').innerHTML=radiusResults();
+  initBrowseMap();
+  $('choose-area').querySelector('strong').textContent=radiusSearch.center?.label||'Explore Brooklyn';
+  $('open-filters').textContent='Filters'+(radiusSearch.center?' · '+num(radiusSearch.miles,2)+' mi':'');
 }
 function setAreaCenter(center){
   if(view!=='Discovery'||!$('area-results'))return;
-  radiusSearch.center=center;radiusSearch.limit=5;radiusSearch.moveCenter=false;
-  $('area-feedback').textContent='';$('area-choices').replaceChildren();refreshRadius();
+  ++radiusSearch.request;
+  radiusSearch.center=center;radiusSearch.limit=5;
+  $('location-dialog').close();
+  refreshRadius();
 }
 function bindRadiusSearch(){
-  const a=radiusSearch;
-  const feedback=$('area-feedback');
+  const a=radiusSearch,feedback=$('area-feedback');
   async function search(q){
     const id=++a.request;
     const choices=await resolveBrooklynLocation(q);
     if(id!==a.request||!feedback.isConnected)return;
     a.choices=choices;
     if(choices.length===1)return setAreaCenter(choices[0]);
-    feedback.textContent=choices.length?'Choose the intended location.':'No match in the Brooklyn street index. Try two cross streets or a neighborhood.';
-    $('area-choices').innerHTML=choices.map((c,i)=>'<button data-location-choice="'+i+'">'+esc(c.label)+'</button>').join(' ');
+    feedback.textContent=choices.length?'Choose the intended location.':'No match. Try an intersection or neighborhood in Brooklyn.';
+    $('area-choices').innerHTML=choices.map((c,i)=>'<button data-location-choice="'+i+'">'+esc(c.label)+'</button>').join('');
   }
+  $('choose-area').onclick=()=>{
+    $('area-feedback').textContent='';
+    a.suggested=recommendedAreas();
+    $('suggested-areas').innerHTML=a.suggested.map((c,i)=>'<button data-suggested="'+i+'"><strong>'+esc(c.name)+'</strong><span>'+esc(c.top.name)+' leads this area · '+num(c.top.values.traffic)+' modeled morning pedestrians</span></button>').join('');
+    $('location-dialog').showModal();
+  };
   $('location-search').onsubmit=e=>{e.preventDefault();search($('area-query').value.trim());};
-  document.querySelectorAll('[data-example]').forEach(b=>b.onclick=()=>{ $('area-query').value=b.dataset.example;search(b.dataset.example); });
   $('area-choices').onclick=e=>{const b=e.target.closest('[data-location-choice]');if(b)setAreaCenter(a.choices[Number(b.dataset.locationChoice)]);};
+  $('suggested-areas').onclick=e=>{const b=e.target.closest('[data-suggested]');if(b)setAreaCenter(a.suggested[Number(b.dataset.suggested)]);};
   $('detect-area').onclick=()=>{
     const id=++a.request;
-    const current=()=>id===a.request&&feedback.isConnected;
-    if(!navigator.geolocation){feedback.textContent='Device location is unavailable. Enter a location above.';return;}
-    feedback.textContent='Locating this device…';
+    const current=()=>id===a.request&&feedback.isConnected&&$('location-dialog').open;
+    if(!navigator.geolocation){feedback.textContent='Device location is unavailable. Enter an address above.';return;}
+    feedback.textContent='Waiting for your location…';
     navigator.geolocation.getCurrentPosition(p=>{
-      if(current())setAreaCenter({label:'Current location (±'+Math.round(p.coords.accuracy)+' m)',pin:[p.coords.longitude,p.coords.latitude]});
-    },()=>{if(current())feedback.textContent='Could not get your location. Enter an address or intersection above.';},{timeout:10000,enableHighAccuracy:true});
+      if(current())setAreaCenter({label:'Near you (±'+Math.round(p.coords.accuracy)+' m)',pin:[p.coords.longitude,p.coords.latitude]});
+    },()=>{if(current()){feedback.textContent='Location is unavailable. Enter an address or intersection above.';$('area-query').focus();}},{timeout:10000,enableHighAccuracy:true});
   };
-  function changed(){a.limit=5;if(a.center)refreshRadius();}
-  $('area-radius').onchange=e=>{
-    const custom=e.target.value==='custom';$('custom-label').hidden=!custom;
-    if(custom){$('custom-radius').focus();return;}
-    a.miles=Number(e.target.value);$('custom-radius').value=a.miles;changed();
+  document.querySelectorAll('[data-close-dialog]').forEach(b=>b.onclick=()=>$ (b.dataset.closeDialog).close());
+  $('location-dialog').addEventListener('close',()=>{++a.request;});
+  $('open-filters').onclick=()=>{$('filter-fields').innerHTML=filterFields();$('filter-dialog').showModal();};
+  $('filter-fields').oninput=e=>{
+    if(e.target.id==='area-radius')$('radius-value').textContent=num(Number(e.target.value),2)+' miles';
+    if(e.target.dataset.weight)$('weight-value-'+e.target.dataset.weight).textContent=['Off','Standard','High','Highest'][Number(e.target.value)];
   };
-  $('custom-radius').onchange=e=>{
-    const v=e.target.valueAsNumber;
-    if(!Number.isFinite(v)||v<0.05||v>10){feedback.textContent='Choose a radius from 0.05 to 10 miles.';return;}
-    feedback.textContent='';a.miles=v;changed();
+  $('reset-filters').onclick=()=>{
+    const draft={...a,weights:a.weights};
+    Object.assign(a,{miles:.5,day:'weekday',weights:{traffic:1,households:1,jobs:1,cafes:0},cafePreference:'fewer',showPlaces:false});
+    $('filter-fields').innerHTML=filterFields();
+    Object.assign(a,draft);
   };
-  $('area-day').onchange=e=>{a.day=e.target.value;changed();};
-  document.querySelectorAll('[data-weight]').forEach(el=>el.onchange=()=>{a.weights[el.dataset.weight]=Number(el.value);changed();});
-  if($('cafe-preference'))$('cafe-preference').onchange=e=>{a.cafePreference=e.target.value;changed();};
-  $('area-results').onclick=e=>{
-    if(e.target.closest('#more-blocks')){a.limit+=10;refreshRadius();return;}
-    if(e.target.closest('#move-radius')){a.moveCenter=!a.moveCenter;refreshRadius();return;}
-    if(e.target.id==='show-places'){a.showPlaces=e.target.checked;refreshRadius();return;}
-    const map=e.target.closest('#radius-map');
-    if(!map)return;
-    if(a.moveCenter){
-      const point=new DOMPoint(e.clientX,e.clientY).matrixTransform(map.getScreenCTM().inverse());
-      const [lon,lat]=a.center.pin;
-      ++a.request;
-      setAreaCenter({label:'Selected map location',pin:[lon+(point.x-230)*a.miles/(195*69.093*Math.cos(lat*Math.PI/180)),lat-(point.y-212)*a.miles/(195*69.093)]});return;
-    }
-    const placeMarker=e.target.closest('[data-map-place]');
-    if(placeMarker){
-      const p=brooklynPlaces.places[Number(placeMarker.dataset.mapPlace)];
-      $('map-place-info').textContent=p.name+' · '+p.category.replaceAll('_',' ')+' · source confidence '+p.confidence.toFixed(3);return;
-    }
-    const marker=e.target.closest('[data-map-block]');
-    if(marker){activeBlockId=a.result.blocks[Number(marker.dataset.mapBlock)].id;navigate('Block detail');}
+  $('filter-form').onsubmit=e=>{
+    e.preventDefault();
+    a.miles=Number($('area-radius').value);
+    a.day=document.querySelector('[name="day"]:checked').value;
+    a.cafePreference=document.querySelector('[name="cafes"]:checked').value;
+    document.querySelectorAll('[data-weight]').forEach(el=>a.weights[el.dataset.weight]=Number(el.value));
+    a.showPlaces=$('show-places').checked;a.limit=5;
+
+    $('filter-dialog').close();refreshRadius();
   };
+  $('area-results').onclick=e=>{if(e.target.closest('#more-blocks')){a.limit+=10;refreshRadius();}};
+  initBrowseMap();
 }
