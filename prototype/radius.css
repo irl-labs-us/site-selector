@@ -141,3 +141,8 @@ body:has(.area-search) main{padding:0 14px 20px}
 @media(max-width:720px){.block-comparison-table .metric-value{font-size:11px}}
 .priority-heading{display:flex;align-items:center;gap:10px}
 .priority-heading label{flex:1}
+
+.component-direction{display:block;font-size:11px;line-height:1.4;color:var(--muted)}
+.map-weight-control .component-direction{grid-column:1/-1}
+
+.component-weight-hint{grid-column:1/-1;margin:0;font-size:11px;color:var(--muted)}

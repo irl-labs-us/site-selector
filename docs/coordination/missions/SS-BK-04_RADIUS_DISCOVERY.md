@@ -51,3 +51,15 @@ Angela requested concise, consistent component labels with icons and both the ac
 Angela requested selecting two map blocks for side-by-side comparison, including composite/component values and rent-versus-foot-traffic tradeoffs, plus component definitions next to sliders. She then requested a closed accordion so the map has more space. This revision adds A/B selections from street markers or Census polygons, removal/replacement controls, a comparison table and a shared-area rent scenario. Scores and table values use the same live model as the map. A same-geography note explains ties. Median estimates remain labeled.
 
 Each map weight control has an accessible info button with meaning, units, source date and scoring direction. Components start in a closed native details accordion. The comparison’s 750 sq ft starting size is an agent-selected editable scenario based on the provisional pilot size, and stays local. Current asking rent, additional charges and door traffic still need confirmation. Technical checks cover marker/polygon selection, two-item limit, removal, source values, common-area monthly arithmetic, live weight changes and closed/default mobile layout.
+
+## Component sensitivity and visible directions
+
+- **Objective:** Explain uneven sensitivity and make each component's preferred direction explicit. Scope covers analysis and reversible preview labels. Ranking weights and methodology remain unchanged.
+- **Strategy / stage / lead:** Existing Brooklyn discovery mission, Iterate, preview integration lead. One accountable operator, no additional agents assigned.
+- **Human authority:** Angela owns economic interpretation, future scoring choices and merge approval.
+- **Priority and uncertainty:** User reports uneven changes. Analyze one-tick and full-range changes, sparse values, median fallback and shared group scores before retuning. Actual custom settings and commercial outcomes are outside these tests.
+- **Budget and stop limits:** Existing bounded private-preview phase. No new allocation supplied. Stop after two failures on one blocker or a privacy or decision-changing discrepancy.
+- **Evidence:** docs/research/WEIGHT_SENSITIVITY.md and scripts/analyze_weight_sensitivity.cjs. 112 one-tick scenarios and 1,953 sweep scenarios. The script checks scoring arithmetic against the production model.
+- **Acceptance:** Nine direction labels in map controls and Filters. Café direction follows both draft and applied preference. Keep the accordion closed by default. Verify desktop and phone layouts, help dialogs, and unchanged model tests.
+- **Risk and gates:** Low, reversible labels and read-only analysis. Existing private-preview deployment only. No staging merge or PR readiness action by agents.
+- **Handoff:** Analysis report and private preview for Angela's review. Technical evidence supports the analysis and controls, with human acceptance still pending.

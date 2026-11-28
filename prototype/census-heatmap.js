@@ -140,10 +140,10 @@ function bindCensusControls(){
 function componentSwitches(){
 
   const total=Object.values(radiusSearch.weights).reduce((sum,w)=>sum+w,0);
-  return '<details class="map-weight-accordion"><summary>Component weights <small>Adjust importance</small></summary><fieldset id="component-switches" class="component-switches"><legend class="sr">Component weights</legend>'+
+  return '<details class="map-weight-accordion"><summary>Component weights <small>Adjust importance</small></summary><fieldset id="component-switches" class="component-switches"><legend class="sr">Component weights</legend><p class="component-weight-hint">Slide right to give each preference more importance.</p>'+
     Object.keys(compositeLabels).map(key=>{
       const weight=radiusSearch.weights[key];
-      return '<div class="map-weight-control"><label><input type="checkbox" data-component="'+key+'" aria-label="'+compositeLabels[key]+'" '+(weight>0?'checked':'')+'>'+componentName(key)+'<output id="component-weight-'+key+'">'+(total?num(100*weight/total,1)+'%':'Off')+'</output></label><button type="button" class="component-info" data-component-info="'+key+'" aria-label="About '+compositeLabels[key]+'">i</button><input type="range" min="0" max="3" step=".1" value="'+weight+'" data-map-weight="'+key+'" aria-label="'+compositeLabels[key]+' weight"></div>';
+      return '<div class="map-weight-control"><label><input type="checkbox" data-component="'+key+'" aria-label="'+compositeLabels[key]+'" '+(weight>0?'checked':'')+'>'+componentName(key)+'<output id="component-weight-'+key+'">'+(total?num(100*weight/total,1)+'%':'Off')+'</output></label><button type="button" class="component-info" data-component-info="'+key+'" aria-label="About '+compositeLabels[key]+'">i</button><input type="range" min="0" max="3" step=".1" value="'+weight+'" data-map-weight="'+key+'" aria-label="'+compositeLabels[key]+' weight">'+componentDirectionLabel(key)+'</div>';
     }).join('')+'</fieldset></details>';
 }
 function applyLiveComponents(){
