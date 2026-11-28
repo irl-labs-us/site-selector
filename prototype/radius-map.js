@@ -82,9 +82,30 @@ function updateRecommendationMarkers(){
     if(!group){group={point,items:[]};groups.push(group);}
     group.items.push({block:b,index:i});
   }
+  const layout=group=>{
+    const columns=Math.min(5,group.items.length);
+    const cellWidth=Math.max(31,16+8*Math.max(...group.items.map(item=>String(item.index+1).length)));
+    const lat=group.items.reduce((sum,item)=>sum+item.block.pin[1],0)/group.items.length;
+    const lon=group.items.reduce((sum,item)=>sum+item.block.pin[0],0)/group.items.length;
+    return {lat,lon,point:map.latLngToContainerPoint([lat,lon]),columns,cellWidth,
+      width:columns*(cellWidth+3)-3,height:Math.ceil(group.items.length/columns)*33-3};
+  };
+  // Centroid and label footprint both change when groups combine. Recheck until clear.
+  let joined=true;
+  while(joined){
+    joined=false;
+    merge:for(let i=0;i<groups.length;i++)for(let j=i+1;j<groups.length;j++){
+      const a=layout(groups[i]),b=layout(groups[j]);
+      if(Math.abs(a.point.x-b.point.x)<(a.width+b.width)/2+8&&Math.abs(a.point.y-b.point.y)<(a.height+b.height)/2+8){
+        groups[i].items.push(...groups[j].items);groups[i].items.sort((a,b)=>a.index-b.index);
+        groups.splice(j,1);joined=true;break merge;
+      }
+    }
+  }
   for(const group of groups){
+    const dimensions=layout(group);
     const row=document.createElement('div');row.className='listed-ranks';
-    row.style.gridTemplateColumns='repeat('+Math.min(5,group.items.length)+',31px)';
+    row.style.gridTemplateColumns='repeat('+dimensions.columns+','+dimensions.cellWidth+'px)';
     row.setAttribute('role','group');row.setAttribute('aria-label','Nearby listed recommendations');
     for(const {block,index} of group.items){
       const button=document.createElement('button');button.type='button';
@@ -93,10 +114,6 @@ function updateRecommendationMarkers(){
       button.onclick=event=>{L.DomEvent.stopPropagation(event);selectMapBlock(block,index);};
       row.append(button);
     }
-    const lat=group.items.reduce((sum,item)=>sum+item.block.pin[1],0)/group.items.length;
-    const lon=group.items.reduce((sum,item)=>sum+item.block.pin[0],0)/group.items.length;
-    const width=Math.min(5,group.items.length)*34-3;
-    const height=Math.ceil(group.items.length/5)*33-3;
-    L.marker([lat,lon],{keyboard:false,icon:L.divIcon({className:'block-pin',html:row,iconSize:[width,height],iconAnchor:[width/2,height/2]})}).addTo(recommendationMarkers);
+    L.marker([dimensions.lat,dimensions.lon],{keyboard:false,icon:L.divIcon({className:'block-pin',html:row,iconSize:[dimensions.width,dimensions.height],iconAnchor:[dimensions.width/2,dimensions.height/2]})}).addTo(recommendationMarkers);
   }
 }

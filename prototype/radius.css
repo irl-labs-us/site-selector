@@ -151,4 +151,4 @@ body:has(.area-search) main{padding:0 14px 20px}
 .map-weight-control input[type=range]:disabled,.priority-slider input[type=range]:disabled{opacity:.45;cursor:default}
 
 .listed-ranks{display:grid;gap:3px;width:max-content}
-.listed-ranks button{min-width:31px;padding:4px 7px;white-space:nowrap}
+.listed-ranks button{width:100%;height:30px;box-sizing:border-box;line-height:20px;padding:4px 7px;white-space:nowrap}
