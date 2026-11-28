@@ -63,3 +63,23 @@ For a single changed component with fit x, current composite S, total votes W an
 - Improve transit/place coverage and rent resolution before interpreting a component’s current influence as its business importance. Calibrate weights against owner-reviewed site outcomes and frontage checks.
 
 The ranking formula, weights and data remain unchanged by this analysis. The direction labels describe the model’s preference, not a claim that maximizing a metric guarantees business success. Angela retains approval of model interpretation and any future scoring changes.
+
+## Recommended component revisions
+
+Angela asked which variables to change or remove and whether commuting zones would improve transit measurement. These are proposed revisions for review, not implemented scoring changes.
+
+| Current component | Recommended treatment | Reason and replacement |
+|---|---|---|
+| Commercial rent | Remove from the default composite; retain comparison and an optional weight | 39.6% median substitution and tract-level existing-lease medians cannot support precise block-level cost ranking. Prefer user-entered or verified storefront asking rent for cost tradeoffs. |
+| Transit stations | Replace station density with pedestrian access to transit | 90.2% recorded zeros and polygon boundaries obscure nearby service. Use walk time to actual entrances, scheduled morning service frequency and bus access. A 5–10 minute network walk is a candidate analysis area to test, not an established optimal threshold. |
+| Foot traffic | Retain as a core signal, flag age/model status | It is aligned with morning demand, but 2018–19 modeled network traffic requires current frontage validation. |
+| Households | Retain, aggregate to a pedestrian catchment | This describes resident demand. Land density alone can produce boundary and small-area effects. |
+| Jobs | Retain as daytime demand; test commuter inflows as an optional replacement | Workplace jobs do not directly measure observed sidewalk commuters or hybrid-work attendance. Avoid adding inflows and jobs as independent full-strength measures without checking redundancy. |
+| Income context | Simplify and keep moderate influence | Current three-part index is harder to explain. Test inflation-adjusted median household income, with missingness and ACS uncertainty visible. This is a spending-capacity proxy, not café demand. |
+| Schools and libraries | Make optional or use distance-based destinations | Recorded counts are zero in 68.1% of groups. Destinations differ in opening hours, pedestrian routes and likely customers. Nearby sites across a polygon border should count. |
+| Cafés | Retain as a preference/context; avoid assuming fewer is always better | Recorded density is zero in 70.2% of groups. Competitors can indicate either saturation or an established customer cluster. Test cafés relative to resident/daytime demand within a walkable catchment. |
+| Income trend | Keep off by default and show uncertainty | 30.3% median substitution plus multi-year ACS uncertainty. A rising area income can reflect population turnover and does not establish future sales growth. |
+
+Formal USDA commuting zones group counties into regional labor markets. They are too coarse to distinguish Brooklyn storefronts. Source: [USDA ERS methodology](https://www.ers.usda.gov/data-products/commuting-zones-and-labor-market-areas/documentation). A better local alternative is a pedestrian catchment around each candidate, using [MTA entrances/stations and GTFS service schedules](https://www.mta.info/developers). [Census LODES origin–destination data](https://lehd.ces.census.gov/data/lehd-code-samples/sections/lodes.html) provides block-level home/work links and can support a modeled commuter-flow context. It does not identify actual walking paths, commute times, mode, or observed foot traffic by itself.
+
+Proposed next comparison: evaluate current versus revised defaults at the same six neighborhoods. Compare distinct-group top-ten overlap, coverage and one-tick stability, then have Angela inspect a few familiar frontages. Do not select variables merely because they move ranks more or less. Keep the existing choropleth geography while improving the catchment used to calculate components, so display geometry and demand geography can serve different purposes.
