@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const context = vm.createContext({assert});
-for (const name of ['discovery-data','brooklyn-places','radius-streets','radius-location','radius-model','radius-discovery']) {
+for (const name of ['discovery-data','census-data','composite-model','brooklyn-places','radius-streets','radius-location','radius-model','radius-discovery']) {
   const file = path.join(__dirname,'../../prototype',name+'.js');
   vm.runInContext(fs.readFileSync(file,'utf8'),context,{filename:file});
 }
@@ -21,7 +21,8 @@ vm.runInContext(`
   assert(larger.size>traffic.count && traffic.blocks.every(b=>larger.has(b.id)));
   assert(rank({}).blocks.every(b=>b.score===null));
   const sparse = rankRadiusBlocks(traffic.blocks[0].pin,0.00001,'weekday',{traffic:1});
-  assert(sparse.count>0 && sparse.count<5 && sparse.blocks.every(b=>b.score===null));
+  assert(sparse.count>0 && sparse.count<5);
+  assert.equal(sparse.blocks[0].score,computeComposite('weekday',{traffic:1},'fewer').byId.get(sparse.blocks[0].geoid).score);
   const fewer = rank({cafes:1}), more = rank({cafes:1},0.5,'more');
   assert(fewer.blocks[0].values.cafes<more.blocks[0].values.cafes);
   assert.equal(fewer.stats.cafes.median,more.stats.cafes.median);

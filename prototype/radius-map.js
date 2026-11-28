@@ -57,7 +57,7 @@ function selectMapBlock(block,index){
   const title=document.createElement('strong');
   title.textContent=corridorLabel(block);
   const explanation=document.createElement('p');
-  explanation.textContent=(block.score===null?'Unranked':'#'+(index+1)+' · '+num(block.score,1)+'/100')+' · '+num(block.values.traffic)+' morning pedestrians';
+  explanation.textContent=(block.score===null?'Unranked':'#'+(index+1)+' · '+num(block.score,1)+'/100')+' · '+num(block.values.traffic)+' modeled pedestrians/hour per segment in the block group';
   const inspect=document.createElement('button');
   inspect.textContent='Explore this block';
   inspect.onclick=()=>{activeBlockId=block.id;navigate('Block detail');};

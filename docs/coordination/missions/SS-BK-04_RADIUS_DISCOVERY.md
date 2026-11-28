@@ -25,3 +25,7 @@ Angela requested the source Census block/block-group polygons as a heat map, plu
 ## Block exploration
 
 Angela requested removal of green circles and a map zoom when exploring a block. This pass removes the green candidate dots and search-radius outline. Numbered recommendation markers remain actionable. Opening a block from results, saved places or a marker displays its details alongside a street-level map centered at zoom 17. A blue diamond identifies the catalog midpoint. The pane retains Census heat controls, save actions, nearby places and storefront leads. Returning to discovery restores the search settings.
+
+## Composite metric
+
+Angela delegated creation of a composite using this and other chats and requested it as the default choropleth with component layers available. The implementation continues the existing preview and map design. Agent-recommended weights, evidence review and missing-input handling are documented in docs/research/COMPOSITE_METRIC.md. The same group composite drives recommendations and polygon colors. Angela owns final acceptance of weights and business interpretation.

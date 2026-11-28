@@ -1,9 +1,9 @@
 // Search settings live in memory on this device. Only explicitly saved catalog IDs sync.
 const radiusSearch = {
-  heatmap:'householdDensity', heatOpacity:.6, center:null, miles:0.5, day:'weekday', weights:{traffic:1,households:1,jobs:1,cafes:0},
+  heatmap:'compositeScore', heatOpacity:.6, center:null, miles:0.5, day:'weekday', weights:{traffic:3,households:2,jobs:1.5,wealth:1,destinations:1,transit:.5,cafes:1},
   cafePreference:'fewer', showPlaces:false, moveCenter:false, limit:5, result:null, choices:[], request:0
 };
-const radiusLabels = {traffic:'Morning foot traffic', households:'Households', jobs:'Jobs', cafes:'Cafés'};
+const radiusLabels = {traffic:'Morning foot traffic',households:'Household density',jobs:'Workplace density',wealth:'Resident income context',destinations:'Schools and libraries',transit:'Transit stations',cafes:'Café competition'};
 let radiusPlaceGrid;
 const radiusCafeCache = new Map();
 function placesAtBlock(pin) {
@@ -45,7 +45,7 @@ function radiusEvidence(block,result) {
   const active=Object.keys(radiusLabels).filter(k=>radiusSearch.weights[k]>0 && Number.isFinite(block.percentiles[k]));
   const impact=k=>(block.percentiles[k]-50)*radiusSearch.weights[k];
   active.sort((a,b)=>impact(b)-impact(a));
-  const comparison=k=>radiusLabels[k]+': <strong>'+num(block.values[k])+'</strong> here, '+num(result.stats[k].median)+' area median ('+num(result.stats[k].count)+' measured).';
+  const comparison=k=>radiusLabels[k]+': <strong>'+num(block.values[k])+'</strong> here, '+num(result.stats[k].median)+' Brooklyn block-group median ('+num(result.stats[k].count)+' groups measured).';
   const lines=active.map(comparison);
   for(const k of Object.keys(radiusLabels)){
     if(radiusSearch.weights[k]>0 && !Number.isFinite(block.values[k]))lines.push(radiusLabels[k]+': missing here. Score withheld.');
@@ -53,7 +53,7 @@ function radiusEvidence(block,result) {
   if(!lines.length)for(const k of ['traffic','households','jobs'])lines.push(comparison(k));
   if(active.length>1){
     const weakest=active.reduce((a,k)=>block.percentiles[k]<block.percentiles[a]?k:a);
-    if(block.percentiles[weakest]<50)lines.push('Tradeoff: '+radiusLabels[weakest].toLowerCase()+' is a weaker fit than the area midpoint.');
+    if(block.percentiles[weakest]<50)lines.push('Tradeoff: '+radiusLabels[weakest].toLowerCase()+' is a weaker fit than the Brooklyn block-group midpoint.');
   }
   return '<ul class="radius-reasons">'+lines.map(l=>'<li>'+l+'</li>').join('')+'</ul>';
 }
@@ -61,6 +61,7 @@ function radiusDetailEvidence(b) {
   const result=radiusSearch.result;
   const local=result?.blocks.find(row=>row.id===b.id);
   let html=local?radiusEvidence(local,result):corridorSignals(b);
+  if(local)html+='<p class="meta">Ranking uses the containing Census block group. Street stretches in the same group share its composite. Values above are block-group traffic or density measures.</p>';
   const places=placesAtBlock(b.pin);
   if(typeof brooklynPlaces!=='undefined'){
     html+='<details><summary>Places within 400 m ('+places.length+')</summary><ul>'+places.slice(0,30).map(({place,meters})=>'<li>'+esc(place.name)+' · '+esc(place.category.replaceAll('_',' '))+' · '+Math.round(meters)+' m</li>').join('')+'</ul>'+(places.length>30?'<p>Showing the nearest 30.</p>':'')+'</details>';
@@ -73,7 +74,7 @@ function radiusCards(result) {
     active.sort((a,c)=>(b.percentiles[c]-50)*radiusSearch.weights[c]-(b.percentiles[a]-50)*radiusSearch.weights[a]);
     const strongest=active[0];
     const reason=b.score===null?'Listed by distance.':strongest && b.percentiles[strongest]>50?
-      'Largest advantage: '+(strongest==='cafes'&&radiusSearch.cafePreference==='fewer'?'fewer nearby cafés':radiusLabels[strongest].toLowerCase())+'.':'No active signal is above the area midpoint for your preferences.';
+      'Strongest block-group signal: '+(strongest==='cafes'&&radiusSearch.cafePreference==='fewer'?'fewer nearby cafés':radiusLabels[strongest].toLowerCase())+'.':'No active signal is above the Brooklyn block-group midpoint for your preferences.';
     return '<article class="radius-card"><small>'+ (b.score===null?'Unranked':'Rank '+(i+1)+' · '+num(b.score,1)+'/100')+' · '+num(b.distanceMiles,2)+' mi from center</small><h4>'+esc(corridorLabel(b))+'</h4><p>'+reason+'</p><details><summary>Why this block?</summary>'+radiusEvidence(b,result)+'</details>'+blockActions(b)+'</article>';
   }).join('');
 }
@@ -91,7 +92,7 @@ function radiusResults(){
   const a=radiusSearch, r=radiusRanking();
   return '<div class="browse-layout"><section class="block-list"><div class="list-heading"><h3>'+(a.center?'Top blocks in your area':'Recommended blocks in Brooklyn')+'</h3><p>'+num(r.count)+' measured stretches'+(a.center?' within '+num(a.miles,2)+' miles':' across Brooklyn')+'</p></div>'+
     (!r.count?'<p>No measured stretches here. Try a wider radius or another location.</p>':'')+
-    (r.count&&!r.blocks.some(b=>b.score!==null)?'<p>Showing nearby blocks. Enable a priority to rank them; each active metric needs five measurements.</p>':'')+
+    (r.count&&!r.blocks.some(b=>b.score!==null)?'<p>Showing nearby blocks. Enable a priority to rank them; all enabled components need evidence.</p>':'')+
     radiusCards(r)+(r.count>a.limit?'<button id="more-blocks">Show more blocks</button>':'')+'</section>'+
     blockMapPanel()+'</div>';
 }
@@ -108,10 +109,10 @@ function filterFields(){
   const a=radiusSearch;
   return '<label for="area-radius">Search radius <output id="radius-value">'+num(a.miles,2)+' miles</output></label><input id="area-radius" type="range" min=".1" max="5" step=".1" value="'+a.miles+'"><div class="range-ends"><span>0.1 mi</span><span>5 mi</span></div>'+
     '<fieldset><legend>Morning traffic · 8–9 a.m.</legend><div class="segmented">'+['weekday','weekend'].map(day=>'<label><input type="radio" name="day" value="'+day+'" '+(a.day===day?'checked':'')+'>'+day[0].toUpperCase()+day.slice(1)+'</label>').join('')+'</div></fieldset>'+
-    '<fieldset><legend>What matters for your business?</legend><p class="meta">Adjust each priority independently. Slide to zero to turn it off.</p>'+Object.entries(radiusLabels).map(([k,label])=>'<div class="priority-slider"><label for="weight-'+k+'">'+label+'<output id="weight-value-'+k+'">'+['Off','Standard','High','Highest'][a.weights[k]]+'</output></label><input id="weight-'+k+'" data-weight="'+k+'" type="range" min="0" max="3" step="1" value="'+a.weights[k]+'"><div class="range-ends"><span>Off</span><span>Highest</span></div></div>').join('')+'</fieldset>'+
+    '<fieldset><legend>What matters for your business?</legend><p class="meta">Adjust each priority independently. Slide to zero to turn it off.</p>'+Object.entries(radiusLabels).map(([k,label])=>'<div class="priority-slider"><label for="weight-'+k+'">'+label+'<output id="weight-value-'+k+'">'+(a.weights[k]===0?'Off':num(a.weights[k],1)+' votes')+'</output></label><input id="weight-'+k+'" data-weight="'+k+'" type="range" min="0" max="3" step=".5" value="'+a.weights[k]+'"><div class="range-ends"><span>Off</span><span>Highest</span></div></div>').join('')+'</fieldset>'+
     '<fieldset><legend>Café preference</legend><div class="segmented">'+[['fewer','Fewer competitors'],['more','Café clusters']].map(([v,label])=>'<label><input type="radio" name="cafes" value="'+v+'" '+(a.cafePreference===v?'checked':'')+'>'+label+'</label>').join('')+'</div></fieldset>'+
     '<label class="places-toggle"><input id="show-places" type="checkbox" '+(a.showPlaces?'checked':'')+'> Show cafés and destinations on the map</label>'+
-    '<details><summary>Sources and comparison method</summary><p>Active priorities give one, two or three votes to each metric’s percentile within your area. Traffic is modeled for 2018–19; households use 2020–24 estimates; jobs use 2023 data. Household, job and café counts use a fixed 400 m catchment.</p><p>Overture Places '+esc(brooklynPlaces.release)+' records have confidence above 0.70. Open and unknown operating status are included. Coverage ends at Brooklyn’s boundary. <a href="licenses/NOTICE.txt">Sources and licenses</a></p></details>';
+    '<details><summary>Sources and comparison method</summary><p>Each slider sets votes for a component’s percentile among measured Brooklyn block groups. The default votes are pilot assumptions. Income context averages median income, the $100k+ household share and the inverse renter housing-cost-burden percentile. Traffic is modeled for 2018–19; households use 2020–24 estimates; jobs use 2023 data. Households, jobs, cafés, transit stations, schools and libraries are densities per km² of block-group land. Missing active evidence withholds the composite; gray polygons have no score. Rental burden describes household housing costs.</p><p>Overture Places '+esc(brooklynPlaces.release)+' records have confidence above 0.70. Open and unknown operating status are included. Coverage ends at Brooklyn’s boundary. <a href="licenses/NOTICE.txt">Sources and licenses</a></p></details>';
 }
 function refreshRadius(){
   if(view!=='Discovery'||!$('area-results'))return;
@@ -163,11 +164,11 @@ function bindRadiusSearch(){
   $('open-filters').onclick=()=>{$('filter-fields').innerHTML=filterFields();$('filter-dialog').showModal();};
   $('filter-fields').oninput=e=>{
     if(e.target.id==='area-radius')$('radius-value').textContent=num(Number(e.target.value),2)+' miles';
-    if(e.target.dataset.weight)$('weight-value-'+e.target.dataset.weight).textContent=['Off','Standard','High','Highest'][Number(e.target.value)];
+    if(e.target.dataset.weight)$('weight-value-'+e.target.dataset.weight).textContent=(Number(e.target.value)===0?'Off':num(Number(e.target.value),1)+' votes');
   };
   $('reset-filters').onclick=()=>{
     const draft={...a,weights:a.weights};
-    Object.assign(a,{miles:.5,day:'weekday',weights:{traffic:1,households:1,jobs:1,cafes:0},cafePreference:'fewer',showPlaces:false});
+    Object.assign(a,{miles:.5,day:'weekday',weights:{traffic:3,households:2,jobs:1.5,wealth:1,destinations:1,transit:.5,cafes:1},cafePreference:'fewer',showPlaces:false});
     $('filter-fields').innerHTML=filterFields();
     Object.assign(a,draft);
   };
