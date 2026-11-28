@@ -57,7 +57,7 @@ An eighth component, resident income trend, starts off. It compares non-overlapp
 
 A same-GEOID match also needs at least 98% polygon intersection-over-union between the historical and current boundary snapshots. Historical NAD83 coordinates are treated as lon/lat consistently with the source snapshot in the existing Brooklyn local metric plane. The tolerance accommodates minor boundary revisions and snapshot rounding. Large boundary changes, missing estimates and top-coded medians withhold a trend. 1,874 boundaries pass, 1,468 have comparable income estimates, and 1,467 also have both margins of error.
 
-The raw trend layer shows 100 × (current − inflation-adjusted prior) / adjusted prior. The uncertainty of the dollar difference is approximated by the square root of the sum of the two squared 90% MOEs after adjusting the older MOE for inflation. “Increase supported at 90%” requires the dollar difference to exceed that combined MOE. 119 groups meet this threshold. The component fit uses the percentile of the conservative lower bound of the dollar difference, divided by prior adjusted income. This lower bound and the observed percent change are available as individual map layers.
+The raw trend layer shows 100 × (current − inflation-adjusted prior) / adjusted prior. The uncertainty of the dollar difference is approximated by the square root of the sum of the two squared 90% MOEs after adjusting the older MOE for inflation. “Increase supported at 90%” requires the dollar difference to exceed that combined MOE. 119 groups meet this threshold. The income-trend component uses the observed percent real-income change. The conservative lower bound remains available as a separate map layer to inspect uncertainty.
 
 Income change measures the area’s household composition over time. Resident turnover can change it. The owner should relate that evidence to customers, competition and rent through field review. It is a hypothesis for opportunity discovery.
 
@@ -113,3 +113,11 @@ Additional land-mask source:
 - [Authoritative National Park Service boundary service](https://services1.arcgis.com/fBc8EJBxQRMcHlei/arcgis/rest/services/NPS_Land_Resources_Division_Boundary_and_Tract_Data_Service/FeatureServer/2)
 
 Checks cover consistent control/detail names, icons, black value text, green positive and red negative arrows, zero-median wording, live rent weights and map masking at desktop and phone widths. Known exclusions include Prospect Park, Marine Park, Floyd Bennett Field and a harbor test point, with the Park Slope commercial-frontage test point retained.
+
+## Comparing map selections
+
+Select street markers or Census polygons and add two selections to comparison. The map labels them A/B. The table displays their current composite scores, component values, relative median differences, weights and median-estimate labels. Street selections use their containing block-group evidence. A same-group note explains when two streets share all values. Selection remains local and survives map/weight updates.
+
+The tradeoff reports B's annual rent per square foot and modeled traffic differences from A. An editable common space size converts each annual rate to monthly benchmark cost via annual rate × square feet / 12. The initial 750 sq ft is a scenario assumption. This calculation cannot establish whether additional modeled traffic would cover a rent premium without an owner-supplied conversion and contribution assumption.
+
+Info buttons expose the component definitions, units, source years and scoring direction. The controls now start closed under Component weights to prioritize map space.

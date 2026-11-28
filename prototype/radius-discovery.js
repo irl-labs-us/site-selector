@@ -102,7 +102,7 @@ function filterFields(){
   const a=radiusSearch;
   return '<label for="area-radius">Search radius <output id="radius-value">'+num(a.miles,2)+' miles</output></label><input id="area-radius" type="range" min=".1" max="5" step=".1" value="'+a.miles+'"><div class="range-ends"><span>0.1 mi</span><span>5 mi</span></div>'+
     '<fieldset><legend>Morning traffic · 8–9 a.m.</legend><div class="segmented">'+['weekday','weekend'].map(day=>'<label><input type="radio" name="day" value="'+day+'" '+(a.day===day?'checked':'')+'>'+day[0].toUpperCase()+day.slice(1)+'</label>').join('')+'</div></fieldset>'+
-    '<fieldset><legend>What matters for your business?</legend><p class="meta">Adjust each priority independently. Slide to zero to turn it off.</p>'+Object.entries(radiusLabels).map(([k,label])=>'<div class="priority-slider"><label for="weight-'+k+'">'+label+'<output id="weight-value-'+k+'">'+(a.weights[k]===0?'Off':num(a.weights[k],1)+' votes')+'</output></label><input id="weight-'+k+'" data-weight="'+k+'" type="range" min="0" max="3" step=".5" value="'+a.weights[k]+'"><div class="range-ends"><span>Off</span><span>Highest</span></div></div>').join('')+'</fieldset>'+
+    '<fieldset><legend>What matters for your business?</legend><p class="meta">Adjust each priority independently. Slide to zero to turn it off.</p>'+Object.entries(radiusLabels).map(([k,label])=>'<div class="priority-slider"><div class="priority-heading"><label for="weight-'+k+'">'+componentName(k)+'<output id="weight-value-'+k+'">'+(a.weights[k]===0?'Off':num(a.weights[k],1)+' votes')+'</output></label><button type="button" class="component-info" data-component-info="'+k+'" aria-label="About '+label+'">i</button></div><input id="weight-'+k+'" data-weight="'+k+'" type="range" min="0" max="3" step=".5" value="'+a.weights[k]+'"><div class="range-ends"><span>Off</span><span>Highest</span></div></div>').join('')+'</fieldset>'+
     '<fieldset><legend>Café preference</legend><div class="segmented">'+[['fewer','Fewer competitors'],['more','Café clusters']].map(([v,label])=>'<label><input type="radio" name="cafes" value="'+v+'" '+(a.cafePreference===v?'checked':'')+'>'+label+'</label>').join('')+'</div></fieldset>'+
     '<label class="places-toggle"><input id="show-places" type="checkbox" '+(a.showPlaces?'checked':'')+'> Show cafés and destinations on the map</label>'+
     '<details><summary>Sources and comparison method</summary><p>Each slider sets votes for a component’s percentile among measured Brooklyn block groups. The default votes are pilot assumptions. Income context averages median income, the $100k+ household share and the inverse renter housing-cost-burden percentile. Traffic is modeled for 2018–19; households use 2020–24 estimates; jobs use 2023 data. Households, jobs, cafés, transit stations, schools and libraries are densities per km² of block-group land. Missing active evidence withholds the composite; gray polygons have no score. Rental burden describes household housing costs.</p><p>Overture Places '+esc(brooklynPlaces.release)+' records have confidence above 0.70. Open and unknown operating status are included. Coverage ends at Brooklyn’s boundary. <a href="licenses/NOTICE.txt">Sources and licenses</a></p></details>';
@@ -155,6 +155,10 @@ function bindRadiusSearch(){
   document.querySelectorAll('[data-close-dialog]').forEach(b=>b.onclick=()=>$ (b.dataset.closeDialog).close());
   $('location-dialog').addEventListener('close',()=>{++a.request;});
   $('open-filters').onclick=()=>{$('filter-fields').innerHTML=filterFields();$('filter-dialog').showModal();};
+  $('filter-fields').onclick=e=>{
+    const button=e.target.closest('[data-component-info]');
+    if(button)showComponentInfo(button.dataset.componentInfo);
+  };
   $('filter-fields').oninput=e=>{
     if(e.target.id==='area-radius')$('radius-value').textContent=num(Number(e.target.value),2)+' miles';
     if(e.target.dataset.weight)$('weight-value-'+e.target.dataset.weight).textContent=(Number(e.target.value)===0?'Off':num(Number(e.target.value),1)+' votes');
@@ -182,7 +186,7 @@ function bindRadiusSearch(){
 
 function blockMapPanel(){
   const a=radiusSearch;
-  return '<section class="browse-map"><div class="heat-controls"><label for="heatmap-layer">Map layer</label><select id="heatmap-layer">'+radiusOptions([['off','Off'],...Object.entries(censusLayers).map(([key,v])=>[key,v.label])],a.heatmap)+'</select><label for="heatmap-opacity">Opacity</label><input id="heatmap-opacity" aria-label="Heat map opacity" type="range" min=".1" max=".85" step=".05" value="'+a.heatOpacity+'"></div>'+componentSwitches()+'<div id="browse-map"  aria-label="Map of recommended Brooklyn blocks"></div><button id="search-map-area" class="map-search" hidden>Search this area</button><div id="census-legend" class="census-legend" hidden></div><p class="map-legend">Numbers link to recommended blocks · rust dots are mapped cafés</p></section>';
+  return '<section class="browse-map"><div class="heat-controls"><label for="heatmap-layer">Map layer</label><select id="heatmap-layer">'+radiusOptions([['off','Off'],...Object.entries(censusLayers).map(([key,v])=>[key,v.label])],a.heatmap)+'</select><label for="heatmap-opacity">Opacity</label><input id="heatmap-opacity" aria-label="Heat map opacity" type="range" min=".1" max=".85" step=".05" value="'+a.heatOpacity+'"></div>'+componentSwitches()+comparisonControl()+'<div id="browse-map"  aria-label="Map of recommended Brooklyn blocks"></div><button id="search-map-area" class="map-search" hidden>Search this area</button><div id="census-legend" class="census-legend" hidden></div><p class="map-legend">Numbers link to recommended blocks · rust dots are mapped cafés</p></section>';
 }
 
 function blockExplorePage(block){

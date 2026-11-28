@@ -43,6 +43,7 @@ function initBrowseMap(focusBlock=null){
     const c=map.getCenter();
     setAreaCenter({label:'Selected map area',pin:[c.lng,c.lat]});
   };
+  updateBlockComparison();
   requestAnimationFrame(()=>{if(browseMap===map)map.invalidateSize();});
 }
 function selectMapBlock(block,index){
@@ -54,7 +55,14 @@ function selectMapBlock(block,index){
   const inspect=document.createElement('button');
   inspect.textContent='Explore this block';
   inspect.onclick=()=>{activeBlockId=block.id;navigate('Block detail');};
-  content.append(title,explanation,inspect);
+  const compare=document.createElement('button');
+  compare.textContent=blockComparison.selections.some(s=>s.id===block.id)?'Remove from comparison':'Add to comparison';
+  compare.onclick=()=>{
+    toggleBlockComparison({id:block.id,geoid:block.geoid,label:corridorLabel(block),pin:block.pin});
+    compare.textContent=blockComparison.selections.some(s=>s.id===block.id)?'Remove from comparison':'Add to comparison';
+  };
+  const actions=document.createElement('div');actions.className='popup-block-actions';actions.append(inspect,compare);
+  content.append(title,explanation,actions);
   L.popup().setLatLng([block.pin[1],block.pin[0]]).setContent(content).openOn(browseMap);
 }
 

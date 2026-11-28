@@ -63,7 +63,21 @@ function updateCensusOverlay(){
     pane:'census',
     filter:feature=>feature.properties.siteEligible!==false,
     style:feature=>({color:'#fff',weight:.7,fillColor:censusColor(heatmapValue(feature.properties,key).value,config),fillOpacity:radiusSearch.heatOpacity}),
-    onEachFeature:(feature,layer)=>layer.bindPopup(censusPopup(feature.properties,key))
+    onEachFeature:(feature,layer)=>{
+      layer.bindPopup(()=>{
+        const content=document.createElement('div');
+        content.innerHTML=censusPopup(feature.properties,key);
+        const button=document.createElement('button');
+        const id='group:'+feature.properties.geoid;
+        button.textContent=blockComparison.selections.some(s=>s.id===id)?'Remove from comparison':'Add area to comparison';
+        button.onclick=()=>{
+          addGroupToComparison(feature.properties,layer.getPopup().getLatLng()||layer.getBounds().getCenter());
+          button.textContent=blockComparison.selections.some(s=>s.id===id)?'Remove from comparison':'Add area to comparison';
+        };
+        content.append(button);
+        return content;
+      });
+    }
   }).addTo(browseMap);
   if(selected)censusOverlay.getLayers().find(layer=>layer.feature.properties.geoid===selected)?.openPopup();
   if(!legend)return;
@@ -90,6 +104,11 @@ function scheduleLiveWeights(){
   weightFrame=requestAnimationFrame(()=>{weightFrame=null;applyLiveComponents();});
 }
 function bindCensusControls(){
+  $('component-switches').onclick=e=>{
+    const button=e.target.closest('[data-component-info]');
+    if(button)showComponentInfo(button.dataset.componentInfo);
+  };
+  document.querySelector('.map-weight-accordion').ontoggle=()=>{if(browseMap)browseMap.invalidateSize();};
   $('component-switches').oninput=e=>{
     const key=e.target.dataset.mapWeight;
     if(!key)return;
@@ -121,14 +140,14 @@ function bindCensusControls(){
 function componentSwitches(){
 
   const total=Object.values(radiusSearch.weights).reduce((sum,w)=>sum+w,0);
-  return '<fieldset id="component-switches" class="component-switches"><legend>Component weights <small>Updates live</small></legend>'+
+  return '<details class="map-weight-accordion"><summary>Component weights <small>Adjust importance</small></summary><fieldset id="component-switches" class="component-switches"><legend class="sr">Component weights</legend>'+
     Object.keys(compositeLabels).map(key=>{
       const weight=radiusSearch.weights[key];
-      return '<div class="map-weight-control"><label><input type="checkbox" data-component="'+key+'" aria-label="'+compositeLabels[key]+'" '+(weight>0?'checked':'')+'>'+componentName(key)+'<output id="component-weight-'+key+'">'+(total?num(100*weight/total,1)+'%':'Off')+'</output></label><input type="range" min="0" max="3" step=".1" value="'+weight+'" data-map-weight="'+key+'" aria-label="'+compositeLabels[key]+' weight"></div>';
-    }).join('')+'</fieldset>';
+      return '<div class="map-weight-control"><label><input type="checkbox" data-component="'+key+'" aria-label="'+compositeLabels[key]+'" '+(weight>0?'checked':'')+'>'+componentName(key)+'<output id="component-weight-'+key+'">'+(total?num(100*weight/total,1)+'%':'Off')+'</output></label><button type="button" class="component-info" data-component-info="'+key+'" aria-label="About '+compositeLabels[key]+'">i</button><input type="range" min="0" max="3" step=".1" value="'+weight+'" data-map-weight="'+key+'" aria-label="'+compositeLabels[key]+' weight"></div>';
+    }).join('')+'</fieldset></details>';
 }
 function applyLiveComponents(){
-  const result=radiusRanking();
+  radiusRanking();
   if(view==='Discovery'){
     const template=document.createElement('template');
     template.innerHTML=radiusResults();
@@ -143,6 +162,7 @@ function applyLiveComponents(){
     }
   }
   updateCensusOverlay();
+  updateBlockComparison();
 }
 
 function incomeTrendPopup(p){
