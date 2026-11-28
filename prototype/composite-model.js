@@ -1,8 +1,8 @@
 // Agent-selected pilot weights, adjustable in Filters. These are hypotheses for field review.
-const defaultCompositeWeights={traffic:3,households:2,jobs:1.5,wealth:1,destinations:1,transit:.5,cafes:1,trend:0};
+const defaultCompositeWeights={traffic:3,households:2,jobs:1.5,wealth:1,destinations:1,transit:.5,cafes:1,trend:0,rent:1};
 const compositeLabels={
   traffic:'Morning foot traffic',households:'Household density',jobs:'Workplace density',
-  wealth:'Resident income context',destinations:'Schools and libraries',transit:'Transit stations',cafes:'Café competition',trend:'Resident income trend'
+  wealth:'Resident income context',destinations:'Schools and libraries',transit:'Transit stations',cafes:'Café competition',trend:'Resident income trend',rent:'Estimated commercial rent'
 };
 let compositeCache=null;
 function percentileValues(rows,key,inverse=false){
@@ -20,10 +20,10 @@ function percentileValues(rows,key,inverse=false){
 function computeComposite(day,weights,cafePreference){
   const signature=JSON.stringify([day,weights,cafePreference]);
   if(compositeCache?.signature===signature)return compositeCache;
-  const rows=censusHeatmap.features.map(f=>f.properties);
+  const rows=censusHeatmap.features.map(f=>f.properties).filter(p=>p.siteEligible!==false);
   const metricKeys={traffic:day==='weekend'?'weekendTraffic':'weekdayTraffic',households:'householdDensity',jobs:'jobsDensity',
-    destinations:'destinationsDensity',transit:'transitDensity',cafes:'cafesDensity',trend:'incomeTrend'};
-  const normalized=Object.fromEntries(Object.entries(metricKeys).map(([metric,key])=>[metric,percentileValues(rows,key,metric==='cafes'&&cafePreference==='fewer')]));
+    destinations:'destinationsDensity',transit:'transitDensity',cafes:'cafesDensity',trend:'incomeTrend',rent:'commercialRent'};
+  const normalized=Object.fromEntries(Object.entries(metricKeys).map(([metric,key])=>[metric,percentileValues(rows,key,metric==='rent'||metric==='cafes'&&cafePreference==='fewer')]));
   const income=percentileValues(rows,'medianIncome'),high=percentileValues(rows,'highIncomeShare'),burden=percentileValues(rows,'rentBurdenShare',true);
   const active=Object.keys(compositeLabels).filter(k=>Number.isFinite(weights[k])&&weights[k]>0);
   const total=active.reduce((s,k)=>s+weights[k],0);
@@ -80,6 +80,7 @@ function componentComparison(value,median,key){
   const difference=value-median;
   if(Math.abs(difference)<.000001)return 'At median';
   const direction=difference>0?'above':'below';
+  if(key==='rent'&&median!==0)return num(Math.abs(100*difference/Math.abs(median)),1)+'% '+(difference>0?'higher':'lower')+' rent';
   if(median===0&&key!=='wealth'&&key!=='trend')return num(Math.abs(difference),1)+' more than median (0)';
   if(key==='wealth'||key==='trend')return num(Math.abs(difference),1)+' '+(key==='trend'?'percentage points':'points')+' '+direction+' median';
   return num(Math.abs(100*difference/Math.abs(median)),1)+'% '+direction+' median';

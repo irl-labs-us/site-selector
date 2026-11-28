@@ -1,6 +1,6 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const context=vm.createContext({assert});
-for(const name of ['discovery-data','census-data','composite-model','radius-model']){
+for(const name of ['discovery-data','land-eligibility','census-data','composite-model','radius-model']){
  vm.runInContext(fs.readFileSync('prototype/'+name+'.js','utf8'),context);
 }
 vm.runInContext(`
@@ -21,19 +21,24 @@ vm.runInContext(`
    }
    if(Number.isFinite(p.incomeTrendEvidence))assert(Math.abs(p.incomeTrendEvidence-(p.incomeTrend-p.incomeTrendMoe))<.02);
  }
+ assert.equal(defaultCompositeWeights.rent,1);
+ const rentOnly=computeComposite('weekday',{rent:1},'fewer');
+ const rentRows=[...rentOnly.byId.values()].sort((a,b)=>a.values.rent-b.values.rent);
+ assert(rentRows[0].score>rentRows.at(-1).score);
+ assert(censusHeatmap.features.filter(f=>f.properties.siteEligible===false).every(f=>!rentOnly.byId.has(f.properties.geoid)&&f.geometry===null));
  const weights={...defaultCompositeWeights};
  const result=computeComposite('weekday',weights,'fewer');
  let scored=0,missing=0;
  for(const [id,row] of result.byId){
    const p=censusHeatmap.features.find(f=>f.properties.geoid===id).properties;
    if(row.active.every(k=>Number.isFinite(row.scores[k]))){
-     const expected=row.active.reduce((s,k)=>s+row.scores[k]*weights[k]/10,0);
+     const expected=row.active.reduce((s,k)=>s+row.scores[k]*weights[k]/11,0);
      assert(Math.abs(row.score-expected)<1e-9);
      assert(row.score>=0 && row.score<=100 && row.coverage<=100);
      assert.equal(p.compositeScore,row.score);scored++;
    }else {assert.equal(row.score,null);assert(row.coverage<100);missing++;}
  }
- assert.equal(scored,2156);
+ assert.equal(scored,censusHeatmap.features.filter(f=>f.properties.siteEligible!==false).length);
  assert.equal(missing,0);
  const imputedRows=[...result.byId.values()].filter(row=>row.imputed.length);
  assert(imputedRows.length>0);

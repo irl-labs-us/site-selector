@@ -1,4 +1,6 @@
 const censusLayers = {
+  commercialRent:{label:'Estimated commercial rent · 2024 benchmark',unit:'annual dollars / sq ft',breaks:[30,45,60,90],source:'NYC DOF 2024 · tract median rent received × 12'},
+
   incomeTrend:{label:'Real income change · 2015–19 to 2020–24',unit:'percent change in inflation-adjusted median',breaks:[-20,-5,5,20],source:'ACS B19013 · 2015–19 vs 2020–24 · BLS CPI-U'},
   incomeTrendEvidence:{label:'Income trend · conservative evidence',unit:'lower bound of real change / prior income (%)',breaks:[-20,-5,5,20],source:'ACS B19013 · approximate 90% dollar-difference uncertainty'},
 
@@ -24,7 +26,7 @@ const heatmapMedians=new Map();
 function heatmapValue(p,key){
   if(Number.isFinite(p[key])||key==='compositeScore')return {value:p[key],imputed:false};
   if(!heatmapMedians.has(key)){
-    const values=censusHeatmap.features.map(f=>f.properties[key]).filter(Number.isFinite).sort((a,b)=>a-b);
+    const values=censusHeatmap.features.map(f=>f.properties.siteEligible===false?null:f.properties[key]).filter(Number.isFinite).sort((a,b)=>a-b);
     heatmapMedians.set(key,values.length?(values[Math.floor((values.length-1)/2)]+values[Math.floor(values.length/2)])/2:null);
   }
   return {value:heatmapMedians.get(key),imputed:true};
@@ -35,6 +37,7 @@ function censusColor(value,config){
 }
 function censusPopup(p,key){
   const config=censusLayers[key],{value,imputed}=heatmapValue(p,key);
+  if(key==='commercialRent')return commercialRentPopup(p);
   if(key.startsWith('incomeTrend'))return incomeTrendPopup(p);
   if(key==='compositeScore')return '<strong>Block group '+esc(p.geoid)+'</strong>'+compositeBreakdown(p);
   let measured=Number.isFinite(value)?num(value,key==='medianIncome'?0:1):'No data';
@@ -58,6 +61,7 @@ function updateCensusOverlay(){
   if(!browseMap.getPane('census'))browseMap.createPane('census').style.zIndex=350;
   censusOverlay=L.geoJSON(censusHeatmap,{
     pane:'census',
+    filter:feature=>feature.properties.siteEligible!==false,
     style:feature=>({color:'#fff',weight:.7,fillColor:censusColor(heatmapValue(feature.properties,key).value,config),fillOpacity:radiusSearch.heatOpacity}),
     onEachFeature:(feature,layer)=>layer.bindPopup(censusPopup(feature.properties,key))
   }).addTo(browseMap);
@@ -115,7 +119,7 @@ function bindCensusControls(){
 }
 
 function componentSwitches(){
-  const short={traffic:'Foot traffic',households:'Households',jobs:'Jobs',wealth:'Income',destinations:'Destinations',transit:'Transit',cafes:'Cafés',trend:'Income trend'};
+  const short={traffic:'Foot traffic',households:'Households',jobs:'Jobs',wealth:'Income',destinations:'Destinations',transit:'Transit',cafes:'Cafés',trend:'Income trend',rent:'Lower rent'};
   const total=Object.values(radiusSearch.weights).reduce((sum,w)=>sum+w,0);
   return '<fieldset id="component-switches" class="component-switches"><legend>Component weights <small>Updates live</small></legend>'+
     Object.keys(compositeLabels).map(key=>{
@@ -147,4 +151,9 @@ function incomeTrendPopup(p){
     '<details><summary>Compare periods</summary><div class="calculation-detail">'+
     (!imputed&&change!==null?'<p>2015–2019 median: $'+num(p.income2019)+'<br>In 2024 dollars: $'+num(p.income2019Real)+'<br>2020–2024 median: $'+num(p.medianIncome)+'</p><p>Conservative change lower bound: '+num(p.incomeTrendEvidence,1)+'%.</p>':'')+
     '<p>ACS B19013, non-overlapping five-year periods. BLS annual CPI-U adjusts 2019 income by '+num(313.689/255.657,4)+'. We compare matching GEOIDs with at least 98% polygon overlap. Approximate 90% uncertainty combines the two income margins of error.</p><p>Area income can change with resident turnover. Check how that change relates to customers and rents on the ground.</p></div></details></div>';
+}
+
+function commercialRentPopup(p){
+  const {value,imputed}=heatmapValue(p,'commercialRent');
+  return '<strong>Block group '+esc(p.geoid)+'</strong><div class="composite-summary"><strong class="composite-score">$'+num(value,1)+'<small> / sq ft / year</small></strong><p>'+(imputed?'Brooklyn median used':'2024 tract-level benchmark')+'</p><details><summary>Rent estimate details</summary><div class="calculation-detail"><p>NYC DOF median monthly rent received for leased storefronts, multiplied by 12. '+(p.rentTract?'Census tract '+esc(p.rentTract)+'. ':'')+'At 750 sq ft, this benchmark implies approximately $'+num(value*750/12)+'/month.</p><p>Reported rent describes existing leases in 2024. Verify the current ask, extra charges and usable area with the leasing contact.</p><a href="https://data.cityofnewyork.us/d/dxru-eun8">NYC DOF storefront statistics</a></div></details></div>';
 }

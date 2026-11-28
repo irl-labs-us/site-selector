@@ -78,3 +78,26 @@ Angela requested on-map weight sliders and median fallback on November 28, 2026.
 All 2,156 block groups now receive scores under the starting weights using observed component values or the observed Brooklyn median. Evidence coverage continues to describe observed inputs. Popups label median substitutions and omit them from strongest observed signals. Individual component choropleths also use the median for missing display values, with a substitution label in their popups. Historical income remains missing in the source record where it could not be compared. A median fallback displayed on its map is explicitly an estimate.
 
 Comparison bullets show percent above/below the observed median. Income-context and income-trend comparisons use point differences. For a zero median, report the numeric difference instead of dividing by zero. The measured-group count is omitted from owner-facing comparison bullets. The full weighted contribution is available under Show calculation.
+
+## Estimated commercial rent and land eligibility
+
+Angela requested a rent component and removal of water/park-only recommendations. The ninth component uses NYC DOF 2024 Storefront Registration Class 2/4 statistics, the newest reporting year available in dataset dxru-eun8 on November 28, 2026. Its metric is the Census-tract median monthly rent received per square foot, multiplied by 12. A 2024 seven-digit tract ID uses borough 3 plus six tract digits and joins each Brooklyn block group's containing tract. 472 Brooklyn tract records exist, 438 have positive disclosed medians, and 1,282 block groups receive direct tract benchmarks. Suppressed or zero rates use the eligible Brooklyn block-group median under the existing fallback rule.
+
+The map names the value a 2024 benchmark. It describes reported existing leases, and current asking rent and additional charges require confirmation. The popup shows units, reporting year, source tract and an illustrative monthly amount for 750 sq ft. No private worksheet inputs enter this calculation.
+
+Lower rent receives higher fit through an inverse percentile. Rent starts at one vote, alongside the previous ten default votes. Increasing its map slider favors lower benchmarks relative to the traffic and other enabled measures. A raw rent layer remains selectable.
+
+For geographic eligibility, the build intersects the original Census polygons with the NYC DCP Brooklyn borough land boundary, excluding water, and subtracts official NYC Parks Functional Parkland. It supplements park footprints with NYC planimetric park-outline features (feat_code 4950) intersecting the Brooklyn bounding rectangle. It excludes Census groups with zero ALAND, residual land under 100 m², or at least 90% park coverage of land and zero occupied households. The latter treats park-road slivers as part of a park-only group while preserving mixed residential/commercial areas.
+
+The final mask removes 47 groups and 70 catalog street stretches. Retained groups display only their non-park land portions. All group-level demographic and traffic values retain their original Census geography and definitions. The display mask does not redistribute those totals onto the residual land. Display geometry is simplified by approximately half a meter and rounded to six decimal degrees. Candidate midpoint checks use the full source mask. Previously saved identifiers are retained in storage, while excluded IDs no longer resolve in the current recommendation/detail workflow.
+
+Sources:
+- [NYC DOF storefront statistics and field definitions](https://data.cityofnewyork.us/d/dxru-eun8)
+- [Functional Parkland](https://data.cityofnewyork.us/d/xhvt-s4va)
+- [NYC planimetric park outlines](https://data.cityofnewyork.us/d/y6ja-fw4f)
+- [NYC DCP borough boundaries with water excluded](https://data.cityofnewyork.us/d/gthc-hcne)
+
+Rebuild after prior enrichment with:
+`python scripts/build_rent_and_land_mask.py prototype/census-data.js prototype/discovery-data.js blockgroups.geojson boroughs.geojson combined-parks.geojson rent-2024.json prototype/land-eligibility.js`.
+
+The combined parks input concatenates Brooklyn Functional Parkland records and planimetric records with feat_code 4950, excluding deleted/removed features. Both use WGS84 lon/lat. Tests check every direct rent against the source annualization, monotonic lower-rent preference, excluded group geometry, masked street eligibility, and known park/harbor points.

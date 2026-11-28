@@ -1,9 +1,9 @@
 // Search settings live in memory on this device. Only explicitly saved catalog IDs sync.
 const radiusSearch = {
-  heatmap:'compositeScore', heatOpacity:.6, center:null, miles:0.5, day:'weekday', weights:{traffic:3,households:2,jobs:1.5,wealth:1,destinations:1,transit:.5,cafes:1,trend:0},
+  heatmap:'compositeScore', heatOpacity:.6, center:null, miles:0.5, day:'weekday', weights:{traffic:3,households:2,jobs:1.5,wealth:1,destinations:1,transit:.5,cafes:1,trend:0,rent:1},
   cafePreference:'fewer', showPlaces:false, moveCenter:false, limit:5, result:null, choices:[], request:0
 };
-const radiusLabels = {traffic:'Morning foot traffic',households:'Household density',jobs:'Workplace density',wealth:'Resident income context',destinations:'Schools and libraries',transit:'Transit stations',cafes:'Café competition',trend:'Resident income trend'};
+const radiusLabels = {traffic:'Morning foot traffic',households:'Household density',jobs:'Workplace density',wealth:'Resident income context',destinations:'Schools and libraries',transit:'Transit stations',cafes:'Café competition',trend:'Resident income trend',rent:'Estimated commercial rent'};
 let radiusPlaceGrid;
 const radiusCafeCache = new Map();
 function placesAtBlock(pin) {
@@ -161,7 +161,7 @@ function bindRadiusSearch(){
   };
   $('reset-filters').onclick=()=>{
     const draft={...a,weights:a.weights};
-    Object.assign(a,{miles:.5,day:'weekday',weights:{traffic:3,households:2,jobs:1.5,wealth:1,destinations:1,transit:.5,cafes:1,trend:0},cafePreference:'fewer',showPlaces:false});
+    Object.assign(a,{miles:.5,day:'weekday',weights:{traffic:3,households:2,jobs:1.5,wealth:1,destinations:1,transit:.5,cafes:1,trend:0,rent:1},cafePreference:'fewer',showPlaces:false});
     $('filter-fields').innerHTML=filterFields();
     Object.assign(a,draft);
   };
