@@ -13,7 +13,7 @@ function rankRadiusBlocks(center,radiusMiles,day='weekday',weights=defaultCompos
     if(distanceMiles>radiusMiles)continue;
     const data=composite.byId.get(row[10]);
     blocks.push({id:row.slice(0,5).join('|'),geoid:row[10],name,bounds:[start,end],pin:[lon,lat],distanceMiles,
-      values:data?.values||{},percentiles:data?.scores||{},score:data?.score??null,coverage:data?.coverage??0});
+      values:data?.values||{},percentiles:data?.scores||{},score:data?.score??null,coverage:data?.coverage??0,imputed:data?.imputed||[]});
   }
   blocks.sort((a,b)=>(b.score??-1)-(a.score??-1)||a.distanceMiles-b.distanceMiles||a.id.localeCompare(b.id));
   return {blocks,stats:composite.stats,count:blocks.length};

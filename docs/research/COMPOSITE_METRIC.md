@@ -28,7 +28,7 @@ The composite has seven adjustable components. Starting votes are 3, 2, 1.5, 1, 
 
 The choropleth and recommendations use the same score. A street stretch receives the score of its containing block group, preserving its saved catalog ID. Stretches in one group share a score and are ordered by distance for ties. Changing location changes eligible streets while the borough comparison baseline stays fixed. Each popup shows raw component values, fit percentiles, weight, contribution and evidence coverage.
 
-Require every enabled component to be available before publishing a composite. Missing enabled evidence produces gray polygons and unranked streets. We do not renormalize weights per polygon. Zero mapped cafés or stations is a recorded catalog count with incomplete real-world coverage possible. All-off produces no score. Income context requires all three underlying measures. Published income MOEs remain available on the raw income layer.
+For a missing component, substitute the median of observed Brooklyn block-group values for that component, then use the fit score at that median. Preserve the original missing value and mark the substitution. Observed-only medians and comparison distributions are fixed before substitutions, so imputed rows cannot change the baseline. Keep the same enabled weights across groups. Zero mapped cafés or stations is a recorded catalog count with incomplete real-world coverage possible. All-off produces no score. Observed income context requires all three underlying measures. Otherwise the whole income-context component uses its observed Brooklyn median. Published income MOEs remain available on the raw income layer.
 
 The component layers remain selectable with fixed legends. Raw layers describe amounts, while the composite expresses preference. Selecting a component changes the map display. Applying sliders changes the shared composite.
 
@@ -70,3 +70,11 @@ Sources:
 
 Rebuild after composite input enrichment with:
 `python scripts/build_income_trend.py prototype/census-data.js bg2019.geojson g20195ny.csv 20195ny0058000.zip`.
+
+## On-map sliders and median substitution
+
+Angela requested on-map weight sliders and median fallback on November 28, 2026. Each map component now pairs its switch with a continuous weight slider. Input events recompute the composite and recommendations on the next animation frame while preserving zoom and selected polygon. Displayed weight percentages renormalize as the owner changes slider values. Switching off sets weight zero and switching back on restores the last positive weight.
+
+All 2,156 block groups now receive scores under the starting weights using observed component values or the observed Brooklyn median. Evidence coverage continues to describe observed inputs. Popups label median substitutions and omit them from strongest observed signals. Individual component choropleths also use the median for missing display values, with a substitution label in their popups. Historical income remains missing in the source record where it could not be compared. A median fallback displayed on its map is explicitly an estimate.
+
+Comparison bullets show percent above/below the observed median. Income-context and income-trend comparisons use point differences. For a zero median, report the numeric difference instead of dividing by zero. The measured-group count is omitted from owner-facing comparison bullets. The full weighted contribution is available under Show calculation.

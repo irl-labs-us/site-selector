@@ -45,16 +45,9 @@ function radiusEvidence(block,result) {
   const active=Object.keys(radiusLabels).filter(k=>radiusSearch.weights[k]>0 && Number.isFinite(block.percentiles[k]));
   const impact=k=>(block.percentiles[k]-50)*radiusSearch.weights[k];
   active.sort((a,b)=>impact(b)-impact(a));
-  const comparison=k=>radiusLabels[k]+': <strong>'+num(block.values[k])+'</strong> here, '+num(result.stats[k].median)+' Brooklyn block-group median ('+num(result.stats[k].count)+' groups measured).';
+  const comparison=k=>radiusLabels[k]+': <strong>'+componentComparison(block.values[k],result.stats[k].median,k)+'</strong>'+((block.imputed||[]).includes(k)?' (median used)':'');
   const lines=active.map(comparison);
-  for(const k of Object.keys(radiusLabels)){
-    if(radiusSearch.weights[k]>0 && !Number.isFinite(block.values[k]))lines.push(radiusLabels[k]+': missing here. Score withheld.');
-  }
   if(!lines.length)for(const k of ['traffic','households','jobs'])lines.push(comparison(k));
-  if(active.length>1){
-    const weakest=active.reduce((a,k)=>block.percentiles[k]<block.percentiles[a]?k:a);
-    if(block.percentiles[weakest]<50)lines.push('Tradeoff: '+radiusLabels[weakest].toLowerCase()+' is a weaker fit than the Brooklyn block-group midpoint.');
-  }
   return '<ul class="radius-reasons">'+lines.map(l=>'<li>'+l+'</li>').join('')+'</ul>';
 }
 function radiusDetailEvidence(b) {
@@ -92,7 +85,7 @@ function radiusResults(){
   const a=radiusSearch, r=radiusRanking();
   return '<div class="browse-layout"><section class="block-list"><div class="list-heading"><h3>'+(a.center?'Top blocks in your area':'Recommended blocks in Brooklyn')+'</h3><p>'+num(r.count)+' measured stretches'+(a.center?' within '+num(a.miles,2)+' miles':' across Brooklyn')+'</p></div>'+
     (!r.count?'<p>No measured stretches here. Try a wider radius or another location.</p>':'')+
-    (r.count&&!r.blocks.some(b=>b.score!==null)?'<p>Showing nearby blocks. Enable a priority to rank them; all enabled components need evidence.</p>':'')+
+    (r.count&&!r.blocks.some(b=>b.score!==null)?'<p>Showing nearby blocks. Enable a priority to rank them; missing components use their Brooklyn median.</p>':'')+
     radiusCards(r)+(r.count>a.limit?'<button id="more-blocks">Show more blocks</button>':'')+'</section>'+
     blockMapPanel()+'</div>';
 }

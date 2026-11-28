@@ -33,3 +33,7 @@ Angela delegated creation of a composite using this and other chats and requeste
 ## Live component controls and income history
 
 Angela requested independent real-time component toggles, shorter map cards and a historical income signal. This revision adds map-level switches, collapsed calculations, and an optional historical income component that starts off. It continues the accepted map and preview. The agent selected the non-overlapping ACS periods, inflation factor, conservative uncertainty method and >=98% boundary overlap rule. Those methodological choices are documented for Angela's review. Browser checks cover immediate score changes, viewport and selected-popup preservation, all-off, weight restoration, and income-period details.
+
+## Map weight sliders and median fallback
+
+Angela requested on-map sliders that update immediately, median substitution for missing components, and compact median comparisons without measured-group counts. This revision adds weight sliders beside the live switches, computes fallbacks from observed-only Brooklyn medians, marks estimated inputs, and reports relative differences in recommendation/calculation bullets. Technical checks cover weighted arithmetic, median value and median fit substitution, retained observed coverage, zero-median comparisons, slider updates, switch/weight restoration, selected-popup retention and mobile layout. Current starting weights score all 2,156 groups with fallback where needed.

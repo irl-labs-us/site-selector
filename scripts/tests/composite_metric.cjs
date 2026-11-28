@@ -4,6 +4,12 @@ for(const name of ['discovery-data','census-data','composite-model','radius-mode
  vm.runInContext(fs.readFileSync('prototype/'+name+'.js','utf8'),context);
 }
 vm.runInContext(`
+ const num=(value,decimals=0)=>Number(value).toFixed(decimals);
+ assert.equal(componentComparison(120,100,'traffic'),'20.0% above median');
+ assert.equal(componentComparison(80,100,'traffic'),'20.0% below median');
+ assert.equal(componentComparison(50,50,'wealth'),'At median');
+ assert.equal(componentComparison(45,50,'wealth'),'5.0 points below median');
+ assert.equal(componentComparison(3,0,'cafes'),'3.0 more than median (0)');
  assert.equal(defaultCompositeWeights.trend,0);
  const history=censusHeatmap.features.map(f=>f.properties);
  assert(history.filter(p=>Number.isFinite(p.incomeTrend)).length===1468);
@@ -23,11 +29,19 @@ vm.runInContext(`
    if(row.active.every(k=>Number.isFinite(row.scores[k]))){
      const expected=row.active.reduce((s,k)=>s+row.scores[k]*weights[k]/10,0);
      assert(Math.abs(row.score-expected)<1e-9);
-     assert(row.score>=0 && row.score<=100 && row.coverage===100);
+     assert(row.score>=0 && row.score<=100 && row.coverage<=100);
      assert.equal(p.compositeScore,row.score);scored++;
    }else {assert.equal(row.score,null);assert(row.coverage<100);missing++;}
  }
- assert(scored>1000&&missing>0);
+ assert.equal(scored,2156);
+ assert.equal(missing,0);
+ const imputedRows=[...result.byId.values()].filter(row=>row.imputed.length);
+ assert(imputedRows.length>0);
+ for(const row of imputedRows)for(const key of row.imputed){
+   assert.equal(row.values[key],result.stats[key].median);
+   assert.equal(row.scores[key],result.stats[key].medianFit);
+ }
+ assert(imputedRows.some(row=>row.coverage<100));
  const original=rankRadiusBlocks([-73.9566,40.7177],.5,'weekday',weights,'fewer');
  for(const block of original.blocks)assert.equal(block.score,result.byId.get(block.geoid)?.score??null);
  const off=computeComposite('weekday',{},'fewer');

@@ -35,27 +35,52 @@ function computeComposite(day,weights,cafePreference){
     values.wealth=scores.wealth;
     const known=active.filter(k=>Number.isFinite(scores[k]));
     const coverage=total?100*known.reduce((s,k)=>s+weights[k],0)/total:0;
-    const score=total&&known.length===active.length?active.reduce((s,k)=>s+scores[k]*weights[k]/total,0):null;
-    byId.set(p.geoid,{values,scores,score,coverage,active,total});
-    p.compositeScore=score;
+    byId.set(p.geoid,{values,scores,score:null,coverage,active,total,imputed:[]});
     p.incomeContext=scores.wealth;
   }
   const stats=Object.fromEntries(Object.keys(compositeLabels).map(k=>{
     const sorted=[...byId.values()].map(row=>row.values[k]).filter(Number.isFinite).sort((a,b)=>a-b);
     return [k,{count:sorted.length,median:sorted.length?(sorted[Math.floor((sorted.length-1)/2)]+sorted[Math.floor(sorted.length/2)])/2:null}];
   }));
+  for(const k of Object.keys(compositeLabels)){
+    const observed=[...byId.values()].filter(row=>Number.isFinite(row.values[k]));
+    const fits=observed.map(row=>row.scores[k]).filter(Number.isFinite).sort((a,b)=>a-b);
+    stats[k].medianFit=fits.length?(fits[Math.floor((fits.length-1)/2)]+fits[Math.floor(fits.length/2)])/2:null;
+  }
+  for(const p of rows){
+    const row=byId.get(p.geoid);
+    for(const k of Object.keys(compositeLabels)){
+      if(!Number.isFinite(row.values[k])&&Number.isFinite(stats[k].median)){
+        row.values[k]=stats[k].median;
+        row.scores[k]=stats[k].medianFit;
+        row.imputed.push(k);
+      }
+    }
+    row.score=total&&active.every(k=>Number.isFinite(row.scores[k]))?active.reduce((s,k)=>s+row.scores[k]*weights[k]/total,0):null;
+    p.compositeScore=row.score;
+  }
   compositeCache={signature,byId,stats};return compositeCache;
 }
 function compositeBreakdown(p){
   const row=computeComposite(radiusSearch.day,radiusSearch.weights,radiusSearch.cafePreference).byId.get(p.geoid);
-  const units={traffic:'pedestrians/hour per segment',households:'households/km²',jobs:'primary jobs/km²',wealth:'income-context index/100',destinations:'destinations/km²',transit:'stations/km²',cafes:'cafés/km²',trend:'% change lower bound'};
-  const strongest=row.active.filter(k=>Number.isFinite(row.scores[k])).sort((a,b)=>row.scores[b]-row.scores[a]).slice(0,2);
+  const strongest=row.active.filter(k=>Number.isFinite(row.scores[k])&&!row.imputed.includes(k)).sort((a,b)=>row.scores[b]-row.scores[a]).slice(0,2);
   const missing=row.active.filter(k=>row.scores[k]===null);
+  const substituted=row.active.filter(k=>row.imputed.includes(k));
   return '<div class="composite-summary"><strong class="composite-score">'+(row.score===null?'Score unavailable':num(row.score,1)+'<small> / 100</small>')+'</strong><p>'+(
     missing.length?'Missing '+missing.map(k=>compositeLabels[k]).join(', '):
-    row.active.length?'Strongest signals: '+strongest.map(k=>compositeLabels[k].toLowerCase()).join(' and '):'Turn on components to calculate a score.'
-  )+'</p><details><summary>Show calculation</summary><div class="calculation-detail"><p>Evidence coverage '+num(row.coverage)+'% of enabled weight</p><ul>'+
-    row.active.map(k=>'<li>'+compositeLabels[k]+' · '+num(row.values[k],1)+' '+units[k]+' · '+num(100*radiusSearch.weights[k]/row.total,1)+'% weight · '+
-      (row.scores[k]===null?'missing':'fit '+num(row.scores[k],1)+'/100, adds '+num(row.scores[k]*radiusSearch.weights[k]/row.total,1)+' points')+'</li>').join('')+'</ul>'+
+    row.active.length&&!strongest.length?'Median baseline used':row.active.length?'Strongest signals: '+strongest.map(k=>compositeLabels[k].toLowerCase()).join(' and '):'Turn on components to calculate a score.'
+  )+'</p>'+(substituted.length?'<p class="meta">Median used for '+substituted.map(k=>compositeLabels[k].toLowerCase()).join(', ')+'.</p>':'')+'<details><summary>Show calculation</summary><div class="calculation-detail"><p>Evidence coverage '+num(row.coverage)+'% of enabled weight</p><ul>'+
+    row.active.map(k=>'<li>'+compositeLabels[k]+': '+componentComparison(row.values[k],computeComposite(radiusSearch.day,radiusSearch.weights,radiusSearch.cafePreference).stats[k].median,k)+(row.imputed.includes(k)?' (median used)':'')+' · '+
+      (row.scores[k]===null?'missing':num(row.scores[k]*radiusSearch.weights[k]/row.total,1)+' points · '+num(100*radiusSearch.weights[k]/row.total,1)+'% weight')+'</li>').join('')+'</ul>'+
     '<p>Compared with measured Brooklyn block groups. Nearby stretches in one group share its score. Rent, vacancy and build-out require storefront verification.</p></div></details></div>';
+}
+
+function componentComparison(value,median,key){
+  if(!Number.isFinite(value)||!Number.isFinite(median))return 'Unavailable';
+  const difference=value-median;
+  if(Math.abs(difference)<.000001)return 'At median';
+  const direction=difference>0?'above':'below';
+  if(median===0&&key!=='wealth'&&key!=='trend')return num(Math.abs(difference),1)+' more than median (0)';
+  if(key==='wealth'||key==='trend')return num(Math.abs(difference),1)+' '+(key==='trend'?'percentage points':'points')+' '+direction+' median';
+  return num(Math.abs(100*difference/Math.abs(median)),1)+'% '+direction+' median';
 }

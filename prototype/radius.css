@@ -95,3 +95,9 @@ body:has(.area-search) main{padding:0 14px 20px}
 .calculation-detail li{margin:7px 0}
 .leaflet-popup-content{max-width:calc(100vw - 100px)}
 .map-search{top:auto;bottom:50px}
+.component-switches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px}
+.map-weight-control{min-width:0}
+.component-switches .map-weight-control label{display:flex;align-items:center;gap:4px;padding:0;border:0;background:transparent;font-size:12px}
+.map-weight-control output{margin-left:auto;font-size:12px;font-variant-numeric:tabular-nums}
+.component-switches input[type=range]{display:block;width:100%;margin:0;height:24px;padding:0;accent-color:var(--green);cursor:pointer}
+.component-switches input[type=checkbox]{margin-right:3px}

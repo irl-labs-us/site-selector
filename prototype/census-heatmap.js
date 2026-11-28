@@ -20,19 +20,28 @@ const censusColors=['#fff3bf','#fed97a','#fca44d','#e65c35','#a72330'];
 const opportunityColors=['#edf3dc','#c5dfae','#8ac38c','#4b9977','#155747'];
 const incomeTrendColors=['#b14f55','#e1a197','#eee9dc','#a0c7a9','#34765a'];
 let censusOverlay=null;
+const heatmapMedians=new Map();
+function heatmapValue(p,key){
+  if(Number.isFinite(p[key])||key==='compositeScore')return {value:p[key],imputed:false};
+  if(!heatmapMedians.has(key)){
+    const values=censusHeatmap.features.map(f=>f.properties[key]).filter(Number.isFinite).sort((a,b)=>a-b);
+    heatmapMedians.set(key,values.length?(values[Math.floor((values.length-1)/2)]+values[Math.floor(values.length/2)])/2:null);
+  }
+  return {value:heatmapMedians.get(key),imputed:true};
+}
 function censusColor(value,config){
   if(!Number.isFinite(value))return '#b8bdc1';
   return (config===censusLayers.compositeScore?opportunityColors:config===censusLayers.incomeTrend||config===censusLayers.incomeTrendEvidence?incomeTrendColors:censusColors)[config.breaks.filter(b=>value>=b).length];
 }
 function censusPopup(p,key){
-  const config=censusLayers[key],value=p[key];
+  const config=censusLayers[key],{value,imputed}=heatmapValue(p,key);
   if(key.startsWith('incomeTrend'))return incomeTrendPopup(p);
   if(key==='compositeScore')return '<strong>Block group '+esc(p.geoid)+'</strong>'+compositeBreakdown(p);
   let measured=Number.isFinite(value)?num(value,key==='medianIncome'?0:1):'No data';
   if(key==='medianIncome'&&value===250001)measured='$250,000 or more';
   else if(key==='medianIncome'&&Number.isFinite(value))measured='$'+measured;
   const period=key.startsWith('weekend')?'weekend':'weekday';
-  return '<strong>Block group '+esc(p.geoid)+'</strong><p>'+config.label+': <strong>'+measured+'</strong><br>'+config.unit+'</p>'+
+  return '<strong>Block group '+esc(p.geoid)+'</strong><p>'+config.label+': <strong>'+measured+'</strong><br>'+config.unit+(imputed?' · median used':'')+'</p>'+
     (key==='medianIncome'?'<p>90% margin of error: '+(p.incomeMoe===null?'unavailable':'± $'+num(p.incomeMoe))+'</p>':
     key==='householdDensity'?'<p>'+num(p.households)+' occupied households · '+num(p.landSqKm,3)+' km² land<br>Household estimate 90% margin of error: '+(p.householdsMoe===null?'unavailable':'± '+num(p.householdsMoe))+'</p>':
     key.includes('Traffic')?'<p>Length-weighted mean of lines intersecting this polygon.<br>'+num(p[period+'Meters']/1000,2)+' km of measured network · '+num(p.segments)+' intersecting segment IDs</p>':key==='incomeContext'?'<p>Equal average of the median-income percentile, $100k+ household-share percentile and inverse renter-burden percentile. These describe resident context.</p>':key.endsWith('Density')?'<p>Raw group total: '+num(p[key.replace('Density','')])+'</p>':'')+
@@ -49,7 +58,7 @@ function updateCensusOverlay(){
   if(!browseMap.getPane('census'))browseMap.createPane('census').style.zIndex=350;
   censusOverlay=L.geoJSON(censusHeatmap,{
     pane:'census',
-    style:feature=>({color:'#fff',weight:.7,fillColor:censusColor(feature.properties[key],config),fillOpacity:radiusSearch.heatOpacity}),
+    style:feature=>({color:'#fff',weight:.7,fillColor:censusColor(heatmapValue(feature.properties,key).value,config),fillOpacity:radiusSearch.heatOpacity}),
     onEachFeature:(feature,layer)=>layer.bindPopup(censusPopup(feature.properties,key))
   }).addTo(browseMap);
   if(selected)censusOverlay.getLayers().find(layer=>layer.feature.properties.geoid===selected)?.openPopup();
@@ -59,20 +68,41 @@ function updateCensusOverlay(){
     const low=i?config.breaks[i-1]:0,high=config.breaks[i];
     const label=i===0?'Under '+num(high):high?num(low)+'–'+num(high):num(low)+'+';
     return '<span><i style="background:'+color+'"></i>'+label+'</span>';
-  }).join('')+'<span><i style="background:#b8bdc1"></i>No data</span></div><small>'+config.source+' · block groups · fixed scale across Brooklyn</small>'+
-    (key==='compositeScore'?'<small>Higher = stronger relative fit. Gray = missing enabled evidence. Rent, availability and build-out need a storefront check.</small>':'')+
+  }).join('')+'<span><i style="background:#b8bdc1"></i>No data</span></div><small>'+config.source+' · block groups · fixed scale across Brooklyn</small><small>Missing components use their Brooklyn median.</small>'+
+    (key==='compositeScore'?'<small>Higher = stronger relative fit. Missing components use the Brooklyn median. Rent, availability and build-out need a storefront check.</small>':'')+
     (key.startsWith('incomeTrend')?'<small>2019 income adjusted into 2024 dollars. Changed boundaries and top-coded estimates show gray. Income trend starts off in the composite.</small>':'')+
     (key.includes('Traffic')?'<small>Weighted by intersecting line length. Counts are network estimates; shared boundary lines can contribute to both neighbors.</small>':'');
 }
+let weightFrame=null;
+function scheduleLiveWeights(){
+  radiusSearch.heatmap='compositeScore';$('heatmap-layer').value='compositeScore';
+  const total=Object.values(radiusSearch.weights).reduce((sum,w)=>sum+w,0);
+  document.querySelectorAll('[data-map-weight]').forEach(slider=>{
+    const key=slider.dataset.mapWeight,weight=radiusSearch.weights[key];
+    $('component-weight-'+key).textContent=total?num(100*weight/total,1)+'%':'Off';
+    document.querySelector('[data-component="'+key+'"]').checked=weight>0;
+  });
+  if(weightFrame!==null)cancelAnimationFrame(weightFrame);
+  weightFrame=requestAnimationFrame(()=>{weightFrame=null;applyLiveComponents();});
+}
 function bindCensusControls(){
+  $('component-switches').oninput=e=>{
+    const key=e.target.dataset.mapWeight;
+    if(!key)return;
+    const weight=Number(e.target.value);
+    radiusSearch.rememberedWeights??={};
+    if(weight>0)radiusSearch.rememberedWeights[key]=weight;
+    radiusSearch.weights[key]=weight;
+    scheduleLiveWeights();
+  };
   $('component-switches').onchange=e=>{
     const key=e.target.dataset.component;
     if(!key)return;
     radiusSearch.rememberedWeights??={};
     if(e.target.checked)radiusSearch.weights[key]=radiusSearch.rememberedWeights[key]||defaultCompositeWeights[key]||1;
     else {radiusSearch.rememberedWeights[key]=radiusSearch.weights[key];radiusSearch.weights[key]=0;}
-    radiusSearch.heatmap='compositeScore';$('heatmap-layer').value='compositeScore';
-    applyLiveComponents();
+    document.querySelector('[data-map-weight="'+key+'"]').value=radiusSearch.weights[key];
+    scheduleLiveWeights();
   };
   $('heatmap-layer').onchange=e=>{
     radiusSearch.heatmap=e.target.value;
@@ -86,8 +116,12 @@ function bindCensusControls(){
 
 function componentSwitches(){
   const short={traffic:'Foot traffic',households:'Households',jobs:'Jobs',wealth:'Income',destinations:'Destinations',transit:'Transit',cafes:'Cafés',trend:'Income trend'};
-  return '<fieldset id="component-switches" class="component-switches"><legend>Score components <small>Updates live</small></legend>'+
-    Object.keys(compositeLabels).map(key=>'<label><input type="checkbox" data-component="'+key+'" aria-label="'+compositeLabels[key]+'" '+(radiusSearch.weights[key]>0?'checked':'')+'>'+short[key]+'</label>').join('')+'</fieldset>';
+  const total=Object.values(radiusSearch.weights).reduce((sum,w)=>sum+w,0);
+  return '<fieldset id="component-switches" class="component-switches"><legend>Component weights <small>Updates live</small></legend>'+
+    Object.keys(compositeLabels).map(key=>{
+      const weight=radiusSearch.weights[key];
+      return '<div class="map-weight-control"><label><input type="checkbox" data-component="'+key+'" aria-label="'+compositeLabels[key]+'" '+(weight>0?'checked':'')+'>'+short[key]+'<output id="component-weight-'+key+'">'+(total?num(100*weight/total,1)+'%':'Off')+'</output></label><input type="range" min="0" max="3" step=".1" value="'+weight+'" data-map-weight="'+key+'" aria-label="'+compositeLabels[key]+' weight"></div>';
+    }).join('')+'</fieldset>';
 }
 function applyLiveComponents(){
   const result=radiusRanking();
@@ -108,9 +142,9 @@ function applyLiveComponents(){
 }
 
 function incomeTrendPopup(p){
-  const change=p.incomeTrend;
-  return '<strong>Block group '+esc(p.geoid)+'</strong><div class="composite-summary"><strong class="composite-score">'+(change===null?'No comparable trend':(change>=0?'+':'')+num(change,1)+'%')+'</strong><p>'+esc(p.incomeTrendStatus)+'</p>'+
+  const {value:change,imputed}=heatmapValue(p,'incomeTrend');
+  return '<strong>Block group '+esc(p.geoid)+'</strong><div class="composite-summary"><strong class="composite-score">'+(change===null?'No comparable trend':(change>=0?'+':'')+num(change,1)+'%')+'</strong><p>'+(imputed?'Median used · '+esc(p.incomeTrendStatus):esc(p.incomeTrendStatus))+'</p>'+
     '<details><summary>Compare periods</summary><div class="calculation-detail">'+
-    (change!==null?'<p>2015–2019 median: $'+num(p.income2019)+'<br>In 2024 dollars: $'+num(p.income2019Real)+'<br>2020–2024 median: $'+num(p.medianIncome)+'</p><p>Conservative change lower bound: '+num(p.incomeTrendEvidence,1)+'%.</p>':'')+
+    (!imputed&&change!==null?'<p>2015–2019 median: $'+num(p.income2019)+'<br>In 2024 dollars: $'+num(p.income2019Real)+'<br>2020–2024 median: $'+num(p.medianIncome)+'</p><p>Conservative change lower bound: '+num(p.incomeTrendEvidence,1)+'%.</p>':'')+
     '<p>ACS B19013, non-overlapping five-year periods. BLS annual CPI-U adjusts 2019 income by '+num(313.689/255.657,4)+'. We compare matching GEOIDs with at least 98% polygon overlap. Approximate 90% uncertainty combines the two income margins of error.</p><p>Area income can change with resident turnover. Check how that change relates to customers and rents on the ground.</p></div></details></div>';
 }
