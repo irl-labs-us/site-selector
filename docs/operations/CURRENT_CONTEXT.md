@@ -1,0 +1,13 @@
+# Current operating context
+
+Updated November 28, 2026. Angela Orthmeyer approved [Brooklyn strategy v1.0](../strategy/STRATEGY.md) and requested the [two-entry prototype mission SS-BK-01](../coordination/missions/BROOKLYN_PROTOTYPE.md).
+
+**Current decision.** Angela will review a prototype for finding a block or evaluating a storefront, including a lead captured from a lease sign. The mission packet assigns the team and records both the technical checks and the evidence Long Shadow must supply during a pilot.
+
+**Open items.** Human acceptance, Long Shadow’s participation, on-device rehearsal and pilot findings are pending. No numerical token or elapsed-hour allocation was supplied. Independent production assurance remains open. The weekly decision review is Fridays at 10 a.m. New York time.
+
+Angela retains sole merge authority. Update this index with her pilot decision and evidence at handoff.
+
+## SS-BK-02 review follow-ups
+
+Angela approved the [follow-up mission](../coordination/missions/SS-BK-02_REVIEW_FOLLOWUPS.md). The baseline is `27b4428` on `codex/owner-journeys`. The locally rehearsed rent guard is `7b6d8f0` on `claude/ss-bk-02-followups`. See the [results, screen pairs and exact design changes](../coordination/evidence/ss-bk-02/README.md). Angela owns the design edits, final wording, pilot decision and merge. Angela authorized publication of the branch history, pilot documents, rehearsal review and screenshots. [Draft PR #1](https://github.com/irl-labs-us/site-selector/pull/1) targets `staging`. Its Git operations covenant reads policy from the staging base, which lacks the configuration file at `71cb366`. Angela owns the trusted-base transition. The separate brooklyn-prototype-mission and discovery-evidence-model worktrees retain their previously reported stale copies.

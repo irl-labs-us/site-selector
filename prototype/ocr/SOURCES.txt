@@ -1,0 +1,4 @@
+Tesseract.js 6.0.1: https://github.com/naptha/tesseract.js (Apache-2.0)
+Tesseract.js-core 6.0.0: https://github.com/naptha/tesseract.js-core (Apache-2.0)
+English traineddata, @tesseract.js-data/eng 1.0.0 (4.0.0_best_int): https://github.com/tesseract-ocr/tessdata_best (Apache-2.0)
+The bundled offline worker combines the non-SIMD LSTM WebAssembly build and the Tesseract.js browser worker. The worker corrects the upstream inline-language initialization from l.data to l.code. Language data is gzip-compressed and base64 encoded for local-file access.

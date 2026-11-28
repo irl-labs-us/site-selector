@@ -1,0 +1,543 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Site Selector · Brooklyn workspace</title>
+<style>
+:root{--ink:#153d39;--paper:#faf9f5;--line:#d9ded4;--green:#225849;--sand:#eddfad;--muted:#50635d}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 "Helvetica Neue",Arial,sans-serif}header{border-bottom:1px solid var(--line);background:#fff}header>div,main{max-width:1150px;margin:auto;padding:0 30px}header>div{display:flex;align-items:center;justify-content:space-between;min-height:76px;gap:12px}.brand{font:bold 25px Georgia;letter-spacing:-1px}.brand b{display:inline-grid;place-items:center;background:var(--ink);color:white;width:35px;height:35px;border-radius:9px;margin-right:9px;font:22px Georgia}button,select,input,textarea{font:inherit;color:inherit}button,.upload{cursor:pointer;background:white;border:1px solid #aebcb2;padding:9px 15px;border-radius:8px;font-weight:600}button:hover,.upload:hover{background:#e9f1e9}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #cb9233;outline-offset:2px}main{padding-bottom:50px}.hero{margin-top:26px;border-radius:18px;background:#163f39;color:white;position:relative;overflow:hidden;display:flex;align-items:center;padding:35px 36px;min-height:206px}.hero>div{z-index:1;width:61%}.hero small{color:#d1e2ca}.hero h1{font:clamp(34px,5vw,58px)/1.04 Georgia,serif;margin:9px 0 12px;letter-spacing:-2px}.hero p{margin:0;color:#ecf2e7}.hero canvas{position:absolute;right:0;height:100%;width:38%;top:0}small,.meta{color:var(--muted);font-size:14px}.tabs{display:flex;gap:22px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin:25px 0 20px}.tabs button{border:0;background:transparent;border-radius:0;padding:8px 0 12px;color:var(--muted)}.tabs button[aria-pressed=true]{color:var(--ink);box-shadow:inset 0 -3px var(--green)}.grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(275px,1fr);gap:22px}.bar,.actions{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.actions{justify-content:flex-start}h2,h3{font-family:Georgia,serif;font-weight:normal;line-height:1.18;margin:0 0 9px}h2{font-size:31px}h3{font-size:23px}.card,aside,dialog{border:1px solid var(--line);background:white;border-radius:14px;padding:21px}.card{margin:12px 0}.card p,aside p{margin:8px 0 14px}.card .tag{margin-bottom:9px}.tag{display:inline-block;background:#edf2e7;color:#365643;border-radius:20px;padding:3px 10px;font-size:13px}.primary{background:var(--green);color:white;border-color:var(--green)}.primary:hover{background:#174332}aside{align-self:start;background:#f1f1e8}label{display:block;font-weight:600;margin:12px 0 5px}input,select,textarea{background:white;border:1px solid #aab8ae;border-radius:7px;padding:8px 10px;width:100%}textarea{min-height:74px}summary{cursor:pointer;font-weight:600}details{margin-top:12px}a{color:#145b4a}.metric{border-top:1px solid var(--line);padding:9px 0}.muted{color:var(--muted)}.output{background:#f0f3e9;padding:12px;border-radius:8px}footer{border-top:1px solid var(--line);padding-top:15px;margin-top:20px}.upload{display:inline-block;margin:0}.sr{position:absolute;left:-9999px}dialog{width:min(520px,94vw);max-height:90vh;color:var(--ink)}dialog::backdrop{background:#102c2899}dialog .actions{margin-top:20px}.empty{padding:20px 0}.status{min-height:1.5em} @media(max-width:760px){header>div,main{padding-left:16px;padding-right:16px}.grid{grid-template-columns:1fr}.hero{padding:24px;min-height:165px}.hero>div{width:73%}.hero canvas{width:25%;opacity:.65}.tabs{gap:15px}.brand{font-size:21px}.card,aside{padding:16px}}
+.filters{padding:15px 18px;background:#eaf1e8;border-radius:10px}.filters input[type=checkbox], .metric input[type=checkbox]{width:auto}.method{margin:14px 0 24px}.card details+button{margin-top:12px}.heat svg{display:block;width:100%;max-height:360px;background:#f2f6f3;border-radius:9px;margin:12px 0}.heat-legend{display:flex;flex-wrap:wrap;gap:9px;font-size:13px}.heat-legend i{display:inline-block;width:13px;height:13px;margin-right:3px;vertical-align:middle;border:1px solid #62736a;border-radius:50%}.morning-times{display:grid;grid-template-columns:1fr 1fr;gap:12px}.morning-times input{min-width:0}.pair-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.pair-grid select{max-width:100%}.pair-table{width:100%;table-layout:fixed;border-collapse:collapse;margin:1rem 0;font-size:.94rem}.pair-table th,.pair-table td{padding:.55em .3em;border-bottom:1px solid var(--line);text-align:left;overflow-wrap:anywhere;vertical-align:top}.compare-bar{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:.75rem;padding:.65rem;background:var(--paper);border-bottom:1px solid var(--line)}.compare-check{display:flex;align-items:center;gap:.5rem}.compare-check input{width:auto}.compare-bar button:disabled{opacity:.55;cursor:default}</style><link rel="stylesheet" href="journeys.css"></head><body><header><div><span class="brand"><b aria-hidden="true">S</b>Site Selector</span><button id="edit">Search preferences</button></div></header>
+<main><nav id="crumbs" class="workspace-crumbs" aria-label="Return to workspace"></nav>
+<div class="grid"><section><div class="bar"><h2 id="heading" tabindex="-1"></h2><button id="add">Add a lead</button></div><div id="cards"></div><section id="reveal" class="card"><h3>Discovery shortlist</h3><p>First, explore Mexicue and Windsor Terrace and add any places you already know. Reveal the additional leads when you’re ready.</p><button id="unlock" class="primary">Reveal discovery leads</button></section></section>
+<aside><h3>Monthly rent worksheet</h3><p class="meta">Use your own figures or try a scenario. Entries stay in this browser.</p><form id="worksheet"><label for="rent">Monthly base rent ($)</label><input id="rent" type="number" min="0" step="any"><label for="extras">Other monthly costs and earnings target ($)</label><input id="extras" type="number" min="0" step="any"><label for="other">Contribution from other hours ($/month)</label><input id="other" type="number" min="0" step="any"><label for="days">Open days per month</label><input id="days" type="number" min="1" max="31"><label for="margin">Contribution per morning order ($)</label><input id="margin" type="number" min="0.01" step="any"></form><p id="result" class="output" aria-live="polite"></p><details><summary>How it’s calculated</summary><p>Subtract contribution from other hours from rent plus other costs and your earnings target. Divide by open days and contribution per order, then round up. Count each cost once.</p></details></aside></div>
+<footer><div class="bar"><small id="storage">Saved on this device only. Export a private backup to keep or move your workspace.</small><div class="actions"><button id="backup">Export backup</button><button id="importBtn">Restore backup</button><input id="importFile" type="file" accept=".json" hidden></div></div><small id="status" class="status" role="status"></small></footer></main>
+<dialog id="dlg"><form id="form"><h2 id="dt"></h2><div id="fields"></div><div class="actions"><button class="primary">Save</button><button id="cancel" type="button">Cancel</button></div></form></dialog>
+<script src="discovery-data.js"></script><script src="discovery-model.js"></script><script src="journeys.js"></script><script src="rent.js"></script><script src="lead-capture.js"></script><script src="property-evidence.js"></script><script src="brooklyn-morning.js"></script><script src="nycwalks.js"></script>
+<script>
+// Snapshot reviewed November 28, 2026. DOT totals are two-hour midblock
+// screenline counts across both sidewalks; the source uses zero for missing.
+const scoutCountsSource = 'https://data.cityofnewyork.us/d/cqsj-cfgu';
+const scoutMethodSource = 'https://www.nyc.gov/html/dot/downloads/pdf/bi-annual-ped-count-readme.pdf';
+const scoutIncome = {
+  '11209':[93854,3949], '11215':[185865,9246], '11217':[162863,12941],
+  '11218':[97366,7032], '11220':[69883,4800], '11226':[81014,3494],
+  '11231':[139930,13219], '11232':[90891,6151]
+};
+// Census ZIP Code Tabulation Areas are broad residential context.
+// No average tickets or storefront conversion rates are inferred from income.
+const scoutBlocks = [
+  {id:'dot9',name:'Fifth Avenue',segment:'51st to 52nd Street',area:'Sunset Park',zip:'11220',loc:9,am:840,sat:3553},
+  {id:'dot10',name:'Fifth Avenue',segment:'Union to President Street',area:'Park Slope',zip:'11215',loc:10,am:581,sat:1894},
+  {id:'dot11',name:'Seventh Avenue',segment:'8th to 9th Street',area:'Park Slope',zip:'11215',loc:11,am:1721,sat:1764},
+  {id:'dot12',name:'86th Street',segment:'Fourth to Fifth Avenue',area:'Bay Ridge',zip:'11209',loc:12,am:860,sat:2168},
+  {id:'dot17',name:'Cortelyou Road',segment:'Argyle to Rugby Road',area:'Ditmas Park',zip:'11226',loc:17,am:953,sat:1217},
+  {id:'dot21',name:'Flatbush Avenue',segment:'Martense Street to Church Avenue',area:'Flatbush',zip:'11226',loc:21,am:964,sat:3072},
+  {id:'dot22',name:'Flatbush Avenue',segment:'St. Marks Avenue to Prospect Place',area:'Prospect Heights',zip:'11217',loc:22,am:630,sat:1432},
+  {id:'dot33',name:'Van Brunt Street',segment:'Beard to Van Dyke Street',area:'Red Hook',zip:'11231',loc:33,am:117,sat:914},
+  {id:'s-fourth',name:'Fourth Avenue',segment:'19th to 20th Street',area:'South Slope / Greenwood Heights',zip:'11232',unit:'fourth'},
+  {id:'s-pros',name:'Prospect Avenue',segment:'Frontage at 1240 Prospect Avenue',area:'Windsor Terrace',zip:'11218',unit:'pros'},
+  {id:'s-park',name:'Prospect Park West',segment:'16th Street to Bartel-Pritchard Square',area:'Windsor Terrace',zip:'11215'},
+  {id:'s-mex',name:'Sixth Avenue',segment:'18th to 19th Street',area:'South Slope',zip:'11215'}
+];
+function scoutCompare(blocks, listings, profile, options={}) {
+  const considered = new Set(options.known || []);
+  const pool = blocks.filter(block => !options.newOnly || !considered.has(block.id));
+  const calls = pool.flatMap(block => {
+    const unit = listings.find(candidate => candidate.id === block.unit);
+    if (!unit || unit.usePending || !unit.rate || !unit.sf) return [];
+    const rent = unit.rate * unit.sf / 12;
+    if ((profile.budget && rent > Number(profile.budget)) || unit.sf < Number(profile.size || 0)) return [];
+    return [{block,unit,rent}];
+  }).sort((a,b) => a.rent-b.rent);
+  const measured = pool.filter(b => b.am > 0 && b.sat > 0);
+  const income = b => scoutIncome[b.zip]?.[0] || 0;
+  function order(period) {
+    const peak = Math.max(1,...measured.map(b=>b[period]));
+    const highIncome = Math.max(1,...measured.map(income));
+    const weight = options.income ? 0.25 : 0;
+    const value = b => (1-weight)*b[period]/peak + weight*income(b)/highIncome;
+    return [...measured].sort((a,b)=>value(b)-value(a)||a.id.localeCompare(b.id));
+  }
+  const picks=[];
+  function pick(block, reason){if(block&&!picks.some(row=>row.block.id===block.id)) picks.push({block,reason})}
+  const primary = options.period==='sat'?'sat':'am';
+  const secondary = options.period==='sat'?'am':'sat';
+  pick(order(primary)[0],primary);
+  pick(order(secondary).find(b=>!picks.some(row=>row.block.id===b.id)),secondary);
+  const actionable=calls.find(c=>!picks.some(row=>row.block.id===c.block.id));
+  if(actionable) pick(actionable.block,'rent');
+  for(const block of order(primary)){if(picks.length===3)break;pick(block,primary)}
+  return {picks,calls};
+}
+
+const brooklynOutline="M350.9 402.8L348.6 403.4L342.7 408.1L340.4 408L337.6 404.1L336.4 395.5L338.9 389.3L345.2 383.4L350.9 385.8L354.6 392.9L353.8 397.3L350.9 402.8ZM339.4 367L339.2 371.9L338.2 371.3L339.4 367ZM247.2 364.9L249.6 365.2L253.9 368.3L259.2 376.6L259.8 383.2L255.8 384.2L251 376.7L243.7 370.4L243.2 367L245.5 365L247.2 364.9ZM338.2 366.3L336.6 366.6L337.6 357.6L338.2 366.3ZM370.7 370.3L362.8 373.4L356 372.4L350.7 363.1L353.4 358.7L355.4 357.6L358.6 358.9L366.3 359.4L370.1 361.6L373.7 366.7L370.7 370.3ZM344 354.9L342.8 356.5L341.6 356.3L342.3 354.4L344 353.9L344 354.9ZM381.1 352.2L382.3 352.9L381.7 353.8L382.9 352.3L384.4 352.4L383.3 352.9L384 353.1L385.1 352.3L384.4 355.1L383.4 354.6L384 355L383.1 355.4L381.3 352.9L379.1 352.6L381.1 352.2ZM403.6 346.6L401.3 349.9L403.7 345L403.6 346.6ZM344 344.5L340.8 347L341 344L342.6 343.3L344 344.5ZM339.2 348.1L336.5 352.6L336.6 348.8L334.1 344.2L333.1 338.5L336.6 340.5L339.2 348.1ZM374.3 334.2L375.8 334.7L376.1 339L375 339.5L376.2 340.3L372.6 341.6L369.2 345.3L367 344.9L368.6 346.4L366.8 346.5L365.9 345.9L366.4 343.2L365 342.3L365.5 340.8L364.3 341L363.1 337.8L363.9 337.3L365.1 339.5L371.6 339.2L370.3 337L371.9 337.6L372 336L373.2 336.3L374.3 334.2ZM384.8 330.2L387.1 331.2L387.2 332.6L388.6 332.2L390.1 333.3L390.5 335.4L392.2 336.3L393.8 334.1L395.1 333.9L395.8 335L395.8 332.8L397.1 332.3L400.4 334.5L398 337.7L395.5 344.9L395.1 343.9L393.4 344.1L393.3 342.3L392.5 343.3L394.6 345.6L391 347.4L391.4 349.1L392.7 349L392.4 350.9L391.2 350.6L391.4 352.6L386.2 354L385.2 353.4L388.4 352.8L388.6 351.7L389.9 352.1L389.1 351.2L388 351.7L388.4 352.5L387.2 351.8L386.3 348.4L386.5 353.1L385 351.8L384.9 349L385.9 349.8L385.1 348L383.7 349.2L384.4 351.8L382.7 351.5L382 352.6L379.8 351.7L380.1 349.9L382.6 348.7L381.3 347.6L381.8 346.3L380.8 348.1L382.1 347.9L380.8 349.3L376.8 348.6L375.8 349.4L375.7 348.1L379.9 346.9L381 344.5L384.6 344.4L383.4 343.4L382 343.8L383.6 340.3L383 336.3L384.6 337.3L383.1 330.9L384.8 330.2ZM405 313.4L403.8 329.3L397.5 326.3L402.1 322.3L402.7 319.2L401.2 316.6L402.2 315.8L402.8 316.7L402 315.3L402.8 314.6L404.8 316.6L403.6 315.3L405 313.4ZM403 309.4L405.1 309.4L404.3 313.3L402.6 313.3L403 309.4ZM374.7 307.7L376.1 309.6L378 310L373.6 315.1L366.1 315.6L363.1 316.8L362.8 314.7L361.6 315L363.1 312.1L365.7 311L367 313.9L371.9 314.3L372.8 311.3L370.8 308.5L371.7 309L371.9 307.5L374.7 307.7ZM353 306.1L351.4 307.7L349.9 306.2L353.1 305.3L353 306.1ZM382.7 303.7L384.7 304L384.6 305.4L386.4 305.4L386.3 306.5L388.1 307.7L383.6 308.4L384 305.6L382.7 303.7ZM392.6 297.6L394.4 298.2L392.1 301.6L389.1 297.7L392.6 299.8L392.6 297.6ZM340.9 322.1L331.3 325.7L323.9 325.8L321.1 324L320.7 318.3L324.3 311.7L345 295.8L347.4 297.2L348.2 300L344.9 306.7L347.3 311.2L347.7 314.4L346.3 319.3L340.9 322.1ZM369.7 286.7L370.3 288.5L372.1 289.4L371.1 290.8L368.3 289.5L365.5 291.5L362.4 292L359.5 290.5L360.9 285.5L365.3 284.9L366.9 282.7L370.7 282.8L369.7 286.7ZM381.8 278.9L378.9 285.2L375.2 286.6L375.4 281.5L377.1 279L378.1 274L381.2 270.6L385.6 275.5L384.1 278.1L381.8 278.9ZM184.1 28.6L198.5 33.9L197.5 40L198.4 39.9L198.1 37.9L200.3 34.7L201.3 35.1L201.2 37.5L202.4 35.5L206.1 37.5L208.4 40.6L210.9 48L215.7 52.6L230.1 56.8L232.7 60.7L236.8 74.6L238.2 74.1L238.8 75.5L238.5 77.8L230.8 80.2L229.3 81.7L229.7 85.1L224.7 86.8L226.5 89.8L223.9 91.4L225 95L222.7 96.5L225.3 95.6L228.1 101.9L225.9 94.3L227.3 93.5L225.8 93.9L225.4 92.8L228 91.2L227.2 87L231.6 85.5L230.8 82.6L232.1 81.6L238.5 79.6L240.4 81.1L241.5 83.5L238.1 86.1L239.1 88.9L243 91.9L244.2 96.3L245.7 97.5L243.6 100.3L262 114.6L260 117.2L264.1 120.4L262 123L275.9 133.3L273 137.1L281.1 143.2L280.2 144.4L282.9 151.4L281.5 152.1L290.1 165.5L294.3 158.4L297.2 162.7L301.7 159.1L302.6 160.9L312 155L313.3 152.2L321.2 144.2L331.2 136.9L340.5 134.6L341.5 135.6L341 137.3L345.8 166.5L349.3 165.4L350.8 173.3L352.6 173.1L356.1 192.2L361.2 191.2L364.7 210L359.7 211L361.2 219L356.3 220.2L351 223.5L351.9 225L351.1 228.4L355.3 231.2L361.9 242.7L359.8 250L362 258.6L353.2 260.6L344.6 267.5L345.3 268.8L343.4 267.8L341 265.3L337.4 255.8L333.8 254.1L321.5 232.3L320.8 232.9L332.7 254.4L332.4 257.6L338.4 267.9L338.7 270.1L342.2 272.1L339.3 274.5L339.4 272.5L333.2 276.3L330.4 275.6L325.7 270.9L323.1 270.1L319.4 265.2L318.9 263.7L319.6 264.2L320.2 262.8L317.5 261.7L316.3 258.5L314 256.6L310 257.8L306.6 253.2L306.3 248.7L304.4 248.2L302 245.1L300 245L304.2 252.9L303 250.8L304.6 249.8L305.3 250.4L304.4 251.2L306.7 254.6L305.5 255.2L306.8 254.9L308.8 258.3L313.4 261.6L321.2 271.9L322.7 271.6L322.8 273.5L325.5 277.2L323.5 280.6L313.6 289.3L313.9 291.8L312.8 292.7L315.4 295.8L313.5 297.5L310.9 294.4L306.5 295.6L301.2 300.6L299.2 304.9L292.2 309.8L254.5 286.8L251.6 288.2L253.3 290.5L276.4 304.1L273.9 301.6L279 305L277.7 304.9L278.6 306L279.5 305.1L278.3 306.7L281.9 309.4L282.7 311.7L287.1 311.2L290.2 312.3L291.7 316.2L289.8 321.8L290.9 328.3L294.1 330.5L298 330.9L300.2 332.9L299.4 334.7L294.7 336.1L294.7 337L298.7 336L299.9 334.3L302.5 336.6L301.6 338.9L297.8 341.8L297 346.5L295.8 347.7L286.8 351.1L283.3 350.4L281.6 347L283.1 339.5L281.1 337.2L281.2 335.8L279.1 335.3L281.2 338.7L279.3 335L278.1 334.8L279 334.6L270.5 325.3L271.3 324.6L270.3 325.1L270.8 324.1L269.8 324.5L270.4 324L267.6 321.9L267 322.6L268.4 324.1L267.6 323.2L266.9 324.1L269.1 326L266.9 324.1L267.3 323L266 324L267.1 325.9L269.4 327.2L279.6 339L280.6 350L274.1 352.1L272.7 348.5L268.8 348.8L267.7 347.9L265.6 349.5L268.4 354.1L263.7 355.5L258.7 354.3L253 347.5L253.3 341.2L253.4 343.1L252.4 342.7L254.1 338.6L257.1 335.8L256.3 330.3L258.3 328.6L257.6 327.9L253.6 331.2L254.9 331.1L253.9 331.1L254.4 332L253.6 331.5L254.6 332.8L253.2 331.5L254.9 335.4L250.5 339.3L251 341.5L251.3 340.6L249.7 343.4L250.7 344.3L248.9 344L250.5 345.5L248.2 344.5L250.2 346.5L248.2 344.6L247.9 345.3L257.2 357L258.7 357.8L259 356.9L258.9 358.2L259.9 357.3L259.6 358.6L260.3 357.4L259.7 358.6L262.5 358.8L260.6 357.4L263.8 357.9L262.5 358.5L263.7 359L264 358L267.1 357.5L264 358.1L266.4 358.4L264 359L266.9 360L269.3 358.4L276.8 358.1L280.1 356.2L285 355.3L291.6 356.7L297.5 356L306.1 351.2L311.7 351.5L313 350.5L315.3 353.8L314 356.6L317 365.5L320.4 383.1L321.3 382.9L320.4 383.1L320.8 384.6L322.1 385.8L322.3 392.3L326.3 400.3L320.8 411.8L317.1 413.1L317.1 414.1L309 416.6L299.8 417.2L291.8 419.9L290 414.5L289.6 404.4L287 399.3L286.8 395.6L285.6 393.9L284.1 394.8L285.5 393.7L284 392.8L281.4 394.3L283.7 392.8L282.3 392.6L275.8 395.5L271.5 392.8L270.6 394L271.9 395.2L263.7 397.8L262.4 397.3L261.6 390.8L262.7 385L261.7 377.6L255.1 366.1L244.1 359.7L241.6 361.2L239.8 364.7L238.5 364.6L229.5 357.2L230.2 354.5L226.9 354.4L224.9 357L226.2 359.1L229.4 361L230.2 362.8L231.3 362.4L233.7 363.9L243.8 375.9L246.5 376.6L251 381.1L253.6 385.3L256.5 387.3L257 390.9L248.6 397.8L238 398.5L233.9 393.5L233 394.1L233.6 392.8L232.3 393.5L233.5 392.3L232.4 392.6L233.4 392.1L232.8 391.2L239.8 385.3L238.6 385.1L232 391L231 391.2L231.3 390.1L230.2 390.9L231 390.1L228 388.7L227.5 386.6L228.1 381.8L229.3 380.5L228.9 378.5L228.6 379.3L228 377.4L225.5 377.7L227.3 377.1L224 376.1L226.2 383.7L226.9 383.4L225.9 384.8L226.5 389.1L227.7 391L228.6 390.4L228 391.7L229.2 391.3L228 391.8L229.3 393.9L226.3 394.4L226.4 395.5L231.4 395.1L232.1 398L233.6 397.6L233.3 396.7L233.8 398.1L237 400L235.7 399.7L238.6 401L247 400.9L254.9 397.1L259.2 397.5L261 400.9L260.2 404.7L256.9 405.5L256.2 404.5L254.1 405.2L252 404.4L254.8 406.4L261 404.7L262.6 405.5L262.6 407.8L255 408.2L239 403.5L229.4 403.9L226.6 405.6L225.2 404.6L214.8 404.6L215.9 404.8L215.7 404L208.3 404.7L207.6 403.4L205.8 403.6L206.8 404.6L205.5 403.7L205.8 404.6L198.9 403.5L199.6 404.4L198.7 403.5L198 403.6L198.9 404.4L196.8 403.6L185.8 404.9L186.1 407.3L192.7 406.5L205.4 409.7L223.9 409L226.8 421.4L226 422.6L219.8 423.6L217.3 422.1L216.5 423.2L205.9 423.3L202.6 422.2L202.1 423.6L199.8 422.8L199.6 423.9L187.4 426.1L180.8 425.9L180.6 427.1L180.3 426.2L176.3 426.4L175.8 427.9L174.2 426.7L158.5 428.6L156.5 429.4L156.9 430.7L156 429.3L153.1 429.8L153.5 431.5L152.8 430L151 430L149.4 430.6L149.6 432.3L149.3 430.8L148.2 430.7L145.5 431.5L145.7 432.8L144.7 431.3L142.2 431.7L141.5 433.4L141.3 432L140.1 431.6L137.5 432.5L138.3 433.3L136.9 432L133.5 432.6L134.4 433.2L132.7 432.4L130.5 432.8L131.3 437.3L130.2 435.9L130.4 432.8L118 434.6L117.6 435.6L116.8 434.7L110.2 435.3L109.5 436.2L109.3 435.4L99.2 435L97 435.7L96.8 437.2L96.1 432L88.4 428L80.2 426.2L78.9 424.7L76.8 417.3L79.6 411.9L85.5 408.3L89.6 407.3L99.4 409L104 408L104.8 410.4L121.8 415L125 412.6L124.4 412.1L126.5 409.4L126.2 408L122.6 413L116 409.5L115.6 407.9L118.5 401L109 406.8L100.3 404.7L100 402L104.2 399.2L101.2 398.4L101.4 397.1L104 396.4L111.5 391.2L104.4 394.6L110 391L109.2 389.6L100 396.5L100 394.9L104.5 392L103.1 389.9L102 390.6L101.6 389.9L103.6 388.6L102.7 388.8L103.5 388.3L102.9 387.3L105.8 384.1L104.2 385.1L105.1 383.4L101.6 385.4L100.2 384.6L102.4 382.4L101.6 380.9L103.6 379.5L98.6 381.9L93.1 372.4L80.6 362.1L73.7 358.9L65.6 357.6L62.2 355.3L45.7 352.4L41.8 349.7L34.6 341.4L33.4 337.4L27.2 328.3L24.5 314.6L24 304.8L25.4 291.6L33.3 270L29.7 268.5L33.4 269.6L35.3 266L33.5 263.4L38.3 257.1L41.5 258.9L44.8 254.8L47.4 256.9L47.9 255.8L47.4 256.5L49 256.8L49 257.8L51.2 255L53 252.4L46.2 247.1L46.9 246.3L53.6 251.6L54.8 251.3L56.5 249.2L54.7 247.5L53.9 243.9L55.2 242L53 241L53.9 239.8L55.3 241.8L56.3 240.7L54.1 238.7L56.4 240.5L58.8 240.6L54.2 236.9L61.8 241.4L59.9 238.6L62.4 240.4L57.1 236.1L60.5 238.1L61.9 236.6L58.2 233.5L61.1 234.6L61.9 233.3L61 231.7L66.6 235L67.5 234L64 230.6L67.9 233.6L69.3 231.9L64.4 227.8L69.1 230.9L70.2 230.5L70.6 229.9L65.7 225.7L66.6 224.5L71.6 228.4L72.4 227.4L68.3 223L73.1 226.7L74.3 225.1L68.7 220.6L72.2 217.5L79 221.9L80.3 220L75 215.6L77.5 214.5L84.9 220.5L87 218L81.7 213.5L83.2 211.4L84.8 211.2L89.4 214.9L90.2 213.8L92.8 215.8L89.3 212.6L89.8 211.8L93.6 214.7L94.3 213.9L92.3 212.5L92 213.3L91.1 211.6L90.8 212.4L86.6 207.8L90 209.3L89.6 210.1L90.3 208.4L90.3 209.9L94 212.7L91 208.1L91.8 207.1L98.6 212.3L100.6 210.1L101.5 208.7L95.3 203.7L99.4 201.1L100.7 201.4L102.4 199L102.9 191.3L100.1 198.3L98.7 197.8L98.1 199.2L96.6 198.6L95.4 201.6L89.9 200L87.9 204.8L92 193.5L90.7 193L86.8 202.3L87.7 198.6L82.6 198.8L79.5 207.1L71.8 208.3L68.7 206.6L66.7 194.3L65.3 191.3L68.6 192.7L70.5 207.4L71.3 207.6L71.5 206.1L78.2 205.5L81.7 197.4L79.5 195.7L79.4 193.8L74.6 195.9L79.1 193.4L74.5 191.9L72.8 193.4L75.3 190.7L74.6 190.1L71.9 192.7L76.9 187.2L76.2 186.6L73 190L70.8 188.2L74 184.6L73.3 183.9L67.4 190.5L66.2 189.8L69 186.5L67.4 184.7L68 182.5L66.1 183L67.9 179.5L64.5 179.3L64.1 178.1L65.7 178L65.6 176.3L66.9 176.2L67 174.9L64.7 175L67.2 174.6L66.7 173.6L64.9 173.6L65.4 172L77.2 162.4L78.5 164L74.8 167L76.8 170.1L83 163.2L80.9 160.6L78.8 161.7L86 156L89.9 156.2L95.2 146L98.9 146.7L99.4 145.5L97 142.6L97.3 141.6L101.6 130.9L110.4 114.6L110.6 112.4L115.1 111.6L115.5 113.1L117.2 113.2L118.5 111L122.1 112L122.7 110.5L125.3 110.9L125.5 110L131 109.3L135.6 110L135.6 108.7L138.7 108.5L139.7 109.8L140.2 108.5L139.3 108.3L140.2 108.4L139.9 111.2L142.4 112.8L141.8 115.2L142.5 115.7L144.6 111.5L142.9 116.2L144.3 117.7L145.8 115.8L144.6 118.2L147.2 119.1L145 123.9L148 119.8L151.2 122.5L148.7 119.2L149.7 118.9L154.1 123L149.5 117.1L150.4 116.3L155.9 122.3L156.5 121.7L150.4 114.8L156.9 119.6L157.4 118.7L151.3 113.6L153.5 114.6L153.7 113.7L147 108.3L147.5 107.7L149.3 109.1L150.9 108L147.1 104.4L147.8 103.6L153.3 109L153.7 106.5L150.5 101.6L151.3 101L155.1 106.3L155.2 111L160.1 114.6L160.2 113.4L156.8 110.6L155.8 103.6L156.3 98.2L155.4 97.8L156.7 96.4L155.7 95.8L157 95.8L160.6 82L164.5 76.6L164.1 74.6L164.6 73.8L165.7 74.6L168.8 68.9L170.8 63L170 62.3L171.7 62L176.9 64.1L177.6 63.5L176.7 61.7L173.6 61.9L173.3 60.4L170.9 60.6L172 53.7L169.6 43.1L170 39.7L174.2 33.5L178 30.1L184.1 28.6Z";
+const dotPoints=[{"loc": 9, "xy": [80.2, 257.2], "street": "5th Avenue", "segment": "51st Street to 52 Street", "am": 840, "sat": 3553, "lng": -74.01119296689038, "lat": 40.64426682358741}, {"loc": 10, "xy": [136.0, 180.5], "street": "5th Avenue", "segment": "Union Street to President Street", "am": 581, "sat": 1894, "lng": -73.98067647018506, "lat": 40.676093537146265}, {"loc": 11, "xy": [134.8, 202.0], "street": "7th Avenue", "segment": "9th Street to 8th Street", "am": 1721, "sat": 1764, "lng": -73.98134205800814, "lat": 40.66717415129596}, {"loc": 12, "xy": [50.7, 310.6], "street": "86th Street", "segment": "4th Avenue to 5th Avenue", "am": 860, "sat": 2168, "lng": -74.02728680504437, "lat": 40.622138829200395}, {"loc": 13, "xy": [119.3, 149.8], "street": "Atlantic Avenue", "segment": "Boerum Place to Smith Street", "am": 443, "sat": 1400, "lng": -73.98983165443038, "lat": 40.68884781602201}, {"loc": 14, "xy": [177.5, 80.6], "street": "Bedford Avenue", "segment": "North 7th Street to North 6th Street", "am": 2921, "sat": 5763, "lng": -73.95802234844946, "lat": 40.71755737770773}, {"loc": 15, "xy": [168.8, 418.6], "street": "Brighton Beach Avenue", "segment": "Brighton 4th Street to Brighton 5th Street", "am": 1092, "sat": 3730, "lng": -73.96276340616195, "lat": 40.57732714149917}, {"loc": 16, "xy": [193.8, 241.4], "street": "Church Avenue", "segment": "Nostra Avenue to East 31st Street", "am": 1068, "sat": 1819, "lng": -73.94908133692475, "lat": 40.650831467717424}, {"loc": 17, "xy": [163.4, 266.0], "street": "Cortelyou Road", "segment": "Argyle Road to Rugby Road", "am": 953, "sat": 1217, "lng": -73.96573732115321, "lat": 40.64062739307868}, {"loc": 18, "xy": [114.4, 148.4], "street": "Court Street", "segment": "Atlantic Avenue to Pacific Street", "am": 1445, "sat": 3352, "lng": -73.99249336775775, "lat": 40.68942537824676}, {"loc": 19, "xy": [158.9, 188.2], "street": "Eastern Parkway", "segment": "Plaza Street East to Uerhill Avenue", "am": 1008, "sat": 3646, "lng": -73.96818725047231, "lat": 40.67292523719001}, {"loc": 20, "xy": [244.3, 342.4], "street": "Flatbush Avenue", "segment": "Avenue U to Avenue V", "am": 303, "sat": 1040, "lng": -73.9214952312361, "lat": 40.6089208214552}, {"loc": 21, "xy": [176.0, 241.5], "street": "Flatbush Avenue", "segment": "Martense Street to Church Avenue", "am": 964, "sat": 3072, "lng": -73.95882184227794, "lat": 40.650810536749546}, {"loc": 22, "xy": [148.4, 173.1], "street": "Flatbush Avenue", "segment": "St. Marks Avenue to Prospect Place", "am": 630, "sat": 1432, "lng": -73.97390965382397, "lat": 40.67918699313476}, {"loc": 23, "xy": [126.5, 144.9], "street": "Fulton Street", "segment": "Lawrence Street to Bridge Street", "am": 1072, "sat": 3881, "lng": -73.98588670734839, "lat": 40.69087186438648}, {"loc": 24, "xy": [205.8, 114.7], "street": "Graham Avenue", "segment": "Moore Street to Varet Street", "am": 356, "sat": 1807, "lng": -73.94255463338305, "lat": 40.703408264633794}, {"loc": 25, "xy": [201.9, 95.0], "street": "Gra Street", "segment": "Manhattan Avenue to Graham Avenue", "am": 431, "sat": 1064, "lng": -73.9446668043415, "lat": 40.71156922033028}, {"loc": 26, "xy": [123.9, 140.4], "street": "Jay Street", "segment": "Willoughby Street to Metrotech Walk", "am": null, "sat": null, "lng": -73.98727479290567, "lat": 40.69272414021878}, {"loc": 27, "xy": [174.6, 344.1], "street": "Kings Highway", "segment": "East 13th Street to East 14th Street", "am": 1439, "sat": 2270, "lng": -73.95959352755617, "lat": 40.608201460936}, {"loc": 28, "xy": [112.8, 136.1], "street": "Montague Street", "segment": "Henry Street to Clinton Street", "am": 1406, "sat": 2346, "lng": -73.99336426671383, "lat": 40.69453486150852}, {"loc": 29, "xy": [156.8, 139.5], "street": "Myrtle Avenue", "segment": "Vaerbilt Avenue to Clinton Avenue", "am": 529, "sat": 1343, "lng": -73.96931991427776, "lat": 40.693114646759874}, {"loc": 30, "xy": [111.6, 116.3], "street": "Old Fulton Street", "segment": "Elizabeth Place to Everit Place", "am": 398, "sat": 4064, "lng": -73.9939968076081, "lat": 40.702746482787724}, {"loc": 31, "xy": [259.7, 196.8], "street": "Pitkin Avenue", "segment": "Bristol Street to Hopkinson Avenue", "am": 332, "sat": 1650, "lng": -73.91307856842978, "lat": 40.669334561930114}, {"loc": 32, "xy": [183.5, 393.9], "street": "Sheepshead Bay Road", "segment": "East 14th Street to East 15th Street", "am": 976, "sat": 1191, "lng": -73.95475091689498, "lat": 40.58754340485192}, {"loc": 33, "xy": [73.0, 182.0], "street": "VanBrunt Street", "segment": "Beard Street to Vaike Street", "am": 117, "sat": 914, "lng": -74.01511472616954, "lat": 40.67546559688342}, {"loc": 34, "xy": [119.7, 116.0], "street": "Washington Street", "segment": "Front Street to Water Street", "am": 1493, "sat": 5608, "lng": -73.98960330219742, "lat": 40.70286152715002}];
+
+let heatPeriod='am', heatLocation=11;
+function countButton(lead){
+  return '<button type="button" data-count-entrance="'+esc(lead.id)+'">Count foot traffic</button>';
+}
+// Approximate address pin for historical observations recorded before location capture.
+const fifthPin={lat:40.6436353,lng:-74.0114652};
+function countPin(obs){return obs.pin || fifthPin}
+function countLead(obs){return obs.leadId || 'sun5205'}
+function countName(obs){return [...catalog,...s.leads].find(l=>l.id===countLead(obs))?.name || 'Saved storefront'}
+function nearestObservation(obs){
+  const pin=countPin(obs),rad=Math.PI/180;
+  let nearest=null;
+  for(const point of dotPoints){
+    if(point[heatPeriod]==null)continue;
+    const a=Math.sin((point.lat-pin.lat)*rad/2)**2+Math.cos(pin.lat*rad)*Math.cos(point.lat*rad)*Math.sin((point.lng-pin.lng)*rad/2)**2;
+    const miles=7917.6*Math.asin(Math.sqrt(Math.min(1,a)));
+    if(!nearest || miles<nearest.miles)nearest={point,miles};
+  }
+  return nearest;
+}
+function selectObservation(index){
+  selectedCount=index;
+  const obs=s.entranceCounts[index];
+  heatPeriod=new Date(obs.start+':00Z').getUTCDay()===6?'sat':'am';
+  heatLocation=nearestObservation(obs)?.point.loc ?? heatLocation;
+}
+let selectedCount = -1;
+
+function nyWallTime(now = new Date()) {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone:'America/New_York', year:'numeric', month:'2-digit', day:'2-digit',
+    hour:'2-digit', minute:'2-digit', hourCycle:'h23'
+  }).formatToParts(now);
+  const value = Object.fromEntries(parts.map(p => [p.type,p.value]));
+  return value.year+'-'+value.month+'-'+value.day+'T'+value.hour+':'+value.minute;
+}
+
+function validCount(c) {
+  if (!c || typeof c.start !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(c.start)) return false;
+  const time = new Date(c.start+':00Z');
+  const located=c.leadId!==undefined || c.pin!==undefined;
+  if(located && (typeof c.leadId!=='string' || !Number.isFinite(c.pin?.lat) || Math.abs(c.pin.lat)>90 || !Number.isFinite(c.pin?.lng) || Math.abs(c.pin.lng)>180))return false;
+  return Number.isFinite(time.getTime()) && time.toISOString().slice(0,16) === c.start &&
+    Number.isInteger(c.minutes) && c.minutes > 0 && c.minutes <= 1440 &&
+    Number.isSafeInteger(c.crossings) && c.crossings >= 0;
+}
+
+function openCountForm(leadId) {
+  const lead=all().find(l=>l.id===leadId && l.kind==='Storefronts');
+  if(!lead)return;
+  const previous=(s.entranceCounts||[]).filter(c=>countLead(c)===leadId).at(-1);
+  const pin=previous?countPin(previous):leadId==='sun5205'?fifthPin:null;
+  const start = nyWallTime();
+  const fields = '<p>Count each person crossing an imaginary line at the entrance, in either direction, on this sidewalk. Enter the actual minutes observed.</p>'+
+    '<label for="count-start">Start time in New York</label><input id="count-start" type="datetime-local" required value="'+start+'">'+
+    '<label for="count-minutes">Minutes observed</label><input id="count-minutes" type="number" inputmode="numeric" min="1" max="1440" step="1" required placeholder="e.g. 15">'+
+    '<label for="count-total">Pedestrian crossings</label><input id="count-total" type="number" inputmode="numeric" min="0" max="9007199254740991" step="1" required value="0">'+
+    '<button type="button" id="tally" style="margin-top:10px">+1 crossing</button>'+
+    '<p>Pin the entrance for a distance comparison. Use your location while standing outside, or enter coordinates from a map.</p>'+
+    '<button type="button" id="locate">Use my current location</button><small id="gps-status" role="status">'+(previous?'Previous entrance coordinates filled in.':pin?'Approximate address pin filled in.':'')+'</small>'+
+    '<label>Latitude<input id="entrance-lat" type="number" required step="any" min="-90" max="90" value="'+(pin?.lat??'')+'"></label>'+
+    '<label>Longitude<input id="entrance-lng" type="number" required step="any" min="-180" max="180" value="'+(pin?.lng??'')+'"></label>';
+  dialog('Count at '+lead.name,fields,()=>{
+    const obs={leadId,pin:{lat:$('entrance-lat').valueAsNumber,lng:$('entrance-lng').valueAsNumber},start:$('count-start').value,minutes:$('count-minutes').valueAsNumber,crossings:$('count-total').valueAsNumber};
+    if(!validCount(obs))return;
+    s.entranceCounts??=[];
+    s.entranceCounts.push(obs);
+    selectObservation(s.entranceCounts.length-1);
+    view='Field counts';
+    requestAnimationFrame(()=>document.querySelector('#entrance-comparison')?.scrollIntoView({block:'center'}));
+  });
+  const locate=$('locate'),status=$('gps-status'),lat=$('entrance-lat'),lng=$('entrance-lng');
+  locate.onclick=()=>{
+    if(!navigator.geolocation){status.textContent='Location unavailable. Enter coordinates below.';return}
+    locate.disabled=true;status.textContent='Finding your position…';
+    navigator.geolocation.getCurrentPosition(pos=>{
+      lat.value=pos.coords.latitude;lng.value=pos.coords.longitude;
+      locate.disabled=false;status.textContent='Estimated accuracy: '+Math.round(pos.coords.accuracy)+' m. Check the entrance coordinates.';
+    },()=>{locate.disabled=false;status.textContent='Could not get your position. Enter coordinates below.'},{enableHighAccuracy:true,timeout:12000});
+  };
+  $('tally').onclick=()=>{const input=$('count-total'); input.value=String(Math.max(0,input.valueAsNumber||0)+1)};
+}
+
+function entranceComparison(){
+  const observations=s.entranceCounts||[];
+  if(!observations.length)return '<p>Open a storefront and choose Count foot traffic to add your first observation.</p>';
+  const index=selectedCount>=0 && selectedCount<observations.length?selectedCount:observations.length-1;
+  const obs=observations[index];
+  const time=new Date(obs.start+':00Z');
+  const weekday=time.getUTCDay();
+  const startMinute=time.getUTCHours()*60+time.getUTCMinutes();
+  const saturday=heatPeriod==='sat';
+  const windowStart=saturday?720:420;
+  const matchesDay=saturday?weekday===6:weekday>=1&&weekday<=5;
+  const inside=matchesDay && startMinute>=windowStart && startMinute+obs.minutes<=windowStart+120;
+  const match=nearestObservation(obs);
+  const reference=match?.point[heatPeriod];
+  const fmt=n=>n.toLocaleString('en-US',{maximumFractionDigits:1});
+  const options=observations.map((c,i)=>'<option value="'+i+'" '+(i===index?'selected':'')+'>'+esc(countName(c))+' · '+c.start.replace('T',' at ')+' · '+c.minutes+' min · '+c.crossings+' crossings</option>').reverse().join('');
+  return '<section id="entrance-comparison" class="output"><h3>'+esc(countName(obs))+' · entrance comparison</h3><label for="count-history">Your saved observation · New York time</label><select id="count-history">'+options+'</select>'+
+    '<p><strong>'+fmt(obs.crossings*60/obs.minutes)+' crossings/hour</strong> at the entrance · '+obs.crossings+' in '+obs.minutes+' min on one sidewalk.</p>'+
+    (match?'<p>Nearest Brooklyn DOT observation for this window · <strong>'+esc(match.point.street+' · '+match.point.segment)+'</strong> · '+match.miles.toFixed(2)+' mi straight-line distance from the entrance pin.<br><strong>'+fmt(reference/2)+' crossings/hour</strong> · '+fmt(reference)+' in 120 min across both sidewalks.</p>':'<p>No DOT observation for this window.</p>')+
+    '<small>'+(inside?'Your sample falls within the selected DOT day and time window.':'Your sample falls outside or extends beyond the selected DOT day and time window.')+' Rates express the observed pace. The different frontages and sidewalk coverage limit direct comparison.</small></section>';
+}
+
+const defaultMorning={day:'weekday',from:'07:00',until:'09:00',percent:''};
+function validMorning(m){
+  const clock=/^(?:[01]\d|2[0-3]):[0-5]\d$/;
+  return m && ['weekday','saturday','sunday'].includes(m.day) &&
+    [m.from,m.until].every(t=>t===''||clock.test(t)) &&
+    typeof m.percent==='string' && (m.percent===''||Number.isFinite(+m.percent)&&+m.percent>=0&&+m.percent<=100);
+}
+function morningControls(pair=false){
+  const m=s.morning||defaultMorning;
+  return '<label>Compare mornings<select data-morning="day">'+
+    [['weekday','Monday–Friday'],['saturday','Saturday'],['sunday','Sunday']].map(([v,name])=>'<option value="'+v+'" '+(m.day===v?'selected':'')+'>'+name+'</option>').join('')+'</select></label>'+
+    (pair?'<p>Compare the same 8–9 a.m. hour at both doors. MIT supplies one weekend estimate for Saturday and Sunday.</p>':'<div class="morning-times"><label>From<input data-morning="from" type="time" value="'+esc(m.from)+'"></label>'+
+    '<label>Until<input data-morning="until" type="time" value="'+esc(m.until)+'"></label></div>')+
+    '<label>Passersby who stop and place an order (%)<input data-morning="percent" type="number" min="0" max="100" step="any" inputmode="decimal" placeholder="Enter your estimate" value="'+esc(m.percent)+'"></label>';
+}
+function morningPanel(){
+  return '<section class="card"><h3>Can morning foot traffic support the sales target?</h3>'+morningControls()+
+    '<div id="morning-results" aria-live="polite">'+morningResults()+'</div></section>';
+}
+function minuteOfDay(time){
+  const [hour,minute]=time.split(':').map(Number);
+  return hour*60+minute;
+}
+function morningEvidence(lead,m){
+  const start=minuteOfDay(m.from),end=minuteOfDay(m.until);
+    const visits=(s.entranceCounts||[]).filter(c=>countLead(c)===lead.id);
+    const samples=visits.filter(c=>{
+      const day=new Date(c.start+':00Z').getUTCDay(),minute=minuteOfDay(c.start.slice(11));
+      const rightDay=m.day==='weekday'?day>=1&&day<=5:day===(m.day==='saturday'?6:0);
+      return rightDay && minute>=start && minute+c.minutes<=end;
+    });
+    const minutes=samples.reduce((sum,c)=>sum+c.minutes,0),crossings=samples.reduce((sum,c)=>sum+c.crossings,0);
+    return {visits,samples,minutes,crossings,projected:minutes?crossings/minutes*(end-start):null};
+}
+function morningResults(){
+  const m=s.morning||defaultMorning,target=morningTarget();
+  const start=minuteOfDay(m.from),end=minuteOfDay(m.until);
+  if(!(end>start && end<=720))return '<p>Choose a morning window that ends after it starts, by noon.</p>';
+  const havePercent=m.percent!=='' && validMorning(m);
+  const leads=all().filter(l=>l.kind==='Storefronts');
+  const fmt=n=>n.toLocaleString('en-US',{maximumFractionDigits:2});
+  const rows=leads.map(lead=>{
+    const {visits,samples,minutes,crossings,projected}=morningEvidence(lead,m);
+    const heading='<div class="metric"><strong>'+esc(lead.name)+'</strong>';
+    if(!samples.length)return heading+'<p>'+ (visits.length?'No saved count fits this day and time.':'No entrance count yet.')+' Count at this entrance during the selected window.</p></div>';
+    const orders=projected*Number(m.percent)/100;
+    const comparison=havePercent?'<p><b>'+fmt(orders)+' estimated orders</b>'+(target===null?'':orders>=target?' · Meets target':' · Below target')+'</p>':'';
+    const threshold=target===null?'':target===0?'<p>The worksheet requires zero morning orders.</p>':projected<target?'<p>Even a 100% stop-in rate falls short at this pace.</p>':'<p>Stop-in rate needed: '+fmt(Math.ceil(target/projected*10000)/100)+'%.</p>';
+    return heading+comparison+threshold+'<details><summary>'+samples.length+' matching '+(samples.length===1?'visit':'visits')+' · '+fmt(crossings)+' crossings in '+minutes+' min</summary><p>'+fmt(crossings)+' ÷ '+minutes+' observed min × '+(end-start)+' morning min = '+fmt(projected)+' estimated crossings.'+(havePercent?' At '+esc(m.percent)+'%, that gives '+fmt(orders)+' orders.':'')+'</p>'+samples.map(c=>'<div>'+c.start.replace('T',' at ')+' · '+c.crossings+' in '+c.minutes+' min</div>').join('')+'</details></div>';
+  }).join('');
+  return '<p>'+(target===null?'Enter rent, open days and contribution per order in the worksheet to set your target.':'Worksheet target: <strong>'+target.toLocaleString()+' orders per open morning</strong>.')+'</p>'+
+    (havePercent?'':'<p>Enter a stop-in percentage from 0 to 100 to estimate orders.</p>')+
+    '<small>Each estimate assumes the observed entrance pace holds for the whole window and each stop-in produces one order. Short samples can miss the morning rush. Only field counts fully inside the selected New York window are used.</small>'+rows;
+}
+
+let comparisonSource='model', corridorDay='weekday';
+const matchCache=new Map();
+function frontagePin(lead){
+  if(s.modelPins?.[lead.id])return {coords:s.modelPins[lead.id],label:'Owner-set pin'};
+  if(lead.capture?.pin)return {coords:lead.capture.pin,label:'Owner capture pin'};
+  if(brooklynMorning.pins[lead.id])return {coords:brooklynMorning.pins[lead.id],label:'Approximate address pin'};
+  const visit=(s.entranceCounts||[]).findLast(c=>countLead(c)===lead.id && c.pin);
+  if(visit)return {coords:[visit.pin.lng,visit.pin.lat],label:'Visit pin'};
+  return {coords:null,label:'Entrance pin needed'};
+}
+function nearestModel(coords){
+  if(!coords)return null;
+  const key=coords.join(',');
+  if(matchCache.has(key))return matchCache.get(key);
+  const [lon,lat]=coords;
+  let best=null,limit=30**2;
+  for(const [id,weekday,weekend,path] of morningSegments){
+    for(let i=2;i<path.length;i+=2){
+      const x=(path[i-2]/1e6-lon)*84500,y=(path[i-1]/1e6-lat)*111100;
+      const dx=(path[i]-path[i-2])*.0845,dy=(path[i+1]-path[i-1])*.1111;
+      const t=Math.max(0,Math.min(1,-(x*dx+y*dy)/(dx*dx+dy*dy||1)));
+      const d=(x+t*dx)**2+(y+t*dy)**2;
+      if(d<=limit){limit=d;best={id,weekday,weekend,distance:Math.sqrt(d)}}
+    }
+  }
+  matchCache.set(key,best);return best;
+}
+function setFrontagePin(id){
+  const lead=all().find(l=>l.id===id);
+  const [lon,lat]=frontagePin(lead).coords||['',''];
+  dialog('Locate '+lead.name,'<p>Paste the coordinates of the entrance from a map. The closest modeled pedestrian segment within 30 m supplies the estimate. Check which side of the street your pin falls on.</p>'+
+    '<label>Latitude<input id="model-lat" type="number" required min="-90" max="90" step="any" value="'+lat+'"></label>'+
+    '<label>Longitude<input id="model-lon" type="number" required min="-180" max="180" step="any" value="'+lon+'"></label>',()=>{
+      s.modelPins??={};s.modelPins[id]=[$('model-lon').valueAsNumber,$('model-lat').valueAsNumber];
+    });
+}
+const mapImages=new Map();
+function boroughMap(day){
+  if(mapImages.has(day))return mapImages.get(day);
+  const canvas=document.createElement('canvas');canvas.width=640;canvas.height=640;
+  const ctx=canvas.getContext('2d'),color=['#b8cdbd','#7ab49b','#348779','#d97830','#842e35'];
+  ctx.fillStyle='#f5f6ef';ctx.fillRect(0,0,640,640);
+  function xy(lon,lat){return [(lon+74.052)*2570,(40.744-lat)*3380]}
+  for(const segment of morningSegments){
+    const flow=segment[day==='weekday'?1:2],p=segment[3];
+    ctx.strokeStyle=flow==null?'#aaa':color[flow<100?0:flow<250?1:flow<500?2:flow<750?3:4];
+    ctx.lineWidth=flow>=500?1.4:.7;ctx.beginPath();
+    for(let i=0;i<p.length;i+=2){const [x,y]=xy(p[i]/1e6,p[i+1]/1e6);if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y)}ctx.stroke();
+  }
+  brooklynMorning[day].forEach((c,i)=>{
+    const [x,y]=xy(...c.pin);ctx.fillStyle='#173e39';ctx.beginPath();ctx.arc(x,y,11,0,2*Math.PI);ctx.fill();
+    ctx.fillStyle='white';ctx.font='bold 14px sans-serif';ctx.textAlign='center';ctx.fillText(i+1,x,y+5);
+  });
+  const url=canvas.toDataURL();mapImages.set(day,url);return url;
+}
+function boroughWalks(){
+  const cards=brooklynMorning[corridorDay].map((c,i)=>'<article class="metric"><h4>'+(i+1)+'. '+esc(c.name)+' · '+esc(c.bounds.join(' to '))+'</h4><b>'+c[corridorDay==='weekday'?'am':'weekend'].toLocaleString()+' modeled pedestrians/hour</b> · '+c.n+' matched segments. Walk both sides from 8–9 a.m. and check for suitable openings and places where people stop.</article>').join('');
+  return '<section class="card"><h3>Three Brooklyn corridors to walk</h3><label>Rank by morning traffic<select id="corridor-day"><option value="weekday">Weekday · 8–9 a.m.</option><option value="weekend" '+(corridorDay==='weekend'?'selected':'')+'>Weekend · 8–9 a.m.</option></select></label>'+
+    '<img style="width:100%;max-height:370px;object-fit:contain" alt="Brooklyn modeled morning pedestrian network with the three recommended corridors numbered" src="'+boroughMap(corridorDay)+'"><small>Modeled pedestrians/hour · pale green under 100, green 100–249, teal 250–499, orange 500–749, burgundy 750+.</small>'+cards+
+    '<details><summary>Why these corridors?</summary><p>We screened '+brooklynMorning.count.toLocaleString()+' MIT network segments in Brooklyn and ranked '+brooklynMorning.eligible.toLocaleString()+' adjoining three-edge stretches on named local and secondary streets. Segments at least 30 m long must run along the nearest street within 25 m. We take the median segment estimate on each street edge, then the median of those three values. That keeps one busy crossing from deciding the walk.</p><p>The shortlist takes the highest scores on distinct streets at least 600 m apart. This is a traffic screen. Verify rent, vacancy and coffee demand yourself. Model baseline: 2018–19. <a href="https://cityform.mit.edu/projects/nycwalks">MIT NYCWalks</a> · <a href="https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.html">2025 Census street edges</a></p></details></section>';
+}
+
+let pairIds=[], rentScenarios=new Map();
+function scenarioFields(id,lead){
+  const scenario=rentScenarios.get(id)||{value:'',unit:'monthly'};
+  return '<div data-rent-editor="'+esc(id)+'"><label>Rent scenario ($)<input data-pair-rent type="number" min="0" step="any" value="'+esc(scenario.value)+'"></label>'+
+    '<label>Rent unit<select data-pair-unit>'+rentOptions(scenario.unit)+'</select></label>'+
+    '<small role="status">'+esc(rentQuote(scenario.value,scenario.unit,lead.sf).text)+'</small></div>';
+}
+function pairPanel(){
+  const leads=all().filter(l=>l.kind==='Storefronts');
+  if(leads.length<2)return '<section class="card"><h3>Choose two storefronts to compare</h3><p>Add another storefront under Storefronts, or reveal discovery leads when you’re ready.</p></section>';
+  const observed=new Set((s.entranceCounts||[]).map(countLead));
+  const preferred=[...leads].sort((a,b)=>Number(observed.has(b.id))-Number(observed.has(a.id)));
+  pairIds=pairIds.filter(id=>leads.some(l=>l.id===id));
+  for(const l of preferred)if(pairIds.length<2&&!pairIds.includes(l.id))pairIds.push(l.id);
+  const selectors=pairIds.map((id,i)=>{
+    const lead=leads.find(l=>l.id===id),rent=base(lead);
+    return '<div><label>Storefront '+(i+1)+'<select data-pair="'+i+'">'+leads.map(l=>'<option value="'+esc(l.id)+'" '+(id===l.id?'selected':'')+'>'+esc(l.name)+'</option>').join('')+'</select></label>'+
+      (rent===null?scenarioFields(id,lead):'<small>Monthly base ask · '+money(rent)+(lead.rate?' ('+money(lead.rate)+'/sq ft/year × '+lead.sf+' sq ft ÷ 12)':' · owner-entered')+'</small>')+'<button type="button" data-model-pin="'+esc(id)+'">Set entrance pin</button></div>';
+  }).join('');
+  return '<section class="card"><h3>Compare storefront economics</h3><div class="pair-grid">'+selectors+'</div><label>Traffic source<select id="traffic-source"><option value="model">MIT modeled morning</option><option value="field" '+(comparisonSource==='field'?'selected':'')+'>Saved entrance counts</option></select></label>'+morningControls(true)+
+    '<div id="pair-results" aria-live="polite">'+pairResults()+'</div></section>';
+}
+function pairResults(){
+  const m={...(s.morning||defaultMorning),from:'08:00',until:'09:00'},w=s.worksheet,days=Number(w.days),margin=Number(w.margin);
+  const inputsReady=Number.isInteger(days)&&days>=1&&days<=31&&margin>=0.01&&['days','margin','extras','other'].every(k=>$(k).validity.valid);
+  const fmt=n=>n.toLocaleString('en-US',{maximumFractionDigits:2});
+  const rate=n=>fmt(Math.ceil(n*100-1e-9)/100)+'%';
+  const assumed=m.percent!==''&&validMorning(m);
+  const pair=pairIds.map(id=>{
+    const lead=all().find(l=>l.id===id),scenario=rentScenarios.get(id);
+    const rent=base(lead)??rentQuote(scenario?.value,scenario?.unit,lead.sf).monthly;
+    const {samples,minutes,crossings,projected}=morningEvidence(lead,m);
+    const target=inputsReady&&rent!==null?ordersTarget(rent,w):null;
+    const pin=frontagePin(lead),match=nearestModel(pin.coords);
+    const model=match?.[m.day==='weekday'?'weekday':'weekend']??null;
+    return {lead,rent,projected:comparisonSource==='model'?model:projected,model,field:projected,match,pin,target,samples,minutes,crossings};
+  });
+  const row=(name,cell)=>'<tr><th scope="row">'+name+'</th>'+pair.map(p=>'<td>'+cell(p)+'</td>').join('')+'</tr>';
+  const table='<p>Rents compared as monthly base rent before extras.</p><table class="pair-table"><thead><tr><th>Per storefront</th>'+pair.map(p=>'<th>'+esc(p.lead.name)+'</th>').join('')+'</tr></thead><tbody>'+
+    row('Use and additional charges',p=>p.lead.usePending?'Office/community facility listed · verify café use and $605/month additional charge':'Confirm permitted use and charges')+
+    row('Monthly base rent',p=>p.rent===null?'Unknown':money(p.rent)+(base(p.lead)===null?' (scenario)':''))+
+    row('MIT · 8–9 a.m.',p=>p.model===null?'No modeled match. Set or check the entrance pin.':fmt(p.model)+' pedestrians · segment '+p.match.id+' · '+Math.round(p.match.distance)+' m from '+p.pin.label.toLowerCase())+
+    row('Saved morning counts',p=>p.samples.length?p.crossings+' crossings / '+p.minutes+' min · '+p.samples.length+' visit(s)':'Count needed in this window')+
+    row('Estimated morning crossings',p=>p.projected===null?'—':fmt(p.projected))+
+    row('Orders needed per morning',p=>p.target??'—')+
+    row('Stop-in rate needed',p=>p.target===null||p.projected===null?'—':p.target===0?'0%':p.projected===0?'Zero estimated crossings':rate(100*p.target/p.projected)+(p.target>p.projected?' · exceeds 100%':''))+
+    row('Rate change · saved vs MIT',p=>{
+      if(p.target===null||p.model===null||p.field===null)return 'Needs rent, worksheet inputs and both sources';
+      if(p.target===0)return '0 percentage points';
+      if(!p.field||!p.model)return 'Zero traffic in one source · no finite comparison';
+      const delta=100*p.target*(1/p.field-1/p.model);
+      return (delta>0?'+':'')+fmt(delta)+' percentage points';
+    })+
+    row('Orders at your stop-in rate',p=>p.projected!==null&&assumed?fmt(p.projected*Number(m.percent)/100):'—')+'</tbody></table>';
+  let verdict='';
+  if(!inputsReady)verdict='Enter open days and contribution per morning order in the worksheet.';
+  else if(pair.some(p=>p.rent===null))verdict='Enter the missing rent scenario or confirm the monthly ask.';
+  else if(pair.some(p=>p.projected===null))verdict=comparisonSource==='field'?'Count at both entrances during the selected 8–9 a.m. window.':'Set a Brooklyn entrance pin within 30 m of a modeled segment for each storefront.';
+  else{
+    const [high,low]=[...pair].sort((a,b)=>b.rent-a.rent),premium=high.rent-low.rent;
+    const extra=(high.projected-low.projected)*days*margin;
+    if(!premium)verdict='Both spaces carry the same monthly base rent.';
+    else if(extra<=0)verdict=esc(high.lead.name)+' costs '+money(premium)+' more per month. Its selected traffic estimate offers no extra morning traffic to cover that premium.';
+    else{
+      verdict=esc(high.lead.name)+' costs '+money(premium)+' more per month. Its extra traffic would cover that premium at a shared stop-in rate of '+rate(100*premium/extra)+(premium>extra?' (above 100%)':'')+'. ';
+      if(assumed){
+        const gain=extra*Number(m.percent)/100,net=gain-premium;
+        verdict+='At '+esc(m.percent)+'%, extra orders contribute '+money(gain)+'/month, '+(net>=0?'covering the premium with '+money(net)+' left over.':'leaving '+money(-net)+' of the premium uncovered.');
+      }else verdict+='Enter a stop-in estimate to test the monthly difference.';
+    }
+  }
+  return table+'<p class="output">'+verdict+'</p><details><summary>How the comparison works</summary><p>MIT estimates one peak hour from the 2018–19 baseline. Confirm the entrance side and check for nearby crossings before using a segment. For saved visits, each entrance’s total crossings divided by observed minutes gives its pace. We extend that pace across the selected window. Each location uses its own base rent and shares the worksheet’s other costs, earnings target and contribution from other hours.</p><p>The premium calculation multiplies extra crossings per morning by the shared stop-in rate, contribution per order and open days per month. It assumes one order per stop and that the sampled morning represents every modeled open day. Short visits and weekend-only counts may give a different picture from a full month.</p></details>';
+}
+
+function modeledTraffic(key,anchor){
+  const match=nycWalksMatches[key];
+  if(!match)return '';
+  const estimate=n=>Number.isFinite(n)?n.toLocaleString():'Unavailable';
+  const rows=['Morning · 8–9 a.m.','Midday · 12:30–1:30 p.m.','Evening · 5–6 p.m.'].map((period,i)=>
+    '<tr><th scope="row">'+period+'</th><td>'+estimate(match.periods[i])+'</td><td>'+estimate(match.periods[i+3])+'</td></tr>').join('');
+  return '<details class="metric"><summary>MIT modeled foot traffic · '+estimate(match.periods[0])+' pedestrians, weekday 8–9 a.m.</summary>'+
+    '<p>NYCWalks segment '+match.segment+' lies about '+match.distance+' m from '+anchor+'. These peak-hour estimates use the 2018–19 baseline. Verify the sidewalk and count at the entrance before projecting sales.</p>'+
+    '<table class="pair-table"><caption>Estimated pedestrians per hour</caption><thead><tr><th>Peak hour</th><th>Weekday</th><th>Weekend</th></tr></thead><tbody>'+rows+'</tbody></table>'+
+    '<small>Sevtsuk, Basu, Liu, Alhassan &amp; Kollar (2026). <a href="https://cityform.mit.edu/projects/nycwalks" target="_blank" rel="noreferrer">MIT City Form Lab dataset</a></small></details>';
+}
+function compareCheckbox(lead){
+  const checked=pairIds.includes(lead.id);
+  return '<label class="compare-check"><input type="checkbox" data-compare-id="'+esc(lead.id)+'" '+(checked?'checked':pairIds.length===2?'disabled':'')+' aria-label="Compare '+esc(lead.name)+'"> Compare</label>';
+}
+function compareBar(){
+  return '<div class="compare-bar"><span aria-live="polite">'+pairIds.length+' of 2 storefronts selected</span><button type="button" data-open-pair '+(pairIds.length===2?'':'disabled')+'>Compare selected storefronts</button></div>';
+}
+function heatmap(){
+ const point=dotPoints.find(p=>p.loc===heatLocation);
+ const colors=['#fbe5a2','#f4bb5b','#e48639','#be4e2e','#842e35'];
+ const band=n=>n<500?0:n<1000?1:n<2000?2:n<3000?3:4;
+ const label=p=>scoutBlocks.find(b=>b.loc===p.loc)?.name||p.street;
+ const dots=dotPoints.map(p=>{
+   const n=p[heatPeriod], [x,y]=p.xy;
+   const color=n===null?'#a5ada7':colors[band(n)];
+   return '<g data-point="'+p.loc+'" style="cursor:pointer"><title>'+esc(label(p))+' · '+(n??'Unmeasured')+'</title><circle cx="'+x+'" cy="'+y+'" r="12" fill="'+color+'" opacity=".30"/><circle cx="'+x+'" cy="'+y+'" r="6" fill="'+color+'" stroke="'+(p.loc===heatLocation?'#102f2b':'white')+'" stroke-width="2"/></g>';
+ }).join('');
+ const observations=s.entranceCounts||[];
+ const index=observations[selectedCount]?selectedCount:observations.length-1;
+ const markers=observations.map((obs,i)=>{
+   const {lat,lng}=countPin(obs),x=(lng+74.055)*1830,y=(40.751-lat)*2410;
+   return '<g data-observation="'+i+'" transform="translate('+x+' '+y+')" style="cursor:pointer"><title>'+esc(countName(obs)+' · '+obs.crossings+' crossings')+'</title><path d="M0 0 l-5 -9 h10 z" fill="#154e63" stroke="white"/></g>';
+ });
+ const active=observations[index],pin=active && countPin(active),nearest=active && nearestObservation(active);
+ const x=pin && (pin.lng+74.055)*1830,y=pin && (40.751-pin.lat)*2410;
+ const onMap=pin && x>=0 && x<=470 && y>=0 && y<=460;
+ const connector=nearest && onMap?'<line x1="'+x+'" y1="'+y+'" x2="'+nearest.point.xy[0]+'" y2="'+nearest.point.xy[1]+'" stroke="#154e63" stroke-dasharray="3 2"/><circle cx="'+nearest.point.xy[0]+'" cy="'+nearest.point.xy[1]+'" r="9" fill="none" stroke="#154e63"/>':'';
+ const selectedMarker=index>=0?markers.splice(index,1)[0]:'';
+ const win=heatPeriod==='am'?'weekday 7–9 a.m.':'Saturday noon–2 p.m.';
+ const choices=dotPoints.map(p=>'<option value="'+p.loc+'" '+(p===point?'selected':'')+'>'+esc(label(p)+' · '+p.segment)+'</option>').join('');
+ const legend=['1–499','500–999','1,000–1,999','2,000–2,999','3,000+','No count'].map((v,i)=>'<span><i style="background:'+(colors[i]||'#a5ada7')+'"></i>'+v+'</span>').join('');
+ return '<section class="card heat"><h3>Brooklyn pedestrian heatmap</h3><p>September 2026 · Two-hour pedestrian crossings on both sidewalks at DOT survey points. Blank areas have no mapped observation.</p><label>Observation window<select id="heat-period"><option value="am">Weekday morning · 7–9 a.m.</option><option value="sat" '+(heatPeriod==='sat'?'selected':'')+'>Saturday midday · noon–2 p.m.</option></select></label><svg viewBox="0 0 470 460" role="img" aria-label="Brooklyn DOT observations colored by pedestrian count, north up"><path d="'+brooklynOutline+'" fill="#e7ece2" stroke="#adb9ae"/>'+dots+connector+markers.join('')+selectedMarker+'</svg><small>Triangles mark saved entrance counts. The outlined DOT point is closest to the selected count for this window.</small>'+(active&&!onMap?'<p>This entrance is outside the Brooklyn map extent.</p>':'')+'<div class="heat-legend">'+legend+'</div><label>Inspect a count location<select id="heat-loc">'+choices+'</select></label><p aria-live="polite"><strong>'+esc(label(point))+' · '+(point[heatPeriod]===null?'No observation':point[heatPeriod].toLocaleString()+' crossings')+'</strong><br>'+esc(point.segment)+' · '+win+'</p>'+modeledTraffic(point.loc,'the selected DOT survey point')+entranceComparison()+'<small><a target="_blank" rel="noreferrer" href="'+scoutCountsSource+'">DOT counts</a> · <a target="_blank" rel="noreferrer" href="https://data.cityofnewyork.us/d/gthc-hcne">NYC borough boundary</a></small></section>';
+}
+function refreshHeat(){
+ const panel=document.querySelector('.heat');
+ if(panel)panel.outerHTML=heatmap();
+}
+function corridorSearch(){
+ const nearby=catalog.filter(u=>u.corridor);
+ const result=nearby.map(u=>'<article class="card"><span class="tag">'+u.area+'</span><h3>'+u.name+'</h3><b>'+u.sizeLabel+' · '+(u.rate?money(base(u))+'/month base':'Rent on request')+'</b><p>'+u.why+'</p><p><strong>Before touring</strong> · '+u.check+'</p><small>'+u.evidence+' · '+esc(assess(u))+'</small><p>'+countButton(u)+'</p><p><a href="'+u.source+'" target="_blank" rel="noreferrer">Lease listing</a></p><button data-save="'+u.id+'">'+(s.saved.includes(u.id)?'Remove from shortlist':'Save to shortlist')+'</button></article>').join('');
+ return '<h3>Leasing checks on the two priority walks</h3><p><b>Seventh Avenue, 8th–9th.</b> An older flyer for 311 Seventh is superseded by <a href="https://www.eatnaya.com/store-locator/" target="_blank" rel="noreferrer">NAYA’s operating location</a>. No current ground-floor offer verified on the exact block.</p><p><b>Fifth Avenue, 51st–52nd.</b> The <a href="https://www.ripcony.com/property-listings/5109-5th-avenue-brooklyn-ny-11220/" target="_blank" rel="noreferrer">5109 Fifth listing</a> offers second- and third-floor space. No suitable ground-floor unit verified here.</p><h3>Nearby alternatives to verify</h3><p>Visit each entrance to check its own traffic. The survey totals apply to the measured blocks only.</p>'+result;
+}
+
+function scouting(){
+  const opt=s.scouting||{};
+  const {picks,calls}=scoutCompare(scoutBlocks,catalog,s.profile,opt);
+  const when={am:'Weekday morning',sat:'Saturday midday',rent:'Rent-led walk'};
+  const number=n=>n.toLocaleString('en-US');
+  const link=(url,label)=>'<a href="'+url+'" target="_blank" rel="noreferrer">'+label+'</a>';
+  const title=b=>b.name+' · '+b.segment;
+  function evidence(b){
+    const [income,moe]=scoutIncome[b.zip];
+    const counts=b.loc ? number(b.am)+' weekday 7–9 a.m. · '+number(b.sat)+' Saturday noon–2 p.m. '+link('https://data.cityofnewyork.us/resource/cqsj-cfgu.json?loc='+b.loc,'DOT location '+b.loc) : 'No matching DOT observation in this sample.';
+    return '<p><b>Traffic</b> · '+counts+'</p>'+modeledTraffic(b.loc,'the DOT survey point')+'<p><b>Area income</b> · '+money(income)+' ± '+money(moe)+' median household income, ZCTA '+b.zip+'. '+link('https://censusreporter.org/profiles/86000US'+b.zip+'-'+b.zip+'/','ACS 2020–24 profile')+'</p>';
+  }
+  function why({block:b,reason}){
+    if(reason==='rent')return 'The lowest eligible published base ask is on this block. Walk the actual frontage after checking the unit is available.';
+    return number(b[reason])+' pedestrian crossings in the September 2026 '+(reason==='am'?'weekday 7–9 a.m.':'Saturday noon–2 p.m.')+' observation. '+(opt.income?'The selected income preference also affects this choice. ':'')+(reason==='am'?'Return during weekday working hours to see whether customers stop and stay.':'Check late morning on the same sidewalk to see whether the midday flow starts early enough for coffee.');
+  }
+  const cards=picks.map(row=>'<article class="card"><span class="tag">'+when[row.reason]+'</span><h3>'+title(row.block)+'</h3><small>'+row.block.area+'</small><p>'+why(row)+'</p><details><summary>Inspect evidence</summary>'+evidence(row.block)+'</details><button data-save="'+row.block.id+'">'+(s.saved.includes(row.block.id)?'Remove from shortlist':'Save to shortlist')+'</button></article>').join('');
+  const units=calls.map(({unit:u,rent})=>'<article class="card"><h3>'+u.name+'</h3><div class="metric"><b>'+money(rent)+'/month base</b> · '+money(u.rate)+'/sq ft/year × '+u.sf+' sq ft ÷ 12</div><p>'+u.why+' '+u.check+'</p><small>Advertised · availability unconfirmed · reviewed Nov 28, 2026. Confirm the unit before touring.</small><p>'+link(u.source,'Listing details')+(u.id==='pros'?' · '+link('https://www.cityfeet.com/cont/windsor-terrace-brooklyn-ny/retail-space-for-lease','Published asking rate'):'')+'</p><button data-rent="'+u.id+'">Try this rent</button>'+countButton(u)+'</article>').join('');
+  const rows=scoutBlocks.map(b=>'<details class="metric"><summary>'+title(b)+' · '+b.area+'</summary>'+evidence(b)+'<label><input type="checkbox" data-known="'+b.id+'" '+((opt.known||[]).includes(b.id)?'checked':'')+'> Already considered this block</label></details>').join('');
+  const passed=scoutBlocks.find(b=>b.id==='dot33');
+  return boroughWalks()+'<details><summary>Explore the original 12-block pilot and DOT observations</summary><p>Compare 12 Brooklyn blocks. Sunset Park is outside the areas discussed so far. Mark familiar blocks below to personalize discovery.</p><div class="filters"><label>First walk<select id="period"><option value="am">Weekday morning</option><option value="sat" '+(opt.period==='sat'?'selected':'')+'>Saturday midday</option></select></label><label><input id="income" type="checkbox" '+(opt.income?'checked':'')+'> Include area income in traffic ranking</label><label><input id="newOnly" type="checkbox" '+(opt.newOnly?'checked':'')+'> Exclude blocks already considered</label></div><details class="method"><summary>How the shortlist works</summary><p>One walk for each traffic window, then the lowest qualifying advertised base rent on a different block. If no unit qualifies, the next measured block fills the slot. A block can appear only once. Income is optional: 75% traffic and 25% residential income, each divided by its highest value among eligible measured blocks. Unknown traffic stays unknown.</p><p>September 2026 counts cover both sidewalks on one weekday and one Saturday. Check the door during your own hours. ZIP-area income describes residents and is not a spending prediction. The sample combines eight DOT locations and four pilot frontages; it is not a borough-wide survey.</p>'+link(scoutMethodSource,'NYC DOT count methodology')+'</details>'+heatmap()+'<h3>Worth walking</h3>'+(cards||'<p>No eligible blocks. Review the familiar-block filter.</p>')+'<h3>Worth a call</h3>'+(units||'<p>No advertised unit in the sample meets the current rent and area preferences.</p>')+(!picks.some(r=>r.block.id===passed.id)?'<p><b>Passed over · Van Brunt Street.</b> '+(opt.newOnly&&(opt.known||[]).includes(passed.id)?'Marked as already considered.':'The observed counts of 117 weekday and 914 Saturday crossings make it a lower traffic priority in this sample. No priced unit is linked to it.')+'</p>':'')+corridorSearch()+'<h3>All 12 blocks</h3>'+rows+'</details>';
+}
+
+'use strict';
+const $=id=>document.getElementById(id),key='site-selector-workspace-v1';
+const catalog=[
+{id:'mex',kind:'Storefronts',name:'Former Mexicue',area:'South Slope · near 18th Street and Sixth Avenue',why:'A familiar lead with indoor tables and a patio. Consider whether the interior could support customers who stay when the patio is closed.',check:'Confirm usable indoor area, remaining fixtures, patio rights and total rent.',evidence:'Retrospective · founder account'},
+{id:'wind',kind:'Blocks',name:'Around the Adirondack',area:'Windsor Terrace · five-minute walking area',why:'Start from a neighborhood already on your radar. Choose the streets you would actually walk from the bar.',check:'Compare a weekday work period with a late weekend morning at the same frontage.',evidence:'Owner-defined search area'},
+{id:'pros',kind:'Storefronts',name:'1240 Prospect Avenue',area:'Windsor Terrace',sf:800,rate:67.5,why:'The advertised footprint and private yard merit a call if outdoor space matters to you.',check:'Confirm café use, usable indoor area, yard seating permission, plumbing and additional charges.',evidence:'Advertised · availability unconfirmed · Nov 28, 2026',source:'https://www.loopnet.com/Listing/1238-1240-Prospect-Ave-Brooklyn-NY/42100293/'},
+{id:'fourth',usePending:true,kind:'Storefronts',name:'651 Fourth Avenue · Space C',area:'Fourth Avenue between 19th and 20th Streets',sf:800,rate:45,why:'The advertised monthly base ask is lower than the Prospect Avenue lead for the same advertised area.',check:'Space C is described as office/community facility. Confirm café use in writing and whether the published $605 monthly taxes-and-maintenance charge applies. Request the unit plan, bathroom layout and utility details before touring.',evidence:'Advertised · availability unconfirmed · Nov 28, 2026',source:'https://www.commercialsearch.com/commercial-property/us/ny/brooklyn/800-4-000-sf-651-4th-avenue-prime-south-slope-ground-floor-retail-spaces-available/'},
+{id:'park',kind:'Blocks',name:'Prospect Park West',area:'16th Street to Bartel-Pritchard Square',why:'Park and subway approaches give you two routes to observe for weekend and weekday customers.',check:'Count passersby at candidate entrances and see where people stop. Suitable openings remain unverified.',evidence:'Block to watch · transit map',source:'https://www.mta.info/document/1491'},{"id": "sun5205", "name": "5205 Fifth Avenue", "area": "Sunset Park · adjacent block, 52nd–53rd", "sf": 1000, "sizeLabel": "1,000–3,500 sq ft · first floor", "why": "The smallest advertised division could suit a sit-down café. The BID also lists this address for rent.", "check": "Confirm the 1,000 sq ft division is still offered, obtain the monthly base rent and additional charges, and request a plan showing plumbing, bathroom and usable seating area.", "source": "https://www.loopnet.com/Listing/5205-5th-Ave-Brooklyn-NY/11493988/", "kind": "Storefronts", "corridor": true, "evidence": "Advertised · availability unconfirmed · reviewed Nov 28, 2026"},{"id": "sun5015", "name": "5015 Fifth Avenue", "area": "Sunset Park · adjacent block, 50th–51st", "sf": 2500, "sizeLabel": "2,500 sq ft · first floor", "why": "A larger street-level option if seating and back-of-house needs justify the footprint.", "check": "Ask for the ground floor alone, whether it can be divided, rent including extras, café permission and the condition of plumbing.", "source": "https://www.loopnet.com/Listing/5015-5th-Ave-Brooklyn-NY/38267931/", "kind": "Storefronts", "corridor": true, "evidence": "Advertised · availability unconfirmed · reviewed Nov 28, 2026"},{"id": "slope461", "name": "461 Sixth Avenue", "area": "Park Slope · nearby on Sixth Avenue", "sf": 950, "rate": 100, "sizeLabel": "950 sq ft · first floor", "why": "Former food use and a basement make this a build-out lead within the proposed size range.", "check": "Confirm usable ground-floor seating area, remaining plumbing, equipment rights, monthly extras and whether the basement is included.", "source": "https://www.propertyshark.com/cre/commercial-property/us/ny/brooklyn/461-6th-avenue-park-slope-corner-retail/", "kind": "Storefronts", "corridor": true, "evidence": "Advertised · availability unconfirmed · reviewed Nov 28, 2026"}];
+const blank=()=>({version:1,reveal:false,leads:[],saved:[],notes:{},profile:{size:'750',budget:''},worksheet:{}});
+let s=blank(),view='Home';
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:2}).format(n);
+function valid(x){const plain=o=>o&&typeof o==='object'&&!Array.isArray(o);const nums=o=>plain(o)&&Object.values(o).every(v=>typeof v==='string'&&(v===''||Number.isFinite(Number(v))&&Number(v)>=0));return x?.version===1&&(x.watchedBlocks===undefined||Array.isArray(x.watchedBlocks)&&x.watchedBlocks.every(id=>typeof id==='string'))&&(x.discovery===undefined||plain(x.discovery)&&['weekday','weekend'].includes(x.discovery.day)&&[x.discovery.rush,x.discovery.purchasing].every(v=>Number.isFinite(v)&&v>=0&&v<=100))&&(x.modelPins===undefined||(plain(x.modelPins)&&Object.values(x.modelPins).every(v=>Array.isArray(v)&&v.length===2&&v.every(Number.isFinite)&&Math.abs(v[0])<=180&&Math.abs(v[1])<=90)))&&(x.morning===undefined||validMorning(x.morning))&&(x.entranceCounts===undefined||(Array.isArray(x.entranceCounts)&&x.entranceCounts.every(c=>validCount(c)&&(c.leadId===undefined||[...catalog,...(Array.isArray(x.leads)?x.leads:[])].some(l=>l?.id===c.leadId&&l.kind==='Storefronts')))))&&(!x.scouting||(plain(x.scouting)&&(!x.scouting.known||Array.isArray(x.scouting.known)&&x.scouting.known.every(id=>typeof id==='string'))))&&typeof x.reveal==='boolean'&&nums(x.profile)&&nums(x.worksheet)&&Array.isArray(x.leads)&&x.leads.every(l=>plain(l)&&validLeadCapture(l)&&typeof l.id==='string'&&/^user-[a-z0-9-]+$/.test(l.id)&&typeof l.name==='string'&&typeof l.area==='string'&&['Storefronts','Blocks'].includes(l.kind)&&[l.sf,l.monthly].every(v=>v==null||typeof v==='number'&&Number.isFinite(v)&&v>=0))&&Array.isArray(x.saved)&&x.saved.every(i=>typeof i==='string')&&plain(x.notes)&&Object.values(x.notes).every(v=>typeof v==='string')}
+try{const raw=localStorage.getItem(key);if(raw){const parsed=JSON.parse(raw);if(!valid(parsed))throw Error();s=parsed}}catch{$('storage').textContent='Browser storage could not be read. Keep an exported backup.'}
+function persist(){try{localStorage.setItem(key,JSON.stringify(s))}catch{$('storage').textContent='Browser saving is unavailable. Export a backup before closing.'}}
+const all=()=>[...catalog.slice(0,s.reveal?catalog.length:2),...s.leads,...(s.reveal?scoutBlocks.filter(b=>s.saved.includes(b.id)).map(b=>({...b,kind:"Blocks",name:b.name+" · "+b.segment,why:"Selected in the Brooklyn walk planner.",check:"Check the storefront side during the hours your business depends on."})):[])];
+const base=l=>l.monthly??(l.rate?l.sf*l.rate/12:null);
+function assess(l){if(l.kind==='Blocks')return '';const b=base(l),pr=s.profile,parts=l.usePending?['Café use needs confirmation']:[];if(pr.budget)parts.push(b==null?'Rent unknown':b>Number(pr.budget)?'Above rent ceiling':'Within base rent ceiling');if(pr.size)parts.push(l.sf==null?'Area unknown':l.sf<Number(pr.size)?'Below area target':'Listed area meets target');return parts.join(' · ')}
+function render(){
+  layoutJourney();
+  const cards=$('cards');
+  if(view==='Home'){cards.innerHTML=homePanel();return}
+  if(view==='Discovery'){cards.innerHTML=discoveryPage();return}
+  if(view==='Block detail'){
+    const block=lookupBrooklynBlock(activeBlockId,journeyOptions());
+    cards.innerHTML=block?blockPage(block):'<p>Choose a recommended or saved block.</p>';return;
+  }
+  if(view==='Assessment'){
+    const lead=getActiveLead();
+    if(lead){cards.innerHTML=assessmentPage(lead);return}
+    view='Storefronts';render();return;
+  }
+  if(view==='Compare'){cards.innerHTML=pairPanel();return}
+  if(view==='Field counts'){cards.innerHTML=morningPanel()+heatmap();return}
+  const list=all().filter(l=>view==='Shortlist'?s.saved.includes(l.id):l.kind===view);$('cards').innerHTML=(view==='Storefronts'?'<p>Capture a place you heard about or saw on a walk. Select a saved storefront to assess the property, its block and the cost of a visit.</p>'+compareBar():'')+(list.map(l=>{const b=base(l);return '<article class="card"><span class="tag">'+esc(l.evidence||'Your lead · unverified')+'</span><h3>'+esc(l.name)+'</h3><small>'+esc(l.area)+'</small><p>'+esc(l.why||'A place you added to your search.')+'</p>'+(b!=null?'<div class="metric"><strong>'+money(b)+'/month</strong> base'+(l.rate?' · '+l.sf+' sq ft at '+money(l.rate)+'/sq ft/year':'')+'</div>':'')+(l.corridor?'<p>'+esc(l.sizeLabel)+(b==null?' · Rent on request':'')+'</p>':'')+(l.id==='sun5205'?modeledTraffic(l.id,'the approximate address pin'):'')+(view==='Storefronts'?compareCheckbox(l):'')+(l.kind==='Storefronts'?'<p><button class="primary" data-assess="'+esc(l.id)+'">Assess storefront</button></p>':'')+'<div class="meta">'+esc(assess(l))+'</div><details><summary>Evidence and next check</summary><p>'+esc(l.check||'Confirm the details directly before a visit.')+'</p>'+(catalog.includes(l)&&l.source?'<a target="_blank" rel="noreferrer" href="'+l.source+'">Open source</a>':'')+'</details><label for="note-'+l.id+'">Your next step</label><input id="note-'+l.id+'" data-note="'+l.id+'" value="'+esc(s.notes[l.id])+'" placeholder="What would you check first?"><div class="actions" style="margin-top:12px"><button data-save="'+l.id+'">'+(s.saved.includes(l.id)?'Remove from shortlist':'Save to shortlist')+'</button>'+(l.kind==='Storefronts'?countButton(l):'')+(b!=null?'<button data-rent="'+l.id+'">Try this rent</button>':'')+'</div></article>'}).join('')||'<p class="empty">Save a block or storefront to compare it here.</p>');
+if(view==='Shortlist'){const watched=(s.watchedBlocks||[]).map(id=>lookupBrooklynBlock(id,journeyOptions())).filter(Boolean);if(watched.length&&!list.length)cards.innerHTML='';cards.insertAdjacentHTML('afterbegin',watched.map(b=>'<article class="card"><h3>'+esc(corridorLabel(b))+'</h3>'+blockActions(b)+'</article>').join(''))}}
+function morningTarget(){
+  const w=s.worksheet;
+  if(['rent','days','margin'].some(k=>!w[k]) || !$('worksheet').checkValidity())return null;
+  return ordersTarget(+w.rent,w);
+}
+function ordersTarget(rent,w){
+  return Math.ceil(Math.max(0,rent+Number(w.extras||0)-Number(w.other||0))/(+w.days*+w.margin));
+}
+function calc(){
+  const target=morningTarget();
+  $('result').textContent=target===null?'Enter rent, open days and contribution per order to estimate a target.':target.toLocaleString()+' morning orders per open day';
+  if($('pair-results'))$('pair-results').innerHTML=pairResults();
+  if($('morning-results'))$('morning-results').innerHTML=morningResults();
+}
+function sync(){for(const e of $('worksheet').elements)e.value=s.worksheet[e.id]??'';calc();render()}
+$('worksheet').oninput=e=>{s.worksheet[e.target.id]=e.target.value;persist();calc()};$('worksheet').onsubmit=e=>e.preventDefault();
+$('crumbs').onclick=handleJourney;
+document.addEventListener('site-property-located',e=>{
+  const lead=getActiveLead();
+  if(view==='Assessment' && lead?.id===e.detail?.id && $('lead-block-context'))$('lead-block-context').innerHTML=blockContext(lead);
+});
+$('cards').oninput=e=>{
+  const t=e.target;
+  if(adjustPriority(t))return;
+  const editor=t.closest('[data-rent-editor]');
+  if(editor){
+    const id=editor.dataset.rentEditor,input=editor.querySelector('[data-pair-rent]');
+    const scenario={value:input.validity.valid?input.value:'',unit:editor.querySelector('select').value};
+    rentScenarios.set(id,scenario);
+    editor.querySelector('small').textContent=rentQuote(scenario.value,scenario.unit,all().find(l=>l.id===id).sf).text;
+    calc();return;
+  }
+  if(t.dataset.morning){
+    const m=s.morning??={...defaultMorning};
+    m[t.dataset.morning]=t.validity.valid?t.value:'';
+    persist();
+    calc();
+    return;
+  }
+  if(e.target.dataset.note){s.notes[e.target.dataset.note]=e.target.value;persist()}};
+$('cards').onclick=e=>{if(handleJourney(e))return;if(e.target.dataset.modelPin){setFrontagePin(e.target.dataset.modelPin);return}if(e.target.closest('[data-open-pair]')&&pairIds.length===2){view='Compare';render();document.querySelector('[data-pair]').focus();return}const marker=e.target.closest('[data-observation]');if(marker){selectObservation(Number(marker.dataset.observation));refreshHeat();return}const counter=e.target.closest('[data-count-entrance]');if(counter){openCountForm(counter.dataset.countEntrance);return}const pt=e.target.closest('[data-point]');if(pt){heatLocation=Number(pt.dataset.point);refreshHeat();return}const id=e.target.dataset.save;if(id){s.saved=s.saved.includes(id)?s.saved.filter(x=>x!==id):[...s.saved,id];persist();render()}if(e.target.dataset.rent){const lead=all().find(l=>l.id===e.target.dataset.rent);s.worksheet.rent=String(base(lead));persist();sync();$('rent').focus()}};
+$('cards').onchange=e=>{const t=e.target;if(t.dataset.priority)return;if(t.id==='traffic-source'){comparisonSource=t.value;calc();return}if(t.id==='corridor-day'){corridorDay=t.value;render();$('corridor-day').focus();return}if(t.dataset.compareId){
+  const id=t.dataset.compareId;
+  pairIds=t.checked?[...new Set([...pairIds,id])].slice(0,2):pairIds.filter(existing=>existing!==id);
+  render();document.querySelector('[data-compare-id="'+id+'"]')?.focus({preventScroll:true});return;
+}if(t.dataset.pair!==undefined){const i=Number(t.dataset.pair);if(pairIds[1-i]===t.value)pairIds[1-i]=pairIds[i];pairIds[i]=t.value;render();document.querySelector('[data-pair="'+i+'"]').focus();return}if(t.id==='count-history'){selectObservation(Number(t.value));refreshHeat();$('count-history').focus();return}if(t.id==="heat-period"||t.id==="heat-loc"){if(t.id==="heat-period")heatPeriod=t.value;else heatLocation=Number(t.value);refreshHeat();$(t.id).focus();return}s.scouting??={};if(t.dataset.known){const ids=new Set(s.scouting.known||[]);if(t.checked) ids.add(t.dataset.known);else ids.delete(t.dataset.known);s.scouting.known=[...ids]}else if(t.id==='period')s.scouting.period=t.value;else if(['income','newOnly'].includes(t.id))s.scouting[t.id]=t.checked;else return;persist();render()};
+$('unlock').onclick=()=>{s.reveal=true;view='Discovery';persist();render()};
+function field(id,label,value='',type='text',required=false){return '<label for="'+id+'">'+label+'</label><input id="'+id+'" type="'+type+'" value="'+esc(value)+'" '+(required?'required ':'')+(type==='number'?'min="0" step="any"':'maxlength="180"')+'>'}
+function dialog(title,fields,save){$('dt').textContent=title;$('fields').innerHTML=fields;$('form').onsubmit=e=>{e.preventDefault();save();persist();render();$('dlg').close()};$('dlg').showModal()}
+$('cancel').onclick=()=>$('dlg').close();
+$('edit').onclick=()=>dialog('Search preferences',field('size','Minimum indoor area (sq ft)',s.profile.size,'number')+field('budget','Monthly base rent ceiling ($)',s.profile.budget,'number'),()=>{s.profile={size:$('size').value,budget:$('budget').value}});
+$('add').onclick=()=>{
+  if(view!=='Blocks')return openStorefrontLead();
+  const fields=field('place','Block name','','text',true)+field('area','Neighborhood or cross streets');
+  dialog('Add a block',fields,()=>{
+    const name=$('place').value.trim();
+    if(name)s.leads.push({id:'user-'+crypto.randomUUID(),kind:'Blocks',name,area:$('area').value.trim()});
+  });
+};
+$('backup').onclick=()=>{const href=URL.createObjectURL(new Blob([JSON.stringify(s,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=href;a.download='site-selector-workspace.json';a.click();setTimeout(()=>URL.revokeObjectURL(href),1000)};
+$('importBtn').onclick=()=>$('importFile').click();$('importFile').onchange=async e=>{try{const f=e.target.files[0];if(!f)return;const x=JSON.parse(await f.text());if(!valid(x))throw Error();if(confirm('Replace this browser workspace with the selected backup?')){s=x;pairIds=[];rentScenarios.clear();if(s.entranceCounts?.length)selectObservation(s.entranceCounts.length-1);persist();sync();$('status').textContent='Backup restored.'}}catch{$('status').textContent='Could not restore this file. Choose a Site Selector JSON backup.'}finally{e.target.value=''}};
+if(s.entranceCounts?.length)selectObservation(s.entranceCounts.length-1);sync();
+</script></body></html>
