@@ -74,3 +74,9 @@ Each map weight control has an accessible info button with meaning, units, sourc
 - **Acceptance:** Routing and arithmetic tests; score sensitivity bound; optional rent and all-off recovery; live map/recommendation/comparison updates; filter cancel/apply; desktop and phone layouts. Actual walking-route and business acceptance remain with Angela.
 - **Risk and gates:** Reversible private-preview model revision. No database, financial-data or staging merge changes. Shared implementation and evidence are in the existing draft PR.
 - **Handoff:** Private preview and docs/research/COMPOSITE_REVISION.md for owner review. Human acceptance remains pending.
+
+## Map labels match listed recommendations
+
+Angela requested a heat-map-led view with no scattered arbitrary-looking ranks, retaining only the numbers for the recommendations displayed in the left list. The preview integration lead implements this reversible UI revision under the existing discovery mission (Iterate). Map labels now match the first `limit` list entries and expand with Show more. Nearby listed labels share a selectable grid, at most five per row, and regroup on zoom; they are ranks rather than counts. No other candidate labels appear. Street details retain rank and composite score. Polygon details identify the top street rank within the current search and retain the composite, including on component layers. A polygon without a ranked street is explicitly unranked in this search. No scoring or data source changes are authorized in this pass.
+
+Technical acceptance covers matching list/map ranks at desktop and phone widths, overlapping-label selection, Show more, selected street and polygon details, and an uncluttered exploration map. Existing private-preview budget/stop limits apply. Angela retains interpretation, final visual acceptance and merges. Handoff is the private preview and existing PR; independent review and hosted checks apply before closing the task.

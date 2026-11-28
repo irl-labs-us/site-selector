@@ -39,6 +39,7 @@ function initBrowseMap(focusBlock=null){
   }
   const action=$('search-map-area');
   map.on('dragend zoomend',()=>{if(!focusBlock&&action?.isConnected)action.hidden=false;});
+  map.on('zoomend',updateRecommendationMarkers);
   action.onclick=()=>{
     const c=map.getCenter();
     setAreaCenter({label:'Selected map area',pin:[c.lng,c.lat]});
@@ -71,15 +72,31 @@ function updateRecommendationMarkers(){
   const map=browseMap,r=radiusSearch.result;
   if(recommendationMarkers)map.removeLayer(recommendationMarkers);
   recommendationMarkers=L.layerGroup().addTo(map);
-  const ranked=focusedMapBlock?[]:r.blocks.filter(b=>b.score!==null);
-  // Separate overlapping pills while retaining all eligible points underneath.
-  const placed=[];
-  for(const b of ranked){
+  // Only listed ranks appear. Nearby labels share a row instead of hiding one another.
+  const listed=focusedMapBlock?[]:r.blocks.slice(0,radiusSearch.limit);
+  const groups=[];
+  for(const [i,b] of listed.entries()){
+    if(b.score===null)continue;
     const point=map.latLngToContainerPoint([b.pin[1],b.pin[0]]);
-    if(placed.some(p=>p.distanceTo(point)<55))continue;
-    placed.push(point);
-    const i=r.blocks.indexOf(b);
-    L.marker([b.pin[1],b.pin[0]],{icon:L.divIcon({className:'block-pin',html:'<button aria-label="'+esc(corridorLabel(b))+'">'+(i+1)+'</button>',iconSize:[36,30],iconAnchor:[18,15]})}).addTo(recommendationMarkers).on('click',()=>selectMapBlock(b,i));
-    if(placed.length>=20)break;
+    let group=groups.find(g=>g.point.distanceTo(point)<55);
+    if(!group){group={point,items:[]};groups.push(group);}
+    group.items.push({block:b,index:i});
+  }
+  for(const group of groups){
+    const row=document.createElement('div');row.className='listed-ranks';
+    row.style.gridTemplateColumns='repeat('+Math.min(5,group.items.length)+',31px)';
+    row.setAttribute('role','group');row.setAttribute('aria-label','Nearby listed recommendations');
+    for(const {block,index} of group.items){
+      const button=document.createElement('button');button.type='button';
+      button.textContent=String(index+1);
+      button.setAttribute('aria-label','Rank '+(index+1)+': '+corridorLabel(block));
+      button.onclick=event=>{L.DomEvent.stopPropagation(event);selectMapBlock(block,index);};
+      row.append(button);
+    }
+    const lat=group.items.reduce((sum,item)=>sum+item.block.pin[1],0)/group.items.length;
+    const lon=group.items.reduce((sum,item)=>sum+item.block.pin[0],0)/group.items.length;
+    const width=Math.min(5,group.items.length)*34-3;
+    const height=Math.ceil(group.items.length/5)*33-3;
+    L.marker([lat,lon],{keyboard:false,icon:L.divIcon({className:'block-pin',html:row,iconSize:[width,height],iconAnchor:[width/2,height/2]})}).addTo(recommendationMarkers);
   }
 }

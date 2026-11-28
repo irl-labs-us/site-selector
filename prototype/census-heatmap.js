@@ -34,7 +34,7 @@ function censusColor(value,config){
   if(!Number.isFinite(value))return '#b8bdc1';
   return (config===censusLayers.compositeScore?opportunityColors:config===censusLayers.incomeTrend||config===censusLayers.incomeTrendEvidence?incomeTrendColors:censusColors)[config.breaks.filter(b=>value>=b).length];
 }
-function censusPopup(p,key){
+function censusLayerPopup(p,key){
   const config=censusLayers[key],{value,imputed}=heatmapValue(p,key);
   if(key==='commercialRent')return commercialRentPopup(p);
   if(key==='transitWalkMinutes')return transitWalkPopup(p);
@@ -49,6 +49,13 @@ function censusPopup(p,key){
     key==='householdDensity'?'<p>'+num(p.households)+' occupied households · '+num(p.landSqKm,3)+' km² land<br>Household estimate 90% margin of error: '+(p.householdsMoe===null?'unavailable':'± '+num(p.householdsMoe))+'</p>':
     key.includes('Traffic')?'<p>Length-weighted mean of lines intersecting this polygon.<br>'+num(p[period+'Meters']/1000,2)+' km of measured network · '+num(p.segments)+' intersecting segment IDs</p>':key.endsWith('Density')?'<p>Raw group total: '+num(p[key.replace('Density','')])+'</p>':'')+
     '<small>'+config.source+' · TIGER/Line 2024 boundaries</small>';
+}
+function censusPopup(p,key){
+  const detail=censusLayerPopup(p,key);
+  const index=radiusSearch.result?.blocks.findIndex(b=>b.geoid===p.geoid&&b.score!==null)??-1;
+  const score=computeComposite(radiusSearch.day,radiusSearch.weights,radiusSearch.cafePreference).byId.get(p.geoid)?.score;
+  const summary='<p class="selected-block-ranking">'+(index>=0?'Top street rank '+(index+1):'Unranked in this search')+(key==='compositeScore'?'':' · Composite '+(score===null||score===undefined?'unavailable':num(score,1)+'/100'))+'</p>';
+  return detail.replace('</strong>','</strong>'+summary);
 }
 function updateCensusOverlay(){
   if(!browseMap)return;

@@ -56,6 +56,7 @@ function radiusDetailEvidence(b) {
   const result=radiusSearch.result;
   const local=result?.blocks.find(row=>row.id===b.id);
   let html=local?radiusEvidence(local,result):corridorSignals(b);
+  if(local)html='<p class="selected-block-ranking">'+(local.score===null?'Unranked':'Rank '+(result.blocks.indexOf(local)+1)+' · Composite '+num(local.score,1)+'/100')+'</p>'+html;
   if(local)html+='<p class="meta">Ranking uses the containing Census block group. Street stretches in the same group share its composite. Values above are block-group traffic or density measures.</p>';
   const places=placesAtBlock(b.pin);
   if(typeof brooklynPlaces!=='undefined'){

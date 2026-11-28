@@ -149,3 +149,6 @@ body:has(.area-search) main{padding:0 14px 20px}
 
 .priority-heading input[type=checkbox]{width:auto;margin:0 4px 0 0}
 .map-weight-control input[type=range]:disabled,.priority-slider input[type=range]:disabled{opacity:.45;cursor:default}
+
+.listed-ranks{display:grid;gap:3px;width:max-content}
+.listed-ranks button{min-width:31px;padding:4px 7px;white-space:nowrap}
