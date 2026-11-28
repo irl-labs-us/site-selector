@@ -24,7 +24,7 @@ These are static network estimates. TIGER road classes do not certify sidewalk a
 
 ## Before/after and sensitivity evidence
 
-Reproduce with `node scripts/analyze_composite_revision.cjs /private/tmp/ss-composite-revision.json`. The prior model is loaded from tracked commit `e4259f8989a68317d18411a53f58a5a4663fab42`. The comparisons use the same seven locations, weekday traffic and fewer-competitor preference. Differences combine the authorized rent, income and transit revisions, so this is not a causal attribution to any single change.
+Reproduce with `node scripts/analyze_composite_revision.cjs /private/tmp/ss-composite-revision.json`. The prior model is loaded from tracked commit `a4d4766fcc03ba0443f5ea8225d636781e2a7170`. The comparisons use the same seven locations, weekday traffic and fewer-competitor preference. Differences combine the authorized rent, income and transit revisions, so this is not a causal attribution to any single change.
 
 | Search | Prior top-ten distinct groups retained | Leading group changed after revision | Largest score move for ±1 percentage point | Minimum top-ten groups retained after ±1 point |
 |---|---:|---|---:|---:|

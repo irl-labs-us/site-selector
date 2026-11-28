@@ -4,7 +4,7 @@ const fs=require('node:fs'),vm=require('node:vm');
 const {execFileSync}=require('node:child_process');
 const ctx=vm.createContext({console});
 for(const file of ['component-definitions','discovery-data','land-eligibility','census-data','composite-model','radius-model','radius-streets','radius-location']){
- vm.runInContext(execFileSync('git',['show','e4259f8989a68317d18411a53f58a5a4663fab42:prototype/'+file+'.js'],{encoding:'utf8',maxBuffer:20e6}),ctx,{filename:file});
+ vm.runInContext(execFileSync('git',['show','a4d4766fcc03ba0443f5ea8225d636781e2a7170:prototype/'+file+'.js'],{encoding:'utf8',maxBuffer:20e6}),ctx,{filename:file});
 }
 const result=vm.runInContext(`(()=>{
  const weights={...defaultCompositeWeights},keys=Object.keys(compositeLabels);
