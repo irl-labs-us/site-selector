@@ -106,6 +106,10 @@ function handleJourney(e){
   if(t.dataset.openBlock){activeBlockId=t.dataset.openBlock;navigate('Block detail');return true}
   if(t.dataset.watch){
     const current=new Set(s.watchedBlocks||[]);
+    if (window.changeSyncedBlock) {
+      window.changeSyncedBlock(t.dataset.watch,!current.has(t.dataset.watch),t);
+      return true;
+    }
     if(current.has(t.dataset.watch))current.delete(t.dataset.watch);else current.add(t.dataset.watch);
     s.watchedBlocks=[...current];persist();render();return true;
   }

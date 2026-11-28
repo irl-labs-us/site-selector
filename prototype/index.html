@@ -538,6 +538,6 @@ $('add').onclick=()=>{
   });
 };
 $('backup').onclick=()=>{const href=URL.createObjectURL(new Blob([JSON.stringify(s,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=href;a.download='site-selector-workspace.json';a.click();setTimeout(()=>URL.revokeObjectURL(href),1000)};
-$('importBtn').onclick=()=>$('importFile').click();$('importFile').onchange=async e=>{try{const f=e.target.files[0];if(!f)return;const x=JSON.parse(await f.text());if(!valid(x))throw Error();if(confirm('Replace this browser workspace with the selected backup?')){s=x;pairIds=[];rentScenarios.clear();if(s.entranceCounts?.length)selectObservation(s.entranceCounts.length-1);persist();sync();$('status').textContent='Backup restored.'}}catch{$('status').textContent='Could not restore this file. Choose a Site Selector JSON backup.'}finally{e.target.value=''}};
+$('importBtn').onclick=()=>$('importFile').click();$('importFile').onchange=async e=>{try{const f=e.target.files[0];if(!f)return;const x=JSON.parse(await f.text());if(!valid(x))throw Error();if(confirm('Replace this browser workspace with the selected backup?')){s=x;pairIds=[];rentScenarios.clear();if(s.entranceCounts?.length)selectObservation(s.entranceCounts.length-1);persist();sync();window.importSavedBlockSelections?.();$('status').textContent='Backup restored.'}}catch{$('status').textContent='Could not restore this file. Choose a Site Selector JSON backup.'}finally{e.target.value=''}};
 if(s.entranceCounts?.length)selectObservation(s.entranceCounts.length-1);sync();
 </script></body></html>
