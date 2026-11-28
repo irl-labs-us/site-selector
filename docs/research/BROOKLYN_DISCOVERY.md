@@ -1,0 +1,18 @@
+# Brooklyn discovery model
+
+The prototype ranks 9,700 connected three-edge street stretches from the Brooklyn morning traffic build. Rankings are a desk-screen for an owner-directed walk. The median traffic estimate comes from the 2018–19 MIT NYCWalks model. An ACS block group supplies area context. Typicals, shares and household counts are estimates. The model has no individual customer or transaction data.
+
+## Evidence and meaning
+
+- Traffic uses the weekday or weekend 8–9 a.m. modeled segment volumes. [MIT City Form Lab](https://cityform.mit.edu/projects/nycwalks)
+- Occupied households use ACS B25003 in 2020–24 block groups. We allocate counts by polygon area inside a 400 m circle around the stretch midpoint. Settlement may be uneven. Barriers and crossings can make the actual walking distance longer. [ACS tenure table](https://data.census.gov/table/ACSDT5Y2024.B25003)
+- Primary jobs use C000 in 2023 New York LODES8 WAC S000 JT01. We sum Kings County workplace blocks whose Census reference points fall inside that same circle. Shift times, attendance and remote work are unknown. Both catchment measures stop at Brooklyn’s boundary. [Census LODES documentation and downloads](https://lehd.ces.census.gov/data/)
+- Income and housing burden describe the block group containing the midpoint. B19013 supplies the household median and its published 90% margin of error. A median of 250001 denotes the top-coded estimate of $250,000 or more. B19001 supplies the share of households earning $100,000 or more, using bins 014–017. B25070 supplies the share of renter households paying at least 30% of income in gross rent, among households with a computable ratio. These proxies express residential context. Spending on coffee, individual visitors’ incomes and available cash are unknown. [ACS income distribution](https://api.census.gov/data/2024/acs/acs5/groups/B19001.html) · [ACS housing burden](https://api.census.gov/data/2024/acs/acs5/groups/B25070.html)
+
+## Rebuild and validation
+
+Use Shapely 2 and the original inputs to build_brooklyn_traffic.py. To export its complete intermediate candidate list without altering the product or the upstream script, run it with runpy.run_path and the usual arguments, and save the returned namespace’s candidates as JSON. Then invoke build_discovery_evidence.py with the arguments described in its module docstring. Obtain the 2020–24 ACS via [Census Reporter’s bulk API](https://api.censusreporter.org/1.0/data/show/acs2024_5yr?table_ids=B19001%2CB19013%2CB25003%2CB25070&geo_ids=150%7C05000US36047), the [2024 Census block group shapes](https://www2.census.gov/geo/tiger/TIGER2024/BG/tl_2024_36_bg.zip), [2023 New York primary jobs](https://lehd.ces.census.gov/data/lodes/LODES8/ny/wac/ny_wac_S000_JT01_2023.csv.gz) and the [Census block crosswalk](https://lehd.ces.census.gov/data/lodes/LODES8/ny/ny_xwalk.csv.gz).
+
+## Ranking
+
+Rank each measured value against all candidate stretches using the average percentile rank for ties. Keep raw evidence visible. A missing signal receives a neutral 50 for ranking and remains missing in the evidence. The traffic component uses the selected morning. Repeat-customer potential averages household and job percentiles on weekdays and uses households on weekends. Purchasing context gives equal weight to the $100k+ share and the inverse rent-burden share percentiles. Independent median income is displayed for interpretation. The purchasing slider reserves its share of the score first. The rush slider splits the remaining weight between traffic and repeat-customer potential. The final list takes the highest scores on distinct streets at least 600 m apart. These are editable pilot assumptions, pending Long Shadow’s feedback.
