@@ -1,7 +1,10 @@
 let browseMap=null;
+let recommendationMarkers=null;
+let focusedMapBlock=null;
 function disposeBrowseMap(){if(browseMap){browseMap.remove();browseMap=null;}}
 function initBrowseMap(focusBlock=null){
   disposeBrowseMap();
+  focusedMapBlock=focusBlock;
   const target=$('browse-map');
   if(!target)return;
   const a=radiusSearch,r=a.result||radiusRanking();
@@ -19,17 +22,7 @@ function initBrowseMap(focusBlock=null){
   }
   const renderer=L.canvas({padding:.5});
   if(focusBlock)map.setView([focusBlock.pin[1],focusBlock.pin[0]],17,{animate:false});
-  const ranked=focusBlock?[]:r.blocks.filter(b=>b.score!==null);
-  // Separate overlapping pills while retaining all eligible points underneath.
-  const placed=[];
-  for(const b of ranked){
-    const point=map.latLngToContainerPoint([b.pin[1],b.pin[0]]);
-    if(placed.some(p=>p.distanceTo(point)<55))continue;
-    placed.push(point);
-    const i=r.blocks.indexOf(b);
-    L.marker([b.pin[1],b.pin[0]],{icon:L.divIcon({className:'block-pin',html:'<button aria-label="'+esc(corridorLabel(b))+'">'+(i+1)+'</button>',iconSize:[36,30],iconAnchor:[18,15]})}).addTo(map).on('click',()=>selectMapBlock(b,i));
-    if(placed.length>=20)break;
-  }
+  updateRecommendationMarkers();
   if(a.showPlaces&&typeof brooklynPlaces!=='undefined'){
     const bounds=map.getBounds();
     for(const p of brooklynPlaces.places){
@@ -45,7 +38,7 @@ function initBrowseMap(focusBlock=null){
     }).addTo(map).bindTooltip(esc(corridorLabel(focusBlock)),{direction:'top'});
   }
   const action=$('search-map-area');
-  map.on('moveend',()=>{if(!focusBlock&&action?.isConnected)action.hidden=false;});
+  map.on('dragend zoomend',()=>{if(!focusBlock&&action?.isConnected)action.hidden=false;});
   action.onclick=()=>{
     const c=map.getCenter();
     setAreaCenter({label:'Selected map area',pin:[c.lng,c.lat]});
@@ -63,4 +56,22 @@ function selectMapBlock(block,index){
   inspect.onclick=()=>{activeBlockId=block.id;navigate('Block detail');};
   content.append(title,explanation,inspect);
   L.popup().setLatLng([block.pin[1],block.pin[0]]).setContent(content).openOn(browseMap);
+}
+
+function updateRecommendationMarkers(){
+  if(!browseMap)return;
+  const map=browseMap,r=radiusSearch.result;
+  if(recommendationMarkers)map.removeLayer(recommendationMarkers);
+  recommendationMarkers=L.layerGroup().addTo(map);
+  const ranked=focusedMapBlock?[]:r.blocks.filter(b=>b.score!==null);
+  // Separate overlapping pills while retaining all eligible points underneath.
+  const placed=[];
+  for(const b of ranked){
+    const point=map.latLngToContainerPoint([b.pin[1],b.pin[0]]);
+    if(placed.some(p=>p.distanceTo(point)<55))continue;
+    placed.push(point);
+    const i=r.blocks.indexOf(b);
+    L.marker([b.pin[1],b.pin[0]],{icon:L.divIcon({className:'block-pin',html:'<button aria-label="'+esc(corridorLabel(b))+'">'+(i+1)+'</button>',iconSize:[36,30],iconAnchor:[18,15]})}).addTo(recommendationMarkers).on('click',()=>selectMapBlock(b,i));
+    if(placed.length>=20)break;
+  }
 }

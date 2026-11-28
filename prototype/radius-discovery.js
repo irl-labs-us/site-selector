@@ -1,9 +1,9 @@
 // Search settings live in memory on this device. Only explicitly saved catalog IDs sync.
 const radiusSearch = {
-  heatmap:'compositeScore', heatOpacity:.6, center:null, miles:0.5, day:'weekday', weights:{traffic:3,households:2,jobs:1.5,wealth:1,destinations:1,transit:.5,cafes:1},
+  heatmap:'compositeScore', heatOpacity:.6, center:null, miles:0.5, day:'weekday', weights:{traffic:3,households:2,jobs:1.5,wealth:1,destinations:1,transit:.5,cafes:1,trend:0},
   cafePreference:'fewer', showPlaces:false, moveCenter:false, limit:5, result:null, choices:[], request:0
 };
-const radiusLabels = {traffic:'Morning foot traffic',households:'Household density',jobs:'Workplace density',wealth:'Resident income context',destinations:'Schools and libraries',transit:'Transit stations',cafes:'Café competition'};
+const radiusLabels = {traffic:'Morning foot traffic',households:'Household density',jobs:'Workplace density',wealth:'Resident income context',destinations:'Schools and libraries',transit:'Transit stations',cafes:'Café competition',trend:'Resident income trend'};
 let radiusPlaceGrid;
 const radiusCafeCache = new Map();
 function placesAtBlock(pin) {
@@ -168,7 +168,7 @@ function bindRadiusSearch(){
   };
   $('reset-filters').onclick=()=>{
     const draft={...a,weights:a.weights};
-    Object.assign(a,{miles:.5,day:'weekday',weights:{traffic:3,households:2,jobs:1.5,wealth:1,destinations:1,transit:.5,cafes:1},cafePreference:'fewer',showPlaces:false});
+    Object.assign(a,{miles:.5,day:'weekday',weights:{traffic:3,households:2,jobs:1.5,wealth:1,destinations:1,transit:.5,cafes:1,trend:0},cafePreference:'fewer',showPlaces:false});
     $('filter-fields').innerHTML=filterFields();
     Object.assign(a,draft);
   };
@@ -189,7 +189,7 @@ function bindRadiusSearch(){
 
 function blockMapPanel(){
   const a=radiusSearch;
-  return '<section class="browse-map"><div class="heat-controls"><label for="heatmap-layer">Census heat map</label><select id="heatmap-layer">'+radiusOptions([['off','Off'],...Object.entries(censusLayers).map(([key,v])=>[key,v.label])],a.heatmap)+'</select><label for="heatmap-opacity">Opacity</label><input id="heatmap-opacity" aria-label="Heat map opacity" type="range" min=".1" max=".85" step=".05" value="'+a.heatOpacity+'"></div><div id="browse-map"  aria-label="Map of recommended Brooklyn blocks"></div><button id="search-map-area" class="map-search" hidden>Search this area</button><div id="census-legend" class="census-legend" hidden></div><p class="map-legend">Numbers link to recommended blocks · rust dots are mapped cafés</p></section>';
+  return '<section class="browse-map"><div class="heat-controls"><label for="heatmap-layer">Map layer</label><select id="heatmap-layer">'+radiusOptions([['off','Off'],...Object.entries(censusLayers).map(([key,v])=>[key,v.label])],a.heatmap)+'</select><label for="heatmap-opacity">Opacity</label><input id="heatmap-opacity" aria-label="Heat map opacity" type="range" min=".1" max=".85" step=".05" value="'+a.heatOpacity+'"></div>'+componentSwitches()+'<div id="browse-map"  aria-label="Map of recommended Brooklyn blocks"></div><button id="search-map-area" class="map-search" hidden>Search this area</button><div id="census-legend" class="census-legend" hidden></div><p class="map-legend">Numbers link to recommended blocks · rust dots are mapped cafés</p></section>';
 }
 
 function blockExplorePage(block){

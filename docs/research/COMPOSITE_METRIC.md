@@ -46,3 +46,27 @@ Run build_census_heatmap.py on the existing source polygon, ACS and Brooklyn net
 The enrichment assigns 758,503 primary jobs with zero unmatched Brooklyn block-group IDs and all 1,077 selected cafés. Boundary points use polygon covers and lowest GEOID tie-breaking. Source categories are retained in the versioned Places snapshot.
 
 Run `node scripts/tests/composite_metric.cjs` and `node scripts/tests/radius_discovery.cjs`. Verify the weighted sum, bounds, missingness, same score for map and recommendation, weekday/weekend choice, competition direction and disabled-component invariance. Browser checks cover the default layer, all components, evidence popups, seven sliders and block exploration.
+
+## Live controls and historical income
+
+Each component now has an independent switch directly above the map. Switches immediately recompute the map and recommendations, preserve map position, and restore the previous positive weight when re-enabled. Switching a component returns the display to the composite layer. Filters retain numeric weight sliders. No enabled components produces an unavailable score.
+
+Polygon summaries show the score and two strongest signals. The full contribution list is collapsed under “Show calculation”. Search-this-area appears after a deliberate map drag or zoom, so popup auto-panning does not place it over the summary.
+
+An eighth component, resident income trend, starts off. It compares non-overlapping ACS 2015–2019 and 2020–2024 B19013 estimates. Historical data comes from official ACS sequence 0058, absolute column 177, linked through the geography LOGRECNO. Both estimates are in 2024 dollars after multiplying the older value by BLS annual CPI-U 313.689 / 255.657. This uses the US city-average annual CPI-U series.
+
+A same-GEOID match also needs at least 98% polygon intersection-over-union between the historical and current boundary snapshots. Historical NAD83 coordinates are treated as lon/lat consistently with the source snapshot in the existing Brooklyn local metric plane. The tolerance accommodates minor boundary revisions and snapshot rounding. Large boundary changes, missing estimates and top-coded medians withhold a trend. 1,874 boundaries pass, 1,468 have comparable income estimates, and 1,467 also have both margins of error.
+
+The raw trend layer shows 100 × (current − inflation-adjusted prior) / adjusted prior. The uncertainty of the dollar difference is approximated by the square root of the sum of the two squared 90% MOEs after adjusting the older MOE for inflation. “Increase supported at 90%” requires the dollar difference to exceed that combined MOE. 119 groups meet this threshold. The component fit uses the percentile of the conservative lower bound of the dollar difference, divided by prior adjusted income. This lower bound and the observed percent change are available as individual map layers.
+
+Income change measures the area’s household composition over time. Resident turnover can change it. The owner should relate that evidence to customers, competition and rent through field review. It is a hypothesis for opportunity discovery.
+
+Sources:
+- [Census guidance on comparing 2024 ACS data](https://www.census.gov/programs-surveys/acs/guidance/comparing-acs-data/2024.html)
+- [2019 New York tract/block-group summary files](https://www2.census.gov/programs-surveys/acs/summary_file/2019/data/5_year_seq_by_state/NewYork/Tracts_Block_Groups_Only/)
+- [2019 sequence lookup](https://www2.census.gov/programs-surveys/acs/summary_file/2019/documentation/user_tools/ACS_5yr_Seq_Table_Number_Lookup.txt)
+- [2019 TIGER block-group boundaries](https://www2.census.gov/geo/tiger/TIGER2019/BG/tl_2019_36_bg.zip)
+- [BLS annual CPI-U](https://www.bls.gov/regions/mid-atlantic/data/consumerpriceindexannualandsemiannual_table.htm)
+
+Rebuild after composite input enrichment with:
+`python scripts/build_income_trend.py prototype/census-data.js bg2019.geojson g20195ny.csv 20195ny0058000.zip`.

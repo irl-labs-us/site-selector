@@ -82,3 +82,16 @@ body:has(.area-search) main{padding:0 14px 20px}
 @media(max-width:720px){.heat-controls{display:grid;grid-template-columns:90px minmax(0,1fr)}.heat-controls select{width:100%;min-width:0}.heat-controls input[type=range]{width:100%}}
 .selected-block-pin{background:transparent;color:#174b7a;font-size:32px;text-shadow:0 1px 2px white}
 .block-exploration .card:first-child{margin-top:0}
+.component-switches{border:0;background:white;margin:0;padding:6px 12px 12px;display:flex;gap:6px;flex-wrap:wrap}
+.component-switches legend{font-size:13px;font-weight:600;padding:0}
+.component-switches legend small{font-size:12px;font-weight:400;margin-left:8px}
+.component-switches label{font-size:12px;font-weight:400;margin:0;border:1px solid var(--line);border-radius:18px;padding:5px 9px;cursor:pointer}
+.component-switches label:has(:checked){border-color:#3b765d;background:#edf5e8}
+.component-switches input{width:auto;accent-color:var(--green);margin:0 5px 0 0}
+.composite-score{font-size:28px;display:block;margin:10px 0}
+.composite-score small{font-size:16px;color:var(--muted)}
+.composite-summary p{font-size:14px!important;line-height:1.4}
+.calculation-detail{max-height:240px;overflow:auto;font-size:13px;padding-right:6px}
+.calculation-detail li{margin:7px 0}
+.leaflet-popup-content{max-width:calc(100vw - 100px)}
+.map-search{top:auto;bottom:50px}

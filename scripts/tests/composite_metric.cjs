@@ -4,6 +4,17 @@ for(const name of ['discovery-data','census-data','composite-model','radius-mode
  vm.runInContext(fs.readFileSync('prototype/'+name+'.js','utf8'),context);
 }
 vm.runInContext(`
+ assert.equal(defaultCompositeWeights.trend,0);
+ const history=censusHeatmap.features.map(f=>f.properties);
+ assert(history.filter(p=>Number.isFinite(p.incomeTrend)).length===1468);
+ for(const p of history){
+   if(Number.isFinite(p.incomeTrend)){
+     assert(p.incomeBoundaryOverlap>=.98);
+     assert(Math.abs(p.income2019Real-p.income2019*313.689/255.657)<.01);
+     assert(Math.abs(p.incomeTrend-100*(p.medianIncome/p.income2019Real-1))<.02);
+   }
+   if(Number.isFinite(p.incomeTrendEvidence))assert(Math.abs(p.incomeTrendEvidence-(p.incomeTrend-p.incomeTrendMoe))<.02);
+ }
  const weights={...defaultCompositeWeights};
  const result=computeComposite('weekday',weights,'fewer');
  let scored=0,missing=0;

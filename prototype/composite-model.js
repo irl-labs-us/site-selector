@@ -1,8 +1,8 @@
 // Agent-selected pilot weights, adjustable in Filters. These are hypotheses for field review.
-const defaultCompositeWeights={traffic:3,households:2,jobs:1.5,wealth:1,destinations:1,transit:.5,cafes:1};
+const defaultCompositeWeights={traffic:3,households:2,jobs:1.5,wealth:1,destinations:1,transit:.5,cafes:1,trend:0};
 const compositeLabels={
   traffic:'Morning foot traffic',households:'Household density',jobs:'Workplace density',
-  wealth:'Resident income context',destinations:'Schools and libraries',transit:'Transit stations',cafes:'Café competition'
+  wealth:'Resident income context',destinations:'Schools and libraries',transit:'Transit stations',cafes:'Café competition',trend:'Resident income trend'
 };
 let compositeCache=null;
 function percentileValues(rows,key,inverse=false){
@@ -22,7 +22,7 @@ function computeComposite(day,weights,cafePreference){
   if(compositeCache?.signature===signature)return compositeCache;
   const rows=censusHeatmap.features.map(f=>f.properties);
   const metricKeys={traffic:day==='weekend'?'weekendTraffic':'weekdayTraffic',households:'householdDensity',jobs:'jobsDensity',
-    destinations:'destinationsDensity',transit:'transitDensity',cafes:'cafesDensity'};
+    destinations:'destinationsDensity',transit:'transitDensity',cafes:'cafesDensity',trend:'incomeTrend'};
   const normalized=Object.fromEntries(Object.entries(metricKeys).map(([metric,key])=>[metric,percentileValues(rows,key,metric==='cafes'&&cafePreference==='fewer')]));
   const income=percentileValues(rows,'medianIncome'),high=percentileValues(rows,'highIncomeShare'),burden=percentileValues(rows,'rentBurdenShare',true);
   const active=Object.keys(compositeLabels).filter(k=>Number.isFinite(weights[k])&&weights[k]>0);
@@ -48,10 +48,14 @@ function computeComposite(day,weights,cafePreference){
 }
 function compositeBreakdown(p){
   const row=computeComposite(radiusSearch.day,radiusSearch.weights,radiusSearch.cafePreference).byId.get(p.geoid);
-  const units={traffic:'pedestrians/hour per segment',households:'households/km²',jobs:'primary jobs/km²',wealth:'income-context index/100',destinations:'destinations/km²',transit:'stations/km²',cafes:'cafés/km²'};
-  return '<p><strong>Area opportunity score '+(row.score===null?'unavailable':num(row.score,1)+'/100')+'</strong><br>Evidence coverage '+num(row.coverage)+'% of enabled weight</p><ul>'+
+  const units={traffic:'pedestrians/hour per segment',households:'households/km²',jobs:'primary jobs/km²',wealth:'income-context index/100',destinations:'destinations/km²',transit:'stations/km²',cafes:'cafés/km²',trend:'% change lower bound'};
+  const strongest=row.active.filter(k=>Number.isFinite(row.scores[k])).sort((a,b)=>row.scores[b]-row.scores[a]).slice(0,2);
+  const missing=row.active.filter(k=>row.scores[k]===null);
+  return '<div class="composite-summary"><strong class="composite-score">'+(row.score===null?'Score unavailable':num(row.score,1)+'<small> / 100</small>')+'</strong><p>'+(
+    missing.length?'Missing '+missing.map(k=>compositeLabels[k]).join(', '):
+    row.active.length?'Strongest signals: '+strongest.map(k=>compositeLabels[k].toLowerCase()).join(' and '):'Turn on components to calculate a score.'
+  )+'</p><details><summary>Show calculation</summary><div class="calculation-detail"><p>Evidence coverage '+num(row.coverage)+'% of enabled weight</p><ul>'+
     row.active.map(k=>'<li>'+compositeLabels[k]+' · '+num(row.values[k],1)+' '+units[k]+' · '+num(100*radiusSearch.weights[k]/row.total,1)+'% weight · '+
-      (row.scores[k]===null?'missing':'fit '+num(row.scores[k],1)+'/100; contributes '+num(row.scores[k]*radiusSearch.weights[k]/row.total,1)+' points')+'</li>').join('')+'</ul>'+
-    '<p>Compared with measured Brooklyn block groups. The map and street recommendations use this same score. Nearby stretches in one group share its score.</p>'+
-    '<details><summary>What still needs a storefront check?</summary><p>Current asking rent and extra charges, confirmed vacancy, usable indoor area and seating, plumbing and build-out costs, permitted use, outdoor rights, ownership and 311/DOB issues need unit-specific verification. Park entrance access and competitor hours/seating also need better coverage.</p></details>';
+      (row.scores[k]===null?'missing':'fit '+num(row.scores[k],1)+'/100, adds '+num(row.scores[k]*radiusSearch.weights[k]/row.total,1)+' points')+'</li>').join('')+'</ul>'+
+    '<p>Compared with measured Brooklyn block groups. Nearby stretches in one group share its score. Rent, vacancy and build-out require storefront verification.</p></div></details></div>';
 }

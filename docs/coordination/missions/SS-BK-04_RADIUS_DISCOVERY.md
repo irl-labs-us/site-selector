@@ -29,3 +29,7 @@ Angela requested removal of green circles and a map zoom when exploring a block.
 ## Composite metric
 
 Angela delegated creation of a composite using this and other chats and requested it as the default choropleth with component layers available. The implementation continues the existing preview and map design. Agent-recommended weights, evidence review and missing-input handling are documented in docs/research/COMPOSITE_METRIC.md. The same group composite drives recommendations and polygon colors. Angela owns final acceptance of weights and business interpretation.
+
+## Live component controls and income history
+
+Angela requested independent real-time component toggles, shorter map cards and a historical income signal. This revision adds map-level switches, collapsed calculations, and an optional historical income component that starts off. It continues the accepted map and preview. The agent selected the non-overlapping ACS periods, inflation factor, conservative uncertainty method and >=98% boundary overlap rule. Those methodological choices are documented for Angela's review. Browser checks cover immediate score changes, viewport and selected-popup preservation, all-off, weight restoration, and income-period details.
