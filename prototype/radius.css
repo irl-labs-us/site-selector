@@ -101,3 +101,10 @@ body:has(.area-search) main{padding:0 14px 20px}
 .map-weight-control output{margin-left:auto;font-size:12px;font-variant-numeric:tabular-nums}
 .component-switches input[type=range]{display:block;width:100%;margin:0;height:24px;padding:0;accent-color:var(--green);cursor:pointer}
 .component-switches input[type=checkbox]{margin-right:3px}
+.metric-value{font-weight:700;color:#111}
+.metric-delta{font-size:.9em;font-weight:600;white-space:nowrap}
+.metric-delta.increase{color:#167344}
+.metric-delta.decrease{color:#b73333}
+.metric-delta.unchanged,.metric-estimate{color:#64716a}
+.map-weight-control label{flex-wrap:wrap}
+.map-weight-control label>span{line-height:1}

@@ -81,15 +81,15 @@ Comparison bullets show percent above/below the observed median. Income-context 
 
 ## Estimated commercial rent and land eligibility
 
-Angela requested a rent component and removal of water/park-only recommendations. The ninth component uses NYC DOF 2024 Storefront Registration Class 2/4 statistics, the newest reporting year available in dataset dxru-eun8 on November 28, 2026. Its metric is the Census-tract median monthly rent received per square foot, multiplied by 12. A 2024 seven-digit tract ID uses borough 3 plus six tract digits and joins each Brooklyn block group's containing tract. 472 Brooklyn tract records exist, 438 have positive disclosed medians, and 1,282 block groups receive direct tract benchmarks. Suppressed or zero rates use the eligible Brooklyn block-group median under the existing fallback rule.
+Angela requested a rent component and removal of water/park-only recommendations. The ninth component uses NYC DOF 2024 Storefront Registration Class 2/4 statistics, the newest reporting year available in dataset dxru-eun8 on November 28, 2026. Its metric is the Census-tract median monthly rent received per square foot, multiplied by 12. A 2024 seven-digit tract ID uses borough 3 plus six tract digits and joins each Brooklyn block group's containing tract. 472 Brooklyn tract records exist, 438 have positive disclosed medians, and 1,282 block groups receive direct tract benchmarks before land filtering. Of those, 1,271 remain eligible. Suppressed or zero rates use the eligible Brooklyn block-group median under the existing fallback rule.
 
 The map names the value a 2024 benchmark. It describes reported existing leases, and current asking rent and additional charges require confirmation. The popup shows units, reporting year, source tract and an illustrative monthly amount for 750 sq ft. No private worksheet inputs enter this calculation.
 
 Lower rent receives higher fit through an inverse percentile. Rent starts at one vote, alongside the previous ten default votes. Increasing its map slider favors lower benchmarks relative to the traffic and other enabled measures. A raw rent layer remains selectable.
 
-For geographic eligibility, the build intersects the original Census polygons with the NYC DCP Brooklyn borough land boundary, excluding water, and subtracts official NYC Parks Functional Parkland. It supplements park footprints with NYC planimetric park-outline features (feat_code 4950) intersecting the Brooklyn bounding rectangle. It excludes Census groups with zero ALAND, residual land under 100 m², or at least 90% park coverage of land and zero occupied households. The latter treats park-road slivers as part of a park-only group while preserving mixed residential/commercial areas.
+For geographic eligibility, the build intersects the original Census polygons with the NYC DCP Brooklyn borough land boundary, excluding water, and subtracts official NYC Parks Functional Parkland. It supplements park footprints with NYC planimetric park-outline features (feat_code 4950) and authoritative National Park Service boundaries intersecting the Brooklyn bounding rectangle. The federal boundary includes Gateway National Recreation Area and Floyd Bennett Field. It excludes Census groups with zero ALAND, residual land under 100 m², or at least 90% park coverage of land and zero occupied households. The latter treats park-road slivers as part of a park-only group while preserving mixed residential/commercial areas.
 
-The final mask removes 47 groups and 70 catalog street stretches. Retained groups display only their non-park land portions. All group-level demographic and traffic values retain their original Census geography and definitions. The display mask does not redistribute those totals onto the residual land. Display geometry is simplified by approximately half a meter and rounded to six decimal degrees. Candidate midpoint checks use the full source mask. Previously saved identifiers are retained in storage, while excluded IDs no longer resolve in the current recommendation/detail workflow.
+The final mask removes 50 groups and 80 catalog street stretches. Retained groups display only their non-park land portions. All group-level demographic and traffic values retain their original Census geography and definitions. The display mask does not redistribute those totals onto the residual land. Display geometry is simplified by approximately half a meter and rounded to six decimal degrees. Candidate midpoint checks use the full source mask. Previously saved identifiers are retained in storage, while excluded IDs no longer resolve in the current recommendation/detail workflow.
 
 Sources:
 - [NYC DOF storefront statistics and field definitions](https://data.cityofnewyork.us/d/dxru-eun8)
@@ -100,4 +100,16 @@ Sources:
 Rebuild after prior enrichment with:
 `python scripts/build_rent_and_land_mask.py prototype/census-data.js prototype/discovery-data.js blockgroups.geojson boroughs.geojson combined-parks.geojson rent-2024.json prototype/land-eligibility.js`.
 
-The combined parks input concatenates Brooklyn Functional Parkland records and planimetric records with feat_code 4950, excluding deleted/removed features. Both use WGS84 lon/lat. Tests check every direct rent against the source annualization, monotonic lower-rent preference, excluded group geometry, masked street eligibility, and known park/harbor points.
+The combined parks input concatenates Brooklyn Functional Parkland records, planimetric records with feat_code 4950 excluding deleted/removed features, and NPS boundary features intersecting the Brooklyn rectangle. Both use WGS84 lon/lat. Tests check every direct rent against the source annualization, monotonic lower-rent preference, excluded group geometry, masked street eligibility, and known park/harbor points.
+
+
+## Consistent component names and concise values
+
+Angela requested matching component names across controls and explanations, small icons, actual values in bold black, and directional comparisons in green/red. prototype/component-definitions.js now supplies the shared names and icons. Each detail row shows the actual value with its unit, followed by an up/down arrow and percent or point difference from the observed median. A zero median uses an absolute difference with the same unit. The median value is available in the comparison tooltip and accessible label. Flat values show “At median”. Median substitutions remain labeled.
+
+Arrows and color show numerical direction. The rent component continues to prefer lower values despite a downward rent change being colored red. The raw source dates and rent benchmark explanation remain available in their map-layer popups.
+
+Additional land-mask source:
+- [Authoritative National Park Service boundary service](https://services1.arcgis.com/fBc8EJBxQRMcHlei/arcgis/rest/services/NPS_Land_Resources_Division_Boundary_and_Tract_Data_Service/FeatureServer/2)
+
+Checks cover consistent control/detail names, icons, black value text, green positive and red negative arrows, zero-median wording, live rent weights and map masking at desktop and phone widths. Known exclusions include Prospect Park, Marine Park, Floyd Bennett Field and a harbor test point, with the Park Slope commercial-frontage test point retained.

@@ -41,3 +41,7 @@ Angela requested on-map sliders that update immediately, median substitution for
 ## Rent tradeoff and water/park exclusions
 
 Angela requested estimated commercial rent in the composite and removal of water/park-only blocks. This revision uses the newest available public DOF rent-received medians (2024), annualized and joined by Census tract, with a one-vote lower-rent component and explicit benchmark source details. Agent-selected implementation choices include the median fallback, 100 m² residual-land threshold, and exclusion of >=90%-park groups with zero households. These are recorded in the metric methodology. Geographic masking applies to map polygons and recommendation/save-detail entry points. No saved records are deleted. Technical acceptance covers source/unit joins, lower-rent preference, geometry masking, preservation of park-edge commercial streets, and the deployed desktop/mobile workflow.
+
+## Shared names and value formatting
+
+Angela requested concise, consistent component labels with icons and both the actual value and its median comparison. This pass centralizes names/icons, displays values in black bold, and uses green up-arrow/red down-arrow deltas. It explains zero-median comparisons via units and tooltips. This accepted direction applies to controls, recommendation details and calculation details. The pending rent/land pass also adds authoritative NPS park boundaries, bringing the exclusion to 50 groups and 80 stretches. Browser and arithmetic evidence is attached to the draft PR.

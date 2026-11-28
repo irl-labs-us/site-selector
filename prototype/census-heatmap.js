@@ -1,22 +1,22 @@
 const censusLayers = {
-  commercialRent:{label:'Estimated commercial rent · 2024 benchmark',unit:'annual dollars / sq ft',breaks:[30,45,60,90],source:'NYC DOF 2024 · tract median rent received × 12'},
+  commercialRent:{label:'Commercial rent · 2024 benchmark',unit:'annual dollars / sq ft',breaks:[30,45,60,90],source:'NYC DOF 2024 · tract median rent received × 12'},
 
-  incomeTrend:{label:'Real income change · 2015–19 to 2020–24',unit:'percent change in inflation-adjusted median',breaks:[-20,-5,5,20],source:'ACS B19013 · 2015–19 vs 2020–24 · BLS CPI-U'},
+  incomeTrend:{label:'Income trend · real change',unit:'percent change in inflation-adjusted median',breaks:[-20,-5,5,20],source:'ACS B19013 · 2015–19 vs 2020–24 · BLS CPI-U'},
   incomeTrendEvidence:{label:'Income trend · conservative evidence',unit:'lower bound of real change / prior income (%)',breaks:[-20,-5,5,20],source:'ACS B19013 · approximate 90% dollar-difference uncertainty'},
 
   compositeScore:{label:'Area opportunity · composite',unit:'relative fit / 100',breaks:[20,40,60,80],source:'Pilot composite · adjustable weights'},
-  incomeContext:{label:'Resident income context',unit:'three ACS percentile measures / 100',breaks:[20,40,60,80],source:'ACS 2020–24 · B19013, B19001, B25070'},
-  jobsDensity:{label:'Workplace density',unit:'primary jobs / km² of land',breaks:[1000,5000,15000,40000],source:'Census LODES 2023 · primary jobs'},
-  cafesDensity:{label:'Café density',unit:'mapped cafés / km² of land',breaks:[5,15,30,60],source:'Overture 2026-11-18.0 · confidence > 0.70'},
-  destinationsDensity:{label:'Schools and libraries',unit:'mapped destinations / km² of land',breaks:[5,10,20,40],source:'Overture 2026-11-18.0 · selected education/library categories'},
-  transitDensity:{label:'Transit station density',unit:'mapped stations / km² of land',breaks:[2,5,10,20],source:'Overture 2026-11-18.0 · station records'},
+  incomeContext:{label:'Income context',unit:'three ACS percentile measures / 100',breaks:[20,40,60,80],source:'ACS 2020–24 · B19013, B19001, B25070'},
+  jobsDensity:{label:'Jobs · density',unit:'primary jobs / km² of land',breaks:[1000,5000,15000,40000],source:'Census LODES 2023 · primary jobs'},
+  cafesDensity:{label:'Cafés · density',unit:'mapped cafés / km² of land',breaks:[5,15,30,60],source:'Overture 2026-11-18.0 · confidence > 0.70'},
+  destinationsDensity:{label:'Schools & libraries · density',unit:'mapped destinations / km² of land',breaks:[5,10,20,40],source:'Overture 2026-11-18.0 · selected education/library categories'},
+  transitDensity:{label:'Transit stations · density',unit:'mapped stations / km² of land',breaks:[2,5,10,20],source:'Overture 2026-11-18.0 · station records'},
   highIncomeShare:{label:'Households earning $100k+',unit:'percent of households',breaks:[20,40,60,80],source:'ACS 2020–24 · B19001'},
   rentBurdenShare:{label:'Renter housing-cost burden',unit:'percent paying 30%+ of income in rent',breaks:[20,40,60,80],source:'ACS 2020–24 · B25070'},
 
-  householdDensity:{label:'Household density',unit:'households / km² of land',breaks:[5000,10000,15000,25000],source:'ACS 2020–24 · B25003'},
+  householdDensity:{label:'Households · density',unit:'households / km² of land',breaks:[5000,10000,15000,25000],source:'ACS 2020–24 · B25003'},
   medianIncome:{label:'Median household income',unit:'2024 dollars',breaks:[40000,75000,100000,150000],source:'ACS 2020–24 · B19013'},
-  weekdayTraffic:{label:'Weekday morning foot traffic',unit:'modeled pedestrians/hour per segment',breaks:[50,150,300,600],source:'NYCWalks 2018–19 · 8–9 a.m.'},
-  weekendTraffic:{label:'Weekend morning foot traffic',unit:'modeled pedestrians/hour per segment',breaks:[50,150,300,600],source:'NYCWalks 2018–19 · 8–9 a.m.'}
+  weekdayTraffic:{label:'Foot traffic · weekday morning',unit:'modeled pedestrians/hour per segment',breaks:[50,150,300,600],source:'NYCWalks 2018–19 · 8–9 a.m.'},
+  weekendTraffic:{label:'Foot traffic · weekend morning',unit:'modeled pedestrians/hour per segment',breaks:[50,150,300,600],source:'NYCWalks 2018–19 · 8–9 a.m.'}
 };
 const censusColors=['#fff3bf','#fed97a','#fca44d','#e65c35','#a72330'];
 const opportunityColors=['#edf3dc','#c5dfae','#8ac38c','#4b9977','#155747'];
@@ -119,12 +119,12 @@ function bindCensusControls(){
 }
 
 function componentSwitches(){
-  const short={traffic:'Foot traffic',households:'Households',jobs:'Jobs',wealth:'Income',destinations:'Destinations',transit:'Transit',cafes:'Cafés',trend:'Income trend',rent:'Lower rent'};
+
   const total=Object.values(radiusSearch.weights).reduce((sum,w)=>sum+w,0);
   return '<fieldset id="component-switches" class="component-switches"><legend>Component weights <small>Updates live</small></legend>'+
     Object.keys(compositeLabels).map(key=>{
       const weight=radiusSearch.weights[key];
-      return '<div class="map-weight-control"><label><input type="checkbox" data-component="'+key+'" aria-label="'+compositeLabels[key]+'" '+(weight>0?'checked':'')+'>'+short[key]+'<output id="component-weight-'+key+'">'+(total?num(100*weight/total,1)+'%':'Off')+'</output></label><input type="range" min="0" max="3" step=".1" value="'+weight+'" data-map-weight="'+key+'" aria-label="'+compositeLabels[key]+' weight"></div>';
+      return '<div class="map-weight-control"><label><input type="checkbox" data-component="'+key+'" aria-label="'+compositeLabels[key]+'" '+(weight>0?'checked':'')+'>'+componentName(key)+'<output id="component-weight-'+key+'">'+(total?num(100*weight/total,1)+'%':'Off')+'</output></label><input type="range" min="0" max="3" step=".1" value="'+weight+'" data-map-weight="'+key+'" aria-label="'+compositeLabels[key]+' weight"></div>';
     }).join('')+'</fieldset>';
 }
 function applyLiveComponents(){

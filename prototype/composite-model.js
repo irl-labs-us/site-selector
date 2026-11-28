@@ -1,9 +1,5 @@
 // Agent-selected pilot weights, adjustable in Filters. These are hypotheses for field review.
 const defaultCompositeWeights={traffic:3,households:2,jobs:1.5,wealth:1,destinations:1,transit:.5,cafes:1,trend:0,rent:1};
-const compositeLabels={
-  traffic:'Morning foot traffic',households:'Household density',jobs:'Workplace density',
-  wealth:'Resident income context',destinations:'Schools and libraries',transit:'Transit stations',cafes:'Café competition',trend:'Resident income trend',rent:'Estimated commercial rent'
-};
 let compositeCache=null;
 function percentileValues(rows,key,inverse=false){
   const ordered=rows.filter(p=>Number.isFinite(p[key])).sort((a,b)=>a[key]-b[key]);
@@ -68,9 +64,9 @@ function compositeBreakdown(p){
   const substituted=row.active.filter(k=>row.imputed.includes(k));
   return '<div class="composite-summary"><strong class="composite-score">'+(row.score===null?'Score unavailable':num(row.score,1)+'<small> / 100</small>')+'</strong><p>'+(
     missing.length?'Missing '+missing.map(k=>compositeLabels[k]).join(', '):
-    row.active.length&&!strongest.length?'Median baseline used':row.active.length?'Strongest signals: '+strongest.map(k=>compositeLabels[k].toLowerCase()).join(' and '):'Turn on components to calculate a score.'
-  )+'</p>'+(substituted.length?'<p class="meta">Median used for '+substituted.map(k=>compositeLabels[k].toLowerCase()).join(', ')+'.</p>':'')+'<details><summary>Show calculation</summary><div class="calculation-detail"><p>Evidence coverage '+num(row.coverage)+'% of enabled weight</p><ul>'+
-    row.active.map(k=>'<li>'+compositeLabels[k]+': '+componentComparison(row.values[k],computeComposite(radiusSearch.day,radiusSearch.weights,radiusSearch.cafePreference).stats[k].median,k)+(row.imputed.includes(k)?' (median used)':'')+' · '+
+    row.active.length&&!strongest.length?'Median baseline used':row.active.length?'Strongest signals: '+strongest.map(k=>compositeLabels[k]).join(' and '):'Turn on components to calculate a score.'
+  )+'</p>'+(substituted.length?'<p class="meta">Median used for '+substituted.map(k=>compositeLabels[k]).join(', ')+'.</p>':'')+'<details><summary>Show calculation</summary><div class="calculation-detail"><p>Evidence coverage '+num(row.coverage)+'% of enabled weight</p><ul>'+
+    row.active.map(k=>'<li>'+componentName(k)+': '+componentValueAndChange(row.values[k],computeComposite(radiusSearch.day,radiusSearch.weights,radiusSearch.cafePreference).stats[k].median,k,row.imputed.includes(k))+' · '+
       (row.scores[k]===null?'missing':num(row.scores[k]*radiusSearch.weights[k]/row.total,1)+' points · '+num(100*radiusSearch.weights[k]/row.total,1)+'% weight')+'</li>').join('')+'</ul>'+
     '<p>Compared with measured Brooklyn block groups. Nearby stretches in one group share its score. Rent, vacancy and build-out require storefront verification.</p></div></details></div>';
 }
@@ -81,7 +77,27 @@ function componentComparison(value,median,key){
   if(Math.abs(difference)<.000001)return 'At median';
   const direction=difference>0?'above':'below';
   if(key==='rent'&&median!==0)return num(Math.abs(100*difference/Math.abs(median)),1)+'% '+(difference>0?'higher':'lower')+' rent';
-  if(median===0&&key!=='wealth'&&key!=='trend')return num(Math.abs(difference),1)+' more than median (0)';
+  if(median===0&&key!=='wealth'&&key!=='trend')return num(Math.abs(difference),1)+' above a median of zero';
   if(key==='wealth'||key==='trend')return num(Math.abs(difference),1)+' '+(key==='trend'?'percentage points':'points')+' '+direction+' median';
   return num(Math.abs(100*difference/Math.abs(median)),1)+'% '+direction+' median';
+}
+
+function componentValueAndChange(value,median,key,imputed=false){
+  if(!Number.isFinite(value))return '<strong class="metric-value">Unavailable</strong>';
+  const units={traffic:'/hr/segment',households:'/km²',jobs:'/km²',wealth:'/100',destinations:'/km²',transit:'/km²',cafes:'/km²',trend:'%',rent:'/sq ft/yr'};
+  const actual=(key==='rent'?'$':'')+num(value,1)+units[key];
+  let delta='';
+  if(Number.isFinite(median)){
+    const difference=value-median;
+    if(Math.abs(difference)<.000001)delta='<span class="metric-delta unchanged">— At median</span>';
+    else{
+      const pointMeasure=key==='wealth'||key==='trend';
+      const amount=pointMeasure||median===0?Math.abs(difference):Math.abs(100*difference/Math.abs(median));
+      const unit=key==='trend'?' pp':key==='wealth'?' pts':median===0?units[key]:'%';
+      const up=difference>0;
+      const description=componentComparison(value,median,key);
+      delta='<span class="metric-delta '+(up?'increase':'decrease')+'" title="'+esc(description+' · median '+num(median,1)+units[key])+'" aria-label="'+esc(description)+'">'+(up?'↑ +':'↓ −')+num(amount,1)+unit+'</span>';
+    }
+  }
+  return '<strong class="metric-value">'+esc(actual)+'</strong> '+delta+(imputed?' <small class="metric-estimate">median used</small>':'');
 }

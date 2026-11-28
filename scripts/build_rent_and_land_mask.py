@@ -3,13 +3,13 @@
 Usage: python build_rent_and_land_mask.py census-data.js discovery-data.js blockgroups.geojson boroughs.geojson parks.geojson rent.json eligibility.js
 Requires Shapely 2.1.2. Rent is reported monthly rent received per square foot, annualized.
 Source: NYC DOF Storefront Registration Class 2/4 statistics, dxru-eun8, reporting year 2024.
-Parks: NYC Parks Functional Parkland, xhvt-s4va. Land: NYC DCP borough polygons excluding water.
+Parks: combined NYC Functional Parkland xhvt-s4va, planimetric outlines y6ja-fw4f (4950), and NPS boundary service layer 2. Land: NYC DCP borough polygons excluding water.
 """
 import json
 import math
 import sys
 from pathlib import Path
-from shapely import make_valid, affinity
+from shapely import make_valid, affinity, prepare
 from shapely.geometry import Point, shape, mapping
 from shapely.ops import unary_union
 
@@ -34,6 +34,7 @@ def build(census_file,discovery_file,bg_file,borough_file,parks_file,rent_file,e
     borough=next(make_valid(shape(f['geometry'])) for f in json.loads(Path(borough_file).read_text())['features'] if f['properties']['borocode']=='3')
     parks=unary_union([make_valid(shape(f['geometry'])) for f in json.loads(Path(parks_file).read_text())['features']])
     land=make_valid(borough.difference(parks))
+    prepare(land)
     rents={}
     for row in json.loads(Path(rent_file).read_text()):
         code=row['aggregate_level_id']

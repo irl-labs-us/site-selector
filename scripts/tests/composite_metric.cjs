@@ -1,6 +1,6 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const context=vm.createContext({assert});
-for(const name of ['discovery-data','land-eligibility','census-data','composite-model','radius-model']){
+for(const name of ['component-definitions','discovery-data','land-eligibility','census-data','composite-model','radius-model']){
  vm.runInContext(fs.readFileSync('prototype/'+name+'.js','utf8'),context);
 }
 vm.runInContext(`
@@ -9,7 +9,7 @@ vm.runInContext(`
  assert.equal(componentComparison(80,100,'traffic'),'20.0% below median');
  assert.equal(componentComparison(50,50,'wealth'),'At median');
  assert.equal(componentComparison(45,50,'wealth'),'5.0 points below median');
- assert.equal(componentComparison(3,0,'cafes'),'3.0 more than median (0)');
+ assert.equal(componentComparison(3,0,'cafes'),'3.0 above a median of zero');
  assert.equal(defaultCompositeWeights.trend,0);
  const history=censusHeatmap.features.map(f=>f.properties);
  assert(history.filter(p=>Number.isFinite(p.incomeTrend)).length===1468);

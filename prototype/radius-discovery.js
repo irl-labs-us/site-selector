@@ -3,7 +3,7 @@ const radiusSearch = {
   heatmap:'compositeScore', heatOpacity:.6, center:null, miles:0.5, day:'weekday', weights:{traffic:3,households:2,jobs:1.5,wealth:1,destinations:1,transit:.5,cafes:1,trend:0,rent:1},
   cafePreference:'fewer', showPlaces:false, moveCenter:false, limit:5, result:null, choices:[], request:0
 };
-const radiusLabels = {traffic:'Morning foot traffic',households:'Household density',jobs:'Workplace density',wealth:'Resident income context',destinations:'Schools and libraries',transit:'Transit stations',cafes:'Café competition',trend:'Resident income trend',rent:'Estimated commercial rent'};
+const radiusLabels = compositeLabels;
 let radiusPlaceGrid;
 const radiusCafeCache = new Map();
 function placesAtBlock(pin) {
@@ -45,7 +45,7 @@ function radiusEvidence(block,result) {
   const active=Object.keys(radiusLabels).filter(k=>radiusSearch.weights[k]>0 && Number.isFinite(block.percentiles[k]));
   const impact=k=>(block.percentiles[k]-50)*radiusSearch.weights[k];
   active.sort((a,b)=>impact(b)-impact(a));
-  const comparison=k=>radiusLabels[k]+': <strong>'+componentComparison(block.values[k],result.stats[k].median,k)+'</strong>'+((block.imputed||[]).includes(k)?' (median used)':'');
+  const comparison=k=>componentName(k)+': '+componentValueAndChange(block.values[k],result.stats[k].median,k,(block.imputed||[]).includes(k));
   const lines=active.map(comparison);
   if(!lines.length)for(const k of ['traffic','households','jobs'])lines.push(comparison(k));
   return '<ul class="radius-reasons">'+lines.map(l=>'<li>'+l+'</li>').join('')+'</ul>';
@@ -67,7 +67,7 @@ function radiusCards(result) {
     active.sort((a,c)=>(b.percentiles[c]-50)*radiusSearch.weights[c]-(b.percentiles[a]-50)*radiusSearch.weights[a]);
     const strongest=active[0];
     const reason=b.score===null?'Listed by distance.':strongest && b.percentiles[strongest]>50?
-      'Strongest block-group signal: '+(strongest==='cafes'&&radiusSearch.cafePreference==='fewer'?'fewer nearby cafés':radiusLabels[strongest].toLowerCase())+'.':'No active signal is above the Brooklyn block-group midpoint for your preferences.';
+      'Strongest block-group signal: '+(strongest==='cafes'&&radiusSearch.cafePreference==='fewer'?'fewer nearby cafés':radiusLabels[strongest])+'.':'No active signal is above the Brooklyn block-group midpoint for your preferences.';
     return '<article class="radius-card"><small>'+ (b.score===null?'Unranked':'Rank '+(i+1)+' · '+num(b.score,1)+'/100')+' · '+num(b.distanceMiles,2)+' mi from center</small><h4>'+esc(corridorLabel(b))+'</h4><p>'+reason+'</p><details><summary>Why this block?</summary>'+radiusEvidence(b,result)+'</details>'+blockActions(b)+'</article>';
   }).join('');
 }
