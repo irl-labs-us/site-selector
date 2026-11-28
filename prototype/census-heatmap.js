@@ -5,16 +5,15 @@ const censusLayers = {
   incomeTrendEvidence:{label:'Income trend · conservative evidence',unit:'lower bound of real change / prior income (%)',breaks:[-20,-5,5,20],source:'ACS B19013 · approximate 90% dollar-difference uncertainty'},
 
   compositeScore:{label:'Area opportunity · composite',unit:'relative fit / 100',breaks:[20,40,60,80],source:'Pilot composite · adjustable weights'},
-  incomeContext:{label:'Income context',unit:'three ACS percentile measures / 100',breaks:[20,40,60,80],source:'ACS 2020–24 · B19013, B19001, B25070'},
   jobsDensity:{label:'Jobs · density',unit:'primary jobs / km² of land',breaks:[1000,5000,15000,40000],source:'Census LODES 2023 · primary jobs'},
   cafesDensity:{label:'Cafés · density',unit:'mapped cafés / km² of land',breaks:[5,15,30,60],source:'Overture 2026-11-18.0 · confidence > 0.70'},
   destinationsDensity:{label:'Schools & libraries · density',unit:'mapped destinations / km² of land',breaks:[5,10,20,40],source:'Overture 2026-11-18.0 · selected education/library categories'},
-  transitDensity:{label:'Transit stations · density',unit:'mapped stations / km² of land',breaks:[2,5,10,20],source:'Overture 2026-11-18.0 · station records'},
+  transitWalkMinutes:{label:'Walk to subway · modeled minutes',unit:'minutes walking · shorter is closer',breaks:[5,10,15,20],source:'MTA entrances 2024 · Census street network 2025'},
   highIncomeShare:{label:'Households earning $100k+',unit:'percent of households',breaks:[20,40,60,80],source:'ACS 2020–24 · B19001'},
   rentBurdenShare:{label:'Renter housing-cost burden',unit:'percent paying 30%+ of income in rent',breaks:[20,40,60,80],source:'ACS 2020–24 · B25070'},
 
   householdDensity:{label:'Households · density',unit:'households / km² of land',breaks:[5000,10000,15000,25000],source:'ACS 2020–24 · B25003'},
-  medianIncome:{label:'Median household income',unit:'2024 dollars',breaks:[40000,75000,100000,150000],source:'ACS 2020–24 · B19013'},
+  medianIncome:{label:'Household income · median',unit:'2024 dollars',breaks:[40000,75000,100000,150000],source:'ACS 2020–24 · B19013'},
   weekdayTraffic:{label:'Foot traffic · weekday morning',unit:'modeled pedestrians/hour per segment',breaks:[50,150,300,600],source:'NYCWalks 2018–19 · 8–9 a.m.'},
   weekendTraffic:{label:'Foot traffic · weekend morning',unit:'modeled pedestrians/hour per segment',breaks:[50,150,300,600],source:'NYCWalks 2018–19 · 8–9 a.m.'}
 };
@@ -38,6 +37,7 @@ function censusColor(value,config){
 function censusPopup(p,key){
   const config=censusLayers[key],{value,imputed}=heatmapValue(p,key);
   if(key==='commercialRent')return commercialRentPopup(p);
+  if(key==='transitWalkMinutes')return transitWalkPopup(p);
   if(key.startsWith('incomeTrend'))return incomeTrendPopup(p);
   if(key==='compositeScore')return '<strong>Block group '+esc(p.geoid)+'</strong>'+compositeBreakdown(p);
   let measured=Number.isFinite(value)?num(value,key==='medianIncome'?0:1):'No data';
@@ -47,7 +47,7 @@ function censusPopup(p,key){
   return '<strong>Block group '+esc(p.geoid)+'</strong><p>'+config.label+': <strong>'+measured+'</strong><br>'+config.unit+(imputed?' · median used':'')+'</p>'+
     (key==='medianIncome'?'<p>90% margin of error: '+(p.incomeMoe===null?'unavailable':'± $'+num(p.incomeMoe))+'</p>':
     key==='householdDensity'?'<p>'+num(p.households)+' occupied households · '+num(p.landSqKm,3)+' km² land<br>Household estimate 90% margin of error: '+(p.householdsMoe===null?'unavailable':'± '+num(p.householdsMoe))+'</p>':
-    key.includes('Traffic')?'<p>Length-weighted mean of lines intersecting this polygon.<br>'+num(p[period+'Meters']/1000,2)+' km of measured network · '+num(p.segments)+' intersecting segment IDs</p>':key==='incomeContext'?'<p>Equal average of the median-income percentile, $100k+ household-share percentile and inverse renter-burden percentile. These describe resident context.</p>':key.endsWith('Density')?'<p>Raw group total: '+num(p[key.replace('Density','')])+'</p>':'')+
+    key.includes('Traffic')?'<p>Length-weighted mean of lines intersecting this polygon.<br>'+num(p[period+'Meters']/1000,2)+' km of measured network · '+num(p.segments)+' intersecting segment IDs</p>':key.endsWith('Density')?'<p>Raw group total: '+num(p[key.replace('Density','')])+'</p>':'')+
     '<small>'+config.source+' · TIGER/Line 2024 boundaries</small>';
 }
 function updateCensusOverlay(){
@@ -94,10 +94,11 @@ function updateCensusOverlay(){
 let weightFrame=null;
 function scheduleLiveWeights(){
   radiusSearch.heatmap='compositeScore';$('heatmap-layer').value='compositeScore';
-  const total=Object.values(radiusSearch.weights).reduce((sum,w)=>sum+w,0);
   document.querySelectorAll('[data-map-weight]').forEach(slider=>{
     const key=slider.dataset.mapWeight,weight=radiusSearch.weights[key];
-    $('component-weight-'+key).textContent=total?num(100*weight/total,1)+'%':'Off';
+    $('component-weight-'+key).textContent=weight>0?num(weight,1)+'%':'Off';
+    slider.value=weight;
+    slider.disabled=weightControlsLocked(radiusSearch.weights,key);
     document.querySelector('[data-component="'+key+'"]').checked=weight>0;
   });
   if(weightFrame!==null)cancelAnimationFrame(weightFrame);
@@ -112,19 +113,18 @@ function bindCensusControls(){
   $('component-switches').oninput=e=>{
     const key=e.target.dataset.mapWeight;
     if(!key)return;
-    const weight=Number(e.target.value);
+    const share=Number(e.target.value);
     radiusSearch.rememberedWeights??={};
-    if(weight>0)radiusSearch.rememberedWeights[key]=weight;
-    radiusSearch.weights[key]=weight;
+    if(share>0)radiusSearch.rememberedWeights[key]=share;
+    radiusSearch.weights=changeCompositeShare(radiusSearch.weights,key,share);
     scheduleLiveWeights();
   };
   $('component-switches').onchange=e=>{
     const key=e.target.dataset.component;
     if(!key)return;
     radiusSearch.rememberedWeights??={};
-    if(e.target.checked)radiusSearch.weights[key]=radiusSearch.rememberedWeights[key]||defaultCompositeWeights[key]||1;
-    else {radiusSearch.rememberedWeights[key]=radiusSearch.weights[key];radiusSearch.weights[key]=0;}
-    document.querySelector('[data-map-weight="'+key+'"]').value=radiusSearch.weights[key];
+    if(!e.target.checked)radiusSearch.rememberedWeights[key]=radiusSearch.weights[key];
+    radiusSearch.weights=toggleCompositeComponent(radiusSearch.weights,key,e.target.checked,radiusSearch.rememberedWeights);
     scheduleLiveWeights();
   };
   $('heatmap-layer').onchange=e=>{
@@ -136,14 +136,11 @@ function bindCensusControls(){
     if(censusOverlay)censusOverlay.setStyle({fillOpacity:radiusSearch.heatOpacity});
   };
 }
-
 function componentSwitches(){
-
-  const total=Object.values(radiusSearch.weights).reduce((sum,w)=>sum+w,0);
-  return '<details class="map-weight-accordion"><summary>Component weights <small>Adjust importance</small></summary><fieldset id="component-switches" class="component-switches"><legend class="sr">Component weights</legend><p class="component-weight-hint">Slide right to give each preference more importance.</p>'+
+  return '<details class="map-weight-accordion"><summary>Component weights <small>Adjust importance</small></summary><fieldset id="component-switches" class="component-switches"><legend class="sr">Component weights</legend><p class="component-weight-hint">Shares total 100%. Moving one redistributes the rest. Enable another component to adjust a sole selection.</p>'+
     Object.keys(compositeLabels).map(key=>{
       const weight=radiusSearch.weights[key];
-      return '<div class="map-weight-control"><label><input type="checkbox" data-component="'+key+'" aria-label="'+compositeLabels[key]+'" '+(weight>0?'checked':'')+'>'+componentName(key)+'<output id="component-weight-'+key+'">'+(total?num(100*weight/total,1)+'%':'Off')+'</output></label><button type="button" class="component-info" data-component-info="'+key+'" aria-label="About '+compositeLabels[key]+'">i</button><input type="range" min="0" max="3" step=".1" value="'+weight+'" data-map-weight="'+key+'" aria-label="'+compositeLabels[key]+' weight">'+componentDirectionLabel(key)+'</div>';
+      return '<div class="map-weight-control"><label><input type="checkbox" data-component="'+key+'" aria-label="'+compositeLabels[key]+'" '+(weight>0?'checked':'')+'>'+componentName(key)+'<output id="component-weight-'+key+'">'+(weight>0?num(weight,1)+'%':'Off')+'</output></label><button type="button" class="component-info" data-component-info="'+key+'" aria-label="About '+compositeLabels[key]+'">i</button><input type="range" min="0" max="100" step=".1" '+(weightControlsLocked(radiusSearch.weights,key)?'disabled ':'')+'value="'+weight+'" data-map-weight="'+key+'" aria-label="'+compositeLabels[key]+' weight">'+componentDirectionLabel(key)+'</div>';
     }).join('')+'</fieldset></details>';
 }
 function applyLiveComponents(){
@@ -176,4 +173,9 @@ function incomeTrendPopup(p){
 function commercialRentPopup(p){
   const {value,imputed}=heatmapValue(p,'commercialRent');
   return '<strong>Block group '+esc(p.geoid)+'</strong><div class="composite-summary"><strong class="composite-score">$'+num(value,1)+'<small> / sq ft / year</small></strong><p>'+(imputed?'Brooklyn median used':'2024 tract-level benchmark')+'</p><details><summary>Rent estimate details</summary><div class="calculation-detail"><p>NYC DOF median monthly rent received for leased storefronts, multiplied by 12. '+(p.rentTract?'Census tract '+esc(p.rentTract)+'. ':'')+'At 750 sq ft, this benchmark implies approximately $'+num(value*750/12)+'/month.</p><p>Reported rent describes existing leases in 2024. Verify the current ask, extra charges and usable area with the leasing contact.</p><a href="https://data.cityofnewyork.us/d/dxru-eun8">NYC DOF storefront statistics</a></div></details></div>';
+}
+
+function transitWalkPopup(p){
+  const {value,imputed}=heatmapValue(p,'transitWalkMinutes');
+  return '<strong>Block group '+esc(p.geoid)+'</strong><p>Walk to subway: <strong>'+num(value,1)+' min</strong>'+(imputed?' · median used':'')+'</p><details><summary>Walking estimate</summary><p>Typical shortest street-network walk to an entry-enabled MTA subway entrance, at 80 meters/minute. Entrances across group boundaries count. '+num(p.transitWalkRoutedCount)+' of '+num(p.transitWalkOriginCount)+' origins routed ('+esc(p.transitWalkOriginMethod)+').</p><p>MTA entrances 2024 · Census TIGER streets 2025. Network and entrance connectors are modeled. Excludes buses, service frequency and live closures. This is not an accessible-route check.</p></details>';
 }

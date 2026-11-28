@@ -63,3 +63,14 @@ Each map weight control has an accessible info button with meaning, units, sourc
 - **Acceptance:** Nine direction labels in map controls and Filters. Café direction follows both draft and applied preference. Keep the accordion closed by default. Verify desktop and phone layouts, help dialogs, and unchanged model tests.
 - **Risk and gates:** Low, reversible labels and read-only analysis. Existing private-preview deployment only. No staging merge or PR readiness action by agents.
 - **Handoff:** Analysis report and private preview for Angela's review. Technical evidence supports the analysis and controls, with human acceptance still pending.
+
+## Authorized composite revision
+
+- **Strategy / objective:** Current Brooklyn discovery mission, Iterate. Angela authorized optional rent, walking access in place of station counts, simpler income and less sensitive controls on November 28, 2026.
+- **Operator and authority:** Preview integration lead implements and verifies. Angela retains acceptance, interpretation and staging merge authority. One operator, no additional agents.
+- **Scope:** Rent off by default but retained in comparisons; ACS median household income; street-network walk to subway entrances; fixed 100% share controls with proportional redistribution and isolated filter drafts. Unchanged sources and geographic rules remain in force.
+- **Priority and evidence:** Prior sensitivity analysis identified sparse station/rent inputs and a low-total vote amplification. COMPOSITE_REVISION.md records the replacement sources, assumptions, before/after rankings and 98 perturbations. Changes do not establish economic predictive validity.
+- **Budget and stop limits:** Existing private-preview phase only. No additional allocation supplied. Stop after two failures on one blocker or a privacy or decision-changing discrepancy.
+- **Acceptance:** Routing and arithmetic tests; score sensitivity bound; optional rent and all-off recovery; live map/recommendation/comparison updates; filter cancel/apply; desktop and phone layouts. Actual walking-route and business acceptance remain with Angela.
+- **Risk and gates:** Reversible private-preview model revision. No database, financial-data or staging merge changes. Shared implementation and evidence are in the existing draft PR.
+- **Handoff:** Private preview and docs/research/COMPOSITE_REVISION.md for owner review. Human acceptance remains pending.

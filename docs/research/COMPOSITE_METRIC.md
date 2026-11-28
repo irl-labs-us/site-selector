@@ -1,4 +1,20 @@
-# Area opportunity composite v1
+# Area opportunity composite v2
+
+Current implementation as of November 28, 2026. Angela authorized optional rent, walking access to transit, simplified income and less sensitive weight sliders. Detailed evaluation and rebuild instructions: [COMPOSITE_REVISION.md](COMPOSITE_REVISION.md).
+
+- Default shares: foot traffic 30%, households 20%, jobs 15%, median household income 10%, schools/libraries 10%, walk to subway 5%, cafés 10%. Income trend and rent start off.
+- Each slider sets a percentage share of a fixed 100% budget. Other enabled shares redistribute proportionally. Disabled components remain off. Switches explicitly enable optional components. A sole selection holds 100% with its slider disabled until another is enabled. All-off produces no score. Filters use an isolated draft, and Cancel preserves applied preferences.
+- Scoring remains the weighted mean of Brooklyn component percentiles. A one-percentage-point adjustment changes each score by at most one point while another component is enabled. The slider step is 0.1 percentage points. Close scores can still swap ranks. Toggling a whole component or making a large adjustment can have a larger effect.
+- Income now uses ACS B19013 median annual household income in 2024 dollars. The previous combined income/share/burden index is retired. Details show actual dollars and percent relative to the observed median. ACS uncertainty remains available on the income layer.
+- Walk to subway uses shortest Census street-network distances to entry-enabled MTA subway entrances. Lower modeled minutes receive higher fit. Group values are the median across candidate street midpoints, with a land representative point for groups without candidates. No polygon-boundary restriction is imposed on entrances. Assumed pace: 80 meters/minute. It excludes buses, frequency, live closures and accessibility routing. The station-density component and map option are retired.
+- Rent remains in the comparison table, monthly-area scenario and standalone layer. It affects scores only when enabled. Its existing-lease source limitations and median fallback remain visible.
+- Missing values continue to use observed Brooklyn medians, with imputation labels and observed coverage retained. All other sources, source periods, Overture confidence > 0.70, land exclusions, saved identifiers and local financial-input boundaries remain as documented below.
+
+## Implementation history
+
+The following v1 record preserves the earlier source decisions and build history. Its starting weights, income-index definition, station-density metric and relative-vote controls are superseded by the current rules above.
+
+### Initial v1 specification
 
 Angela requested a composite of the relevant site-selection measures and a default choropleth using it on November 28, 2026. The implementation continues the accepted private preview, existing Leaflet map and filter-panel design. Initial weights and normalization are agent recommendations delegated by Angela's request to create the metric. Human acceptance is pending.
 

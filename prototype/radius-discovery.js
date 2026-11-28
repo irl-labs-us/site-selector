@@ -1,10 +1,12 @@
 // Search settings live in memory on this device. Only explicitly saved catalog IDs sync.
 const radiusSearch = {
-  heatmap:'compositeScore', heatOpacity:.6, center:null, miles:0.5, day:'weekday', weights:{traffic:3,households:2,jobs:1.5,wealth:1,destinations:1,transit:.5,cafes:1,trend:0,rent:1},
+  heatmap:'compositeScore', heatOpacity:.6, center:null, miles:0.5, day:'weekday', weights:{...defaultCompositeWeights},
   cafePreference:'fewer', showPlaces:false, moveCenter:false, limit:5, result:null, choices:[], request:0
 };
 const radiusLabels = compositeLabels;
 let radiusPlaceGrid;
+let filterWeightDraft=null;
+let filterRememberedWeights={};
 const radiusCafeCache = new Map();
 function placesAtBlock(pin) {
   if(typeof brooklynPlaces==='undefined')return [];
@@ -100,12 +102,14 @@ function discoveryPage(){
 }
 function filterFields(){
   const a=radiusSearch;
+  const weights=filterWeightDraft||a.weights;
   return '<label for="area-radius">Search radius <output id="radius-value">'+num(a.miles,2)+' miles</output></label><input id="area-radius" type="range" min=".1" max="5" step=".1" value="'+a.miles+'"><div class="range-ends"><span>0.1 mi</span><span>5 mi</span></div>'+
     '<fieldset><legend>Morning traffic · 8–9 a.m.</legend><div class="segmented">'+['weekday','weekend'].map(day=>'<label><input type="radio" name="day" value="'+day+'" '+(a.day===day?'checked':'')+'>'+day[0].toUpperCase()+day.slice(1)+'</label>').join('')+'</div></fieldset>'+
-    '<fieldset><legend>What matters for your business?</legend><p class="meta">Adjust each priority independently. Slide to zero to turn it off.</p>'+Object.entries(radiusLabels).map(([k,label])=>'<div class="priority-slider"><div class="priority-heading"><label for="weight-'+k+'">'+componentName(k)+'<output id="weight-value-'+k+'">'+(a.weights[k]===0?'Off':num(a.weights[k],1)+' votes')+'</output></label><button type="button" class="component-info" data-component-info="'+k+'" aria-label="About '+label+'">i</button></div><input id="weight-'+k+'" data-weight="'+k+'" type="range" min="0" max="3" step=".5" value="'+a.weights[k]+'"><div class="range-ends"><span>Off</span><span>Highest</span></div>'+componentDirectionLabel(k)+'</div>').join('')+'</fieldset>'+
+    '<fieldset><legend>What matters for your business?</legend><p class="meta">Shares total 100%. Moving one redistributes the rest. Enable another component to adjust a sole selection.</p>'+Object.entries(radiusLabels).map(([k,label])=>'<div class="priority-slider"><div class="priority-heading"><label for="weight-'+k+'"><input type="checkbox" data-filter-component="'+k+'" '+(weights[k]>0?'checked':'')+' aria-label="Enable '+label+'"> '+componentName(k)+'<output id="weight-value-'+k+'">'+(weights[k]===0?'Off':num(weights[k],1)+'%')+'</output></label><button type="button" class="component-info" data-component-info="'+k+'" aria-label="About '+label+'">i</button></div><input id="weight-'+k+'" data-weight="'+k+'" type="range" min="0" max="100" step=".1" '+(weightControlsLocked(weights,k)?'disabled ':'')+'value="'+weights[k]+'"><div class="range-ends"><span>0%</span><span>100%</span></div>'+componentDirectionLabel(k)+'</div>').join('')+'</fieldset>'+
     '<fieldset><legend>Café preference</legend><div class="segmented">'+[['fewer','Fewer competitors'],['more','Café clusters']].map(([v,label])=>'<label><input type="radio" name="cafes" value="'+v+'" '+(a.cafePreference===v?'checked':'')+'>'+label+'</label>').join('')+'</div></fieldset>'+
     '<label class="places-toggle"><input id="show-places" type="checkbox" '+(a.showPlaces?'checked':'')+'> Show cafés and destinations on the map</label>'+
-    '<details><summary>Sources and comparison method</summary><p>Each slider sets votes for a component’s percentile among measured Brooklyn block groups. The default votes are pilot assumptions. Income context averages median income, the $100k+ household share and the inverse renter housing-cost-burden percentile. Traffic is modeled for 2018–19; households use 2020–24 estimates; jobs use 2023 data. Households, jobs, cafés, transit stations, schools and libraries are densities per km² of block-group land. Missing active evidence withholds the composite; gray polygons have no score. Rental burden describes household housing costs.</p><p>Overture Places '+esc(brooklynPlaces.release)+' records have confidence above 0.70. Open and unknown operating status are included. Coverage ends at Brooklyn’s boundary. <a href="licenses/NOTICE.txt">Sources and licenses</a></p></details>';
+    '<details><summary>Sources and comparison method</summary><p>Weights are shares of a 100% budget. Adjusting one redistributes the rest proportionally. One percentage-point movement changes a score by at most one point when another component is enabled; near ties may still reorder. Disabled components stay off. A sole component holds 100% until another is enabled. Missing evidence uses the observed Brooklyn median and is labeled.</p><p>Household income is the ACS 2020–24 median in 2024 dollars. Foot traffic is modeled for 2018–19; households use ACS 2020–24; jobs use LODES 2023. Household, job, café and destination densities use block-group land area. Walk to subway uses MTA 2024 entry-enabled entrances and the Census 2025 street network at 80 meters/minute, summarized across candidate midpoints. Buses, service frequency and live closures are excluded.</p><p>Rent is optional and off by default; the 2024 existing-lease benchmark remains visible in comparisons. Overture Places '+esc(brooklynPlaces.release)+' records have confidence above 0.70. <a href="licenses/NOTICE.txt">Sources and licenses</a></p></details>';
+
 }
 function refreshRadius(){
   if(view!=='Discovery'||!$('area-results'))return;
@@ -154,7 +158,7 @@ function bindRadiusSearch(){
   };
   document.querySelectorAll('[data-close-dialog]').forEach(b=>b.onclick=()=>$ (b.dataset.closeDialog).close());
   $('location-dialog').addEventListener('close',()=>{++a.request;});
-  $('open-filters').onclick=()=>{$('filter-fields').innerHTML=filterFields();$('filter-dialog').showModal();};
+  $('open-filters').onclick=()=>{filterWeightDraft={...a.weights};filterRememberedWeights={...a.rememberedWeights};$('filter-fields').innerHTML=filterFields();$('filter-dialog').showModal();};
   $('filter-fields').onclick=e=>{
     const button=e.target.closest('[data-component-info]');
     if(button)showComponentInfo(button.dataset.componentInfo,$('filter-fields').querySelector('[name="cafes"]:checked').value);
@@ -162,11 +166,24 @@ function bindRadiusSearch(){
   $('filter-fields').oninput=e=>{
     if(e.target.name==='cafes')$('filter-fields').querySelector('[data-direction="cafes"]').textContent=componentDirection('cafes',e.target.value);
     if(e.target.id==='area-radius')$('radius-value').textContent=num(Number(e.target.value),2)+' miles';
-    if(e.target.dataset.weight)$('weight-value-'+e.target.dataset.weight).textContent=(Number(e.target.value)===0?'Off':num(Number(e.target.value),1)+' votes');
+    if(e.target.dataset.weight){
+      const key=e.target.dataset.weight;
+      if(Number(e.target.value)>0)filterRememberedWeights[key]=Number(e.target.value);
+      filterWeightDraft=changeCompositeShare(filterWeightDraft,key,Number(e.target.value));
+      syncFilterWeights();
+    }
+  };
+  $('filter-fields').onchange=e=>{
+    const key=e.target.dataset.filterComponent;
+    if(!key)return;
+    if(!e.target.checked)filterRememberedWeights[key]=filterWeightDraft[key];
+    filterWeightDraft=toggleCompositeComponent(filterWeightDraft,key,e.target.checked,filterRememberedWeights);
+    syncFilterWeights();
   };
   $('reset-filters').onclick=()=>{
+    filterWeightDraft={...defaultCompositeWeights};filterRememberedWeights={};
     const draft={...a,weights:a.weights};
-    Object.assign(a,{miles:.5,day:'weekday',weights:{traffic:3,households:2,jobs:1.5,wealth:1,destinations:1,transit:.5,cafes:1,trend:0,rent:1},cafePreference:'fewer',showPlaces:false});
+    Object.assign(a,{miles:.5,day:'weekday',weights:{...defaultCompositeWeights},cafePreference:'fewer',showPlaces:false});
     $('filter-fields').innerHTML=filterFields();
     Object.assign(a,draft);
   };
@@ -175,7 +192,7 @@ function bindRadiusSearch(){
     a.miles=Number($('area-radius').value);
     a.day=document.querySelector('[name="day"]:checked').value;
     a.cafePreference=document.querySelector('[name="cafes"]:checked').value;
-    document.querySelectorAll('[data-weight]').forEach(el=>a.weights[el.dataset.weight]=Number(el.value));
+    a.weights={...filterWeightDraft};a.rememberedWeights={...filterRememberedWeights};
     a.showPlaces=$('show-places').checked;a.limit=5;
 
     $('filter-dialog').close();refreshRadius();
@@ -194,4 +211,13 @@ function blockExplorePage(block){
   const group=censusHeatmap.features.find(f=>f.properties.geoid===block.signals.geoid);
   const census=group?'<details class="card"><summary>Census block group '+esc(group.properties.geoid)+'</summary>'+censusPopup(group.properties,radiusSearch.heatmap==='off'?'householdDensity':radiusSearch.heatmap)+'</details>':'';
   return '<div class="area-search block-exploration"><div class="browse-layout"><section class="block-list">'+blockPage(block)+census+'</section>'+blockMapPanel()+'</div></div>';
+}
+
+function syncFilterWeights(){
+  document.querySelectorAll('#filter-fields [data-weight]').forEach(slider=>{
+    const key=slider.dataset.weight,weight=filterWeightDraft[key];
+    slider.value=weight;slider.disabled=weightControlsLocked(filterWeightDraft,key);
+    $('weight-value-'+key).textContent=weight>0?num(weight,1)+'%':'Off';
+    document.querySelector('[data-filter-component="'+key+'"]').checked=weight>0;
+  });
 }
