@@ -8,7 +8,7 @@
 <aside><h3>Monthly rent worksheet</h3><p class="meta">Use your own figures or try a scenario. Entries stay in this browser.</p><form id="worksheet"><label for="rent">Monthly base rent ($)</label><input id="rent" type="number" min="0" step="any"><label for="extras">Other monthly costs and earnings target ($)</label><input id="extras" type="number" min="0" step="any"><label for="other">Contribution from other hours ($/month)</label><input id="other" type="number" min="0" step="any"><label for="days">Open days per month</label><input id="days" type="number" min="1" max="31"><label for="margin">Contribution per morning order ($)</label><input id="margin" type="number" min="0.01" step="any"></form><p id="result" class="output" aria-live="polite"></p><details><summary>How it’s calculated</summary><p>Subtract contribution from other hours from rent plus other costs and your earnings target. Divide by open days and contribution per order, then round up. Count each cost once.</p></details></aside></div>
 <footer><div class="bar"><small id="storage">Saved on this device only. Export a private backup to keep or move your workspace.</small><div class="actions"><button id="backup">Export backup</button><button id="importBtn">Restore backup</button><input id="importFile" type="file" accept=".json" hidden></div></div><small id="status" class="status" role="status"></small></footer></main>
 <dialog id="dlg"><form id="form"><h2 id="dt"></h2><div id="fields"></div><div class="actions"><button class="primary">Save</button><button id="cancel" type="button">Cancel</button></div></form></dialog>
-<script src="discovery-data.js"></script><script src="discovery-model.js"></script><script src="journeys.js"></script><script src="lead-capture.js"></script><script src="property-evidence.js"></script><script src="brooklyn-morning.js"></script><script src="nycwalks.js"></script>
+<script src="discovery-data.js"></script><script src="discovery-model.js"></script><script src="journeys.js"></script><script src="rent.js"></script><script src="lead-capture.js"></script><script src="property-evidence.js"></script><script src="brooklyn-morning.js"></script><script src="nycwalks.js"></script>
 <script>
 // Snapshot reviewed November 28, 2026. DOT totals are two-hour midblock
 // screenline counts across both sidewalks; the source uses zero for missing.
@@ -292,6 +292,12 @@ function boroughWalks(){
 }
 
 let pairIds=[], rentScenarios=new Map();
+function scenarioFields(id,lead){
+  const scenario=rentScenarios.get(id)||{value:'',unit:'monthly'};
+  return '<div data-rent-editor="'+esc(id)+'"><label>Rent scenario ($)<input data-pair-rent type="number" min="0" step="any" value="'+esc(scenario.value)+'"></label>'+
+    '<label>Rent unit<select data-pair-unit>'+rentOptions(scenario.unit)+'</select></label>'+
+    '<small role="status">'+esc(rentQuote(scenario.value,scenario.unit,lead.sf).text)+'</small></div>';
+}
 function pairPanel(){
   const leads=all().filter(l=>l.kind==='Storefronts');
   if(leads.length<2)return '<section class="card"><h3>Choose two storefronts to compare</h3><p>Add another storefront under Storefronts, or reveal discovery leads when you’re ready.</p></section>';
@@ -302,7 +308,7 @@ function pairPanel(){
   const selectors=pairIds.map((id,i)=>{
     const lead=leads.find(l=>l.id===id),rent=base(lead);
     return '<div><label>Storefront '+(i+1)+'<select data-pair="'+i+'">'+leads.map(l=>'<option value="'+esc(l.id)+'" '+(id===l.id?'selected':'')+'>'+esc(l.name)+'</option>').join('')+'</select></label>'+
-      (rent===null?'<label>Monthly rent scenario ($)<input data-pair-rent="'+esc(id)+'" type="number" min="0" step="any" placeholder="Asking rent unknown" value="'+esc(rentScenarios.get(id)??'')+'"></label>':'<small>Monthly base ask · '+money(rent)+(lead.rate?' ('+money(lead.rate)+'/sq ft/year × '+lead.sf+' sq ft ÷ 12)':' · owner-entered')+'</small>')+'<button type="button" data-model-pin="'+esc(id)+'">Set entrance pin</button></div>';
+      (rent===null?scenarioFields(id,lead):'<small>Monthly base ask · '+money(rent)+(lead.rate?' ('+money(lead.rate)+'/sq ft/year × '+lead.sf+' sq ft ÷ 12)':' · owner-entered')+'</small>')+'<button type="button" data-model-pin="'+esc(id)+'">Set entrance pin</button></div>';
   }).join('');
   return '<section class="card"><h3>Compare storefront economics</h3><div class="pair-grid">'+selectors+'</div><label>Traffic source<select id="traffic-source"><option value="model">MIT modeled morning</option><option value="field" '+(comparisonSource==='field'?'selected':'')+'>Saved entrance counts</option></select></label>'+morningControls(true)+
     '<div id="pair-results" aria-live="polite">'+pairResults()+'</div></section>';
@@ -315,7 +321,7 @@ function pairResults(){
   const assumed=m.percent!==''&&validMorning(m);
   const pair=pairIds.map(id=>{
     const lead=all().find(l=>l.id===id),scenario=rentScenarios.get(id);
-    const rent=base(lead)??(scenario?Number(scenario):null);
+    const rent=base(lead)??rentQuote(scenario?.value,scenario?.unit,lead.sf).monthly;
     const {samples,minutes,crossings,projected}=morningEvidence(lead,m);
     const target=inputsReady&&rent!==null?ordersTarget(rent,w):null;
     const pin=frontagePin(lead),match=nearestModel(pin.coords);
@@ -323,7 +329,7 @@ function pairResults(){
     return {lead,rent,projected:comparisonSource==='model'?model:projected,model,field:projected,match,pin,target,samples,minutes,crossings};
   });
   const row=(name,cell)=>'<tr><th scope="row">'+name+'</th>'+pair.map(p=>'<td>'+cell(p)+'</td>').join('')+'</tr>';
-  const table='<table class="pair-table"><thead><tr><th>Per storefront</th>'+pair.map(p=>'<th>'+esc(p.lead.name)+'</th>').join('')+'</tr></thead><tbody>'+
+  const table='<p>Rents compared as monthly base rent before extras.</p><table class="pair-table"><thead><tr><th>Per storefront</th>'+pair.map(p=>'<th>'+esc(p.lead.name)+'</th>').join('')+'</tr></thead><tbody>'+
     row('Use and additional charges',p=>p.lead.usePending?'Office/community facility listed · verify café use and $605/month additional charge':'Confirm permitted use and charges')+
     row('Monthly base rent',p=>p.rent===null?'Unknown':money(p.rent)+(base(p.lead)===null?' (scenario)':''))+
     row('MIT · 8–9 a.m.',p=>p.model===null?'No modeled match. Set or check the entrance pin.':fmt(p.model)+' pedestrians · segment '+p.match.id+' · '+Math.round(p.match.distance)+' m from '+p.pin.label.toLowerCase())+
@@ -496,8 +502,12 @@ document.addEventListener('site-property-located',e=>{
 $('cards').oninput=e=>{
   const t=e.target;
   if(adjustPriority(t))return;
-  if(t.dataset.pairRent){
-    rentScenarios.set(t.dataset.pairRent,t.validity.valid?t.value:'');
+  const editor=t.closest('[data-rent-editor]');
+  if(editor){
+    const id=editor.dataset.rentEditor,input=editor.querySelector('[data-pair-rent]');
+    const scenario={value:input.validity.valid?input.value:'',unit:editor.querySelector('select').value};
+    rentScenarios.set(id,scenario);
+    editor.querySelector('small').textContent=rentQuote(scenario.value,scenario.unit,all().find(l=>l.id===id).sf).text;
     calc();return;
   }
   if(t.dataset.morning){

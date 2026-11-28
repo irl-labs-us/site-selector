@@ -12,7 +12,7 @@ INSTALL_ROOT = Path(__file__).resolve().parents[2]
 SOURCE_ROOT = (
     INSTALL_ROOT
     if INSTALL_ROOT.name == ".agentic-org-scaffold"
-    or (INSTALL_ROOT / ".agentic-org.example.json").exists()
+    or (INSTALL_ROOT / ".github/workflows/git-governance.yml").exists()
     else INSTALL_ROOT / ".agentic-org-scaffold"
 )
 sys.path.insert(0, str(SOURCE_ROOT / "scripts"))

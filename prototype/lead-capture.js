@@ -57,6 +57,11 @@ function signSuggestions(raw){
   return {text,phone,address,sf:area?Number(area.replaceAll(',','')):null};
 }
 function validLeadCapture(l){
+  if(l.askUnit !== undefined || l.askValue !== undefined){
+    if(!Object.hasOwn(rentUnits,l.askUnit) ||
+       !(l.askValue === null || Number.isFinite(l.askValue) && l.askValue >= 0) ||
+       rentQuote(l.askValue,l.askUnit,l.sf).monthly !== l.monthly)return false;
+  }
   const c=l.capture;
   if(c===undefined)return true;
   const short=(v,n)=>typeof v==='string'&&v.length<=n;
@@ -90,19 +95,26 @@ function openStorefrontLead({area='',corridor='',leadId}={}){
     '<label><input id="lead-confirm" type="checkbox" style="width:auto"> I confirm this address</label>'+
     '<button type="button" id="lead-gps">Use my current location</button><p role="status" id="lead-gps-status"></p>'+
     '<details id="lead-coordinate-fields"><summary>Enter or adjust a map pin</summary><div class="pair-grid"><label>Latitude<input id="lead-lat" type="number" min="-90" max="90" step="any"></label><label>Longitude<input id="lead-lng" type="number" min="-180" max="180" step="any"></label></div></details></fieldset>'+
-    '<details><summary>Area, size and asking rent</summary><label>Neighborhood or cross streets<input id="lead-area" maxlength="180" value="'+esc(area)+'"></label><label>Indoor area (sq ft)<input id="lead-size" type="number" min="0" step="any"></label><label>Monthly base rent ($)<input id="lead-ask" type="number" min="0" step="any"></label></details>'+
+    '<details><summary>Area, size and asking rent</summary><label>Neighborhood or cross streets<input id="lead-area" maxlength="180" value="'+esc(area)+'"></label><label>Indoor area (sq ft)<input id="lead-size" type="number" min="0" step="any"></label><label>Asking rent ($)<input id="lead-ask" type="number" min="0" step="any"></label><label>Rent unit<select id="lead-unit">'+rentOptions(prior?.askUnit)+'</select></label><p id="lead-quote" role="status"></p></details>'+
     '<p role="alert" id="lead-error"></p>';
   $('dt').textContent=prior?'Edit storefront lead':'Add a storefront lead';$('fields').innerHTML=fields;submit.textContent='Save lead';dlg.showModal();
   let photo='',photoTicket=0,gpsTicket=0,reading=false,locating=false,closed=false;
   if(prior){
     const values={'lead-description':original?.description??prior.name,'lead-address':original?.address,'lead-phone':original?.phone,
-      'lead-sign':original?.signText,'lead-size':prior.sf,'lead-ask':prior.monthly,'lead-lat':original?.pin?.[1],'lead-lng':original?.pin?.[0]};
+      'lead-sign':original?.signText,'lead-size':prior.sf,'lead-ask':prior.askValue??prior.monthly,'lead-lat':original?.pin?.[1],'lead-lng':original?.pin?.[0]};
     for(const [id,v] of Object.entries(values))if(v!=null)$(id).value=v;
     $('lead-confirm').checked=!!original?.addressConfirmed;
     $('lead-coordinate-fields').open=!!original?.pin;
     if(original?.photo){photo=original.photo;$('lead-preview').src=photo;$('lead-preview').hidden=false;$('lead-remove').hidden=false}
   }
   const value=id=>$(id).value.trim();
+  function previewRent(){
+    const quote=rentQuote(value('lead-ask'),value('lead-unit'),$('lead-size').valueAsNumber);
+    $('lead-quote').textContent=quote.text;
+    return quote;
+  }
+  for(const id of ['lead-ask','lead-size','lead-unit'])$(id).oninput=previewRent;
+  previewRent();
   const updateSubmit=()=>{submit.disabled=reading||locating};
   const suggested=new Map();
   const gpsStatus=$('lead-gps-status'),photoStatus=$('lead-photo-status');
@@ -155,6 +167,7 @@ function openStorefrontLead({area='',corridor='',leadId}={}){
           $(id).value=v??'';suggested.set(id,value(id));
         }
       }
+      previewRent();
       photoStatus.textContent=a.text?'Review the suggested sign text, phone, address and size.':'No readable text found. Enter the details you can see.';
     }catch{
       if(closed||ticket!==photoTicket)return;
@@ -174,10 +187,12 @@ function openStorefrontLead({area='',corridor='',leadId}={}){
     if(!address&&!description&&!photo)return fail('Add a description, street address, or sign photo.');
     if((value('lead-lat')||value('lead-lng'))&&!pin)return fail('Enter both coordinates to use the map pin.');
     if(!addressConfirmed&&!pin&&!description)return fail('Confirm the street address or add a location pin before saving.');
+    const quote=previewRent();
+    if(value('lead-ask') && quote.monthly===null)return fail(quote.text);
     const capture={description,address,addressConfirmed,pin,photo,phone:value('lead-phone'),signText:value('lead-sign'),corridor:String(corridor).slice(0,200)};
     const id=prior?.id||'user-'+crypto.randomUUID();
     const lead={...prior,id,kind:'Storefronts',name:address||description.slice(0,75)||'Lease sign at '+lat.toFixed(5)+', '+lng.toFixed(5),
-      area:value('lead-area'),sf:value('lead-size')?$('lead-size').valueAsNumber:null,monthly:value('lead-ask')?$('lead-ask').valueAsNumber:null,capture};
+      area:value('lead-area'),sf:value('lead-size')?$('lead-size').valueAsNumber:null,askValue:value('lead-ask')?$('lead-ask').valueAsNumber:null,askUnit:value('lead-unit'),monthly:quote.monthly,capture};
     const next={...s,leads:prior?s.leads.map(item=>item.id===id?lead:item):[...s.leads,lead]};
     if(pin)next.modelPins={...s.modelPins,[id]:pin};
     else if(prior&&original?.pin&&s.modelPins?.[id]?.every((v,i)=>v===original.pin[i])){
