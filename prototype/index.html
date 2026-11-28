@@ -529,7 +529,14 @@ function field(id,label,value='',type='text',required=false){return '<label for=
 function dialog(title,fields,save){$('dt').textContent=title;$('fields').innerHTML=fields;$('form').onsubmit=e=>{e.preventDefault();save();persist();render();$('dlg').close()};$('dlg').showModal()}
 $('cancel').onclick=()=>$('dlg').close();
 $('edit').onclick=()=>dialog('Search preferences',field('size','Minimum indoor area (sq ft)',s.profile.size,'number')+field('budget','Monthly base rent ceiling ($)',s.profile.budget,'number'),()=>{s.profile={size:$('size').value,budget:$('budget').value}});
-$('add').onclick=()=>view!=='Blocks'?openStorefrontLead():dialog('Add a place','<label for="kind">Type</label><select id="kind"><option>Storefronts</option><option '+(view==='Blocks'?'selected':'')+'>Blocks</option></select>'+field('place','Address or block name','','text',true)+field('area','Neighborhood or cross streets')+field('sq','Indoor area if known (sq ft)','','number')+field('ask','Monthly base rent if known ($)','','number'),()=>{const name=$('place').value.trim();if(!name)return;view=$('kind').value;s.leads.push({id:'user-'+crypto.randomUUID(),name,kind:view,area:$('area').value.trim(),sf:$('sq').value===''?null:+$('sq').value,monthly:$('ask').value===''?null:+$('ask').value})});
+$('add').onclick=()=>{
+  if(view!=='Blocks')return openStorefrontLead();
+  const fields=field('place','Block name','','text',true)+field('area','Neighborhood or cross streets');
+  dialog('Add a block',fields,()=>{
+    const name=$('place').value.trim();
+    if(name)s.leads.push({id:'user-'+crypto.randomUUID(),kind:'Blocks',name,area:$('area').value.trim()});
+  });
+};
 $('backup').onclick=()=>{const href=URL.createObjectURL(new Blob([JSON.stringify(s,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=href;a.download='site-selector-workspace.json';a.click();setTimeout(()=>URL.revokeObjectURL(href),1000)};
 $('importBtn').onclick=()=>$('importFile').click();$('importFile').onchange=async e=>{try{const f=e.target.files[0];if(!f)return;const x=JSON.parse(await f.text());if(!valid(x))throw Error();if(confirm('Replace this browser workspace with the selected backup?')){s=x;pairIds=[];rentScenarios.clear();if(s.entranceCounts?.length)selectObservation(s.entranceCounts.length-1);persist();sync();$('status').textContent='Backup restored.'}}catch{$('status').textContent='Could not restore this file. Choose a Site Selector JSON backup.'}finally{e.target.value=''}};
 if(s.entranceCounts?.length)selectObservation(s.entranceCounts.length-1);sync();

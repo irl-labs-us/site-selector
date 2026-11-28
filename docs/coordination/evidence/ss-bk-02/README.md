@@ -31,7 +31,7 @@ Give the page title heading prominence below the back link. Begin with the exist
 
 ### Capture a Lead
 
-After a photo, show the sign preview and editable OCR suggestions for sign text, phone, address and indoor area. Label suggestions for review. Keep address confirmation, a possible location pin and landlord-confirmed availability distinct. Use the local manual states for denied location and unreadable text. Include area, asking rent, unit, arithmetic and the warning before Save lead. Saving should open the assessment.
+After a photo, show the sign preview and editable OCR suggestions for sign text, phone, address and indoor area. Label OCR fields “Read from sign · please verify”. For an unreadable field, leave it editable and show “Could not read · enter manually”. Use “Owner-confirmed address” only after the owner checks the address. Show a device location as a pin awaiting address confirmation. Keep “Availability unconfirmed” visible after photo upload, GPS capture and address confirmation. Reserve “Availability confirmed by landlord” for a separate record of landlord confirmation. Use the local manual states for denied location and unreadable text. Include area, asking rent, unit, arithmetic and the warning before Save lead. Saving should open the assessment.
 
 [Magic Patterns screenshot](https://cdn.magicpatterns.com/previews/os-live/nyDPXwFsovopHs1AidvJMc/b1NhDPKke4kzg7rBR1whRY/7971d207-a0c8-42ca-a77f-7866d864f650.png) · [Local screenshot](390-capture.png)
 
@@ -55,3 +55,9 @@ The retained suite ran under Python 3.12 with third-party pytest plugin autoload
 Removed the corresponding root governed-profile and manifest tools, the governed-profile worktree helper, and the template quality runner. The scaffold source remains available in its vendored directory.
 
 Every top-level JavaScript file in `prototype/` passed `node --check`. Both browser runs completed the six checks in the table.
+
+### PR review recheck
+
+Framework doctor on the original PR head (`e3f43a6`) reported generated-file drift in the framework integration test. The original doctor pass was from an earlier working state. After aligning the installed test and bundled source and regenerating the scaffold manifest, doctor reported “PASS: framework installation is consistent”. All 108 retained tests and the JavaScript syntax checks passed.
+
+Chrome 158.0.8127.37 at 390 × 844 and 1440 × 900 exercised Manage other blocks on your radar → Add a block. The dialog saved the block name and cross streets and had no storefront type selector or rent field. Both widths also passed the rent rehearsals above, including the $3,600 annual entry, $300 monthly preview and warning.
