@@ -80,3 +80,5 @@ body:has(.area-search) main{padding:0 14px 20px}
 .map-search{top:100px}
 @media(max-width:720px){#browse-map{height:52dvh;min-height:310px}.heat-controls label{font-size:12px}.heat-controls input[type=range]{width:64px}}
 @media(max-width:720px){.heat-controls{display:grid;grid-template-columns:90px minmax(0,1fr)}.heat-controls select{width:100%;min-width:0}.heat-controls input[type=range]{width:100%}}
+.selected-block-pin{background:transparent;color:#174b7a;font-size:32px;text-shadow:0 1px 2px white}
+.block-exploration .card:first-child{margin-top:0}

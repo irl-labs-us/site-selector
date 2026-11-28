@@ -21,3 +21,7 @@ The preview now uses vendored Leaflet 1.9.4 and OpenStreetMap tiles. Tile reques
 ## Census geography and pedestrian intersection
 
 Angela requested the source Census block/block-group polygons as a heat map, plus a spatial intersection of pedestrian network data. This pass adds household density, median income, weekday AM and weekend AM layers on the actual block-group polygons. It retains the current ranking inputs. Technical acceptance covers source joins, line segments crossing polygon borders, missing period coverage, layer/off controls, opacity and GEOID popups on desktop and phone-width browsers. Angela owns interpretation and final acceptance.
+
+## Block exploration
+
+Angela requested removal of green circles and a map zoom when exploring a block. This pass removes the green candidate dots and search-radius outline. Numbered recommendation markers remain actionable. Opening a block from results, saved places or a marker displays its details alongside a street-level map centered at zoom 17. A blue diamond identifies the catalog midpoint. The pane retains Census heat controls, save actions, nearby places and storefront leads. Returning to discovery restores the search settings.

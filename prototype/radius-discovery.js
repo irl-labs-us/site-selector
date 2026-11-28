@@ -93,7 +93,7 @@ function radiusResults(){
     (!r.count?'<p>No measured stretches here. Try a wider radius or another location.</p>':'')+
     (r.count&&!r.blocks.some(b=>b.score!==null)?'<p>Showing nearby blocks. Enable a priority to rank them; each active metric needs five measurements.</p>':'')+
     radiusCards(r)+(r.count>a.limit?'<button id="more-blocks">Show more blocks</button>':'')+'</section>'+
-    '<section class="browse-map"><div class="heat-controls"><label for="heatmap-layer">Census heat map</label><select id="heatmap-layer">'+radiusOptions([['off','Off'],...Object.entries(censusLayers).map(([key,v])=>[key,v.label])],a.heatmap)+'</select><label for="heatmap-opacity">Opacity</label><input id="heatmap-opacity" aria-label="Heat map opacity" type="range" min=".1" max=".85" step=".05" value="'+a.heatOpacity+'"></div><div id="browse-map"  aria-label="Map of recommended Brooklyn blocks"></div><button id="search-map-area" class="map-search" hidden>Search this area</button><div id="census-legend" class="census-legend" hidden></div><p class="map-legend">Numbers link to recommended blocks · rust dots are mapped cafés</p></section></div>';
+    blockMapPanel()+'</div>';
 }
 function discoveryPage(){
   return '<div class="area-search"><div class="search-toolbar"><button id="choose-area" class="location-pill"><span>Where would you open?</span><strong>'+esc(radiusSearch.center?.label||'Explore Brooklyn')+'</strong></button><button id="open-filters">Filters'+(radiusSearch.center?' · '+num(radiusSearch.miles,2)+' mi':'')+'</button></div>'+
@@ -184,4 +184,15 @@ function bindRadiusSearch(){
   $('area-results').onclick=e=>{if(e.target.closest('#more-blocks')){a.limit+=10;refreshRadius();}};
   initBrowseMap();
   bindCensusControls();
+}
+
+function blockMapPanel(){
+  const a=radiusSearch;
+  return '<section class="browse-map"><div class="heat-controls"><label for="heatmap-layer">Census heat map</label><select id="heatmap-layer">'+radiusOptions([['off','Off'],...Object.entries(censusLayers).map(([key,v])=>[key,v.label])],a.heatmap)+'</select><label for="heatmap-opacity">Opacity</label><input id="heatmap-opacity" aria-label="Heat map opacity" type="range" min=".1" max=".85" step=".05" value="'+a.heatOpacity+'"></div><div id="browse-map"  aria-label="Map of recommended Brooklyn blocks"></div><button id="search-map-area" class="map-search" hidden>Search this area</button><div id="census-legend" class="census-legend" hidden></div><p class="map-legend">Numbers link to recommended blocks · rust dots are mapped cafés</p></section>';
+}
+
+function blockExplorePage(block){
+  const group=censusHeatmap.features.find(f=>f.properties.geoid===block.signals.geoid);
+  const census=group?'<details class="card"><summary>Census block group '+esc(group.properties.geoid)+'</summary>'+censusPopup(group.properties,radiusSearch.heatmap==='off'?'householdDensity':radiusSearch.heatmap)+'</details>':'';
+  return '<div class="area-search block-exploration"><div class="browse-layout"><section class="block-list">'+blockPage(block)+census+'</section>'+blockMapPanel()+'</div></div>';
 }

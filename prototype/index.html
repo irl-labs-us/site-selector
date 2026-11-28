@@ -467,7 +467,11 @@ function render(){
   if(view==='Discovery'){cards.innerHTML=discoveryPage();bindRadiusSearch();return}
   if(view==='Block detail'){
     const block=lookupBrooklynBlock(activeBlockId,journeyOptions());
-    cards.innerHTML=block?blockPage(block):'<p>Choose a recommended or saved block.</p>';return;
+    if(block){
+      cards.innerHTML=blockExplorePage(block);
+      initBrowseMap(block);bindCensusControls();
+    }else cards.innerHTML='<p>Choose a recommended or saved block.</p>';
+    return;
   }
   if(view==='Assessment'){
     const lead=getActiveLead();

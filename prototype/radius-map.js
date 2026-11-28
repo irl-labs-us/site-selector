@@ -1,10 +1,10 @@
 let browseMap=null;
 function disposeBrowseMap(){if(browseMap){browseMap.remove();browseMap=null;}}
-function initBrowseMap(){
+function initBrowseMap(focusBlock=null){
   disposeBrowseMap();
   const target=$('browse-map');
   if(!target)return;
-  const a=radiusSearch,r=a.result;
+  const a=radiusSearch,r=a.result||radiusRanking();
   browseMap=L.map(target,{scrollWheelZoom:true}).setView([40.65,-73.95],12);
   const map=browseMap;
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{
@@ -13,16 +13,13 @@ function initBrowseMap(){
   }).addTo(map).on('tileerror',()=>{target.setAttribute('aria-label','Map tiles unavailable. Block markers and the results list remain available.');});
   if(a.center){
     const [lon,lat]=a.center.pin;
-    const circle=L.circle([lat,lon],{radius:a.miles*1609.344,color:'#24634d',weight:2,fillOpacity:.045}).addTo(map);
+    const bounds=L.latLng(lat,lon).toBounds(a.miles*1609.344*2);
     L.circleMarker([lat,lon],{radius:6,color:'#fff',weight:2,fillColor:'#2563eb',fillOpacity:1}).addTo(map);
-    map.fitBounds(circle.getBounds(),{padding:[28,28],animate:false});
+    map.fitBounds(bounds,{padding:[28,28],animate:false});
   }
   const renderer=L.canvas({padding:.5});
-  r.blocks.forEach((b,i)=>{
-    const marker=L.circleMarker([b.pin[1],b.pin[0]],{radius:i<5?6:2,color:'#29654d',weight:1,fillOpacity:.25,renderer}).addTo(map);
-    marker.on('click',()=>selectMapBlock(b,i));
-  });
-  const ranked=r.blocks.filter(b=>b.score!==null);
+  if(focusBlock)map.setView([focusBlock.pin[1],focusBlock.pin[0]],17,{animate:false});
+  const ranked=focusBlock?[]:r.blocks.filter(b=>b.score!==null);
   // Separate overlapping pills while retaining all eligible points underneath.
   const placed=[];
   for(const b of ranked){
@@ -42,8 +39,13 @@ function initBrowseMap(){
     }
   }
   updateCensusOverlay();
+  if(focusBlock){
+    L.marker([focusBlock.pin[1],focusBlock.pin[0]],{
+      icon:L.divIcon({className:'selected-block-pin',html:'<span aria-label="Selected block">◆</span>',iconSize:[30,36],iconAnchor:[15,26]})
+    }).addTo(map).bindTooltip(esc(corridorLabel(focusBlock)),{direction:'top'});
+  }
   const action=$('search-map-area');
-  map.on('moveend',()=>{if(action?.isConnected)action.hidden=false;});
+  map.on('moveend',()=>{if(!focusBlock&&action?.isConnected)action.hidden=false;});
   action.onclick=()=>{
     const c=map.getCenter();
     setAreaCenter({label:'Selected map area',pin:[c.lng,c.lat]});
@@ -57,7 +59,7 @@ function selectMapBlock(block,index){
   const explanation=document.createElement('p');
   explanation.textContent=(block.score===null?'Unranked':'#'+(index+1)+' · '+num(block.score,1)+'/100')+' · '+num(block.values.traffic)+' morning pedestrians';
   const inspect=document.createElement('button');
-  inspect.textContent='Inspect block';
+  inspect.textContent='Explore this block';
   inspect.onclick=()=>{activeBlockId=block.id;navigate('Block detail');};
   content.append(title,explanation,inspect);
   L.popup().setLatLng([block.pin[1],block.pin[0]]).setContent(content).openOn(browseMap);
