@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "profile": "lightweight",
+  "product_name": "Site Selector",
+  "repository": {
+    "slug": "irl-labs-us/site-selector",
+    "remote": "origin",
+    "integration_branch": "staging",
+    "release_branch": "main"
+  },
+  "leadership": {
+    "principal": "Angela Orthmeyer",
+    "strategy_lead": "Angela Orthmeyer"
+  },
+  "git_governance": {
+    "operator_mode": "single-human",
+    "agent_sessions": "parallel",
+    "ledger_url": null,
+    "forbidden_paths": [
+      ".env",
+      ".idea/",
+      "node_modules/"
+    ]
+  },
+  "modules": {
+    "customer_feedback": true,
+    "ai_output_discipline": true,
+    "manifest_sync": false,
+    "agent_governance": true
+  }
+}
