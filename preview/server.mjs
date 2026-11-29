@@ -17,9 +17,14 @@ const email = process.env.PREVIEW_OWNER_EMAIL;
 if (!email) throw new Error('Configure PREVIEW_OWNER_EMAIL');
 const sessions = new Map();
 const sharedEmail=email.trim().toLowerCase();
-function accountPage(message='',guest=false){
+function accountPage(message='',guest=false,entry='profile'){
   const invite='<label for="invite">Shared preview password</label><input id="invite" type="password" name="invite" autocomplete="off" required>';
-  return login.toString().replace('<!--message-->',message || 'Sign in to open figures you saved to your profile.').replace('<!--invite-->',guest?'':invite);
+  const shared=entry==='shared';
+  return login.toString()
+    .replace('<!--guest-hidden-->',shared?'':' hidden')
+    .replace('<!--profile-hidden-->',shared?' hidden':'')
+    .replace('<!--message-->',message || (shared?'Enter the shared preview password to try Site Selector.':'Sign in to open figures you saved to your profile.'))
+    .replace('<!--invite-->',guest?'':invite);
 }
 async function passwordLogin(email,password){
   const response=await fetch(endpoint+'/auth/v1/token?grant_type=password',{method:'POST',
@@ -79,7 +84,7 @@ async function handle(req, res) {
     const values=new URLSearchParams(await body(req));
     const address=(values.get('email')||'').trim().toLowerCase();
     const password=values.get('password')||'';
-    const show=(status,msg)=>reply(res,status,accountPage(msg,guest),'text/html');
+    const show=(status,msg)=>reply(res,status,accountPage(msg,guest,path==='/guest'?'shared':'profile'),'text/html');
     if(path==='/guest'){
       const auth=await passwordLogin(sharedEmail,password);
       return auth?beginSession(res,auth,false,cookie):show(401,'Check your preview password and try again.');
@@ -109,7 +114,7 @@ async function handle(req, res) {
     return beginSession(res,auth,true,cookie,guest?session.scope:null);
   }
   if (!session) {
-    if (path==='/' && req.method==='GET') return reply(res,200,accountPage(),'text/html');
+    if (path==='/' && req.method==='GET') return reply(res,200,accountPage('',false,'shared'),'text/html');
     return reply(res,401,'Open the preview and sign in again.');
   }
   if(path.startsWith('/api/') && req.headers['x-preview-scope']!==session.scope)
