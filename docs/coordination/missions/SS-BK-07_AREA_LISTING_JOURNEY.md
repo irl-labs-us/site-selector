@@ -1,0 +1,29 @@
+# SS-BK-07 area and listing journey
+
+## Outcome and authority
+Angela requested implementation of the accepted Magic Patterns storefront explorer in the actual app, preserving real data and existing functions. Brooklyn strategy v1.0 remains the scope. The accepted sequence is area selection, parameter-based block exploration, listing investigation, and optional capture or traffic-responsive rent calculation.
+
+The design reference is https://www.magicpatterns.com/os/nyDPXwFsovopHs1AidvJMc?file=4deNcCZNGVfXSs27bb6Fn6. Angela accepted this direction in the current chat. Phone map/results navigation, combined filters and composite priorities, browser history and saved block continuity are included. Existing data provenance, private profile behavior, OCR, city records, field counts and comparison tools must continue working.
+
+## Execution and evidence
+Implementation and browser verification are authorized in this session with no paid integrations. No numerical budget was supplied. Two materially different attempts per blocker. Use a single feature branch from staging, a draft PR, independent code review and configured readiness checks. Angela retains merge, release and human acceptance authority.
+
+Required evidence includes existing model and governance checks, regression checks for filtering and state recovery, and Chromium rehearsals at phone 390 × 844, iPad 768 × 1024 and laptop 1280 × 900. Real-owner and physical-device validation remains a separate acceptance decision.
+
+## Risk and handoff
+Ordinary reversible UI change using existing public data. Preserve source rights and dated availability gates. Financial inputs continue to follow the existing tab-session and explicit personal-profile save contract.
+
+The handoff goes to Angela with the draft PR, screenshots, results and remaining limitations. Completion requires the implemented journey and passing relevant checks. No merge or deployment is authorized by this mission.
+
+## Verification and decisions
+The implementation uses the existing Leaflet map, all ten composite components, city data, dated listing records and browser workspace. Neighborhood combinations use the existing named-intersection anchors and adjustable radius, explicitly labeled in the UI. No neighborhood boundary polygons or live listing feed were introduced. Unknown asking rents remain visible for follow-up. The empty permissioned shared inventory stays empty.
+
+Shop figures retain tab-session and explicit personal-profile persistence. Search filters and composite priorities are saved separately in this browser under the owner-scoped workspace key. The existing financial model defaults to a 100% response to traffic change; an editable 0–100% sensitivity allows a more conservative scenario.
+
+Thirty actual-app Chromium scenarios passed at 390 × 844, 768 × 1024 and 1280 × 900, covering area combinations, filters plus weights, cancel/reset, listing drill-down and history, saved blocks/reload, capture, rent filtering, clustered map previews, field counts, private backups and remote lookup failure. Existing radius/composite, curated-inventory and parcel-review checks passed. The Python suite passed 114 tests.
+
+A fresh visual critic rated the initial implementation 7/10 and flagged clipped phone actions and overlapping map pins. Both were addressed with a phone action grid and grouped listing pins. Angela retains visual acceptance.
+
+The framework installation doctor reports existing generated-AGENTS drift and a legacy governance workflow inconsistent with the configured single-human profile. These baseline conditions are outside this UI change. The configured PR checks and independent review remain required.
+
+Physical phones, Safari, camera permission prompts, live account services and owner decision quality remain unverified. Browser tests use synthetic input in disposable profiles and block external requests, while exercising the real bundled datasets.

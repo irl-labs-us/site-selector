@@ -1,0 +1,92 @@
+/* Area exploration uses the existing fonts, map layers and controls. */
+body.explorer-home main{max-width:1440px;padding:0 28px 30px}
+.explorer-home .scout-title{margin:20px 0 12px}
+.explorer-home .scout-title h1{font-size:clamp(30px,3vw,44px)}
+.explorer-home .search-toolbar{justify-content:flex-start;padding-bottom:12px}
+.explorer-summary{display:grid;gap:6px;font-size:13px;color:var(--muted);margin:12px 0}
+.explorer-summary details{margin:0;border:0}
+.explorer-summary summary{font-weight:400;min-height:24px}
+.explorer-summary p{margin:6px 0}
+#explorer-map-settings{margin:0;background:white}
+#explorer-map-settings>summary{padding:12px;font-size:14px;min-height:44px}
+.explorer-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.explorer-tools button{min-height:44px}
+.explorer-tools [data-explorer-mode]{display:none}
+.explorer-tools [aria-pressed=true]{background:var(--green);color:white}
+.explorer-home .browse-layout{grid-template-columns:minmax(320px,.85fr) minmax(0,1.15fr)}
+.explorer-home .grid.home .block-list{max-height:none;overflow:visible;padding:0}
+.explorer-home .grid.home #rent-panel{display:none}
+.explorer-home.calculator-open .grid.home #rent-panel{display:block}
+.explorer-home .radius-card,.explorer-listing{background:white;border:1px solid var(--line);border-radius:12px;padding:20px;margin:12px 0}
+.explorer-home .radius-card h4{font:normal 25px/1.2 Georgia,serif}
+.explorer-home .radius-card .workspace-actions{display:flex;gap:8px;flex-wrap:wrap}
+.explorer-home .radius-card button{border-radius:8px;min-height:44px}
+.explorer-listings>h3{margin-top:24px}
+.listing-pin{background:none;border:0}
+.listing-pin button{min-height:44px;min-width:80px;border:2px solid white;border-radius:24px;box-shadow:0 2px 7px #173f3940;font-size:13px;padding:7px}
+.listing-pin button:hover{background:var(--green);color:white}
+.listing-preview{padding:10px;background:var(--paper);max-height:42dvh;overflow:auto}
+.listing-preview .card{margin:0}
+.listing-preview .card+.card{margin-top:10px}
+.listing-detail{max-width:1000px;margin:20px auto}
+.listing-detail .card{margin:16px 0}
+.listing-detail h2{font:normal 32px/1.15 Georgia,serif}
+.listing-detail button{margin:4px;min-height:44px}
+#filter-dialog{width:min(920px,96vw)}
+#filter-fields{display:grid;grid-template-columns:1fr 1fr;gap:0 28px;align-items:start}
+#explorer-filter-limits{grid-column:1;grid-row:1}
+#filter-fields>.explorer-priorities{grid-column:2;grid-row:1/8}
+#filter-fields>fieldset:not(.explorer-priorities),#filter-fields>label,#filter-fields>details{grid-column:1}
+.filter-panel-tabs{display:none}
+#filter-dialog .filter-footer{gap:12px;z-index:2}
+#filter-dialog .priority-slider{margin:14px 0}
+#filter-dialog input[type=number]{font-size:16px}
+#neighborhood-choices{margin-top:20px;border-top:1px solid var(--line);padding-top:12px}
+#neighborhood-choices label{font-size:15px;padding:4px 0}
+#neighborhood-choices button{margin:8px 4px 0 0}
+.explorer-home .map-weight-accordion{font-size:14px}
+.explorer-home .browse-map{top:12px}
+.explorer-home #browse-map{height:440px;min-height:300px}
+.explorer-home .scout-tabs button{min-height:44px}
+@media(min-width:651px) and (max-width:950px){
+  .explorer-home .browse-layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+  .explorer-home .radius-card{padding:15px}
+}
+@media(max-width:650px){
+  body.explorer-home main{padding:0 14px 20px}
+  .explorer-home header>div{padding:0 14px;min-height:56px}
+  .explorer-home .brand{font-size:21px}
+  .explorer-home .scout-title{margin:16px 0 10px;gap:8px}
+  .explorer-home .scout-title h1{font-size:29px}
+  .explorer-home .scout-title>[data-route=Shortlist]{display:none}
+  .explorer-home .search-toolbar{gap:8px}
+  .explorer-home .location-pill{min-width:0;padding:10px 14px;box-shadow:none}
+  .explorer-home #open-filters{font-size:14px;padding:12px;border-radius:12px}
+  .explorer-summary{font-size:12px;gap:4px}
+  #explorer-toolbar{position:sticky;top:0;z-index:5;background:var(--paper);padding:2px 0 8px}
+  .explorer-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding-bottom:4px}
+  .explorer-tools button{min-width:0;padding:8px;font-size:13px;white-space:normal}
+  .explorer-tools [data-route=Shortlist]{grid-column:1/-1}
+  .explorer-home #open-filters{background:var(--green);color:white}
+  .explorer-tools [data-explorer-mode]{display:block;background:var(--ink);color:white}
+  .explorer-home[data-explorer-mode=map] .explorer-results{display:none}
+  .explorer-home[data-explorer-mode=list] .browse-map{display:none}
+  .explorer-home .browse-layout{display:block}
+  .explorer-home .browse-map{position:relative;top:0;overflow:visible}
+  .explorer-home #browse-map{height:300px;min-height:280px}
+  .explorer-home .heat-controls{display:flex;gap:6px}
+  .explorer-home .heat-controls select{min-width:0;width:100%;flex:1}
+  .explorer-home .heat-controls input{max-width:70px}
+  .explorer-home .radius-card{padding:17px}
+  .listing-preview{max-height:none;padding:0 0 10px}
+  #filter-fields{display:block}
+  .filter-panel-tabs{display:flex;gap:8px;position:sticky;top:-20px;z-index:3;padding:12px 0;background:white}
+  .filter-panel-tabs button{min-height:44px}
+  .filter-panel-tabs [aria-pressed=true]{background:var(--green);color:white}
+  #filter-fields[data-panel=filters]>.explorer-priorities{display:none}
+  #filter-fields[data-panel=priorities]>:not(.explorer-priorities):not(.filter-panel-tabs){display:none}
+  #filter-dialog .filter-footer{bottom:-20px;padding:12px 0}
+  #filter-dialog .filter-footer button{font-size:14px}
+  .listing-detail{margin-top:12px}
+  .listing-detail .card{padding:17px}
+}

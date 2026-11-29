@@ -41,13 +41,16 @@ function radiusOptions(values,current) {
 function radiusRanking(){
   const a=radiusSearch;
   a.result=rankRadiusBlocks(a.center?.pin||[-73.95,40.65],a.center?a.miles:10,a.day,a.weights,a.cafePreference,{requireCommercial:a.requireCommercial});
+  if(window.areaExplorer)a.result=areaExplorer.filterRanking(a.result);
   return a.result;
 }
 function radiusEvidence(block,result) {
   const active=Object.keys(radiusLabels).filter(k=>radiusSearch.weights[k]>0 && Number.isFinite(block.percentiles[k]));
   const impact=k=>(block.percentiles[k]-50)*radiusSearch.weights[k];
   active.sort((a,b)=>impact(b)-impact(a));
-  const comparison=k=>componentName(k)+': '+componentValueAndChange(block.values[k],result.stats[k].median,k,(block.imputed||[]).includes(k));
+  const total=Object.values(radiusSearch.weights).reduce((sum,value)=>sum+value,0);
+  const comparison=k=>componentName(k)+': '+componentValueAndChange(block.values[k],result.stats[k].median,k,(block.imputed||[]).includes(k))+
+    (total&&radiusSearch.weights[k]>0?' · '+num(block.percentiles[k]*radiusSearch.weights[k]/total,1)+' points · '+num(radiusSearch.weights[k]*100/total,1)+'% weight':'');
   const lines=active.map(comparison);
   if(!lines.length)for(const k of ['traffic','households','jobs'])lines.push(comparison(k));
   return '<ul class="radius-reasons">'+lines.map(l=>'<li>'+l+'</li>').join('')+'</ul>';
@@ -104,11 +107,11 @@ function radiusResults(){
 function discoveryPage(){
   return '<div class="area-search">'+
     '<section id="area-results">'+radiusResults()+'</section>'+
-    '<dialog id="location-dialog" class="search-dialog"><div class="dialog-heading"><h3>Where would you open?</h3><button type="button" data-close-dialog="location-dialog" aria-label="Close location search">×</button></div>'+
+    '<dialog id="location-dialog" class="search-dialog" aria-labelledby="area-title"><div class="dialog-heading"><h3 id="area-title">Where would you open?</h3><button type="button" data-close-dialog="location-dialog" aria-label="Close location search">×</button></div>'+
     '<form id="location-search"><label for="area-query">Address, intersection or neighborhood</label><div class="address-row"><input id="area-query" autocomplete="off" placeholder="Search Brooklyn" required><button class="primary">Search</button></div></form>'+
     '<button id="detect-area" class="nearby-choice"><strong>Nearby</strong><span>Find blocks around your current location</span></button><p id="area-feedback" role="status"></p><div id="area-choices"></div>'+
     '<h4>Areas to explore</h4><p class="meta">Strong measured blocks within ½ mile of each area’s named intersection.</p><div id="suggested-areas"></div></dialog>'+
-    '<dialog id="filter-dialog" class="search-dialog"><div class="dialog-heading"><h3>Filters and priorities</h3><button type="button" data-close-dialog="filter-dialog" aria-label="Close filters">×</button></div><form id="filter-form"><div id="filter-fields"></div><div class="filter-footer"><button type="button" id="reset-filters">Reset</button><button class="primary">Show blocks</button></div></form></dialog></div>';
+    '<dialog id="filter-dialog" class="search-dialog" aria-labelledby="filter-title"><div class="dialog-heading"><h3 id="filter-title">Filters and priorities</h3><button type="button" data-close-dialog="filter-dialog" aria-label="Close filters">×</button></div><form id="filter-form"><div id="filter-fields"></div><div class="filter-footer"><button type="button" id="reset-filters">Reset</button><button class="primary">Show blocks</button></div></form></dialog></div>';
 }
 function filterFields(){
   const a=radiusSearch;
@@ -132,10 +135,12 @@ function refreshRadius(){
   rentScenario.refreshRecommendations();
   $('choose-area').querySelector('strong').textContent=radiusSearch.center?.label||'Explore Brooklyn';
   $('open-filters').textContent=filterButtonLabel();
+  window.areaExplorer?.afterRender();
 }
 function setAreaCenter(center){
   if(!isScoutView()||!$('area-results'))return;
   ++radiusSearch.request;
+  window.areaExplorer?.resetArea();
   radiusSearch.center=center;radiusSearch.limit=5;
   $('location-dialog').close();
   refreshRadius();
@@ -236,6 +241,7 @@ function bindRadiusSearch(){
   $('area-results').addEventListener('focusout',e=>{const card=e.target.closest('.radius-card');if(card&&!card.contains(e.relatedTarget))setMapRecommendationFocus(null);});
   initBrowseMap();
   bindCensusControls();
+  window.areaExplorer?.bindFilters();
 }
 
 function blockMapPanel(){
