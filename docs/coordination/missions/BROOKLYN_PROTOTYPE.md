@@ -10,6 +10,13 @@ Angela authorized this prototype and team assignment under [Brooklyn strategy v1
 
 The existing tools estimate traffic, compare rent and record field counts. The immediate decision is whether owners can use that evidence starting from a place they discover themselves or from an area they have never considered. Use the existing [Magic Patterns project](https://www.magicpatterns.com/os/nyDPXwFsovopHs1AidvJMc/6MJjxcXVsJZmK3ueUU469Z) for design. Native apps, paid datasets, production deployment and broker delivery belong to later decisions.
 
+## Accepted requirement · design-to-implementation handoff
+
+- **Decision source and status:** Angela Orthmeyer · accepted · November 29, 2026. Supporting chat instructions: “once the design is finalized, incorporate the google map, street view, etc to the final product” and “Add that to the current mission so it doesn’t get lost when we move from design to implementation.”
+- **Required final-product behavior:** After Angela finalizes the design, incorporate working Google Maps for exploring blocks and locations and Street View for inspecting storefront surroundings. Carry the related Google location tools already accepted in [SS-BK-08](SS-BK-08_RAILWAY_GOOGLE_MAPS.md) into the implementation handoff; additional features implied by “etc” remain unspecified.
+- **Handoff owner and evidence:** The integration lead carries this requirement into implementation and records live-provider verification for map exploration and imagery tied to the selected storefront, including unavailable-imagery recovery. Reuse the SS-BK-08 implementation and evidence where applicable; preview integration alone does not establish final-product acceptance. Angela retains design and final-product acceptance.
+- **Sequencing and preview clarity:** This records the final-product requirement after design finalization. Identify any simulated map, search or imagery behavior in design previews. Existing budget and release gates continue to apply.
+
 ## Plan and assigned team
 
 | Order | Owner | Work and handoff |
