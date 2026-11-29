@@ -1,4 +1,4 @@
-# SS-BK-03 · Can an owner choose a next step on a phone?
+# SS-BK-05 · Can an owner choose a next step on a phone?
 
 **Review draft for Angela Orthmeyer · November 29, 2026.** Angela requested a packet and team assignment before implementation. Only packet preparation is authorized.
 
