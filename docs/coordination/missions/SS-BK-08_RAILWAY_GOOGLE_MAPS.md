@@ -26,3 +26,101 @@
 - Existing browser journey suite: 48/48 passed at phone, iPad and laptop widths against this checkout. Radius, composite, curated-storefront and parcel-review checks passed; JavaScript syntax and whitespace checks passed.
 - Python test collection was unavailable because pytest is absent from both available Python installations. No Python code was changed.
 - Physical phone rehearsal, Angela's wording/visual acceptance and account sign-in rehearsal remain human checks.
+
+## Outdoor snapshot correction · November 29, 2026
+- Accepted source: Angela requested fixing exterior storefront snapshots, testing and deploying the correction after the signed-in rehearsal returned an indoor wall at the public 199 Atlantic Avenue example. This is a correction within the existing Google tools and test scope, not a new visual direction.
+- Feedback SS-BK-08-STREETVIEW: HP-001 storefront-first journey expected an exterior view; observed an indoor-looking panorama despite a successful HTTP image load. Consequence: image loading alone does not establish a usable scouting view. Disposition: fix before re-deployment; prior successful transport checks did not verify frontage quality. No private participant data is retained here.
+- Implementation decision (agent recommendation, accepted by requested correction): request Static API imagery by location with source=outdoor and radius=50; omit panorama ID and heading so the API selects exterior coverage and aims toward the specified point. No coverage leaves the review usable with explicit unavailability and retry. No unrestricted or indoor fallback. The first attempted JS sources intersection still produced the indoor wall; transport success was rejected by visual inspection. The location-based static request is the second distinct remedy. Also resolve the prior independent review’s P3 by recreating the Places tools before announcing search success.
+- Evidence: https://developers.google.com/maps/documentation/javascript/reference/street-view-service documents the deprecated source property, replacement sources intersection, GOOGLE/OUTDOOR collections and NEAREST preference. The Static API request reference documents source=outdoor and automatic camera-to-location heading when heading is omitted: https://developers.google.com/maps/documentation/streetview/request-streetview . Tests target the actual Places-selected 199 Atlantic Avenue point, verify outgoing image restrictions and no panorama reuse or indoor fallback, and visually inspect the returned exterior on phone and desktop before publication.
+- Phase: bounded correction and verification in this working session, existing costs only, two distinct remediation attempts per blocker. Angela retains merge and visual acceptance. The independent review and exact-head deployment gates still apply to the new head.
+
+### Correction handoff — two-attempt stop
+- Attempt 1: JavaScript getPanorama with current sources=[google,outdoor], NEAREST, radius 50, then static image by panorama ID. Live desktop and phone transport checks passed, but visual inspection returned the same indoor wall. Rejected.
+- Attempt 2: Static API image by Places-selected location, source=outdoor, radius 50, with no panorama ID or explicit heading. Live phone/desktop transport and source-parameter checks passed; visual inspection returned an indoor shop interior. Rejected. Public test point was the actual Places result for 199 Atlantic Avenue, Brooklyn.
+- No correction was committed, pushed or deployed. Last reviewed live head remains 778b01c069d7ae3aa9092ca8b25b331fccda4742. Current local changes are an unaccepted experiment, not a release candidate. Captures of the second attempt are /private/tmp/ss-bk-08-outdoor-1280.png and /private/tmp/ss-bk-08-outdoor-390.png.
+- FRAMEWORK.md II.3 requires escalation before a third materially distinct remedy. Proposed, not approved: query the official Google collection from a nearby mapped street point and aim toward the storefront pin; visually verify this address and another public storefront, and verify no-coverage behavior before publishing. No new credentials, subscriptions, governance changes or broader UI scope are proposed. Angela owns reauthorization and acceptance.
+- Important evidence limit: an image-load assertion plus source-parameter assertion does not prove exterior imagery. Both experimental runs returned successful image responses while failing the customer's frontage requirement.
+
+### Third approach reauthorized
+- Angela explicitly reauthorized the third approach in this chat: verify actual exterior storefront images, then deploy only if it works. Accepted scope remains the Google tools, existing focused tests and this mission.
+- Agent implementation: project the storefront pin onto the nearest address-bearing Census street centerline within 60 m, search only official Google collections within 25 m of that street position, and aim back toward the target. Missing/ambiguous street position or failed imagery does not fall back indoors. Official image capture may still be slightly offset; exact entrance and current conditions remain human checks.
+- The prior two attempts and rejected images remain recorded above. This is one newly authorized remedy, not approval to deploy without visual evidence or independent review.
+
+### Normalized feedback record
+
+The following privacy-safe Build-chat record was validated by the feedback harness with the site-selector namespace. It remains in verification until deployment and review evidence is recorded.
+
+```json
+{
+  "feedback_id": "FB-20261129-STREETVIEW-EXTERIOR",
+  "source": "build_chat",
+  "source_ref": "codex:2026-11-29:streetview-exterior-correction",
+  "reporter_ref": "anon-09c3a9b30048",
+  "occurred_at": "2026-11-29T21:55:00Z",
+  "summary": "Storefront snapshot loaded an indoor wall instead of an exterior view.",
+  "customer_impact": "Unable to inspect the storefront frontage before visiting.",
+  "severity": "medium",
+  "confidence": "high",
+  "status": "verification",
+  "source_refs": [
+    "codex:2026-11-29:streetview-exterior-correction"
+  ],
+  "observed_count": 1,
+  "affected_path_ids": [
+    "HP-001"
+  ],
+  "affected_journey_ids": [
+    "storefront_review"
+  ],
+  "happy_path_ids": [
+    "HP-001"
+  ],
+  "path_stage": "evidence review",
+  "expected_behavior": "Show exterior street imagery facing the selected storefront, or explain unavailable street coverage without falling back indoors.",
+  "impact_areas": [
+    "customer_experience"
+  ],
+  "evidence_refs": [
+    "docs/coordination/missions/SS-BK-08_RAILWAY_GOOGLE_MAPS.md"
+  ],
+  "linked_issue_refs": [],
+  "linked_debug_refs": [],
+  "linked_test_refs": [
+    "scripts/tests/google_maps.cjs"
+  ],
+  "linked_change_refs": [],
+  "synthetic_updates": [],
+  "next_build_priority": "",
+  "build_non_priority": "",
+  "owner": "Preview integration lead",
+  "due_date": null,
+  "decision": "fix",
+  "disposition": "Third approach reauthorized; real exterior candidates visually verified; independent review and deployment pending.",
+  "decision_owner": "Angela Orthmeyer",
+  "decision_date": "2026-11-29",
+  "defer_reason": "",
+  "revisit_date": null,
+  "acceptance_evidence": [],
+  "rollback_or_disable": "Restore reviewed head 778b01c or set GOOGLE_MAPS_ENABLED=false.",
+  "previous_commitment": "",
+  "promised_customer_outcome": "",
+  "release_blocking": true,
+  "schema_version": 1,
+  "updated_at": null,
+  "source_record_version": "",
+  "export_snapshot_id": "",
+  "resolution_verification": {
+    "status": "pending",
+    "evidence_refs": [
+      "scripts/tests/google_maps.cjs"
+    ],
+    "verified_at": null
+  }
+}
+```
+
+### Third-approach verification
+- The official Google street lookup returned exterior views for the actual Places-selected 199 Atlantic Avenue and 1240 Prospect Avenue examples. The returned images were visually inspected: Atlantic Avenue includes exterior frontage and the neighboring church; Prospect Avenue shows the storefront and street intersection. These are provider images, not generated or simulated imagery. The selected entrance still needs owner confirmation.
+- The final implementation requests metadata for the nearby street position, then calculates the heading from Google's actual camera coordinates toward the storefront point. Metadata must contain a valid panorama and coordinates within 35 m of the street seed. Lookup has a 10-second timeout. Panorama IDs and dates remain session-only.
+- Tests capture phone/desktop images for visual QA in /private/tmp/ss-bk-08-outdoor-{1280,390}.png and /private/tmp/ss-bk-08-prospect-{1280,390}.png. A cached successful image initially defeated a repeated-URL 404 fixture; the corrected failure fixture uses a fresh synthetic panorama. This was a test-fixture issue and did not invalidate the visually inspected real exterior views.
+- Publication remains conditional on completed failure/retry tests, fresh exact-head independent review and successful Railway deployment. No third-approach code has been deployed at this point.
