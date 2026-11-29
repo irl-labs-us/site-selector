@@ -129,3 +129,87 @@ The following privacy-safe Build-chat record was validated by the feedback harne
 - Live phone (390×844) and desktop (1280×900) checks passed for both public storefronts. Both sizes were visually inspected and showed exterior streets/frontage, not indoor PhotoSpheres. Metadata ZERO_RESULTS and an uncached synthetic image-404 fixture passed with retry and no unrestricted fallback. Existing radius, composite, curated-storefront and parcel-review checks and JavaScript/whitespace checks passed.
 - Before publication the readiness helper rejected an update to the existing codex/railway-google-maps branch because local 9a1abc8 was ahead of remote 778b01c. No history or governance code was overwritten. The correction is published from the new single-use codex/outdoor-storefront-snapshots branch against staging, preserving PR #19 and both histories.
 - New branch deployment remains pending exact-head independent review and successful checks. The previous private preview is the rollback.
+
+## Selected-listing snapshot synchronization
+- Accepted source: Angela reported that the left review showed 199 Atlantic Avenue while the right image showed Prospect Avenue, and requested that Street View stay in sync with the selected listing. This corrects HP-001 rather than opening a new visual direction; use the existing Scout Map and listing panels.
+- Outcome: one listing-bound snapshot with a visible address/unit caption. Selecting a Google Places result updates the corresponding location review; selecting a recorded listing or space option replaces the old image. After the first explicit Load action, later selected listings reload automatically. Search results without recorded lease details remain transient and never inherit the previous listing's facts or auto-save a lead.
+- Controls: remove the previous panel and cancel its metadata lookup at selection change; reject late metadata, address and Places responses. Resolve address-only listings on demand through the existing Places API with an exact normalized address/ZIP match and a bounded timeout. Ambiguous/missing addresses clear imagery and require confirmation. The Atlantic ZIP is supported by its existing published listing source. No new key or API activation.
+- Latest accepted staging now includes PR #18 at 18e29d1. This correction branch rebases the prior Google integration onto that target, preserving the merged Locations layout, listing detail sections, map-pin controls and search history behavior. The two replay conflicts retained staging UI and reapplied only Google hooks. Earlier draft branches and deployed head 2050b42 remain intact until a reviewed replacement is deployed.
+- Authorized paths remain prototype/**, preview/server.mjs, preview/google-maps.mjs, scripts/tests/google_maps.cjs and this mission; inherited scopes retain their earlier approvals. Build/verification only, one implementation session plus required read-only reviewer, existing services and costs, two materially distinct attempts per blocker. Angela owns visual acceptance and merge. Completion requires switching/option/race/recovery regressions, live exterior inspection, independent exact-head review and healthy private-preview deployment.
+- Rollback: previously reviewed live head 2050b426531a116b776239dccf5b86fc3717f3e7; no production assurance is implied.
+
+### Normalized synchronization feedback
+
+```json
+{
+  "feedback_id": "FB-20261129-STREETVIEW-SELECTION-SYNC",
+  "source": "build_chat",
+  "source_ref": "codex:2026-11-29:listing-snapshot-sync",
+  "reporter_ref": "anon-29ca8d6b9807",
+  "occurred_at": "2026-11-29T22:19:00Z",
+  "summary": "Selected listing review showed Atlantic Avenue while an independent Places snapshot showed Prospect Avenue.",
+  "customer_impact": "Image could be mistaken for evidence about the wrong storefront.",
+  "severity": "high",
+  "confidence": "high",
+  "status": "in_progress",
+  "source_refs": [
+    "codex:2026-11-29:listing-snapshot-sync"
+  ],
+  "observed_count": 1,
+  "affected_path_ids": [
+    "HP-001"
+  ],
+  "affected_journey_ids": [
+    "storefront_review"
+  ],
+  "happy_path_ids": [
+    "HP-001"
+  ],
+  "path_stage": "listing selection",
+  "expected_behavior": "Listing heading, facts and snapshot remain tied to the same selected address; stale responses never restore prior imagery.",
+  "impact_areas": [
+    "customer_experience"
+  ],
+  "evidence_refs": [
+    "docs/coordination/missions/SS-BK-08_RAILWAY_GOOGLE_MAPS.md"
+  ],
+  "linked_issue_refs": [],
+  "linked_debug_refs": [],
+  "linked_test_refs": [
+    "scripts/tests/google_maps.cjs"
+  ],
+  "linked_change_refs": [],
+  "synthetic_updates": [],
+  "next_build_priority": "",
+  "build_non_priority": "",
+  "owner": "Preview integration lead",
+  "due_date": null,
+  "decision": "fix",
+  "disposition": "Implement one selected-listing snapshot and test actual switches and delayed responses.",
+  "decision_owner": "Angela Orthmeyer",
+  "decision_date": "2026-11-29",
+  "defer_reason": "",
+  "revisit_date": null,
+  "acceptance_evidence": [],
+  "rollback_or_disable": "Restore reviewed head 2050b42 or disable Google tools.",
+  "previous_commitment": "",
+  "promised_customer_outcome": "",
+  "release_blocking": true,
+  "schema_version": 1,
+  "updated_at": null,
+  "source_record_version": "",
+  "export_snapshot_id": "",
+  "resolution_verification": {
+    "status": "pending",
+    "evidence_refs": [],
+    "verified_at": null
+  }
+}
+```
+
+### Synchronization verification
+
+- Real Google checks passed at 1280 and 390 pixels: Atlantic review → Places-selected Prospect → Atlantic space-option change. The review heading and single snapshot owner stayed aligned, snapshots reloaded after first activation, and saved leads were unchanged. Exact-address duplicates are accepted only when co-located within 25 m; separated matches require confirmation.
+- Simulated delayed Places details and out-of-order metadata could not overwrite a newer selection. Ambiguous address, ZERO_RESULTS and fresh-image 404 fixtures passed with recovery available and no indoor fallback. Full output: /private/tmp/ss-bk-08-sync-live-results.txt.
+- Visually inspected real exterior captures: /private/tmp/ss-bk-08-sync-atlantic-{1280,390}.png and /private/tmp/ss-bk-08-sync-prospect-{1280,390}.png. Atlantic retains Google's provider blur; captions identify the same address and space option as the review. Physical frontage and current vacancy remain human verification tasks.
+- Merged-layout journey suite passed 69/69 across desktop, tablet and phone. Radius, composite, curated and parcel checks passed; JavaScript syntax and diff whitespace checks passed. Python collection remains unavailable because pytest is absent; no Python implementation changed. Exact-head independent review and deployment are pending.

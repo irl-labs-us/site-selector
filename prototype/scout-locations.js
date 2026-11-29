@@ -5,6 +5,7 @@ let removeStorefrontLayer=null;
 function clearStorefrontLayer(){
   if(removeStorefrontLayer)removeStorefrontLayer();
   removeStorefrontLayer=null;
+  window.googleLocationTools?.clearSnapshot();
 }
 
 function investigateBlock(block){
@@ -75,11 +76,14 @@ function showCuratedOffer(record){
   showLocationReview(lead,heading);
 }
 
-function showLocationReview(lead,heading){
+function showLocationReview(lead,heading,pin=null){
   const target=$('location-selection');
-  target.innerHTML=heading+leaseReviewPanel(lead)+propertyEvidencePanel(lead);
+  target.innerHTML=heading+(lead.googlePlaceId?'<p class="meta">No listing details recorded for this location.</p><button data-new-storefront>Add listing details</button>':leaseReviewPanel(lead))+propertyEvidencePanel(lead);
   const record=lead.curatedId&&curatedStorefronts.active().find(item=>item.id===lead.curatedId);
-  window.googleLocationTools?.addSnapshot(target,record?.pin||frontagePin(lead).coords||propertyEvidencePin(lead));
+  const map=$('browse-map');
+  let host=map?.parentElement.querySelector('.listing-snapshot-host');
+  if(map&&!host){host=document.createElement('div');host.className='listing-snapshot-host';map.before(host);}
+  window.googleLocationTools?.addSnapshot(host||target,pin||record?.pin||frontagePin(lead).coords||propertyEvidencePin(lead),lead);
   return target;
 }
 
@@ -88,7 +92,8 @@ const atlanticOptions=[
   {unit:'1,200 sq ft division',sf:1200,monthly:10000},
   {unit:'Whole space · 1,800 sq ft',sf:1800,monthly:14000}
 ];
-function reviewAtlanticOption(index=0){
+let atlanticReviewPin=null;
+function reviewAtlanticOption(index=0,pin=atlanticReviewPin){
   selectedPrivateId=null;
   selectedCuratedId=null;
   const choice=atlanticOptions[index];
@@ -97,7 +102,7 @@ function reviewAtlanticOption(index=0){
   const datedSource='https://www.propertyshark.com/cre/commercial-property/us/ny/brooklyn/600-1-800-sf-199-atlantic-avenue-prime-brooklyn-retail-office-with-heavy-foot-vehicle-traffic-for-lease/';
   const terms='Modified gross. Additional charges on request.';
   const lead={
-    id:'review-atlantic-'+choice.sf,name:address+' · '+choice.unit,address,
+    id:'review-atlantic-'+choice.sf,name:address+' · '+choice.unit,address,snapshotAddress:address+', Brooklyn, NY 11201',
     source:listing,
     reviewOnly:true,evidence:'Private listing review · Syndicated listing updated 2026-11-24 · Broker terms checked 2026-11-29',sf:choice.sf,monthly:choice.monthly,
     leaseDetails:{
@@ -107,12 +112,36 @@ function reviewAtlanticOption(index=0){
   };
   const options=atlanticOptions.map((item,i)=>'<option value="'+i+'"'+(i===index?' selected':'')+'>'+esc(item.unit)+' · '+money(item.monthly)+'/month</option>').join('');
   const heading='<section class="card"><h3>'+address+'</h3><p>Private listing review · Division availability and café use unconfirmed.</p><p><a href="'+datedSource+'" rel="noreferrer" target="_blank">Syndicated listing updated November 24, 2026</a> · Broker terms checked November 29, 2026.</p><label>Listing option<select data-atlantic-option>'+options+'</select></label></section>';
-  const target=showLocationReview(lead,heading);
+  const target=showLocationReview(lead,heading,pin);
   const select=target.querySelector('[data-atlantic-option]');
   select.onchange=()=>{
     reviewAtlanticOption(Number(select.value));
     target.querySelector('[data-atlantic-option]').focus({preventScroll:true});
   };
+}
+// Places selections use the same review and snapshot path as listing selections.
+// Unrecorded Google content is displayed transiently and never auto-saved as a lead.
+function selectGoogleLocation({address,pin,placeId}){
+  const matches=window.googleLocationTools.matchesAddress;
+  if(matches('199 Atlantic Avenue, Brooklyn, NY 11201',address)){
+    atlanticReviewPin=pin;
+    const option=Number($('location-selection')?.querySelector('[data-atlantic-option]')?.value)||0;
+    reviewAtlanticOption(option,pin);return;
+  }
+  const near=point=>point&&Math.hypot((point[0]-pin[0])*84500,(point[1]-pin[1])*111100)<150;
+  const offers=curatedStorefronts.active().filter(item=>matches(item.address,address)&&near(item.pin));
+  if(offers.length===1){selectedCuratedId=offers[0].id;selectedPrivateId=null;showCuratedOffer(offers[0]);return;}
+  const candidates=[...new Map([...all(),...catalog].filter(lead=>lead.kind==='Storefronts'&&lead.id!=='mex').map(lead=>[lead.id,lead])).values()]
+    .filter(lead=>matches(lead.address||lead.capture?.address||lead.name,address)&&near(frontagePin(lead).coords||propertyEvidencePin(lead)));
+  selectedCuratedId=null;
+  if(candidates.length===1){
+    const lead=candidates[0];selectedPrivateId=lead.id;
+    showLocationReview(lead,'<section class="card"><h3>'+esc(lead.name)+'</h3><p>'+esc(lead.evidence||'Your recorded listing')+'</p></section>',frontagePin(lead).coords||propertyEvidencePin(lead)||pin);
+  }else{
+    selectedPrivateId=null;
+    const lead={id:'google-place-'+placeId,name:address,address,googlePlaceId:placeId,capture:{pin}};
+    showLocationReview(lead,'<section class="card"><h3>'+esc(address)+'</h3><p>Search result · listing availability unconfirmed.</p></section>',pin);
+  }
 }
 // Only place markers for leads with an entrance, capture, visit or parcel pin.
 function renderScoutLocations(cards){
@@ -209,7 +238,7 @@ function renderScoutLocations(cards){
     showCuratedOffer(chosen);
   }else{
     selectedCuratedId=null;
-    const prior=leads.find(lead=>lead.id===selectedPrivateId);
+    const prior=leads.find(lead=>lead.id===selectedPrivateId)||catalog.find(lead=>lead.id===selectedPrivateId);
     if(prior)select(prior);
     else if(investigationBlock){
       const block=investigationBlock;

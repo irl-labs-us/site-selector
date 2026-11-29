@@ -57,6 +57,7 @@ const results=[];
       assert((await page.locator('.google-location-tools [role=status]').innerText()).includes('Google location selected'),'Places success announcement survives rerender');
       const persisted=await page.evaluate(()=>JSON.parse(localStorage.getItem(key+'-exploration-v1')));
       assert.equal(persisted.radius.center,null,'Google result content must not persist in saved searches');
+      const atlanticPoint=await page.evaluate(()=>radiusSearch.center.pin.slice());
       results.push(width+': live Google Places prediction selected; session-only center and ranking updated');
       await page.evaluate(()=>{
         google.maps.StreetViewService=class{getPanorama(){throw Error('Snapshot must not reuse JS-service panorama IDs');}};
@@ -82,11 +83,81 @@ const results=[];
       await page.waitForTimeout(2000);
       await page.keyboard.press('ArrowDown');await page.keyboard.press('Enter');
       await page.waitForFunction(id=>radiusSearch.center?.googlePlaceId&&radiusSearch.center.googlePlaceId!==id,firstId,{timeout:15000});
-      await page.evaluate(()=>{document.querySelector('main > .google-streetview').remove();googleLocationTools.addSnapshot(document.querySelector('main'),radiusSearch.center.pin);});
+      await page.evaluate(()=>{document.querySelector('main > .google-streetview')?.remove();googleLocationTools.addSnapshot(document.querySelector('main'),radiusSearch.center.pin);});
       await page.getByRole('button',{name:'Load Street View snapshot',exact:true}).last().click();
       await page.waitForFunction(()=>document.querySelector('main > .google-streetview img')?.naturalWidth>0,null,{timeout:20000});
       await page.locator('main > .google-streetview img').screenshot({path:'/private/tmp/ss-bk-08-prospect-'+width+'.png'});
       results.push(width+': second real exterior candidate loaded at 1240 Prospect Avenue; visual review required');
+      const prospectPoint=await page.evaluate(()=>radiusSearch.center.pin.slice());
+      await page.evaluate(()=>{const search=google.maps.places.Place.searchByText;window.addressLookupEvidence=[];google.maps.places.Place.searchByText=async function(request){try{const result=await search.call(this,request);window.addressLookupEvidence.push({count:result.places.length,addresses:result.places.map(p=>p.formattedAddress)});return result;}catch(error){window.addressLookupEvidence.push({code:error.code||error.name});throw error;}};navigate('Locations');reviewAtlanticOption();});
+      const owned=page.locator('.listing-snapshot-host .google-streetview');
+      assert.equal(await owned.count(),1);assert((await owned.getAttribute('data-listing-id')).startsWith('review-atlantic-'));
+      assert((await page.locator('#location-selection h3').first().innerText()).includes('199 Atlantic Avenue'));
+      assert((await owned.locator('h3').innerText()).includes('199 Atlantic Avenue'));
+      await owned.getByRole('button',{name:'Load Street View snapshot',exact:true}).click();
+      await page.waitForFunction(()=>{const p=document.querySelector('.listing-snapshot-host');return p.querySelector('img')?.naturalWidth>0||!p.querySelector('button').disabled;},null,{timeout:25000});
+      assert(await owned.locator('img').count(),JSON.stringify(await page.evaluate(()=>({status:document.querySelector('.listing-snapshot-host [role=status]').textContent,evidence:window.addressLookupEvidence}))));
+      await owned.screenshot({path:'/private/tmp/ss-bk-08-sync-atlantic-'+width+'.png'});
+      const beforeSearch=await page.evaluate(()=>localStorage.getItem(key));
+      await page.locator('gmp-place-autocomplete').click();
+      await page.keyboard.type('1240 Prospect Avenue Brooklyn',{delay:45});
+      await page.waitForTimeout(2000);await page.keyboard.press('ArrowDown');await page.keyboard.press('Enter');
+      await page.waitForFunction(()=>document.querySelector('#location-selection h3')?.textContent.includes('1240 Prospect'));
+      await page.waitForFunction(()=>document.querySelector('.listing-snapshot-host img')?.naturalWidth>0,null,{timeout:20000});
+      assert.equal(await page.locator('.google-streetview').count(),1,'Only the selected listing owns a snapshot');
+      assert((await owned.locator('h3').innerText()).includes('1240 Prospect'));
+      assert(!(await page.locator('#location-selection').innerText()).includes('199 Atlantic'));
+      assert.equal(await page.evaluate(()=>localStorage.getItem(key)),beforeSearch,'Places selection must not save a lead');
+      await owned.screenshot({path:'/private/tmp/ss-bk-08-sync-prospect-'+width+'.png'});
+      await page.evaluate(()=>reviewAtlanticOption(1));
+      await page.waitForFunction(()=>document.querySelector('.listing-snapshot-host img')?.naturalWidth>0,null,{timeout:25000});
+      assert.equal(await owned.getAttribute('data-listing-id'),'review-atlantic-1200');
+      assert((await page.locator('#location-selection').innerText()).includes('1,200 sq ft division'));
+      assert((await owned.locator('h3').innerText()).includes('1,200 sq ft division'));
+      results.push(width+': Atlantic → Places Prospect → Atlantic option change keeps review and one auto-reloading snapshot aligned; no saved-lead writes');
+      await page.evaluate(({a,b})=>{
+        const original=google.maps.places.Place.searchByText;window.restoreAddressSearch=()=>{google.maps.places.Place.searchByText=original;};
+        google.maps.places.Place.searchByText=async()=>({places:[a,b].map(pin=>({formattedAddress:'199 Atlantic Ave, Brooklyn, NY 11201, USA',location:{lat:()=>pin[1],lng:()=>pin[0]}}))});
+        showLocationReview({id:'ambiguous-location',name:'199 Atlantic Avenue',snapshotAddress:'199 Atlantic Avenue, Brooklyn, NY 11201'},'<section class="card"><h3>199 Atlantic Avenue</h3></section>');
+      },{a:atlanticPoint,b:prospectPoint});
+      await page.waitForFunction(()=>document.querySelector('.listing-snapshot-host [role=status]')?.textContent.includes('not uniquely confirmed'));
+      assert.equal(await owned.locator('img').count(),0,'Ambiguous address must clear prior imagery');
+      await page.evaluate(()=>window.restoreAddressSearch());
+      results.push(width+': separated exact-address results require confirmation and never retain the prior photo');
+      // Late metadata must never restore the old listing's image after a newer selection.
+      await page.evaluate(({a,b})=>{
+        const nativeFetch=window.fetch;window.restoreRaceFetch=()=>{window.fetch=nativeFetch;};
+        let first=true;
+        window.fetch=(input,options)=>{
+          const u=new URL(String(input),location.href);
+          if(u.pathname!=='/maps/api/streetview/metadata')return nativeFetch(input,options);
+          if(first){first=false;return new Promise(resolve=>{window.releaseOldSnapshot=()=>{const [lat,lng]=u.searchParams.get('location').split(',').map(Number);resolve(new Response(JSON.stringify({status:'OK',pano_id:'stale-panorama',location:{lat,lng}}),{headers:{'Content-Type':'application/json'}}));};});}
+          return Promise.resolve(new Response(JSON.stringify({status:'ZERO_RESULTS'}),{headers:{'Content-Type':'application/json'}}));
+        };
+        showLocationReview({id:'race-atlantic',name:'199 Atlantic Avenue',address:'199 Atlantic Avenue'},'<section class="card"><h3>199 Atlantic Avenue</h3></section>',a);
+      },{a:atlanticPoint,b:prospectPoint});
+      await page.waitForFunction(()=>typeof window.releaseOldSnapshot==='function');
+      await page.evaluate(pin=>selectGoogleLocation({address:'1240 Prospect Avenue, Brooklyn, NY 11218, USA',pin,placeId:'race-prospect'}),prospectPoint);
+      await page.waitForFunction(()=>document.querySelector('.listing-snapshot-host [role=status]')?.textContent.includes('unavailable'));
+      await page.evaluate(()=>window.releaseOldSnapshot());await page.waitForTimeout(100);
+      assert.equal(await page.locator('.google-streetview').count(),1);
+      assert((await owned.locator('h3').innerText()).includes('1240 Prospect'));
+      assert.equal(await owned.locator('img').count(),0,'Late Atlantic metadata must not appear beside Prospect');
+      await page.evaluate(({a,b})=>{
+        const event=new Event('gmp-select');
+        event.placePrediction={toPlace:()=>({id:'stale-prospect-selection',formattedAddress:'1240 Prospect Avenue, Brooklyn, NY 11218, USA',
+          location:{lat:()=>b[1],lng:()=>b[0]},fetchFields:()=>new Promise(resolve=>{window.releaseStalePlace=resolve;})})};
+        document.querySelector('gmp-place-autocomplete').dispatchEvent(event);
+        showLocationReview({id:'newer-atlantic-selection',name:'199 Atlantic Avenue'},'<section class="card"><h3>199 Atlantic Avenue</h3></section>',a);
+      },{a:atlanticPoint,b:prospectPoint});
+      await page.waitForFunction(()=>document.querySelector('.listing-snapshot-host [role=status]')?.textContent.includes('unavailable'));
+      await page.evaluate(()=>window.releaseStalePlace());await page.waitForTimeout(100);
+      assert((await page.locator('#location-selection h3').first().innerText()).includes('199 Atlantic'));
+      assert.equal(await owned.getAttribute('data-listing-id'),'newer-atlantic-selection');
+      assert.equal(await owned.locator('img').count(),0);
+      results.push(width+': simulated delayed Places details cannot overwrite a newer listing selection');
+      await page.evaluate(()=>window.restoreRaceFetch());
+      results.push(width+': simulated out-of-order metadata cannot replace the newly selected listing');
       // A repeated successful image can be reused from the document's decoded-image cache.
       // Give this failure fixture a fresh synthetic panorama so it must make an image request.
       await page.evaluate(()=>{
@@ -103,7 +174,7 @@ const results=[];
       let imageFailures=0;
       await context.route(url=>url.hostname==='maps.googleapis.com'&&url.pathname==='/maps/api/streetview',route=>{imageFailures++;return route.fulfill({status:404,body:''});});
       await page.evaluate(()=>{
-        document.querySelector('main > .google-streetview').remove();
+        document.querySelector('main > .google-streetview')?.remove();
         googleLocationTools.addSnapshot(document.querySelector('main'),radiusSearch.center.pin);
       });
       await page.getByRole('button',{name:'Load Street View snapshot',exact:true}).last().click();
