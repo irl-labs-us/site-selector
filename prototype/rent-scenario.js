@@ -62,7 +62,12 @@ const rentScenario = (() => {
     select.value=selected;
   }
   const recommendations=$('rent-recommendations');
-  let chosenForComparison='';
+  let activeSite='';
+  function leadSite() {return activeSite.startsWith('lead:');}
+  function editStreet(id) {
+    // A storefront can acquire or change its traffic stretch without changing its costs.
+    if (!leadSite()) switchSite(id);
+  }
   function refreshRecommendations() {
     if(!originReady){
       originReady=true;
@@ -80,15 +85,17 @@ const rentScenario = (() => {
     $('rent-recommendation-help').textContent=choices.length?'Top blocks for your current map area and filters.':'No ranked blocks match these filters. Search for a location or adjust the map.';
   }
   function switchSite(id) {
-    if (chosenForComparison === id) return;
-    if (chosenForComparison) siteDrafts.set(chosenForComparison,readFields(siteNames));
+    if (activeSite === id) return;
+    if (activeSite) siteDrafts.set(activeSite,readFields(['candidate',...siteNames]));
     const saved=siteDrafts.get(id) || {};
     for (const name of siteNames) fields[name].value=saved[name] ?? '';
-    chosenForComparison=id;
+    activeSite=id;
   }
-  function chooseCandidate(id) {
-    const street=byId.get(id);
-    switchSite(street?.id || '');
+  function chooseCandidate(id,leadId) {
+    const key=leadId?'lead:'+leadId:id || '';
+    const previousStreet=key===activeSite?fields.candidate.value:siteDrafts.get(key)?.candidate;
+    const street=byId.get(leadId && previousStreet || id);
+    switchSite(key);
     if(!street){
       $('candidate-search').value='';
       options('candidate',[]);
@@ -114,7 +121,7 @@ const rentScenario = (() => {
   $('rent-pick-map').onclick=()=>navigate('Discovery');
   fields.origin.onchange=refreshRecommendations;
   fields.day.onchange=refreshRecommendations;
-  fields.candidate.onchange=()=>{switchSite(fields.candidate.value);refreshRecommendations();render();};
+  fields.candidate.onchange=()=>{editStreet(fields.candidate.value);refreshRecommendations();render();};
   const number = name=>fields[name].value!=='' && fields[name].validity.valid ? fields[name].valueAsNumber : null;
   const cash = n=>n.toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:2});
   const count = n=>n.toLocaleString('en-US',{maximumFractionDigits:1});
@@ -167,7 +174,7 @@ const rentScenario = (() => {
       const query=event.target.value.trim();
       options(name,name==='origin' && !query ? catalog : matches(query));
       if(name==='origin')refreshRecommendations();
-      if(name==='candidate'){switchSite('');recommendations.value='';}
+      if(name==='candidate'){editStreet('');recommendations.value='';}
       render();
     };
   }
@@ -203,9 +210,9 @@ const rentScenario = (() => {
   setup.oncancel=event=>{event.preventDefault();closeSetup(false);};
   form.oninput=render;
   form.onsubmit=event=>event.preventDefault();
-  function restore(data={},savedSites={}) {
-    siteDrafts=new Map(Object.entries(savedSites || {}).filter(([id])=>byId.has(id)));
-    chosenForComparison=byId.has(data?.candidate)?data.candidate:'';
+  function restore(data={},savedSites={},savedSite='') {
+    siteDrafts=new Map(Object.entries(savedSites || {}).filter(([id])=>byId.has(id)||id.startsWith('lead:')));
+    activeSite=savedSite.startsWith('lead:')?savedSite:(byId.has(data?.candidate)?data.candidate:'');
     form.reset();
     shopForm.reset();
     for (const name of places) {
@@ -230,6 +237,6 @@ const rentScenario = (() => {
   }
   refreshRecommendations();
   return {chooseCandidate,values,restore,restoreSaved,refreshRecommendations,openMapBlock,groupStreet,
-    shopValues,closeSetup,siteDrafts:()=>Object.fromEntries(siteDrafts),
+    shopValues,closeSetup,activeSite:()=>activeSite,siteDrafts:()=>Object.fromEntries(siteDrafts),
     hasFigures:()=>Object.keys(values()).some(name=>name!=='day')};
 })();

@@ -19,7 +19,7 @@
   window.positionWorksheetControls();
   const message=text=>{$('worksheet-status').textContent=text;};
   let lastSnapshot='',revision=0,busy=false,restoring=false,ended=false;
-  const snapshot=()=>({worksheet:{...s.worksheet},scenario:rentScenario.values(),sites:rentScenario.siteDrafts()});
+  const snapshot=()=>({worksheet:{...s.worksheet},scenario:rentScenario.values(),sites:rentScenario.siteDrafts(),activeSite:rentScenario.activeSite()});
   function remember(){
     if(restoring || ended)return;
     const value=snapshot(),serialized=JSON.stringify(value);
@@ -28,12 +28,12 @@
     revision++;
     try{sessionStorage.setItem(draftKey,JSON.stringify({scope,...value}));}catch{}
   }
-  function restore(worksheet,scenario,keepCandidate=false,sites={}){
+  function restore(worksheet,scenario,keepCandidate=false,sites={},activeSite=''){
     restoring=true;
     try{
       s.worksheet=worksheet || {};
       if(keepCandidate)rentScenario.restoreSaved(scenario || {});
-      else rentScenario.restore(scenario || {},sites);
+      else rentScenario.restore(scenario || {},sites,activeSite);
       sync();
     }finally{restoring=false;}
   }
@@ -43,7 +43,7 @@
     if(draft && (draft.scope===scope || (draft.carry && draft.scope===root.carry)))existing=draft;
     else sessionStorage.removeItem(draftKey);
   }catch{}
-  if(existing)restore(existing.worksheet,existing.scenario,false,existing.sites);
+  if(existing)restore(existing.worksheet,existing.scenario,false,existing.sites,existing.activeSite);
   lastSnapshot=JSON.stringify(snapshot());
   if(existing && existing.scope!==scope){lastSnapshot='';remember();}
   window.storeRentDraft=remember;
