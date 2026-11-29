@@ -17,7 +17,7 @@
     ".agentic-org-scaffold/examples/operations/records.json": "00f925f63d8979ac483d1bc5e619d8fb54e157e093aa573375568b6c3f9029e2",
     ".agentic-org-scaffold/examples/operations/review-config.json": "63b2f8bd567575769a6790b86e36ebaf250ec1f8904379934e67cafaecdb1f68",
     ".agentic-org-scaffold/scripts/build_weekly_feedback_review.py": "3262cf70f9ea24790f5dd6ebdb75b859fcc993520537a8721d401b424531032a",
-    ".agentic-org-scaffold/scripts/check_git_governance.py": "2ad6b7b3eda93d35e33eedc359bf2a9f1a37477f8aceb3477f11c2a9413d0ef4",
+    ".agentic-org-scaffold/scripts/check_git_governance.py": "438727ad3a25c8caa00a48ef79419dfad45cf85450e370ea9a3da59e21246715",
     ".agentic-org-scaffold/scripts/check_pr_readiness.py": "f63a56a66565b41df48f16ea8be179d8d31141c750077c75994af27e9ee61c43",
     ".agentic-org-scaffold/scripts/conformance/README.md": "bff64629cfc8c6576004fa4d460717b6d2a82f4f5a7c9b7898d793ac83074307",
     ".agentic-org-scaffold/scripts/conformance/__init__.py": "92fe5ca0e19b7fec7634e7695ae824f244681cd4b554aad46db0ea6b5f5d20e4",
