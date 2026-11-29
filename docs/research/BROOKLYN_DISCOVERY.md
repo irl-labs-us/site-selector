@@ -13,6 +13,24 @@ The prototype ranks 9,700 connected three-edge street stretches from the Brookly
 
 Use Shapely 2 and the original inputs to build_brooklyn_traffic.py. To export its complete intermediate candidate list without altering the product or the upstream script, run it with runpy.run_path and the usual arguments, and save the returned namespace’s candidates as JSON. Then invoke build_discovery_evidence.py with the arguments described in its module docstring. Obtain the 2020–24 ACS via [Census Reporter’s bulk API](https://api.censusreporter.org/1.0/data/show/acs2024_5yr?table_ids=B19001%2CB19013%2CB25003%2CB25070&geo_ids=150%7C05000US36047), the [2024 Census block group shapes](https://www2.census.gov/geo/tiger/TIGER2024/BG/tl_2024_36_bg.zip), [2023 New York primary jobs](https://lehd.ces.census.gov/data/lodes/LODES8/ny/wac/ny_wac_S000_JT01_2023.csv.gz) and the [Census block crosswalk](https://lehd.ces.census.gov/data/lodes/LODES8/ny/ny_xwalk.csv.gz).
 
-## Ranking
+## Radius ranking in the private preview
 
-Rank each measured value against all candidate stretches using the average percentile rank for ties. Keep raw evidence visible. A missing signal receives a neutral 50 for ranking and remains missing in the evidence. The traffic component uses the selected morning. Repeat-customer potential averages household and job percentiles on weekdays and uses households on weekends. Purchasing context gives equal weight to the $100k+ share and the inverse rent-burden share percentiles. Independent median income is displayed for interpretation. The purchasing slider reserves its share of the score first. The rush slider splits the remaining weight between traffic and repeat-customer potential. The final list takes the highest scores on distinct streets at least 600 m apart. These are editable pilot assumptions, pending Long Shadow’s feedback.
+The owner chooses an address, intersection, neighborhood anchor or device fix. Eligibility uses the great-circle distance from the chosen center to each catalog midpoint. Neighborhood suggestions name their anchor intersection. Addresses are interpolated from Census TIGER street ranges. The preview map marks street-stretch midpoints. The 400 m evidence catchment stays fixed as the search radius changes.
+
+The current recommendation and default choropleth use the shared block-group composite described in [Area opportunity composite v1](COMPOSITE_METRIC.md). Its comparison population is measured Brooklyn block groups. Search radius limits the eligible streets while preserving that population. Street stretches in the same group share a score. Earlier local-radius rankings compared traffic, household/job catchments and optional cafés before this composite was introduced.
+
+The Overture Places snapshot is clipped to Brooklyn. Only named places in selected primary categories with confidence strictly above 0.70 and open or unknown operating status are included. Café and destination counts describe mapped places; coverage can end partway through the 400 m catchment at the borough boundary. The snapshot includes 1,077 cafés/coffee shops and 1,634 selected destinations. See the [query](../../scripts/build_brooklyn_places.py) and [source notices](../../prototype/licenses/NOTICE.txt).
+
+The earlier borough-wide screen split weight between traffic and household/job proxies, used residential purchasing proxies and selected spatially separated suggestions. Saved catalog IDs continue to resolve against the same 9,700 stretches.
+
+## Census polygon heat maps
+
+The private preview includes all 2,156 Kings County block-group polygons from the same TIGER/Line 2024 boundary snapshot used by the corridor build. The household and income fields join ACS 2020–24 by full GEOID. Household density divides occupied households (B25003 total) by ALAND in square kilometers. Income uses B19013 in 2024 dollars and preserves the $250,000-or-more top code. Popups retain the published 90% margins of error where available.
+
+The traffic build intersects every Brooklyn-clipped NYCWalks line portion with each block-group polygon in the existing local metric plane. For each morning period, it divides the sum of volume times intersecting line length by the measured intersecting length. A crossing segment contributes only its portion inside the polygon. Missing period values contribute no measured length for that period. Shared boundary lines can contribute to both neighbors. This produces a length-weighted mean of modeled segment volumes. It does not estimate unique pedestrians entering a block group. Popups show measured kilometers and unique intersecting segment IDs.
+
+2,122 block groups have weekday and weekend traffic coverage. Groups without coverage display gray. Fixed breakpoints preserve the meaning of each color when the owner changes location. Heat-map layer selection and opacity are display controls, independent of street ranking.
+
+Rebuild with Shapely 2.1.2:
+`python scripts/build_census_heatmap.py blockgroups.geojson acs.json prototype/brooklyn-morning.js prototype/census-data.js`.
+The block groups and ACS snapshots are the inputs documented above for the evidence build. The generated snapshot contains original polygon coordinates and joined estimates.

@@ -1,0 +1,24 @@
+Brooklyn places in Site Selector
+
+Derived November 28, 2026 from Overture Maps Foundation, Places release 2026-11-18.0, schema v2.0.0.
+https://docs.overturemaps.org/guides/places/
+https://docs.overturemaps.org/attribution/#places
+
+Site Selector filtered named point records to the NYC Department of City Planning's Brooklyn borough boundary, selected the primary categories shown below, retained place confidence strictly above 0.70, and excluded records marked closed. Coordinates are rounded to six decimal places. Each record retains its GERS ID and source datasets.
+
+Contributing sources in this extract include Meta, Microsoft, Uberall, BrightQuery, Overture and Overture-signals (CDLA Permissive 2.0), AllThePlaces (CC0 1.0) and Foursquare (Apache 2.0). See accompanying licenses and the full Foursquare notice. Overture transformed Foursquare data to the Overture schema.
+
+Cafés include records primarily classified as cafe or coffee_shop. Destinations include selected primary school, college, library and transit-station categories. Counts reflect catalog entries. Duplicates, unrecorded businesses, closures and incomplete categories are possible. Unknown operating status is retained. Confidence is Overture's confidence in a place's existence. It does not measure popularity, physical customer demand, or competitive impact.
+
+NYC DCP Borough Boundaries (water areas excluded); clip to Brooklyn. https://data.cityofnewyork.us/d/gthc-hcne
+
+Transit walking-access estimates use MTA Subway Entrances and Exits: 2024, published by MTA on NY Open Data. Only entrances marked Entry Allowed YES are used.
+https://data.ny.gov/Transportation/MTA-Subway-Entrances-and-Exits-2024/i9wp-a4ja
+Walking distances use US Census TIGER/Line 2025 Kings County EDGES topology (S1200, S1400, S1710, S1720, S1730). Census geography is public-domain US government data.
+https://www2.census.gov/geo/tiger/TIGER2025/EDGES/tl_2025_36047_edges.zip
+MTA and Census do not endorse these modeled estimates. The model excludes buses, frequency, live closures and accessibility routing. The archived entrance fields and reproducible method are documented in docs/research/COMPOSITE_REVISION.md.
+
+Commercial capacity uses NYC DCP PLUTO 26v3 (retail floor-area-positive tax lots, November 2026) and NYC DOF 2025 storefront registrations. Nearby sites are distinct tax properties and straight-line distance proxies, not available leasing units. Vacancy context means at least one storefront on a property was reported vacant December 31, 2025. Source coverage is incomplete and reported vacancies are not current listings.
+https://data.cityofnewyork.us/d/64uk-42ks
+https://data.cityofnewyork.us/d/92iy-9c3n
+Minimal public snapshots, provenance and rebuild instructions: docs/research/COMMERCIAL_CAPACITY.md.

@@ -1,0 +1,24 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Site Selector · Private preview</title>
+<style>*{box-sizing:border-box}body{max-width:30rem;margin:12vh auto;padding:1.5rem;background:#faf9f5;color:#153d39;font:1rem/1.5 system-ui}h1{font:2.4rem Georgia}label,input,button{display:block}input,button{width:100%;padding:.8rem;margin:.5rem 0 1rem;border:1px solid #aab8ae;border-radius:.5rem;font:inherit}button{background:#225849;color:white}</style>
+<script>
+if(location.hash.includes('access_token=')) history.replaceState(null,'',location.pathname+location.search);
+</script>
+<h1>Site Selector</h1>
+<p role="status"><!--message--></p>
+<section id="guest-entry"<!--guest-hidden-->>
+<form action="/guest" method="post"><label for="guest-password">Preview password</label><input id="guest-password" type="password" name="password" autocomplete="off" required>
+<button>Open shared preview</button></form>
+<a href="/account">Sign in to a personal profile</a>
+</section>
+<section id="profile-entry"<!--profile-hidden-->>
+<a href="/">Back to the shared preview</a>
+<form method="post" action="/login">
+<label for="profile-email">Profile email</label><input id="profile-email" type="email" name="email" autocomplete="username" required>
+<label for="profile-password">Password</label><input id="profile-password" type="password" name="password" autocomplete="current-password" required>
+<button>Sign in to my profile</button></form>
+<details><summary>Create a personal profile</summary>
+<form method="post" action="/register">
+<label for="new-email">Your email</label><input type="email" id="new-email" name="email" autocomplete="username" required>
+<label for="new-password">Choose a password</label><input type="password" id="new-password" name="password" minlength="10" autocomplete="new-password" required>
+<!--invite--><button>Create profile</button></form></details>
+</section></html>

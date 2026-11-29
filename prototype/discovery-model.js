@@ -58,6 +58,7 @@ const discoveryEvidence = (() => {
     if(!Array.isArray(pin)||pin.length!==2||!pin.every(Number.isFinite))return null;
     let best=null,meters=300;
     for(const c of candidates){
+      if(!eligibleBlockIds.has(c.id))continue;
       const d=distance(pin,c.pin);
       if(d<meters){meters=d;best=c;}
     }
@@ -67,4 +68,4 @@ const discoveryEvidence = (() => {
 })();
 function rankBrooklynBlocks(options){return discoveryEvidence.rank(options)}
 function nearestBrooklynBlock(pin,options){return discoveryEvidence.nearest(pin,options)}
-function lookupBrooklynBlock(id,options){return discoveryEvidence.lookup(id,options)}
+function lookupBrooklynBlock(id,options){return eligibleBlockIds.has(id)?discoveryEvidence.lookup(id,options):null}

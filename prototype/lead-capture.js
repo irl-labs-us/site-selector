@@ -198,7 +198,7 @@ function openStorefrontLead({area='',corridor='',leadId}={}){
     else if(prior&&original?.pin&&s.modelPins?.[id]?.every((v,i)=>v===original.pin[i])){
       next.modelPins={...s.modelPins};delete next.modelPins[id];
     }
-    try{localStorage.setItem(key,JSON.stringify(next))}catch{return fail('Browser storage is full or unavailable. Your lead is still here. Remove the photo to reduce its size or save after freeing space.')}
+    try{localStorage.setItem(key,JSON.stringify(deviceWorkspace(next)))}catch{return fail('Browser storage is full or unavailable. Your lead is still here. Remove the photo to reduce its size or save after freeing space.')}
     s=next;view='Storefronts';dlg.close();render();
     if(typeof afterStorefrontLeadSaved==='function')afterStorefrontLeadSaved(lead);
   };

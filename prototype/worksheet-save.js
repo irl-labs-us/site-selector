@@ -1,0 +1,110 @@
+(() => {
+  const root=document.documentElement.dataset;
+  const hosted=Boolean(root.scope);
+  const personal=hosted && root.owner!=='guest';
+  const scope=root.scope || 'offline';
+  const draftKey='site-selector-rent-session-v1';
+  const activeKey='site-selector-active-preview-session';
+  const form=$('worksheet');
+  const inputs=Array.from(form.elements);
+  const controls=document.createElement('section');
+  controls.innerHTML='<p>Figures stay in this tab for this session. '+(personal?'Save to your profile to use them next time.':'')+'</p>'+
+    '<div class="workspace-actions">'+(personal?'<button type="button" id="save-figures">Save to my profile</button><button type="button" id="load-figures">Open saved figures</button>':
+    hosted?'<a href="/account" id="profile-signin">Sign in to save to a profile</a>':'')+'</div><p id="worksheet-status" role="status"></p>';
+  $('rent-help').textContent='Enter your own figures or try a scenario.';
+  window.positionWorksheetControls=()=>{
+    const slot=view==='Home'?$('starting-save'):$('rent-panel');
+    if(controls.parentElement!==slot)slot.append(controls);
+  };
+  window.positionWorksheetControls();
+  const message=text=>{$('worksheet-status').textContent=text;};
+  let lastSnapshot='',revision=0,busy=false,restoring=false,ended=false;
+  const snapshot=()=>({worksheet:{...s.worksheet},scenario:rentScenario.values()});
+  function remember(){
+    if(restoring || ended)return;
+    const value=snapshot(),serialized=JSON.stringify(value);
+    if(serialized===lastSnapshot)return;
+    lastSnapshot=serialized;
+    revision++;
+    try{sessionStorage.setItem(draftKey,JSON.stringify({scope,...value}));}catch{}
+  }
+  function restore(worksheet,scenario,keepCandidate=false){
+    restoring=true;
+    try{
+      s.worksheet=worksheet || {};
+      if(keepCandidate)rentScenario.restoreSaved(scenario || {});
+      else rentScenario.restore(scenario || {});
+      sync();
+    }finally{restoring=false;}
+  }
+  let existing=null;
+  try{
+    const draft=JSON.parse(sessionStorage.getItem(draftKey));
+    if(draft && (draft.scope===scope || (draft.carry && draft.scope===root.carry)))existing=draft;
+    else sessionStorage.removeItem(draftKey);
+  }catch{}
+  if(existing)restore(existing.worksheet,existing.scenario);
+  lastSnapshot=JSON.stringify(snapshot());
+  if(existing && existing.scope!==scope){lastSnapshot='';remember();}
+  window.storeRentDraft=remember;
+  window.resetRentAccess=()=>{revision++;rentScenario.restore();message('');};
+  function endSession(){
+    ended=true;
+    try{sessionStorage.removeItem(draftKey);}catch{}
+    document.body.hidden=true;
+  }
+  if(hosted){
+    const signout=document.createElement('form');
+    signout.method='post';signout.action='/logout';
+    signout.innerHTML='<button type="submit">Sign out</button>';
+    document.querySelector('footer').append(signout);
+    signout.onsubmit=()=>{endSession();try{localStorage.removeItem(activeKey);}catch{}};
+    try{localStorage.setItem(activeKey,scope);}catch{}
+    window.addEventListener('storage',e=>{
+      if(e.key===activeKey && e.newValue!==scope){endSession();location.replace('/');}
+    });
+    setTimeout(()=>{endSession();location.replace('/');},Math.max(0,Number(root.until)-Date.now()));
+    window.addEventListener('pageshow',e=>{if(e.persisted){document.body.hidden=true;location.reload();}});
+  }
+  if(!personal){
+    const signIn=$('profile-signin');
+    if(signIn)signIn.onclick=()=>{
+      try{sessionStorage.setItem(draftKey,JSON.stringify({scope,...snapshot(),carry:true}));}catch{}
+    };
+    return;
+  }
+  async function request(method,figures,automatic=false){
+    if(busy)return;
+    busy=true;
+    const start=revision;
+    $('save-figures').disabled=$('load-figures').disabled=true;
+    try{
+      const response=await fetch('/api/worksheet',{method,cache:'no-store',
+        headers:{'Content-Type':'application/json','X-Preview-Scope':scope},
+        body:figures && JSON.stringify(figures)});
+      if(response.status===401){endSession();location.replace('/');return;}
+      if(!response.ok)throw Error('Could not '+(method==='GET'?'open':'save')+' your figures. Please retry.');
+      if(ended)return;
+      if(method==='GET'){
+        if(response.status===204){if(!automatic)message('Your profile has no saved figures yet.');return;}
+        const row=await response.json();
+        if(ended || revision!==start){if(!ended)message('Your edits are still here. Choose Open saved figures to load your profile copy.');return;}
+        restore(Object.fromEntries(inputs.map(input=>[input.id,String(row[input.id]??'')])),row.scenario,true);
+        remember();
+        message('Saved profile figures opened.');
+      }else message(revision===start?'Figures saved to your profile.':'Figures saved. Your latest edits are still in this tab.');
+    }catch(error){if(!ended)message(error instanceof TypeError?'Connection unavailable. Your session figures are still here.':error.message);}
+    finally{busy=false;$('save-figures').disabled=$('load-figures').disabled=false;}
+  }
+  $('save-figures').onclick=()=>{
+    const home=view==='Home';
+    if(!(home?$('scenario-form'):form).reportValidity())return;
+    if(home?!rentScenario.hasFigures():inputs.every(el=>!el.value))return message('Enter at least one figure to save.');
+    request('PUT',home?{scenario:rentScenario.values()}:Object.fromEntries(inputs.map(el=>[el.id,el.value===''?null:el.valueAsNumber])));
+  };
+  $('load-figures').onclick=()=>{
+    if((rentScenario.hasFigures() || inputs.some(el=>el.value)) && !confirm('Open your saved profile figures in this tab?'))return;
+    request('GET');
+  };
+  if(!existing)request('GET',undefined,true);
+})();
