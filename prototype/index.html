@@ -562,7 +562,7 @@ $('cards').onchange=e=>{const t=e.target;if(t.dataset.priority)return;if(t.id===
 function field(id,label,value='',type='text',required=false){return '<label for="'+id+'">'+label+'</label><input id="'+id+'" type="'+type+'" value="'+esc(value)+'" '+(required?'required ':'')+(type==='number'?'min="0" step="any"':'maxlength="180"')+'>'}
 function dialog(title,fields,save){$('dlg').setAttribute('aria-labelledby','dt');$('dt').textContent=title;$('fields').innerHTML=fields;$('form').onsubmit=e=>{e.preventDefault();save();persist();render();$('dlg').close()};$('dlg').showModal()}
 $('cancel').onclick=()=>$('dlg').close();
-$('edit').onclick=()=>dialog('Search preferences',field('size','Minimum indoor area (sq ft)',s.profile.size,'number')+field('budget','Monthly base rent ceiling ($)',s.profile.budget,'number'),()=>{s.profile={size:$('size').value,budget:$('budget').value}});
+$('edit').onclick=()=>dialog('Assessment targets',field('size','Minimum indoor area (sq ft)',s.profile.size,'number')+field('budget','Monthly base rent ceiling ($)',s.profile.budget,'number'),()=>{s.profile={size:$('size').value,budget:$('budget').value}});
 $('add').onclick=()=>{
   if(view!=='Blocks')return openStorefrontLead();
   const fields=field('place','Block name','','text',true)+field('area','Neighborhood or cross streets');

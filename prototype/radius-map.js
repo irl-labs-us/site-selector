@@ -68,6 +68,7 @@ function selectRecommendationFromMap(block){
     updateRecommendationMarkers();
   }
   syncRecommendationHighlights();
+  window.areaExplorer?.refreshMapKey();
   const card=[...document.querySelectorAll('.radius-card')].find(card=>card.dataset.blockId===representative.id);
   requestAnimationFrame(()=>{if(card?.isConnected)card.scrollIntoView({behavior:'smooth',block:'nearest'});});
 }
@@ -129,13 +130,17 @@ function selectMapBlock(block,index){
   const inspect=document.createElement('button');
   inspect.textContent='Explore this block';
   inspect.onclick=()=>{activeBlockId=block.id;navigate('Block detail');};
+  const listings=document.createElement('button');
+  listings.textContent='View listing leads';
+  listings.className='primary';
+  listings.onclick=()=>areaExplorer.focusBlock(block.id);
   const compare=document.createElement('button');
   compare.textContent=blockComparison.selections.some(s=>s.id===block.id)?'Remove from comparison':'Add to comparison';
   compare.onclick=()=>{
     toggleBlockComparison({id:block.id,geoid:block.geoid,label:corridorLabel(block),pin:block.pin});
     compare.textContent=blockComparison.selections.some(s=>s.id===block.id)?'Remove from comparison':'Add to comparison';
   };
-  const actions=document.createElement('div');actions.className='popup-block-actions';actions.append(inspect,compare);
+  const actions=document.createElement('div');actions.className='popup-block-actions';actions.append(listings,inspect,compare);
   const rent=document.createElement('button');
   rent.textContent='Compare with my figures';
   rent.onclick=()=>rentScenario.openMapBlock(block.id);
@@ -189,8 +194,8 @@ function updateRecommendationMarkers(){
       button.setAttribute('aria-label','Rank '+(index+1)+': '+corridorLabel(block));
       button.onclick=event=>{L.DomEvent.stopPropagation(event);selectMapBlock(block,index);};
     }else{
-      button.className='recommendation-cluster';button.textContent=group.items.length+' areas';
-      button.setAttribute('aria-label',group.items.length+' nearby recommendations. Zoom in to choose.');
+      button.className='recommendation-cluster';button.textContent=group.items.length+' blocks';
+      button.setAttribute('aria-label',group.items.length+' nearby ranked blocks. Zoom in to choose.');
       button.onclick=event=>{
         L.DomEvent.stopPropagation(event);
         if(map.getZoom()<18){map.fitBounds(L.latLngBounds(group.items.map(item=>[item.block.pin[1],item.block.pin[0]])),{padding:[55,55],maxZoom:18});return;}

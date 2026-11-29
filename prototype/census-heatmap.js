@@ -169,6 +169,7 @@ function bindCensusControls(){
   $('heatmap-layer').onchange=e=>{
     radiusSearch.heatmap=e.target.value;
     updateCensusOverlay();
+    window.areaExplorer?.refreshMapKey();
   };
   $('heatmap-opacity').oninput=e=>{
     radiusSearch.heatOpacity=Number(e.target.value);

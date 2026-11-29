@@ -19,6 +19,21 @@ const results=[];
       let errors=[];
       page.on('pageerror',error=>errors.push(error.message));
       const button=name=>page.getByRole('button',{name,exact:true});
+      async function tool(name){
+        const menu=page.locator('.app-tools');
+        if(!(await menu.getAttribute('open')) && !await button(name).isVisible())await menu.locator('summary').click();
+        await button(name).click();
+      }
+      async function estimateFirstBlock(){
+        await page.locator('.radius-card .block-title').first().click();
+        await button('Estimate rent here').click();
+      }
+      async function listingMap(){
+        await list();
+        await page.locator('.explorer-listings [data-explorer-listing]').first().click();
+        await button('Explore block and listings').click();
+        if(width<=650)await button('Show map').click();
+      }
       async function fresh(){
         await page.goto(base);
         await page.evaluate(()=>{localStorage.clear();sessionStorage.clear();history.replaceState({},'');});
@@ -30,6 +45,7 @@ const results=[];
         if(width<=650 && await button('Show results').isVisible())await button('Show results').click();
       }
       async function test(name,run){
+        if(process.env.EXPLORER_CASE&&!name.includes(process.env.EXPLORER_CASE))return;
         await fresh();
         const row={device,name};
         try {
@@ -92,14 +108,14 @@ const results=[];
       await test('Save block, filter interests, and reload',async()=>{
         await list();
         await page.locator('.radius-card [data-watch]').first().click();
-        await button('Blocks of interest (1)').click();
+        await tool('Blocks of interest (1)');
         assert.equal(await page.locator('.radius-card').count(),1);
         await page.reload();await list();
         assert.equal(await page.locator('.radius-card').count(),1);
         assert.equal(await page.locator('.radius-card [data-watch]').innerText(),'Remove from saved blocks');
       });
       await test('Capture lease sign, full assessment and saved lead',async()=>{
-        await button('Add a listing').click();
+        await tool('Add a listing');
         await page.locator('#lead-description').fill('Synthetic browser rehearsal');
         await page.locator('#lead-coordinate-fields summary').click();
         await page.locator('#lead-lat').fill('40.659');
@@ -117,7 +133,7 @@ const results=[];
       });
       await test('Calculator, independent site costs and apply rent filter',async()=>{
         await list();
-        await page.locator('.radius-card [data-rent-block]').first().click();
+        await estimateFirstBlock();
         await button('Set up my shop').click();
         const candidate=await page.locator('[name=candidate]').inputValue();
         await page.locator('[name=origin]').selectOption(candidate);
@@ -136,6 +152,7 @@ const results=[];
         assert.equal(await page.locator('[data-explorer-filter=maxRent]').inputValue(),'2500');
       });
       await test('Map pin preview and phone results navigation',async()=>{
+        await listingMap();
         await page.locator('.listing-pin button').first().click();
         await page.locator('.listing-preview [data-explorer-listing]').first().waitFor();
         if(width<=650){
@@ -149,7 +166,7 @@ const results=[];
         }
       });
       await test('Field count and private backup recovery',async()=>{
-        await button('Add a listing').click();
+        await tool('Add a listing');
         await page.locator('#lead-description').fill('Synthetic entrance count');
         await page.locator('#lead-coordinate-fields summary').click();
         await page.locator('#lead-lat').fill('40.659');
@@ -174,11 +191,12 @@ const results=[];
       });
       await test('City-record lookup failure preserves listing evidence',async()=>{
         await list();await page.locator('.explorer-listings [data-explorer-listing]').first().click();
+        await page.locator('.listing-property>summary').click();
         await page.locator('[data-building-records] summary').first().click();
         await page.locator('[data-property-address]').fill('705 5th Avenue');
         await page.locator('[data-property-search]').click();
         await page.waitForFunction(()=>document.querySelector('[data-property-evidence]').textContent.includes('Lookup incomplete'));
-        assert((await page.locator('#cards').innerText()).includes('Lease details'));
+        assert((await page.locator('#cards').innerText()).includes('Additional lease terms'));
       });
       await test('Advertised lead retains pin, count and comparison tools',async()=>{
         await list();await page.locator('[data-explorer-listing="pros"]').first().click();
@@ -197,14 +215,14 @@ const results=[];
         assert((await page.locator('#cards').innerText()).includes('1240 Prospect Avenue'));
       });
       await test('Conservative sales response survives reload',async()=>{
-        await button('Calculate my rent range').click();
+        await tool('Calculate my rent range');
         await page.locator('#traffic-response').fill('50');
-        await page.reload();await button('Calculate my rent range').click();
+        await page.reload();await tool('Calculate my rent range');
         assert.equal(await page.locator('#traffic-response').inputValue(),'50');
       });
       await test('Filtered map polygons match reloaded search and interests',async()=>{
         await list();await page.locator('.radius-card [data-watch]').first().click();
-        await button('Blocks of interest (1)').click();
+        await tool('Blocks of interest (1)');
         await page.locator('.radius-card [data-watch]').click();
         assert.equal(await page.evaluate(()=>censusOverlay.getLayers().length),0);
         await page.reload();await list();
@@ -212,6 +230,7 @@ const results=[];
         assert.equal(await page.evaluate(()=>censusOverlay.getLayers().length),0);
       });
       await test('Locations clears exploration pins and previews',async()=>{
+        await listingMap();
         await page.locator('.listing-pin button').first().click();
         await page.locator('.listing-preview').waitFor();
         await button('Locations').click();
@@ -220,7 +239,7 @@ const results=[];
         assert.equal(await page.locator('.listing-preview').count(),0);
       });
       await test('Opening estimate survives saved-block rerender',async()=>{
-        await list();await page.locator('[data-rent-block]').first().click();
+        await list();await estimateFirstBlock();
         assert(await page.locator('#rent-panel').isVisible());
         await page.locator('.radius-card [data-watch]').first().click();
         assert(await page.locator('#rent-panel').isVisible());
@@ -245,7 +264,49 @@ const results=[];
         await page.locator('[data-explorer-listing="shared-date-regression"]').first().click();
         await page.clock.fastForward(90000);
         assert((await page.locator('#cards').innerText()).includes('no longer available'));
+        assert(await button('← Back to map and results').isVisible());
         await page.clock.setSystemTime(new Date());await page.clock.resume();
+      });
+      await test('Compact hierarchy, contextual listing pins and visible legend',async()=>{
+        const map=await page.locator('#browse-map').boundingBox();
+        assert(map.y<350,'Map begins too far below search');
+        assert.equal(await page.locator('.listing-pin').count(),0,'Listing prices precede block selection');
+        assert((await page.locator('.explorer-map-key').innerText()).includes('Top fit'));
+        const zoom=await page.evaluate(()=>browseMap.getZoom());
+        await page.locator('[data-zoom-ranked]').click();
+        assert(await page.evaluate(()=>browseMap.getZoom())>zoom,'Ranked-block zoom does not reveal candidate geography');
+        assert(await page.locator('[data-map-block-ids]').count()>1,'Ranked blocks remain one indistinguishable cluster');
+        await list();
+        const action=await page.locator('[data-listings-block]').first().boundingBox();
+        assert(action.y+action.height<height,'First listing action falls below the first screen');
+        await button('Filters & priorities').click();
+        const content=await page.locator('#explorer-filter-limits').innerText();
+        assert(content.indexOf('Area and time')<content.indexOf('Block requirements'));
+        assert(content.indexOf('Block requirements')<content.indexOf('Listing requirements'));
+        const rent=page.locator('[data-explorer-filter=maxRent]');
+        await rent.scrollIntoViewIfNeeded();
+        const input=await rent.boundingBox(),footer=await page.locator('.filter-footer').boundingBox();
+        assert(input.y+input.height<=footer.y,'Filter footer covers the rent input');
+        await page.locator('.filter-scope-disclosure>summary').click();
+        await page.locator('#area-radius').fill('1');
+        await page.locator('#area-radius').dispatchEvent('input');
+        await page.locator('[name=day][value=weekend]').check();
+        await button('Show blocks').click();
+        assert.equal(await page.evaluate(()=>radiusSearch.miles),1);
+        assert.equal(await page.evaluate(()=>radiusSearch.day),'weekend');
+      });
+      await test('Map action clears legend and detail disclosures are explicit',async()=>{
+        assert(!await page.locator('#search-map-area').isVisible());
+        await page.locator('.leaflet-control-zoom-in').click();
+        await page.locator('#search-map-area').waitFor({state:'visible'});
+        const action=await page.locator('#search-map-area').boundingBox();
+        const legend=await page.locator('.explorer-map-key').boundingBox();
+        assert(action.y+action.height<legend.y||legend.y+legend.height<action.y,'Map action overlaps legend');
+        await list();await page.locator('[data-explorer-listing]').first().click();
+        const disclosure=page.locator('.listing-lease-terms>summary');
+        assert.equal(await disclosure.evaluate(el=>getComputedStyle(el,'::after').content),'"+"');
+        await disclosure.click();
+        assert(await page.locator('.listing-lease-terms .lease-review').isVisible());
       });
       await fresh();await page.screenshot({path:output+'/'+device+'-map.png'});
       await list();await page.screenshot({path:output+'/'+device+'-results.png'});

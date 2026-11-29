@@ -82,8 +82,8 @@ function radiusCards(result) {
     active.sort((a,c)=>(b.percentiles[c]-50)*radiusSearch.weights[c]-(b.percentiles[a]-50)*radiusSearch.weights[a]);
     const strongest=active[0];
     const reason=b.score===null?'Listed by distance.':strongest && b.percentiles[strongest]>50?
-      'Strongest block-group signal: '+(strongest==='cafes'&&radiusSearch.cafePreference==='fewer'?'fewer nearby cafés':radiusLabels[strongest])+'.':'No active signal is above the Brooklyn block-group midpoint for your preferences.';
-    return '<article class="radius-card" tabindex="0" data-block-id="'+esc(b.id)+'" data-group-id="'+esc(b.geoid)+'"><small>'+ (b.score===null?'Unranked':'Rank '+(i+1)+' · '+num(b.score,1)+'/100')+' · '+num(b.distanceMiles,2)+' mi from center</small><h4>'+esc(corridorLabel(b))+'</h4><p>'+reason+'</p>'+commercialSiteSummary(b)+'<details><summary>Why this block?</summary>'+radiusEvidence(b,result)+'</details>'+blockActions(b)+'</article>';
+      'Leading area signal · '+(strongest==='cafes'&&radiusSearch.cafePreference==='fewer'?'fewer nearby cafés':radiusLabels[strongest])+'.':'No active signal is above the Brooklyn block-group midpoint for your preferences.';
+    return '<article class="radius-card" tabindex="0" data-block-id="'+esc(b.id)+'" data-group-id="'+esc(b.geoid)+'"><small>'+ (b.score===null?'Unranked':'Rank '+(i+1)+' · '+num(b.score,1)+'/100')+(radiusSearch.center?' · '+num(b.distanceMiles,2)+' mi from '+esc(radiusSearch.center.label):'')+'</small><h4><button class="block-title" data-open-block="'+esc(b.id)+'">'+esc(corridorLabel(b))+'</button></h4><p>'+reason+'</p>'+commercialSiteSummary(b)+'<details><summary>Why this block?</summary>'+radiusEvidence(b,result)+'</details>'+blockActions(b)+'</article>';
   }).join('');
 }
 function recommendedAreas(){
@@ -98,7 +98,7 @@ function recommendedAreas(){
 }
 function radiusResults(){
   const a=radiusSearch, r=radiusRanking();
-  return '<div class="browse-layout"><section class="block-list"><div class="list-heading"><h3>'+(a.center?'Top blocks in your area':'Recommended blocks in Brooklyn')+'</h3><p>'+num(r.recommendations.length)+' block groups · '+num(r.count)+' measured stretches'+(a.center?' within '+num(a.miles,2)+' miles':' across Brooklyn')+'</p></div>'+
+  return '<div class="browse-layout"><section class="block-list"><div class="list-heading"><h3>'+(a.center?'Blocks near your search':'Blocks to explore')+'</h3><p>'+num(r.recommendations.length)+' block groups · '+num(r.count)+' measured stretches'+(a.center?' within '+num(a.miles,2)+' miles':' across Brooklyn')+'</p></div>'+
     (!r.count?'<p>'+(a.requireCommercial?'No stretches with recorded retail sites within 100 m. Widen the radius or turn off the retail-site filter.':'No measured stretches here. Try a wider radius or another location.')+'</p>':'')+
     (r.count&&!r.blocks.some(b=>b.score!==null)?'<p>Showing nearby blocks. Enable a priority to rank them; missing components use their Brooklyn median.</p>':'')+
     radiusCards(r)+(r.recommendations.length>a.limit?'<button id="more-blocks">Show more blocks</button>':'')+'</section>'+

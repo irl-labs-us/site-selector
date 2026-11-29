@@ -93,37 +93,36 @@ const areaExplorer = (() => {
   function blockButtons(block) {
     const watched=(s.watchedBlocks||[]).includes(block.id);
     return '<div class="workspace-actions"><button class="primary" data-listings-block="'+esc(block.id)+'">View listing leads</button>'+
-      '<button data-watch="'+esc(block.id)+'">'+(watched?'Remove from saved blocks':'Save this block')+'</button>'+
-      '<button data-open-block="'+esc(block.id)+'">Block details</button>'+
-      '<button data-rent-block="'+esc(block.id)+'">Estimate rent here</button></div>';
+      '<button class="secondary-save" data-watch="'+esc(block.id)+'">'+(watched?'Remove from saved blocks':'Save this block')+'</button></div>';
   }
   function summary() {
     const active=Object.entries(radiusSearch.weights).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]);
-    return '<div class="explorer-summary"><span><strong>Filters</strong> · '+
+    return '<div class="explorer-summary"><span>'+
       (settings.minTraffic?num(+settings.minTraffic)+'+ pedestrians/hr':'Any traffic')+' · '+
-      (settings.minIncome?money(+settings.minIncome)+'+ household income':'Any income')+
+      (settings.minIncome?money(+settings.minIncome)+'+ income':'Any income')+
       (settings.maxRent?' · Base rent ≤ '+money(+settings.maxRent):'')+'</span><details><summary><strong>Composite priorities</strong> · '+
-      (active.length?active.slice(0,3).map(([k,v])=>esc(radiusLabels[k])+' '+num(v,0)+'%').join(' · '):'Off · sorted by distance')+
-      (active.length>3?' · '+(active.length-3)+' more':'')+'</summary><p>'+
+      (active.length?active.slice(0,2).map(([k,v])=>esc(radiusLabels[k])+' '+num(v,0)+'%').join(' · '):'Off · sorted by distance')+
+      (active.length>2?' · '+(active.length-2)+' more':'')+'</summary><p>'+
       active.map(([k,v])=>esc(radiusLabels[k])+' '+num(v,0)+'%').join(' · ')+'</p></details></div>'+
       '<div class="explorer-tools"><button data-explorer-mode>'+(settings.mode==='map'?'Show results':'Show map')+'</button>'+
-      '<button data-explorer-calculator>Calculate my rent range</button>'+
-      '<button data-explorer-interests aria-pressed="'+settings.interestsOnly+'">Blocks of interest ('+(s.watchedBlocks||[]).length+')</button>'+
       (settings.block?'<button data-explorer-all>All matching blocks ×</button>':'')+
-      '<button data-new-storefront>Add a listing</button></div>';
+      '</div>';
   }
   function afterRender() {
     const scout=isScoutView();
+    document.body.classList.toggle('explorer-detail',view==='Listing detail');
     document.body.classList.toggle('explorer-home',scout);
     document.body.dataset.explorerMode=settings.mode;
     document.body.classList.toggle('calculator-open',calculator);
     if(view==='Listing detail')renderListingDetail();
     if(!scout){if($('explorer-toolbar'))$('explorer-toolbar').hidden=true;return;}
     $('open-filters').textContent='Filters & priorities';
+    const interests=document.querySelector('.app-tools [data-explorer-interests]');
+    if(interests){interests.textContent='Blocks of interest ('+(s.watchedBlocks||[]).length+')';interests.setAttribute('aria-pressed',String(settings.interestsOnly));}
     if(settings.areas.length)$('choose-area').querySelector('strong').textContent=settings.areas.join(' + ');
     let toolbar=$('explorer-toolbar');
     if(!toolbar){
-      toolbar=document.createElement('section');toolbar.id='explorer-toolbar';toolbar.onclick=handleJourney;
+      toolbar=document.createElement('section');toolbar.id='explorer-toolbar';toolbar.onclick=event=>{handleJourney(event);};
       $('home-panel').after(toolbar);
     }
     toolbar.hidden=false;
@@ -134,17 +133,37 @@ const areaExplorer = (() => {
     const controls=document.querySelector('.heat-controls');
     if(controls && !document.querySelector('#explorer-map-settings')){
       const details=document.createElement('details');details.id='explorer-map-settings';
-      details.innerHTML='<summary>Map layers and component weights</summary>';
+      details.innerHTML='<summary>Map display</summary>';
       controls.before(details);details.append(controls);
       const weights=document.querySelector('.map-weight-accordion');if(weights)details.append(weights);
     }
     if(view==='Discovery'){
+      const ranked=radiusSearch.result?.recommendations||[];
+      if(!ranked.some(block=>block.id===mapSelectedBlockId))mapSelectedBlockId=ranked[0]?.id||null;
       updateCensusOverlay();
       addListingPins();
+      refreshMapKey();
     }else{
       if(mapLayer)mapLayer.remove();
       document.querySelector('.listing-preview')?.remove();
     }
+  }
+  function refreshMapKey(){
+    if(view!=='Discovery'||!$('browse-map'))return;
+    let key=document.querySelector('.explorer-map-key');
+    if(!key){key=document.createElement('div');key.className='explorer-map-key';$('browse-map').append(key);}
+    const selected=radiusSearch.result?.recommendations.find(block=>block.id===mapSelectedBlockId);
+    const block=selected||radiusSearch.result?.recommendations[0];
+    const visible=radiusSearch.result?displayedRadiusRecommendations(radiusSearch.result):[];
+    const config=censusLayers[radiusSearch.heatmap];
+    const colors=radiusSearch.heatmap==='compositeScore'?opportunityColors:
+      radiusSearch.heatmap.startsWith('incomeTrend')?incomeTrendColors:censusColors;
+    const legend=config?(radiusSearch.heatmap==='compositeScore'?'Block fit':esc(config.label))+
+      ' · lower <i style="background:linear-gradient(to right,'+colors.join(',')+')"></i> higher':'Ranked block markers';
+    key.innerHTML='<span>'+legend+'</span><small>'+
+      (block?(selected&&selected!==radiusSearch.result?.recommendations[0]?'Selected · ':'Top fit · ')+esc(corridorLabel(block)):'No matching blocks')+
+      (settings.block?'<br>Rent pins show listing leads for this block.':'')+'</small>'+
+      (visible.length?'<button data-zoom-ranked>Zoom to '+visible.length+' '+(visible.length===1?'block':'blocks')+'</button>':'');
   }
   function addListingPins() {
     if(!browseMap||view!=='Discovery'){
@@ -154,11 +173,16 @@ const areaExplorer = (() => {
     if(listingMap!==browseMap){
       listingMap=browseMap;
       listingMap.on('zoomend',addListingPins);
-      const points=matchingListings().filter(item=>item.pin).map(item=>[item.pin[1],item.pin[0]]);
-      if(points.length&&!radiusSearch.center)listingMap.fitBounds(points,{padding:[50,50],maxZoom:14,animate:false});
+      if(!radiusSearch.center&&!settings.block)listingMap.fitBounds([[40.57,-74.04],[40.74,-73.86]],{padding:[12,12],animate:false});
+      if(settings.block){
+        const block=lookupBrooklynBlock(settings.block,journeyOptions());
+        if(block)listingMap.setView([block.pin[1],block.pin[0]],16,{animate:false});
+      }
+      $('search-map-area').hidden=true;
     }
     if(mapLayer)mapLayer.remove();
     mapLayer=L.layerGroup().addTo(browseMap);
+    if(!settings.block)return;
     const groups=[];
     for(const item of matchingListings()){
       if(!item.pin)continue;
@@ -168,7 +192,7 @@ const areaExplorer = (() => {
     }
     for(const group of groups){
       const item=group.items[0],cluster=group.items.length>1;
-      const label=cluster?group.items.length+' listings':item.monthly==null?'Rent ?':money(item.monthly);
+      const label=cluster?group.items.length+' listings':item.monthly==null?'Rent ?':new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0}).format(item.monthly);
       L.marker([item.pin[1],item.pin[0]],{title:cluster?'Nearby listing leads':item.name,icon:L.divIcon({className:'listing-pin',
         html:'<button aria-label="'+esc(cluster?group.items.length+' nearby listings':item.name)+'">'+esc(label)+'</button>',iconSize:[96,44],iconAnchor:[48,22]})})
         .addTo(mapLayer).on('click',()=>{
@@ -187,20 +211,37 @@ const areaExplorer = (() => {
   }
   function renderListingDetail() {
     const item=inventory().find(l=>l.id===selection);
-    if(!item){$('cards').innerHTML='<p>This listing is no longer available in the recorded inventory. Return to exploration to review current leads.</p>';return;}
+    if(!item){
+      $('cards').innerHTML='<section class="listing-detail"><button data-explorer-back>← Back to map and results</button>'+
+        '<p>This listing is no longer available in the recorded inventory. Return to exploration to review current leads.</p></section>';return;
+    }
     const lead=item.record?{
       id:item.id,curatedId:item.record.id,name:item.name,address:item.record.address,source:item.record.sourceUrl,
       monthly:item.monthly,sf:item.sf,evidence:item.evidence,
       leaseDetails:{unit:item.record.unit,source:item.record.sourceUrl,date:item.record.observedOn,
         availability:curatedLabel(item.record),terms:item.record.terms,cafeUse:item.record.cafeUse}
     }:item.lead;
+    const block=item.pin&&nearestBrooklynBlock(item.pin,journeyOptions());
+    let source='';
+    try{
+      const url=new URL(lead.source);
+      if(['http:','https:'].includes(url.protocol)&&!url.username&&!url.password)source=url.href;
+    }catch{}
+    const unit=lead.leaseDetails?.unit||lead.unit||'';
     $('cards').innerHTML='<section class="listing-detail"><button data-explorer-back>← Back to map and results</button>'+
       '<section class="card"><h2 tabindex="-1" id="listing-title">'+esc(item.name)+'</h2><p>'+esc(item.evidence)+'</p><p>'+
+      (unit?esc(unit)+' · ':'')+
       (item.monthly==null?'Rent on request':money(item.monthly)+'/month base')+' · '+
       (item.sf==null?'Area unknown':num(item.sf)+' sq ft')+'</p><p>Confirm the unit, current availability, café use and additional charges before a tour.</p>'+
-      '<button data-listing-estimate="'+esc(item.id)+'">Estimate rent for this location</button>'+
-      (item.lead?'<button data-assess="'+esc(item.id)+'">Full assessment and field counts</button>':'')+'</section>'+
-      leaseReviewPanel(lead)+propertyEvidencePanel(lead)+'</section>';
+      (source?'<a class="listing-source-action" href="'+esc(source)+'" target="_blank" rel="noreferrer">View listing source</a>':
+        '<p class="meta">Use your saved sign or contact to confirm these details.</p>')+'</section>'+
+      '<details class="card listing-lease-terms"><summary>Additional lease terms and private edits</summary>'+
+      leaseReviewPanel(lead)+'</details><details class="card listing-property"><summary>Contact and property records</summary>'+
+      propertyEvidencePanel(lead)+'</details>'+
+      (block?'<section class="card"><h3>Block context</h3><p>'+esc(corridorLabel(block))+'</p>'+
+        '<button data-listings-block="'+esc(block.id)+'">Explore block and listings</button></section>':'')+
+      '<section class="card listing-tools"><h3>Financial and field checks</h3><button data-listing-estimate="'+esc(item.id)+'">Estimate rent for this location</button>'+
+      (item.lead?'<button data-assess="'+esc(item.id)+'">Full assessment and field counts</button>':'')+'</section></section>';
   }
   function estimateListing(id) {
     const item=inventory().find(l=>l.id===id);
@@ -243,18 +284,42 @@ const areaExplorer = (() => {
     save();refreshRadius();saveNavigation(false);
   }
   function resetArea() {settings.areas=[];settings.block=null;}
+  function focusBlock(id){
+    if(!lookupBrooklynBlock(id,journeyOptions()))return;
+    settings.block=id;settings.mode='list';
+    if(view!=='Discovery')navigate('Discovery');
+    refresh();
+  }
   function augmentFilters() {
     const root=$('filter-fields');
     const extra=document.createElement('section');extra.id='explorer-filter-limits';
-    extra.innerHTML='<h3>Required limits</h3><p class="meta">Minimums exclude blocks with missing evidence. Composite priorities rank the blocks that remain.</p>'+
-      [['minTraffic','Minimum modeled pedestrians/hour'],['minIncome','Minimum household income ($)'],
-        ['maxRent','Maximum monthly base rent ($)'],['minArea','Minimum indoor area (sq ft)']].map(([name,label])=>
-        '<label>'+label+'<input type="number" min="0" step="any" data-explorer-filter="'+name+'" value="'+esc(settings[name])+'"></label>').join('')+
-      '<p class="meta">Unknown asking rent stays visible for follow-up. The area rent benchmark is a separate composite component.</p>';
+    extra.innerHTML='<section class="filter-geography"><h3>Area and time</h3><details class="filter-scope-disclosure"><summary></summary><div id="filter-geography"></div></details></section>'+
+      '<fieldset><legend>Block requirements</legend><p class="meta">Minimums exclude blocks with missing evidence.</p>'+
+      [['minTraffic','Minimum modeled pedestrians/hour'],['minIncome','Minimum household income ($)']].map(([name,label])=>
+        '<label>'+label+'<input type="number" min="0" step="any" data-explorer-filter="'+name+'" value="'+esc(settings[name])+'"></label>').join('')+'</fieldset>'+
+      '<fieldset><legend>Listing requirements</legend>'+
+      [['maxRent','Maximum monthly base rent ($)'],['minArea','Minimum indoor area (sq ft)']].map(([name,label])=>
+        '<label>'+label+'<input type="number" min="0" step="any" data-explorer-filter="'+name+'" value="'+esc(settings[name])+'"></label>'+
+        (name==='maxRent'?'<button type="button" data-filter-calculator>Apply filters and estimate rent</button>':'')).join('')+
+      '<p class="meta">Unknown asking rent remains visible. Area rent benchmarks affect ranking separately.</p></fieldset>';
+    const scope=extra.querySelector('#filter-geography');
+    const radius=$('area-radius'),radiusLabel=root.querySelector('[for="area-radius"]'),ends=radius.nextElementSibling;
+    if(radiusLabel)scope.append(radiusLabel);
+    scope.append(radius);if(ends?.classList.contains('range-ends'))scope.append(ends);
+    scope.append(root.querySelector('[name="day"]').closest('fieldset'));
+    const describeScope=()=>{
+      extra.querySelector('.filter-scope-disclosure>summary').textContent=num(Number(radius.value),2)+
+        ' mile radius · '+(scope.querySelector('[name="day"]:checked').value==='weekday'?'Weekday':'Weekend')+' 8–9 a.m.';
+    };
+    scope.oninput=describeScope;describeScope();
+    const priorities=root.querySelector('.priority-slider')?.closest('fieldset');
+    if(priorities){
+      priorities.classList.add('explorer-priorities');
+      priorities.querySelector('legend').textContent='Composite priorities';
+      priorities.querySelector('.meta').textContent='Turn off a factor to exclude it. Enabled weights total 100%; changing one redistributes the rest.';
+    }
     root.prepend(extra);
     root.insertAdjacentHTML('afterbegin','<nav class="filter-panel-tabs" aria-label="Filter panel"><button type="button" data-filter-tab="filters">Filters</button><button type="button" data-filter-tab="priorities">Priorities</button></nav>');
-    const priority=root.querySelector('.priority-slider')?.closest('fieldset');
-    if(priority)priority.classList.add('explorer-priorities');
     root.dataset.panel=filtersTab;
     root.querySelectorAll('[data-filter-tab]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filterTab===filtersTab)));
   }
@@ -264,6 +329,13 @@ const areaExplorer = (() => {
     button.onclick=()=>{
       original();filtersTab='filters';augmentFilters();
       const form=$('filter-form');
+      const footer=form.querySelector('.filter-footer');
+      if(!footer.querySelector('.filter-scroll-cue'))footer.insertAdjacentHTML('afterbegin','<small class="filter-scroll-cue"></small>');
+      const fields=$('filter-fields');
+      const hint=()=>{footer.querySelector('.filter-scroll-cue').textContent=
+        fields.scrollHeight-fields.clientHeight-fields.scrollTop>16?'Scroll for more '+(filtersTab==='priorities'?'priority factors':'filters')+' ↓':'';};
+      fields.onscroll=hint;
+      requestAnimationFrame(hint);
       form.onsubmit=e=>{
         for(const input of form.querySelectorAll('[data-explorer-filter]'))settings[input.dataset.explorerFilter]=input.value;
         settings.block=null;nativeSubmit(e);refresh();
@@ -285,10 +357,21 @@ const areaExplorer = (() => {
     });
   }
   document.addEventListener('click',event=>{
-    const target=event.target.closest('button');if(!target)return;
+    const target=event.target.closest('button');
+    const tools=document.querySelector('.app-tools');
+    if(tools && (!event.target.closest('.app-tools')||target))tools.open=false;
+    if(!target)return;
     if(target.dataset.explorerListing){event.preventDefault();openListing(target.dataset.explorerListing);return;}
+    if(target.hasAttribute('data-zoom-ranked')){
+      const blocks=displayedRadiusRecommendations(radiusSearch.result);
+      if(blocks.length&&browseMap){
+        browseMap.fitBounds(blocks.map(block=>[block.pin[1],block.pin[0]]),{padding:[60,60],maxZoom:17,animate:false});
+        $('search-map-area').hidden=true;
+      }
+      return;
+    }
     if(target.dataset.listingsBlock){
-      settings.block=target.dataset.listingsBlock;settings.mode='list';refresh();return;
+      focusBlock(target.dataset.listingsBlock);return;
     }
     if(target.dataset.listingEstimate){estimateListing(target.dataset.listingEstimate);return;}
     if(target.hasAttribute('data-explorer-back')){
@@ -303,14 +386,20 @@ const areaExplorer = (() => {
     if(target.hasAttribute('data-explorer-brooklyn')){
       resetArea();radiusSearch.center=null;$('location-dialog').close();refresh();return;
     }
+    if(target.hasAttribute('data-filter-calculator')){
+      const form=$('filter-form');if(!form.reportValidity())return;form.requestSubmit();
+      calculator=true;document.body.classList.add('calculator-open');$('rent-panel').scrollIntoView({block:'start'});return;
+    }
     if(target.hasAttribute('data-explorer-calculator')){
+      if(!isScoutView())navigate('Discovery');
       calculator=!calculator;document.body.classList.toggle('calculator-open',calculator);
       if(calculator){$('rent-panel').scrollIntoView({block:'start'});$('scenario-heading').focus();}
       return;
     }
     if(target.dataset.filterTab){
       filtersTab=target.dataset.filterTab;$('filter-fields').dataset.panel=filtersTab;
-      document.querySelectorAll('[data-filter-tab]').forEach(b=>b.setAttribute('aria-pressed',String(b===target)));return;
+      document.querySelectorAll('[data-filter-tab]').forEach(b=>b.setAttribute('aria-pressed',String(b===target)));
+      $('filter-fields').scrollTop=0;requestAnimationFrame(()=>$('filter-fields').onscroll?.());return;
     }
     if(target.hasAttribute('data-apply-rent-filter')){
       const ceiling=rentScenario.ceiling();
@@ -323,11 +412,19 @@ const areaExplorer = (() => {
     read();
     const savedPlaces=document.querySelector('.scout-title [data-route="Shortlist"]');
     if(savedPlaces)document.querySelector('.scout-tabs').append(savedPlaces);
+    const tools=document.createElement('details');tools.className='app-tools';
+    tools.innerHTML='<summary>Tools</summary><div><button data-new-storefront>Add a listing</button>'+
+      '<button data-explorer-calculator>Calculate my rent range</button>'+
+      '<button data-explorer-interests>Blocks of interest</button></div>';
+    tools.onclick=event=>{handleJourney(event);};
+    document.querySelector('header>div').append(tools);
+    $('edit').textContent='Assessment targets';tools.querySelector('div').append($('edit'));
     bindFilters();
     const saved=history.state?.siteSelector;
     if(saved)restoreNavigation(saved);else {render();saveNavigation(false);}
   }
   return {init,afterRender,filterRanking,matchesBlock,resetArea,bindFilters,blockButtons,save,
+    focusBlock,refreshMapKey,
     openCalculator:()=>{calculator=true;document.body.classList.add('calculator-open');},
     showGroup:id=>!isScoutView()||matchingGroups.has(id),
     saveNavigation,snapshot,renderListingDetail,refresh,openListing};

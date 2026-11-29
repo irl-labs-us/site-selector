@@ -39,7 +39,7 @@ function leadLink(l){return '<p><button class="text-button" data-assess="'+esc(l
 function blockPage(b){
   const leads=recordsWithin(b),watched=(s.watchedBlocks||[]).includes(b.id);
   return '<section class="card"><h3>'+esc(corridorLabel(b))+'</h3>'+radiusDetailEvidence(b)+
-    '<div class="workspace-actions"><button type="button" data-investigate-block="'+esc(b.id)+'">Investigate a location</button><button data-watch="'+esc(b.id)+'">'+(watched?'Remove from saved blocks':'Save this block')+'</button></div></section>'+
+    '<div class="workspace-actions"><button data-rent-block="'+esc(b.id)+'">Estimate rent here</button><button type="button" data-investigate-block="'+esc(b.id)+'">Investigate a location</button><button data-watch="'+esc(b.id)+'">'+(watched?'Remove from saved blocks':'Save this block')+'</button></div></section>'+
     curatedAreaPanel(b.signals.geoid)+'<section class="card"><h3>Storefront leads nearby</h3><p>Owner-linked leads and pinned spaces within 250 m of the corridor midpoint.</p>'+(leads.length?leads.map(leadLink).join(''):'<p>No matching storefront leads in this workspace. Walk the block and capture a lease sign or save a tip.</p>')+
     '<button class="primary" data-capture-block>Add a lead on this block</button></section>';
 }
@@ -68,6 +68,7 @@ function layoutJourney(){
   document.querySelector('.grid').className='grid '+(home?'home':tool?'':'single');
   document.querySelector('aside').hidden=!(home || tool);$('crumbs').hidden=home;$('heading').parentElement.hidden=home;
   $('rent-scenario').hidden=!home;
+  if(view==='Listing detail'){$('crumbs').hidden=true;$('heading').parentElement.hidden=true;}
   $('morning-worksheet').hidden=home;
   window.positionWorksheetControls?.();
   $('add').hidden=!['Storefronts','Blocks'].includes(view);

@@ -29,3 +29,16 @@ Independent review of the first head requested changes to catalog tool admission
 The framework installation doctor reports existing generated-AGENTS drift and a legacy governance workflow inconsistent with the configured single-human profile. These baseline conditions are outside this UI change. The configured PR checks and independent review remain required.
 
 Physical phones, Safari, camera permission prompts, live account services and owner decision quality remain unverified. Browser tests use synthetic input in disposable profiles and block external requests, while exercising the real bundled datasets.
+
+## Layout revision authorized November 29
+Angela requested implementation of the independent layout review in the current chat, preserving the real data and existing tools, followed by fresh independent design review and responsive journey tests. Accepted changes include a compact search-first workspace, contextual optional tools, one business-filter and priorities editor, block-first map information, and a listing-first detail screen with one return action.
+
+The main map now shows block suitability before listing prices. Selecting a block reveals its listing pins. Existing location investigation, capture, assessment targets, comparisons, calculator and field tools remain accessible in contextual sections or Tools. The weighted model, source assets and persistence contracts remain the existing implementations.
+
+The cumulative PR now exceeds the repository's 1,000-changed-line size threshold and is classified high risk for review purposes. An independent review of the exact final head and Angela's merge decision remain required. This classification reflects cumulative scope rather than a change to authentication or backend configuration.
+
+Layout verification: all 54 Chromium journey scenarios passed across phone, iPad and laptop; the final expired-listing return-action regression also passed on all three. The existing Python suite passed 114 tests and radius, composite, curated-storefront and parcel-review checks passed. Live public-map screenshots were inspected separately from the network-isolated functional suite.
+
+The fresh design critic rated task order 4/5, navigation 4/5 and visual consistency 4/5 (original task order 2/5). Its remaining requests were a direct zoom action for ranked blocks and tighter phone filters. Both were implemented and accepted in its bounded follow-up; this is an agent review, with Angela's visual and editorial acceptance still pending. The map begins at y279/272/272 on phone/iPad/laptop, compared with y489/509/518 before this revision. This subtraction pass removed repeated headings, duplicate configuration surfaces and premature optional actions while preserving access to their tools.
+
+Decision sources: Angela authorized this revision and existing design destination; framework guidance requires a fresh critic and subtraction pass; contextual tools, compact disclosures and a ranked-block zoom action are agent recommendations implemented for review. No new prototyping tool or visual direction was chosen. Physical-device Safari, camera prompts and live account workflows remain outside the browser rehearsal evidence.
