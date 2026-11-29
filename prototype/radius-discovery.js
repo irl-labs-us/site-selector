@@ -123,17 +123,18 @@ function filterFields(){
 
 }
 function refreshRadius(){
-  if(view!=='Discovery'||!$('area-results'))return;
+  if(!isScoutView()||!$('area-results'))return;
   disposeBrowseMap();
   $('area-results').innerHTML=radiusResults();
   initBrowseMap();
   bindCensusControls();
+  if(view==='Locations')renderScoutLocations($('area-results').querySelector('.block-list'));
   rentScenario.refreshRecommendations();
   $('choose-area').querySelector('strong').textContent=radiusSearch.center?.label||'Explore Brooklyn';
   $('open-filters').textContent=filterButtonLabel();
 }
 function setAreaCenter(center){
-  if(view!=='Discovery'||!$('area-results'))return;
+  if(!isScoutView()||!$('area-results'))return;
   ++radiusSearch.request;
   radiusSearch.center=center;radiusSearch.limit=5;
   $('location-dialog').close();
