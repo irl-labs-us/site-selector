@@ -78,6 +78,8 @@ function showCuratedOffer(record){
 function showLocationReview(lead,heading){
   const target=$('location-selection');
   target.innerHTML=heading+leaseReviewPanel(lead)+propertyEvidencePanel(lead);
+  const record=lead.curatedId&&curatedStorefronts.active().find(item=>item.id===lead.curatedId);
+  window.googleLocationTools?.addSnapshot(target,record?.pin||frontagePin(lead).coords||propertyEvidencePin(lead));
   return target;
 }
 
@@ -174,7 +176,7 @@ function renderScoutLocations(cards){
   const choosePin=event=>{
     if(pinButton.getAttribute('aria-pressed')!=='true')return;
     pinButton.setAttribute('aria-pressed','false');
-    if(event.target.closest('.leaflet-control'))return;
+    if(event.target.closest('.leaflet-control, .gm-control-active, .gmnoprint, button, a, [role="button"]'))return;
     event.preventDefault();
     event.stopImmediatePropagation();
     const point=map.mouseEventToLatLng(event);

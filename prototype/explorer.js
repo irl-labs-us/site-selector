@@ -33,7 +33,7 @@ const areaExplorer = (() => {
     const a=radiusSearch;
     try {
       localStorage.setItem(storageKey,JSON.stringify({version:1,settings,radius:{
-        center:a.center,miles:a.miles,day:a.day,weights:a.weights,cafePreference:a.cafePreference,
+        center:a.center?.googlePlaceId?null:a.center,miles:a.miles,day:a.day,weights:a.weights,cafePreference:a.cafePreference,
         requireCommercial:a.requireCommercial,showPlaces:a.showPlaces}}));
     } catch { $('status').textContent='Search settings could not be saved. Keep this tab open.'; }
   }
@@ -201,6 +201,7 @@ const areaExplorer = (() => {
       '<button data-listing-estimate="'+esc(item.id)+'">Estimate rent for this location</button>'+
       (item.lead?'<button data-assess="'+esc(item.id)+'">Full assessment and field counts</button>':'')+'</section>'+
       leaseReviewPanel(lead)+propertyEvidencePanel(lead)+'</section>';
+    window.googleLocationTools?.addSnapshot($('cards').querySelector('.listing-detail'),item.pin);
   }
   function estimateListing(id) {
     const item=inventory().find(l=>l.id===id);

@@ -1,4 +1,5 @@
 import http from 'node:http';
+import { googleMapsScripts } from './google-maps.mjs';
 import { worksheetRequest } from './worksheet.mjs';
 import { readFile, stat } from 'node:fs/promises';
 import { createReadStream } from 'node:fs';
@@ -64,7 +65,7 @@ function reply(res, status, text = '', type = 'text/plain') {
 async function handle(req, res) {
   const path = new URL(req.url, 'http://localhost').pathname;
   res.setHeader('Cache-Control','private, no-store');
-  res.setHeader('Referrer-Policy','same-origin');
+  res.setHeader('Referrer-Policy','strict-origin-when-cross-origin');
   res.setHeader('X-Content-Type-Options','nosniff');
   res.setHeader('X-Frame-Options','DENY');
   if (path === '/healthz') return reply(res,200,'OK');
@@ -160,7 +161,7 @@ async function handle(req, res) {
   if (!info?.isFile()) return reply(res,404);
   if (file === resolve(root,'index.html')) {
     const html = (await readFile(file,'utf8')).replace('<html lang="en">',`<html lang="en" data-private-preview data-owner="${session.personal?session.owner:'guest'}" data-scope="${session.scope}" data-until="${session.until}" data-carry="${session.carryScope||''}">`).replace('</body>','<script src="/block-sync.js"></script></body>');
-    return reply(res,200,html,'text/html');
+    return reply(res,200,html.replace('<script src="vendor/leaflet.js"></script>', '<script src="vendor/leaflet.js"></script>'+googleMapsScripts()),'text/html');
   }
   res.writeHead(200,{'Content-Type':mime[extname(file)],'Content-Length':info.size});
   if (req.method==='HEAD') return res.end();
