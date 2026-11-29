@@ -87,8 +87,10 @@ const rentScenario = (() => {
   function switchSite(id) {
     if (activeSite === id) return;
     if (activeSite) siteDrafts.set(activeSite,readFields(['candidate',...siteNames]));
-    const saved=siteDrafts.get(id) || {};
-    for (const name of siteNames) fields[name].value=saved[name] ?? '';
+    const saved=siteDrafts.get(id);
+    if (activeSite || saved) {
+      for (const name of siteNames) fields[name].value=saved?.[name] ?? '';
+    }
     activeSite=id;
   }
   function chooseCandidate(id,leadId) {
