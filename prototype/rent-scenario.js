@@ -231,7 +231,21 @@ const rentScenario = (() => {
     return {...readFields(['candidate','day',...siteNames]),...(beforeSetup ?? shopValues())};
   }
   restore();
+  // Older profiles held one storefront alongside the reusable shop figures.
+  function legacySite(data={}) {
+    if (!data?.candidate) return {};
+    return Object.fromEntries(['candidate','day',...siteNames]
+      .filter(name=>data[name]!=null).map(name=>[name,data[name]]));
+  }
   function restoreSaved(data) {
+    const site=legacySite(data);
+    if (byId.has(site.candidate) && !siteDrafts.has(site.candidate) && activeSite!==site.candidate) {
+      siteDrafts.set(site.candidate,site);
+      if (!activeSite && !fields.candidate.value && !Object.keys(readFields(siteNames)).length) {
+        chooseCandidate(site.candidate);
+        if(site.day) fields.day.value=site.day;
+      }
+    }
     applyShop(data);
     if(setup.open) beforeSetup=shopValues();
     refreshRecommendations();
@@ -239,6 +253,6 @@ const rentScenario = (() => {
   }
   refreshRecommendations();
   return {chooseCandidate,values,restore,restoreSaved,refreshRecommendations,openMapBlock,groupStreet,
-    shopValues,closeSetup,activeSite:()=>activeSite,siteDrafts:()=>Object.fromEntries(siteDrafts),
+    shopValues,legacySite,closeSetup,activeSite:()=>activeSite,siteDrafts:()=>Object.fromEntries(siteDrafts),
     hasFigures:()=>Object.keys(values()).some(name=>name!=='day')};
 })();

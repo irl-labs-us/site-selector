@@ -87,8 +87,20 @@
     const start=revision, editStart=editRevision;
     $('save-figures').disabled=$('load-figures').disabled=true;
     try{
-      const response=await fetch('/api/worksheet',{method,cache:'no-store',
-        headers:{'Content-Type':'application/json','X-Preview-Scope':scope},
+      const headers={'Content-Type':'application/json','X-Preview-Scope':scope};
+      if(method==='PUT' && figures.scenario){
+        // Preserve the stored site of a pre-setup profile, including when a tab
+        // draft skipped automatic loading. Never copy this tab's site overrides.
+        const previous=await fetch('/api/worksheet',{headers,cache:'no-store'});
+        if(previous.status===401){endSession();location.replace('/');return;}
+        if(!previous.ok)throw Error('Could not check your saved figures. Please retry.');
+        if(previous.status!==204){
+          const row=await previous.json();
+          figures={scenario:{...rentScenario.legacySite(row.scenario),...figures.scenario}};
+        }
+        if(ended)return;
+      }
+      const response=await fetch('/api/worksheet',{method,cache:'no-store',headers,
         body:figures && JSON.stringify(figures)});
       if(response.status===401){endSession();location.replace('/');return;}
       if(!response.ok)throw Error('Could not '+(method==='GET'?'open':'save')+' your figures. Please retry.');
