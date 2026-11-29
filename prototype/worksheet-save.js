@@ -19,7 +19,7 @@
   window.positionWorksheetControls();
   const message=text=>{$('worksheet-status').textContent=text;};
   let lastSnapshot='',revision=0,busy=false,restoring=false,ended=false;
-  const snapshot=()=>({worksheet:{...s.worksheet},scenario:rentScenario.values()});
+  const snapshot=()=>({worksheet:{...s.worksheet},scenario:rentScenario.values(),sites:rentScenario.siteDrafts(),activeSite:rentScenario.activeSite()});
   function remember(){
     if(restoring || ended)return;
     const value=snapshot(),serialized=JSON.stringify(value);
@@ -28,12 +28,12 @@
     revision++;
     try{sessionStorage.setItem(draftKey,JSON.stringify({scope,...value}));}catch{}
   }
-  function restore(worksheet,scenario,keepCandidate=false){
+  function restore(worksheet,scenario,keepCandidate=false,sites={},activeSite=''){
     restoring=true;
     try{
       s.worksheet=worksheet || {};
       if(keepCandidate)rentScenario.restoreSaved(scenario || {});
-      else rentScenario.restore(scenario || {});
+      else rentScenario.restore(scenario || {},sites,activeSite);
       sync();
     }finally{restoring=false;}
   }
@@ -43,7 +43,7 @@
     if(draft && (draft.scope===scope || (draft.carry && draft.scope===root.carry)))existing=draft;
     else sessionStorage.removeItem(draftKey);
   }catch{}
-  if(existing)restore(existing.worksheet,existing.scenario);
+  if(existing)restore(existing.worksheet,existing.scenario,false,existing.sites,existing.activeSite);
   lastSnapshot=JSON.stringify(snapshot());
   if(existing && existing.scope!==scope){lastSnapshot='';remember();}
   window.storeRentDraft=remember;
@@ -68,19 +68,39 @@
   }
   if(!personal){
     const signIn=$('profile-signin');
-    if(signIn)signIn.onclick=()=>{
+    if(signIn)signIn.onclick=event=>{
+      if ($('shop-setup').open) {
+        if (!$('shop-form').reportValidity()) {event.preventDefault();return;}
+        rentScenario.closeSetup(true);
+      }
       try{sessionStorage.setItem(draftKey,JSON.stringify({scope,...snapshot(),carry:true}));}catch{}
     };
     return;
   }
+  let editRevision=0;
+  $('shop-form').addEventListener('input',()=>editRevision++);
+  $('edit-shop').addEventListener('click',()=>editRevision++);
+  $('shop-setup').addEventListener('close',()=>editRevision++);
   async function request(method,figures,automatic=false){
     if(busy)return;
     busy=true;
-    const start=revision;
+    const start=revision, editStart=editRevision;
     $('save-figures').disabled=$('load-figures').disabled=true;
     try{
-      const response=await fetch('/api/worksheet',{method,cache:'no-store',
-        headers:{'Content-Type':'application/json','X-Preview-Scope':scope},
+      const headers={'Content-Type':'application/json','X-Preview-Scope':scope};
+      if(method==='PUT' && figures.scenario){
+        // Preserve the stored site of a pre-setup profile, including when a tab
+        // draft skipped automatic loading. Never copy this tab's site overrides.
+        const previous=await fetch('/api/worksheet',{headers,cache:'no-store'});
+        if(previous.status===401){endSession();location.replace('/');return;}
+        if(!previous.ok)throw Error('Could not check your saved figures. Please retry.');
+        if(previous.status!==204){
+          const row=await previous.json();
+          figures={scenario:{...rentScenario.legacySite(row.scenario),...figures.scenario}};
+        }
+        if(ended)return;
+      }
+      const response=await fetch('/api/worksheet',{method,cache:'no-store',headers,
         body:figures && JSON.stringify(figures)});
       if(response.status===401){endSession();location.replace('/');return;}
       if(!response.ok)throw Error('Could not '+(method==='GET'?'open':'save')+' your figures. Please retry.');
@@ -88,19 +108,22 @@
       if(method==='GET'){
         if(response.status===204){if(!automatic)message('Your profile has no saved figures yet.');return;}
         const row=await response.json();
-        if(ended || revision!==start){if(!ended)message('Your edits are still here. Choose Open saved figures to load your profile copy.');return;}
+        if(ended || revision!==start || editStart!==editRevision){if(!ended)message('Your edits are still here. Choose Open saved figures to load your profile copy.');return;}
         restore(Object.fromEntries(inputs.map(input=>[input.id,String(row[input.id]??'')])),row.scenario,true);
         remember();
         message('Saved profile figures opened.');
+      }else if(figures.scenario && $('shop-setup').open && editStart===editRevision){
+        rentScenario.closeSetup(true);
+        message('Figures saved to your profile.');
       }else message(revision===start?'Figures saved to your profile.':'Figures saved. Your latest edits are still in this tab.');
     }catch(error){if(!ended)message(error instanceof TypeError?'Connection unavailable. Your session figures are still here.':error.message);}
     finally{busy=false;$('save-figures').disabled=$('load-figures').disabled=false;}
   }
   $('save-figures').onclick=()=>{
     const home=isScoutView();
-    if(!(home?$('scenario-form'):form).reportValidity())return;
-    if(home?!rentScenario.hasFigures():inputs.every(el=>!el.value))return message('Enter at least one figure to save.');
-    request('PUT',home?{scenario:rentScenario.values()}:Object.fromEntries(inputs.map(el=>[el.id,el.value===''?null:el.valueAsNumber])));
+    if(!(home?$('shop-form'):form).reportValidity())return;
+    if(home?!Object.keys(rentScenario.shopValues()).length:inputs.every(el=>!el.value))return message('Enter at least one figure to save.');
+    request('PUT',home?{scenario:rentScenario.shopValues()}:Object.fromEntries(inputs.map(el=>[el.id,el.value===''?null:el.valueAsNumber])));
   };
   $('load-figures').onclick=()=>{
     if((rentScenario.hasFigures() || inputs.some(el=>el.value)) && !confirm('Open your saved profile figures in this tab?'))return;

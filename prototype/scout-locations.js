@@ -130,7 +130,7 @@ function renderScoutLocations(cards){
     selectedCuratedId=null;
     const pin=pins.get(lead.id);
     const street=pin&&nearestBrooklynBlock(pin,journeyOptions());
-    rentScenario.chooseCandidate(street?.id);
+    rentScenario.chooseCandidate(street?.id,lead.id);
     cards.querySelectorAll('[data-location-id]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.locationId===lead.id)));
     if(pin)map.setView([pin[1],pin[0]],16,{animate:false});
     const selected=$('scenario-form').elements.candidate.selectedOptions[0];
