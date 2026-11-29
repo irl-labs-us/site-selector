@@ -256,8 +256,13 @@ const areaExplorer = (() => {
     $('rent-panel').scrollIntoView({block:'start'});
     rentScenario.recalculate();
   }
+  function searchSnapshot() {
+    const {center,miles,day,weights,cafePreference,requireCommercial,showPlaces,heatmap,heatOpacity,limit,moveCenter,rememberedWeights}=radiusSearch;
+    return JSON.parse(JSON.stringify({center,miles,day,weights,cafePreference,requireCommercial,showPlaces,
+      heatmap,heatOpacity,limit,moveCenter,rememberedWeights}));
+  }
   function snapshot() {
-    return {view,lead:activeLeadId,block:activeBlockId,selection,settings:{...settings},scroll:window.scrollY,
+    return {radius:searchSnapshot(),view,lead:activeLeadId,block:activeBlockId,selection,settings:{...settings},scroll:window.scrollY,
       curated:selectedCuratedId,privateLead:selectedPrivateId,investigation:investigationBlock?.id||null,pairs:[...pairIds]};
   }
   function saveNavigation(push=true) {
@@ -271,13 +276,14 @@ const areaExplorer = (() => {
     if(!entry)return;
     restoring=true;
     if(entry.settings && ['map','list'].includes(entry.settings.mode))settings={...settings,...entry.settings};
+    if(entry.radius){Object.assign(radiusSearch,entry.radius);++radiusSearch.request;disposeBrowseMap();}
     activeLeadId=entry.lead||null;activeBlockId=entry.block||null;selection=entry.selection||null;
     selectedCuratedId=entry.curated||null;selectedPrivateId=entry.privateLead||null;
     pairIds=Array.isArray(entry.pairs)?entry.pairs.filter(id=>typeof id==='string').slice(0,2):[];
     investigationBlock=entry.investigation?lookupBrooklynBlock(entry.investigation,journeyOptions()):null;
     const routes=['Discovery','Locations','Listing detail','Assessment','Shortlist','Block detail','Compare','Storefronts','Field counts'];
     view=routes.includes(entry.view)?entry.view:'Discovery';
-    render();restoring=false;
+    render();restoring=false;save();
     requestAnimationFrame(()=>window.scrollTo(0,entry.scroll||0));
   }
   function refresh() {

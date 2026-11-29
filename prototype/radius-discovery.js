@@ -143,7 +143,7 @@ function setAreaCenter(center){
   window.areaExplorer?.resetArea();
   radiusSearch.center=center;radiusSearch.limit=5;
   $('location-dialog').close();
-  refreshRadius();
+  if(window.areaExplorer)window.areaExplorer.refresh();else refreshRadius();
 }
 function bindRadiusSearch(){
   const a=radiusSearch,feedback=$('area-feedback');
