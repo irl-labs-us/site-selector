@@ -278,3 +278,19 @@ body .brand{font-size:23px;white-space:nowrap}
   .explorer-tools{flex-wrap:wrap;justify-content:flex-end}
   .explorer-tools [data-explorer-all]{font-size:11px}
 }
+/* Share the navigation row with its contextual controls instead of adding a band. */
+@media(min-width:651px){
+  .explorer-home .grid.home>section{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;row-gap:4px}
+  .explorer-home #home-panel{display:contents}
+  .explorer-home .search-toolbar{grid-column:1/-1;grid-row:1;padding:8px 0 4px}
+  .explorer-home .scout-tabs{grid-column:1;grid-row:2;align-self:end;margin:0}
+  .explorer-home #explorer-toolbar{grid-column:2;grid-row:2;justify-self:end;align-self:center;position:static;margin:0;padding:0;min-width:1px;min-height:1px}
+  .explorer-home #cards{grid-column:1/-1;grid-row:3}
+}
+@media(min-width:1100px){
+  .explorer-home .grid.home>section{grid-template-columns:minmax(0,1fr) minmax(280px,390px);column-gap:10px}
+  .explorer-home .search-toolbar{display:contents}
+  .explorer-home #choose-area{grid-column:1;grid-row:1;align-self:start;margin-top:8px}
+  .explorer-home .filter-context{grid-column:2;grid-row:1/span 2;align-self:start;margin-top:8px;gap:4px}
+  .explorer-home #explorer-toolbar{grid-column:1;grid-row:2}
+}

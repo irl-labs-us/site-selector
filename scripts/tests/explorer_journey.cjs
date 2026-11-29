@@ -243,6 +243,8 @@ const results=[];
         assert.equal(await page.locator('.explorer-summary').count(),1);
         assert((await page.locator('.filter-context .explorer-summary').innerText()).includes('300+ pedestrians/hr'));
         assert((await page.locator('.filter-context .explorer-summary').innerText()).includes('Foot traffic 60%'));
+        await page.locator('.filter-context details>summary').click();
+        assert.notEqual(await page.locator('.filter-context details').getAttribute('open'),null,'Priorities summary does not expand');
       });
       await test('Cancel and reset preserve or clear applied limits',async()=>{
         await button('Filters & priorities').click();
