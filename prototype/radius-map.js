@@ -156,7 +156,7 @@ function updateRecommendationMarkers(){
   if(recommendationMarkers)map.removeLayer(recommendationMarkers);
   recommendationMarkers=L.layerGroup().addTo(map);
   // Only listed areas appear. Nearby recommendations consolidate into one labeled cluster.
-  const listed=focusedMapBlock?[]:displayedRadiusRecommendations(r);
+  const listed=focusedMapBlock||view==='Listing leads'?[]:displayedRadiusRecommendations(r);
   const groups=[];
   for(const b of listed){
     const i=r.recommendations.indexOf(b);

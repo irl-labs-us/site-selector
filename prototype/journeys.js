@@ -6,10 +6,12 @@ function journeyOptions(){
 function routeButton(label,route,primary=false){
   return '<button type="button" data-route="'+route+'" class="'+(primary?'primary':'')+'">'+label+'</button>';
 }
-function isScoutView(){return view==='Discovery'||view==='Locations';}
+function isListingExploreView(){return view==='Discovery'||view==='Listing leads';}
+function isScoutView(){return isListingExploreView()||view==='Locations';}
 function navigate(route){
   window.areaExplorer?.saveNavigation(false);
-  const withinMap=isScoutView() && ['Discovery','Locations','Home'].includes(route);
+  document.querySelector('.listing-preview')?.remove();
+  const withinMap=isScoutView() && ['Discovery','Listing leads','Locations','Home'].includes(route);
   view=route==='Home'?'Discovery':route;
   render();if(!withinMap)window.scrollTo(0,0);
   const heading=isScoutView()?document.querySelector('.scout-tabs [aria-pressed="true"]'):$('heading');
@@ -104,6 +106,7 @@ function handleJourney(e){
   if(t.dataset.curatedId){openCuratedLocation(t.dataset.curatedId);return true}
   if(t.dataset.rentBlock){rentScenario.openMapBlock(t.dataset.rentBlock);return true}
   if(t.hasAttribute('data-new-storefront')){navigate('Storefronts');openStorefrontLead();return true}
+  if(t.dataset.route==='Listing leads'&&window.areaExplorer){areaExplorer.showListingLeads();return true}
   if(t.dataset.route){navigate(t.dataset.route);return true}
   if(t.hasAttribute('data-reveal-ranks')){s.reveal=true;persist();render();return true}
   if(t.dataset.compareFrom){pairIds=[t.dataset.compareFrom];navigate('Storefronts');return true}
