@@ -147,7 +147,10 @@ const areaExplorer = (() => {
     }
   }
   function addListingPins() {
-    if(!browseMap)return;
+    if(!browseMap||view!=='Discovery'){
+      if(mapLayer)mapLayer.remove();
+      return;
+    }
     if(listingMap!==browseMap){
       listingMap=browseMap;
       listingMap.on('zoomend',addListingPins);

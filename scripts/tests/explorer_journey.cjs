@@ -215,6 +215,7 @@ const results=[];
         await page.locator('.listing-pin button').first().click();
         await page.locator('.listing-preview').waitFor();
         await button('Locations').click();
+        await page.evaluate(()=>{browseMap.setZoom(browseMap.getZoom()+1,{animate:false});});
         assert.equal(await page.locator('.listing-pin').count(),0);
         assert.equal(await page.locator('.listing-preview').count(),0);
       });
