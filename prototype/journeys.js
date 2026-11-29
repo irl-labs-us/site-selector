@@ -36,7 +36,7 @@ function blockPage(b){
   const leads=recordsWithin(b),watched=(s.watchedBlocks||[]).includes(b.id);
   return '<section class="card"><h3>'+esc(corridorLabel(b))+'</h3>'+radiusDetailEvidence(b)+
     '<div class="workspace-actions"><button data-watch="'+esc(b.id)+'">'+(watched?'Remove from saved blocks':'Save this block')+'</button></div></section>'+
-    '<section class="card"><h3>Storefront leads nearby</h3><p>Owner-linked leads and pinned spaces within 250 m of the corridor midpoint.</p>'+(leads.length?leads.map(leadLink).join(''):'<p>No matching storefront leads in this workspace. Walk the block and capture a lease sign or save a tip.</p>')+
+    curatedAreaPanel(b.signals.geoid)+'<section class="card"><h3>Storefront leads nearby</h3><p>Owner-linked leads and pinned spaces within 250 m of the corridor midpoint.</p>'+(leads.length?leads.map(leadLink).join(''):'<p>No matching storefront leads in this workspace. Walk the block and capture a lease sign or save a tip.</p>')+
     '<button class="primary" data-capture-block>Add a lead on this block</button></section>';
 }
 function blockContext(l){
@@ -81,6 +81,7 @@ function layoutJourney(){
 }
 function handleJourney(e){
   const t=e.target.closest('button');if(!t)return false;
+  if(t.dataset.curatedId){openCuratedLocation(t.dataset.curatedId);return true}
   if(t.dataset.rentBlock){rentScenario.openMapBlock(t.dataset.rentBlock);return true}
   if(t.hasAttribute('data-new-storefront')){navigate('Storefronts');openStorefrontLead();return true}
   if(t.dataset.route){navigate(t.dataset.route);return true}
