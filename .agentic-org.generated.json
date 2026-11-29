@@ -2,7 +2,7 @@
   "schema_version": 1,
   "files": {
     ".agentic-org-scaffold/.github/pull_request_template.md": "75cbaf6dad793c586be02cb20e94ec2c3d2b2b93694f17be5220de3e70f79746",
-    ".agentic-org-scaffold/.github/workflows/git-governance.yml": "a53c92a445b51c596a142a8be3bb517f4da5034a23700a4a61b800079b45762f",
+    ".agentic-org-scaffold/.github/workflows/git-governance.yml": "d34737f001ca4d067bf49c3c91556edd3741fb3e5a890fa135c725a346add096",
     ".agentic-org-scaffold/.github/workflows/template-quality.yml": "b03569aa114de55f604f79765bcf1ae6bbef79b59a13c1bf94bc993132a451aa",
     ".agentic-org-scaffold/AGENTS.md": "ea5049a8857950617387d2c62cf69bfd6a749aac0f3591f0765b1c5466c40e05",
     ".agentic-org-scaffold/ASSESS.md": "38e31d615cfcfd373a52dfa8b2443b40b93255298088113a829788ead013b620",
