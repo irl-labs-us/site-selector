@@ -108,7 +108,7 @@ function discoveryPage(){
     '<dialog id="location-dialog" class="search-dialog" aria-labelledby="area-title"><div class="dialog-heading"><h3 id="area-title">Where would you open?</h3><button type="button" data-close-dialog="location-dialog" aria-label="Close location search">×</button></div>'+
     '<form id="location-search"><label for="area-query">Address, intersection or neighborhood</label><div class="address-row"><input id="area-query" autocomplete="off" placeholder="Search Brooklyn" required><button class="primary">Search</button></div></form>'+
     '<button id="detect-area" class="nearby-choice"><strong>Nearby</strong><span>Find blocks around your current location</span></button><p id="area-feedback" role="status"></p><div id="area-choices"></div>'+
-    '<h4>Areas to explore</h4><p class="meta">Strong measured blocks within ½ mile of each area’s named intersection.</p><div id="suggested-areas"></div></dialog>'+
+    '<h4>Recommended Areas to Explore</h4><p class="meta">Strong measured blocks within ½ mile of each area’s named intersection.</p><div id="suggested-areas"></div></dialog>'+
     '<dialog id="filter-dialog" class="search-dialog" aria-labelledby="filter-title"><div class="dialog-heading"><h3 id="filter-title">Filters and priorities</h3><button type="button" data-close-dialog="filter-dialog" aria-label="Close filters">×</button></div><form id="filter-form"><div id="filter-fields"></div><div class="filter-footer"><button type="button" id="reset-filters">Reset</button><button class="primary">Show blocks</button></div></form></dialog></div>';
 }
 function filterFields(){
