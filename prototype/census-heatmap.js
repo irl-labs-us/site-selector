@@ -59,6 +59,21 @@ function censusPopup(p,key){
   const summary='<p class="selected-block-ranking">'+(index>=0?'Area rank '+(index+1):'Unranked in this search')+(key==='compositeScore'?'':' · Composite '+(score===null||score===undefined?'unavailable':num(score,1)+'/100'))+'</p>';
   return detail.replace('</strong>','</strong>'+summary);
 }
+function prepareMapNotes(legend) {
+  const panel=legend.parentElement;
+  let notes=panel.querySelector('.map-layer-notes');
+  if(notes)return notes;
+  const accordion=document.createElement('details');
+  accordion.className='map-notes';
+  const summary=document.createElement('summary');
+  summary.textContent='About this map';
+  notes=document.createElement('div');
+  notes.className='map-layer-notes';
+  const recommendationNote=panel.querySelector('.map-legend');
+  recommendationNote.before(accordion);
+  accordion.append(summary,notes,recommendationNote);
+  return notes;
+}
 function updateCensusOverlay(){
   if(!browseMap)return;
   const selected=censusOverlay?.getLayers().find(layer=>layer.isPopupOpen())?.feature.properties.geoid;
@@ -66,7 +81,8 @@ function updateCensusOverlay(){
   computeComposite(radiusSearch.day,radiusSearch.weights,radiusSearch.cafePreference);
   const key=radiusSearch.heatmap,config=censusLayers[key];
   const legend=$('census-legend');
-  if(!config){if(legend)legend.hidden=true;return;}
+  const notes=legend && prepareMapNotes(legend);
+  if(!config){if(legend){legend.hidden=true;notes.replaceChildren();}return;}
   if(!browseMap.getPane('census'))browseMap.createPane('census').style.zIndex=350;
   censusOverlay=L.geoJSON(censusHeatmap,{
     pane:'census',
@@ -107,8 +123,9 @@ function updateCensusOverlay(){
     const low=i?config.breaks[i-1]:0,high=config.breaks[i];
     const label=i===0?'Under '+num(high):high?num(low)+'–'+num(high):num(low)+'+';
     return '<span><i style="background:'+color+'"></i>'+label+'</span>';
-  }).join('')+'<span><i style="background:#b8bdc1"></i>No data</span></div><small>'+config.source+' · block groups · fixed scale across Brooklyn</small><small>Missing components use their Brooklyn median.</small>'+
-    (key==='compositeScore'?'<small>Higher = stronger relative fit. Missing components use the Brooklyn median. Rent, availability and build-out need a storefront check.</small>':'')+
+  }).join('')+'<span><i style="background:#b8bdc1"></i>No data</span></div>';
+  notes.innerHTML='<small>'+config.source+' · block groups · fixed scale across Brooklyn</small><small>Missing components use their Brooklyn median.</small>'+
+    (key==='compositeScore'?'<small>Higher = stronger relative fit. Rent, availability and build-out need a storefront check.</small>':'')+
     (key.startsWith('incomeTrend')?'<small>2019 income adjusted into 2024 dollars. Changed boundaries and top-coded estimates show gray. Income trend starts off in the composite.</small>':'')+
     (key.includes('Traffic')?'<small>Weighted by intersecting line length. Counts are network estimates; shared boundary lines can contribute to both neighbors.</small>':'');
 }

@@ -160,3 +160,8 @@ body:has(.area-search) main{padding:0 14px 20px}
 .commercial-context{font-size:12px!important;color:var(--muted)}
 .commercial-site-details{font-size:12px;margin-top:10px}
 .commercial-site-details p,.commercial-site-details li{font-size:12px;line-height:1.4}
+
+.map-notes{margin:0;background:white;border-top:1px solid var(--line);padding:8px 14px}
+.map-notes summary{font-size:14px}
+.map-layer-notes small{display:block;font-size:12px;line-height:1.4;margin-top:4px}
+.map-notes .map-legend{padding:8px 0 0}

@@ -1,7 +1,30 @@
 // Store catalog identifiers. The traffic values always come from the current map dataset.
 const rentScenario = (() => {
   const form = $('scenario-form');
-  const fields = form.elements;
+  const shopFields = form.querySelector('fieldset');
+  const setup = document.createElement('dialog');
+  setup.id = 'shop-setup';
+  setup.setAttribute('aria-labelledby','shop-setup-title');
+  setup.innerHTML = `<form id="shop-form" autocomplete="off">
+    <h1 id="shop-setup-title" tabindex="-1">My shop figures</h1>
+    <p>Use one month at your current shop as the starting point for rent estimates.</p>
+    <p id="shop-return-block"></p>
+    <div class="workspace-actions"><button class="primary" type="submit">Save in this tab and return</button>
+    <button type="button" id="cancel-shop">Cancel</button></div>
+  </form>`;
+  document.body.append(setup);
+  const shopForm = $('shop-form');
+  shopForm.querySelector('.workspace-actions').before(shopFields);
+  const summary = document.createElement('section');
+  summary.className = 'shop-figures-summary';
+  summary.innerHTML = '<h3>My shop figures</h3><p id="shop-summary"></p><button type="button" id="edit-shop">Set up my shop</button>';
+  form.prepend(summary);
+  const fields = Object.fromEntries([...shopForm.elements,...form.elements]
+    .filter(field=>field.name).map(field=>[field.name,field]));
+  const shopNames = ['origin','ticket','transactions','labor','costs','rent'];
+  const siteNames = ['area','profit','newTicket','newLabor','newCosts'];
+  let beforeSetup = null;
+  let siteDrafts = new Map();
   const groups = new Map(censusHeatmap.features.map(({properties:p})=>[p.geoid,p]));
   const streets = discoveryCorridors.map((row,index)=>({
     id:row.slice(0,5).join('|'), label:row[0]+' · '+row[1]+' to '+row[2],
@@ -56,15 +79,21 @@ const rentScenario = (() => {
     recommendations.disabled=!choices.length;
     $('rent-recommendation-help').textContent=choices.length?'Top blocks for your current map area and filters.':'No ranked blocks match these filters. Search for a location or adjust the map.';
   }
+  function switchSite(id) {
+    if (chosenForComparison === id) return;
+    if (chosenForComparison) siteDrafts.set(chosenForComparison,readFields(siteNames));
+    const saved=siteDrafts.get(id) || {};
+    for (const name of siteNames) fields[name].value=saved[name] ?? '';
+    chosenForComparison=id;
+  }
   function chooseCandidate(id) {
     const street=byId.get(id);
+    switchSite(street?.id || '');
     if(!street){
-      chosenForComparison='';
       $('candidate-search').value='';
       options('candidate',[]);
       refreshRecommendations();render();return;
     }
-    chosenForComparison=id;
     $('candidate-search').value=street.label;
     options('candidate',[street],id);
     refreshRecommendations();
@@ -74,7 +103,8 @@ const rentScenario = (() => {
     if(!byId.has(id))return;
     if(!isScoutView())navigate('Discovery');
     chooseCandidate(id);
-    fields.candidate.focus();
+    if (fields.origin.value) $('scenario-heading').focus();
+    else $('edit-shop').focus();
   }
   function groupStreet(geoid) {
     const ranked=radiusSearch.result?.recommendations.find(block=>block.geoid===geoid);
@@ -84,7 +114,7 @@ const rentScenario = (() => {
   $('rent-pick-map').onclick=()=>navigate('Discovery');
   fields.origin.onchange=refreshRecommendations;
   fields.day.onchange=refreshRecommendations;
-  fields.candidate.onchange=()=>{chosenForComparison=fields.candidate.value;refreshRecommendations();};
+  fields.candidate.onchange=()=>{switchSite(fields.candidate.value);refreshRecommendations();render();};
   const number = name=>fields[name].value!=='' && fields[name].validity.valid ? fields[name].valueAsNumber : null;
   const cash = n=>n.toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:2});
   const count = n=>n.toLocaleString('en-US',{maximumFractionDigits:1});
@@ -107,6 +137,10 @@ const rentScenario = (() => {
       ([rent,labor,costs].every(n=>n!==null)?' · '+cash(revenue-rent-labor-costs)+' after rent, labor and other costs.':'.');
     const out=$('scenario-results');
     if (!form.checkValidity()) {out.textContent='Check the highlighted inputs for a valid number.';return;}
+    const shop=byId.get(fields.origin.value);
+    $('shop-summary').textContent=[shop?.label,sales!==null?count(sales)+' transactions/month':'',ticket!==null?cash(ticket)+' average sale':''].filter(Boolean).join(' · ') || 'Add your current figures whenever you want to estimate rent.';
+    $('edit-shop').textContent=Object.keys(shopValues()).length?'Edit shop figures':'Set up my shop';
+    if (!fields.origin.value) {out.textContent='Add your current shop to estimate rent for this location.';return;}
     if (origin===null || candidate===null) {out.textContent='Choose two street stretches with MIT traffic estimates.';return;}
     if (origin<=0) {out.textContent='The starting location has zero modeled traffic, so a sales ratio is unavailable.';return;}
     if (revenue===null) {out.textContent='Enter your average sale and monthly transaction count.';return;}
@@ -133,36 +167,69 @@ const rentScenario = (() => {
       const query=event.target.value.trim();
       options(name,name==='origin' && !query ? catalog : matches(query));
       if(name==='origin')refreshRecommendations();
-      if(name==='candidate'){chosenForComparison='';recommendations.value='';}
+      if(name==='candidate'){switchSite('');recommendations.value='';}
       render();
     };
   }
+  function readFields(names) {
+    return Object.fromEntries(names.filter(name=>fields[name].value!=='').map(name=>
+      [name,fields[name].type==='number'?fields[name].valueAsNumber:fields[name].value]));
+  }
+  function shopValues() {return readFields(shopNames);}
+  function applyShop(data) {
+    $('origin-search').value='';
+    options('origin',catalog,data.origin || '');
+    for (const name of shopNames) if(name!=='origin') fields[name].value=data[name] ?? '';
+  }
+  $('edit-shop').onclick=()=>{
+    beforeSetup=shopValues();
+    const candidate=byId.get(fields.candidate.value);
+    $('shop-return-block').textContent=candidate?'Return to '+candidate.label:'Return to the rent calculator';
+    setup.showModal();
+    $('shop-setup-title').focus();
+  };
+  function closeSetup(commit) {
+    if (!setup.open) return;
+    if (!commit) applyShop(beforeSetup);
+    beforeSetup=null;
+    setup.close();
+    refreshRecommendations();
+    render();
+    $('scenario-heading').focus();
+  }
+  shopForm.oninput=render;
+  shopForm.onsubmit=event=>{event.preventDefault();closeSetup(true);};
+  $('cancel-shop').onclick=()=>closeSetup(false);
+  setup.oncancel=event=>{event.preventDefault();closeSetup(false);};
   form.oninput=render;
   form.onsubmit=event=>event.preventDefault();
-  function restore(data={}) {
-    chosenForComparison='';
+  function restore(data={},savedSites={}) {
+    siteDrafts=new Map(Object.entries(savedSites || {}).filter(([id])=>byId.has(id)));
+    chosenForComparison=byId.has(data?.candidate)?data.candidate:'';
     form.reset();
+    shopForm.reset();
     for (const name of places) {
       const street=byId.get(data?.[name]);
       $(name+'-search').value=name==='origin'?'':street?.label??'';
       options(name,name==='origin' && originReady?catalog:street?[street]:[],street?.id);
     }
-    for (const field of fields) {
+    for (const field of Object.values(fields)) {
       if (field.name && !places.includes(field.name) && data?.[field.name]!=null) field.value=data[field.name];
     }
     render();
   }
   function values() {
-    return Object.fromEntries([...fields].filter(el=>el.name && el.value!=='').map(el=>
-      [el.name,el.type==='number'?el.valueAsNumber:el.value]));
+    return {...readFields(['candidate','day',...siteNames]),...(beforeSetup ?? shopValues())};
   }
   restore();
   function restoreSaved(data) {
-    const selected=chosenForComparison;
-    restore(data);
-    if(selected)chooseCandidate(selected);
-    else refreshRecommendations();
+    applyShop(data);
+    if(setup.open) beforeSetup=shopValues();
+    refreshRecommendations();
+    render();
   }
   refreshRecommendations();
-  return {chooseCandidate,values,restore,restoreSaved,refreshRecommendations,openMapBlock,groupStreet,hasFigures:()=>Object.keys(values()).some(name=>name!=='day')};
+  return {chooseCandidate,values,restore,restoreSaved,refreshRecommendations,openMapBlock,groupStreet,
+    shopValues,closeSetup,siteDrafts:()=>Object.fromEntries(siteDrafts),
+    hasFigures:()=>Object.keys(values()).some(name=>name!=='day')};
 })();
