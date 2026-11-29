@@ -1,126 +1,110 @@
-// Loaded only after the preview login. Keep the private code in this tab's memory.
 (() => {
-  const panel = $('rent-panel');
-  const form = $('worksheet');
-  $('rent-help').textContent = 'Try a scenario here. Choose Save figures to keep a private copy for another visit.';
-  const controls = document.createElement('section');
-  controls.innerHTML = `
-    <p id="baseline-save-help">Save your starting figures now to reuse them for other blocks. Open saved figures with your private code.</p>
-    <div class="workspace-actions">
-      <button type="button" id="save-figures">Save figures</button>
-      <button type="button" id="lock-figures" hidden>Lock and clear</button>
-    </div>
-    <div id="saved-key-box" hidden>
-      <label for="saved-key">Your private recovery code</label>
-      <input id="saved-key" form="open-figures" type="text" readonly autocomplete="off" spellcheck="false">
-      <small>Keep this code in your password manager. Anyone with the code and preview access can open your figures.</small>
-    </div>
-    <details id="recover-figures"><summary>Open saved figures</summary>
-      <label for="worksheet-key">Private recovery code</label>
-        <input id="worksheet-key" form="open-figures" type="password" required autocomplete="off" autocapitalize="none" spellcheck="false">
-        <button type="submit" form="open-figures">Open figures</button>
-    </details>
-    <p id="worksheet-status" role="status"></p>`;
-  const recoveryForm = document.createElement('form');
-  recoveryForm.id = 'open-figures';
-  panel.append(recoveryForm);
-  window.positionWorksheetControls = () => {
-    const onHome = view==='Home';
-    const slot = onHome ? $('starting-save') : panel;
-    if (controls.parentElement!==slot) slot.append(controls);
-    $('save-figures').textContent = onHome ? 'Save my figures' : 'Save figures';
-    $('baseline-save-help').hidden = !onHome;
+  const root=document.documentElement.dataset;
+  const hosted=Boolean(root.scope);
+  const personal=hosted && root.owner!=='guest';
+  const scope=root.scope || 'offline';
+  const draftKey='site-selector-rent-session-v1';
+  const activeKey='site-selector-active-preview-session';
+  const form=$('worksheet');
+  const inputs=Array.from(form.elements);
+  const controls=document.createElement('section');
+  controls.innerHTML='<p>Figures stay in this tab for this session. '+(personal?'Save to your profile to use them next time.':'')+'</p>'+
+    '<div class="workspace-actions">'+(personal?'<button type="button" id="save-figures">Save to my profile</button><button type="button" id="load-figures">Open saved figures</button>':
+    hosted?'<a href="/account" id="profile-signin">Sign in to save to a profile</a>':'')+'</div><p id="worksheet-status" role="status"></p>';
+  $('rent-help').textContent='Enter your own figures or try a scenario.';
+  window.positionWorksheetControls=()=>{
+    const slot=view==='Home'?$('starting-save'):$('rent-panel');
+    if(controls.parentElement!==slot)slot.append(controls);
   };
   window.positionWorksheetControls();
-
-  let activeKey = '';
-  let pendingKey = '';
-  let revision = 0;
-  let busy = false;
-  const message = text => { $('worksheet-status').textContent = text; };
-  const inputs = Array.from(form.elements);
-  const scenarioForm = $('scenario-form');
-  const scenarioInputs = Array.from(scenarioForm.querySelectorAll('input,select'));
-  const setBusy = value => {
-    busy = value;
-    for (const el of [...inputs, ...scenarioInputs, ...controls.querySelectorAll('button,input')]) el.disabled = value;
-  };
-  function displayKey(key) {
-    activeKey = key;
-    $('saved-key').value = key;
-    $('saved-key-box').hidden = !key;
-    $('lock-figures').hidden = !key;
-    $('recover-figures').hidden = Boolean(key);
-    $('recover-figures').open = false;
-    $('worksheet-key').value = '';
-  }
-  window.resetRentAccess = () => {
+  const message=text=>{$('worksheet-status').textContent=text;};
+  let lastSnapshot='',revision=0,busy=false,restoring=false,ended=false;
+  const snapshot=()=>({worksheet:{...s.worksheet},scenario:rentScenario.values()});
+  function remember(){
+    if(restoring || ended)return;
+    const value=snapshot(),serialized=JSON.stringify(value);
+    if(serialized===lastSnapshot)return;
+    lastSnapshot=serialized;
     revision++;
-    rentScenario.restore();
-    pendingKey = '';
-    displayKey('');
-    setBusy(false);
-    message('');
-  };
-  $('lock-figures').onclick = () => {
-    window.resetRentAccess();
-    s.worksheet = {};
-    sync();
-    message('Worksheet locked. Use your recovery code to reopen it.');
-  };
-  window.addEventListener('pagehide', () => {
-    window.resetRentAccess();
-    s.worksheet = {...previousDeviceWorksheet};
-    for (const input of inputs) input.value = s.worksheet[input.id] ?? '';
-    calc();
-    render();
-  });
-  $('saved-key').onclick = e => e.target.select();
-  async function perform(method, key, figures) {
-    if (busy) return;
-    const current = ++revision;
-    setBusy(true);
-    message(method === 'GET' ? 'Opening…' : 'Saving…');
-    try {
-      const response = await fetch('/api/worksheet',{method,cache:'no-store',
-        headers:{'Content-Type':'application/json','x-worksheet-key':key},
-        body:figures && JSON.stringify(figures)});
-      if (response.status === 401) throw Error('Your preview session expired. Sign in again.');
-      if (response.status === 404) throw Error('No worksheet found. Check your recovery code.');
-      if (!response.ok) throw Error('The worksheet request failed. Please retry.');
-      const row = method === 'GET' ? await response.json() : null;
-      if (current !== revision) return;
-      if (row) {
-        s.worksheet = Object.fromEntries(inputs.map(input=>[input.id,String(row[input.id] ?? '')]));
-        rentScenario.restoreSaved(row.scenario ?? (row.rent!=null ? {rent:row.rent} : {}));
-        sync();
-      }
-      pendingKey = '';
-      displayKey(key);
-      message(row && view==='Home' && !row.scenario ? 'Earlier worksheet opened. Add your business and location details to compare rents.' :
-        row ? 'Saved figures opened.' : 'Figures saved. Keep your recovery code.');
-    } catch (error) {
-      if (current === revision) message(error instanceof TypeError ? 'Connection unavailable. Reconnect and retry.' : error.message);
-    } finally {
-      if (current === revision) setBusy(false);
-    }
+    try{sessionStorage.setItem(draftKey,JSON.stringify({scope,...value}));}catch{}
   }
-  $('save-figures').onclick = () => {
-    const scenario = view==='Home';
-    if (!(scenario ? scenarioForm : form).reportValidity()) return;
-    if (scenario ? !rentScenario.hasFigures() : inputs.every(input=>input.value === '')) return message('Enter at least one figure to save.');
-    if (!activeKey && !pendingKey) {
-      pendingKey = Array.from(crypto.getRandomValues(new Uint8Array(16)),byte=>byte.toString(16).padStart(2,'0')).join('');
-    }
-    const figures = scenario ? {scenario:rentScenario.values()} : Object.fromEntries(inputs.map(input=>[input.id,input.value === '' ? null : input.valueAsNumber]));
-    perform('PUT',activeKey || pendingKey,figures);
+  function restore(worksheet,scenario,keepCandidate=false){
+    restoring=true;
+    try{
+      s.worksheet=worksheet || {};
+      if(keepCandidate)rentScenario.restoreSaved(scenario || {});
+      else rentScenario.restore(scenario || {});
+      sync();
+    }finally{restoring=false;}
+  }
+  let existing=null;
+  try{
+    const draft=JSON.parse(sessionStorage.getItem(draftKey));
+    if(draft && (draft.scope===scope || (draft.carry && draft.scope===root.carry)))existing=draft;
+    else sessionStorage.removeItem(draftKey);
+  }catch{}
+  if(existing)restore(existing.worksheet,existing.scenario);
+  lastSnapshot=JSON.stringify(snapshot());
+  if(existing && existing.scope!==scope){lastSnapshot='';remember();}
+  window.storeRentDraft=remember;
+  window.resetRentAccess=()=>{revision++;rentScenario.restore();message('');};
+  function endSession(){
+    ended=true;
+    try{sessionStorage.removeItem(draftKey);}catch{}
+    document.body.hidden=true;
+  }
+  if(hosted){
+    const signout=document.createElement('form');
+    signout.method='post';signout.action='/logout';
+    signout.innerHTML='<button type="submit">Sign out</button>';
+    document.querySelector('footer').append(signout);
+    signout.onsubmit=()=>{endSession();try{localStorage.removeItem(activeKey);}catch{}};
+    try{localStorage.setItem(activeKey,scope);}catch{}
+    window.addEventListener('storage',e=>{
+      if(e.key===activeKey && e.newValue!==scope){endSession();location.replace('/');}
+    });
+    setTimeout(()=>{endSession();location.replace('/');},Math.max(0,Number(root.until)-Date.now()));
+    window.addEventListener('pageshow',e=>{if(e.persisted){document.body.hidden=true;location.reload();}});
+  }
+  if(!personal){
+    const signIn=$('profile-signin');
+    if(signIn)signIn.onclick=()=>{
+      try{sessionStorage.setItem(draftKey,JSON.stringify({scope,...snapshot(),carry:true}));}catch{}
+    };
+    return;
+  }
+  async function request(method,figures,automatic=false){
+    if(busy)return;
+    busy=true;
+    const start=revision;
+    $('save-figures').disabled=$('load-figures').disabled=true;
+    try{
+      const response=await fetch('/api/worksheet',{method,cache:'no-store',
+        headers:{'Content-Type':'application/json','X-Preview-Scope':scope},
+        body:figures && JSON.stringify(figures)});
+      if(response.status===401){endSession();location.replace('/');return;}
+      if(!response.ok)throw Error('Could not '+(method==='GET'?'open':'save')+' your figures. Please retry.');
+      if(ended)return;
+      if(method==='GET'){
+        if(response.status===204){if(!automatic)message('Your profile has no saved figures yet.');return;}
+        const row=await response.json();
+        if(ended || revision!==start){if(!ended)message('Your edits are still here. Choose Open saved figures to load your profile copy.');return;}
+        restore(Object.fromEntries(inputs.map(input=>[input.id,String(row[input.id]??'')])),row.scenario,true);
+        remember();
+        message('Saved profile figures opened.');
+      }else message(revision===start?'Figures saved to your profile.':'Figures saved. Your latest edits are still in this tab.');
+    }catch(error){if(!ended)message(error instanceof TypeError?'Connection unavailable. Your session figures are still here.':error.message);}
+    finally{busy=false;$('save-figures').disabled=$('load-figures').disabled=false;}
+  }
+  $('save-figures').onclick=()=>{
+    const home=view==='Home';
+    if(!(home?$('scenario-form'):form).reportValidity())return;
+    if(home?!rentScenario.hasFigures():inputs.every(el=>!el.value))return message('Enter at least one figure to save.');
+    request('PUT',home?{scenario:rentScenario.values()}:Object.fromEntries(inputs.map(el=>[el.id,el.value===''?null:el.valueAsNumber])));
   };
-  $('open-figures').onsubmit = event => {
-    event.preventDefault();
-    const key = $('worksheet-key').value.trim().toLowerCase();
-    if (!/^[0-9a-f]{32}$/.test(key)) return message('Enter the full 32-character recovery code.');
-    if ((rentScenario.hasFigures() || inputs.some(input=>input.value !== '')) && !confirm('Replace the current figures with your saved worksheet?')) return;
-    perform('GET',key);
+  $('load-figures').onclick=()=>{
+    if((rentScenario.hasFigures() || inputs.some(el=>el.value)) && !confirm('Open your saved profile figures in this tab?'))return;
+    request('GET');
   };
-  for (const editor of [form,scenarioForm]) editor.addEventListener('input',()=>message(''));
+  if(!existing)request('GET',undefined,true);
 })();

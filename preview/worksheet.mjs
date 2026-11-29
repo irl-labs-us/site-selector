@@ -1,5 +1,3 @@
-import {createHash} from 'node:crypto';
-
 const fields = ['rent', 'extras', 'other', 'days', 'margin'];
 
 const scenarioNumbers = new Set(['rent','ticket','transactions','labor','costs','newTicket','newLabor','newCosts','area','profit']);
@@ -17,16 +15,13 @@ function validScenario(scenario, ids) {
 
 export async function worksheetRequest({req, res, body, reply, endpoint, apiKey, token, ids}) {
   if (!['GET','PUT'].includes(req.method)) return reply(res,405);
-  const key = req.headers['x-worksheet-key'];
-  if (typeof key !== 'string' || !/^[a-f0-9]{32}$/.test(key)) return reply(res,400);
-  const keyHash = createHash('sha256').update(key).digest('hex');
-  const headers = {apikey:apiKey, Authorization:'Bearer '+token, 'x-worksheet-key':key};
-  const table = endpoint+'/rest/v1/private_rent_worksheets';
+  const headers = {apikey:apiKey, Authorization:'Bearer '+token};
+  const table = endpoint+'/rest/v1/profile_rent_figures';
   if (req.method === 'GET') {
-    const result = await fetch(table+'?select='+fields.join(',')+',scenario&key_hash=eq.'+keyHash,{headers});
+    const result = await fetch(table+'?select='+fields.join(',')+',scenario',{headers});
     if (!result.ok) return reply(res,result.status);
     const [row] = await result.json();
-    if (!row) return reply(res,404);
+    if (!row) return reply(res,204);
     return reply(res,200,JSON.stringify(row),'application/json');
   }
 
@@ -34,7 +29,7 @@ export async function worksheetRequest({req, res, body, reply, endpoint, apiKey,
   try { input = JSON.parse(await body(req)); } catch { return reply(res,400); }
   if (!input || typeof input !== 'object' || Array.isArray(input) ||
       Object.keys(input).some(field=>field!=='scenario' && !fields.includes(field))) return reply(res,400);
-  const row = {key_hash:keyHash};
+  const row = {};
   if (Object.hasOwn(input,'scenario')) {
     if (!validScenario(input.scenario,ids)) return reply(res,400);
     row.scenario=input.scenario;

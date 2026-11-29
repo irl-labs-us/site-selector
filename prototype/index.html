@@ -454,7 +454,7 @@ function scouting(){
 }
 
 'use strict';
-const $=id=>document.getElementById(id),key='site-selector-workspace-v1';
+const $=id=>document.getElementById(id),key='site-selector-workspace-v1'+(document.documentElement.dataset.owner && document.documentElement.dataset.owner!=='guest' ? '-'+document.documentElement.dataset.owner : '');
 const catalog=[
 {id:'mex',kind:'Storefronts',name:'Former Mexicue',area:'South Slope · near 18th Street and Sixth Avenue',why:'A familiar lead with indoor tables and a patio. Consider whether the interior could support customers who stay when the patio is closed.',check:'Confirm usable indoor area, remaining fixtures, patio rights and total rent.',evidence:'Retrospective · founder account'},
 {id:'wind',kind:'Blocks',name:'Around the Adirondack',area:'Windsor Terrace · five-minute walking area',why:'Start from a neighborhood already on your radar. Choose the streets you would actually walk from the bar.',check:'Compare a weekday work period with a late weekend morning at the same frontage.',evidence:'Owner-defined search area'},
@@ -467,12 +467,13 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const money=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:2}).format(n);
 function valid(x){const plain=o=>o&&typeof o==='object'&&!Array.isArray(o);const nums=o=>plain(o)&&Object.values(o).every(v=>typeof v==='string'&&(v===''||Number.isFinite(Number(v))&&Number(v)>=0));return x?.version===1&&(x.watchedBlocks===undefined||Array.isArray(x.watchedBlocks)&&x.watchedBlocks.every(id=>typeof id==='string'))&&(x.discovery===undefined||plain(x.discovery)&&['weekday','weekend'].includes(x.discovery.day)&&[x.discovery.rush,x.discovery.purchasing].every(v=>Number.isFinite(v)&&v>=0&&v<=100))&&(x.modelPins===undefined||(plain(x.modelPins)&&Object.values(x.modelPins).every(v=>Array.isArray(v)&&v.length===2&&v.every(Number.isFinite)&&Math.abs(v[0])<=180&&Math.abs(v[1])<=90)))&&(x.morning===undefined||validMorning(x.morning))&&(x.entranceCounts===undefined||(Array.isArray(x.entranceCounts)&&x.entranceCounts.every(c=>validCount(c)&&(c.leadId===undefined||[...catalog,...(Array.isArray(x.leads)?x.leads:[])].some(l=>l?.id===c.leadId&&l.kind==='Storefronts')))))&&(!x.scouting||(plain(x.scouting)&&(!x.scouting.known||Array.isArray(x.scouting.known)&&x.scouting.known.every(id=>typeof id==='string'))))&&typeof x.reveal==='boolean'&&nums(x.profile)&&nums(x.worksheet)&&Array.isArray(x.leads)&&x.leads.every(l=>plain(l)&&validLeadCapture(l)&&typeof l.id==='string'&&/^user-[a-z0-9-]+$/.test(l.id)&&typeof l.name==='string'&&typeof l.area==='string'&&['Storefronts','Blocks'].includes(l.kind)&&[l.sf,l.monthly].every(v=>v==null||typeof v==='number'&&Number.isFinite(v)&&v>=0))&&Array.isArray(x.saved)&&x.saved.every(i=>typeof i==='string')&&plain(x.notes)&&Object.values(x.notes).every(v=>typeof v==='string')}
 try{const raw=localStorage.getItem(key);if(raw){const parsed=JSON.parse(raw);if(!valid(parsed))throw Error();s=parsed}}catch{$('storage').textContent='Browser storage could not be read. Keep an exported backup.'}
-// Keep pre-existing device drafts intact. Private preview edits live in memory until explicitly saved.
-const previewWorksheet=document.documentElement.hasAttribute('data-private-preview');
-let previousDeviceWorksheet=s.worksheet;
-function deviceWorkspace(){return previewWorksheet?{...s,worksheet:previousDeviceWorksheet}:s}
-if(previewWorksheet)s.worksheet={...previousDeviceWorksheet};
-function persist(){try{localStorage.setItem(key,JSON.stringify(deviceWorkspace()))}catch{$('storage').textContent='Browser saving is unavailable. Export a backup before closing.'}}
+// Calculator drafts live in tab storage. Keep them out of persistent workspace writes.
+function deviceWorkspace(workspace=s){return {...workspace,worksheet:{}}}
+if(Object.keys(s.worksheet).length){
+  s.worksheet={};
+  try{localStorage.setItem(key,JSON.stringify(deviceWorkspace()))}catch{}
+}
+function persist(){window.storeRentDraft?.();try{localStorage.setItem(key,JSON.stringify(deviceWorkspace()))}catch{$('storage').textContent='Browser saving is unavailable. Export a backup before closing.'}}
 const all=()=>[...catalog.slice(0,s.reveal?catalog.length:2),...s.leads,...(s.reveal?scoutBlocks.filter(b=>s.saved.includes(b.id)).map(b=>({...b,kind:"Blocks",name:b.name+" · "+b.segment,why:"Selected in the Brooklyn walk planner.",check:"Check the storefront side during the hours your business depends on."})):[])];
 const base=l=>l.monthly??(l.rate?l.sf*l.rate/12:null);
 function assess(l){if(l.kind==='Blocks')return '';const b=base(l),pr=s.profile,parts=l.usePending?['Café use needs confirmation']:[];if(pr.budget)parts.push(b==null?'Rent unknown':b>Number(pr.budget)?'Above rent ceiling':'Within base rent ceiling');if(pr.size)parts.push(l.sf==null?'Area unknown':l.sf<Number(pr.size)?'Below area target':'Listed area meets target');return parts.join(' · ')}
@@ -558,6 +559,6 @@ $('add').onclick=()=>{
   });
 };
 $('backup').onclick=()=>{const href=URL.createObjectURL(new Blob([JSON.stringify(deviceWorkspace(),null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=href;a.download='site-selector-workspace.json';a.click();setTimeout(()=>URL.revokeObjectURL(href),1000)};
-$('importBtn').onclick=()=>$('importFile').click();$('importFile').onchange=async e=>{try{const f=e.target.files[0];if(!f)return;const x=JSON.parse(await f.text());if(!valid(x))throw Error();if(confirm('Replace this browser workspace with the selected backup?')){window.resetRentAccess?.();s=x;if(previewWorksheet){previousDeviceWorksheet={...x.worksheet};s.worksheet={...previousDeviceWorksheet}}pairIds=[];rentScenarios.clear();if(s.entranceCounts?.length)selectObservation(s.entranceCounts.length-1);persist();sync();window.importSavedBlockSelections?.();$('status').textContent='Backup restored.'}}catch{$('status').textContent='Could not restore this file. Choose a Site Selector JSON backup.'}finally{e.target.value=''}};
+$('importBtn').onclick=()=>$('importFile').click();$('importFile').onchange=async e=>{try{const f=e.target.files[0];if(!f)return;const x=JSON.parse(await f.text());if(!valid(x))throw Error();if(confirm('Replace this browser workspace with the selected backup?')){window.resetRentAccess?.();s=x;pairIds=[];rentScenarios.clear();if(s.entranceCounts?.length)selectObservation(s.entranceCounts.length-1);persist();sync();window.importSavedBlockSelections?.();$('status').textContent='Backup restored.'}}catch{$('status').textContent='Could not restore this file. Choose a Site Selector JSON backup.'}finally{e.target.value=''}};
 if(s.entranceCounts?.length)selectObservation(s.entranceCounts.length-1);sync();
-</script><script src="rent-scenario.js"></script></body></html>
+</script><script src="rent-scenario.js"></script><script src="worksheet-save.js"></script></body></html>

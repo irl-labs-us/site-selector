@@ -95,6 +95,7 @@ const rentScenario = (() => {
     return Number.isFinite(value)?value:null;
   }
   function render() {
+    window.storeRentDraft?.();
     const origin=traffic('origin'), candidate=traffic('candidate');
     const ticket=number('ticket'), sales=number('transactions'), rent=number('rent'), labor=number('labor'), costs=number('costs');
     const revenue=ticket!==null && sales!==null?ticket*sales:null;

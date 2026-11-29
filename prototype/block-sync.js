@@ -6,8 +6,8 @@
   refresh.textContent = 'Refresh saved blocks';
   const footer = document.querySelector('footer');
   footer.prepend(status, refresh);
-  $('storage').textContent = 'Saved blocks sync across your devices. Save calculator figures separately with a private code. Leads and backups stay in this browser.';
-  const imported = 'site-selector-preview-blocks-imported-v1';
+  $('storage').textContent = 'Saved blocks sync across your devices. Calculator drafts stay in this session unless you save to your profile. Leads and backups stay in this browser.';
+  const imported = 'site-selector-preview-blocks-imported-v1'+(document.documentElement.dataset.owner==='guest'?'':'-'+document.documentElement.dataset.owner);
   let queue = Promise.resolve();
   function schedule(fn) {
     queue = queue.then(fn).catch(error => {
@@ -17,7 +17,7 @@
   async function request(method, id) {
     let response;
     try {
-      response = await fetch('/api/blocks',{method,body:id,cache:'no-store'});
+      response = await fetch('/api/blocks',{method,body:id,cache:'no-store',headers:{'X-Preview-Scope':document.documentElement.dataset.scope}});
     } catch {
       throw new Error('Offline. Reconnect and retry your saved-block action.');
     }
