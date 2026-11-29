@@ -36,10 +36,19 @@ function recordsWithin(b){
   });
 }
 function leadLink(l){return '<p><button class="text-button" data-assess="'+esc(l.id)+'">'+esc(l.name)+'</button> · '+esc(l.evidence||'Owner lead · availability unconfirmed')+'</p>'}
+function blockOverview(b){
+  const watched=(s.watchedBlocks||[]).includes(b.id);
+  const result=radiusSearch.result,local=result?.blocks.find(row=>row.id===b.id);
+  const groupIndex=result?.recommendations.findIndex(row=>row.geoid===local?.geoid)??-1;
+  return '<section class="card block-overview"><h3>'+esc(corridorLabel(b))+'</h3>'+
+    (local?'<p class="selected-block-ranking">'+(local.score===null?'Unranked':'Rank '+(groupIndex+1)+' · Composite '+num(local.score,1)+'/100')+'</p>':'')+
+    '<div class="workspace-actions"><button class="primary" data-listings-block="'+esc(b.id)+'">View listing leads</button>'+
+    '<button data-rent-block="'+esc(b.id)+'">Estimate rent here</button><button type="button" data-investigate-block="'+esc(b.id)+'">Investigate a location</button>'+
+    '<button data-watch="'+esc(b.id)+'">'+(watched?'Remove from saved blocks':'Save this block')+'</button></div></section>';
+}
 function blockPage(b){
-  const leads=recordsWithin(b),watched=(s.watchedBlocks||[]).includes(b.id);
-  return '<section class="card"><h3>'+esc(corridorLabel(b))+'</h3>'+radiusDetailEvidence(b)+
-    '<div class="workspace-actions"><button data-rent-block="'+esc(b.id)+'">Estimate rent here</button><button type="button" data-investigate-block="'+esc(b.id)+'">Investigate a location</button><button data-watch="'+esc(b.id)+'">'+(watched?'Remove from saved blocks':'Save this block')+'</button></div></section>'+
+  const leads=recordsWithin(b);
+  return '<details class="card block-detail-evidence"><summary>Block evidence and nearby places</summary>'+radiusDetailEvidence(b)+'</details>'+
     curatedAreaPanel(b.signals.geoid)+'<section class="card"><h3>Storefront leads nearby</h3><p>Owner-linked leads and pinned spaces within 250 m of the corridor midpoint.</p>'+(leads.length?leads.map(leadLink).join(''):'<p>No matching storefront leads in this workspace. Walk the block and capture a lease sign or save a tip.</p>')+
     '<button class="primary" data-capture-block>Add a lead on this block</button></section>';
 }

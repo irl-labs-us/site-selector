@@ -312,9 +312,9 @@ const areaExplorer = (() => {
         '<label>'+label+'<input type="number" min="0" step="any" data-explorer-filter="'+name+'" value="'+esc(settings[name])+'"></label>').join('')+'</fieldset>'+
       '<fieldset><legend>Listing requirements</legend>'+
       [['maxRent','Maximum monthly base rent ($)'],['minArea','Minimum indoor area (sq ft)']].map(([name,label])=>
-        '<label>'+label+'<input type="number" min="0" step="any" data-explorer-filter="'+name+'" value="'+esc(settings[name])+'"></label>'+
-        (name==='maxRent'?'<button type="button" data-filter-calculator>Apply filters and estimate rent</button>':'')).join('')+
-      '<p class="meta">Unknown asking rent remains visible. Area rent benchmarks affect ranking separately.</p></fieldset>';
+        '<label>'+label+'<input type="number" min="0" step="any" data-explorer-filter="'+name+'" value="'+esc(settings[name])+'"></label>').join('')+
+      '<p class="meta">Unknown asking rent remains visible. Area rent benchmarks affect ranking separately.</p>'+
+      '<button type="button" class="filter-rent-helper" data-filter-calculator>Apply filters and estimate rent</button></fieldset>';
     const scope=extra.querySelector('#filter-geography');
     const radius=$('area-radius'),radiusLabel=root.querySelector('[for="area-radius"]'),ends=radius.nextElementSibling;
     if(radiusLabel)scope.append(radiusLabel);

@@ -361,6 +361,33 @@ const results=[];
         assert(await button('← Back to map and results').isVisible());
         await page.clock.setSystemTime(new Date());await page.clock.resume();
       });
+      await test('Block overview precedes map and listing criteria remain grouped',async()=>{
+        await list();
+        await page.locator('.radius-card .block-title').first().click();
+        const overview=await page.locator('.block-overview').boundingBox();
+        const map=await page.locator('.block-exploration .browse-map').boundingBox();
+        const action=await button('View listing leads').boundingBox();
+        assert(overview.y+overview.height<=map.y,'Map precedes block identity and actions');
+        assert(action.y+action.height<height,'Primary block action is below first viewport');
+        assert(await page.locator('.block-detail-evidence').isVisible());
+        assert(!await page.locator('.block-detail-evidence').getAttribute('open'));
+        await page.locator('.block-detail-evidence>summary').click();
+        assert(await page.locator('.block-detail-evidence .radius-reasons li').count()>0,'Factor evidence was lost');
+        await button('View listing leads').click();
+        assert(await page.locator('[data-explorer-all]').isVisible());
+        await button('Filters & priorities').click();
+        const rent=page.locator('[data-explorer-filter=maxRent]'),area=page.locator('[data-explorer-filter=minArea]');
+        const helper=page.locator('[data-filter-calculator]');
+        const sequence=await page.locator('#explorer-filter-limits').evaluate(el=>{
+          const nodes=[...el.querySelectorAll('input,button')];
+          return [nodes.findIndex(x=>x.dataset.explorerFilter==='maxRent'),nodes.findIndex(x=>x.dataset.explorerFilter==='minArea'),nodes.findIndex(x=>x.hasAttribute('data-filter-calculator'))];
+        });
+        assert(sequence[0]<sequence[1]&&sequence[1]<sequence[2],'Rent helper interrupts listing fields');
+        await rent.fill('5000');await area.fill('800');await helper.click();
+        const config=await page.evaluate(()=>areaExplorer.snapshot().settings);
+        assert.equal(config.maxRent,'5000');assert.equal(config.minArea,'800');
+        assert(await page.locator('#rent-panel').isVisible());
+      });
       await test('Compact hierarchy, contextual listing pins and visible legend',async()=>{
         const map=await page.locator('#browse-map').boundingBox();
         assert(map.y<350,'Map begins too far below search');

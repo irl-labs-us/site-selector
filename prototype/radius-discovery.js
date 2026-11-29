@@ -58,9 +58,7 @@ function radiusEvidence(block,result) {
 function radiusDetailEvidence(b) {
   const result=radiusSearch.result;
   const local=result?.blocks.find(row=>row.id===b.id);
-  const groupIndex=result?.recommendations.findIndex(row=>row.geoid===local?.geoid)??-1;
   let html=local?radiusEvidence(local,result):corridorSignals(b);
-  if(local)html='<p class="selected-block-ranking">'+(local.score===null?'Unranked':'Rank '+(groupIndex+1)+' · Composite '+num(local.score,1)+'/100')+'</p>'+html;
   if(local)html+='<p class="meta">Ranking uses the containing Census block group. Street stretches in the same group share its composite. Values above are block-group traffic or density measures.</p>';
   html+=commercialSiteDetails(b);
   const places=placesAtBlock(b.pin);
@@ -252,7 +250,7 @@ function blockMapPanel(){
 function blockExplorePage(block){
   const group=censusHeatmap.features.find(f=>f.properties.geoid===block.signals.geoid);
   const census=group?'<details class="card"><summary>Census block group '+esc(group.properties.geoid)+'</summary>'+censusPopup(group.properties,radiusSearch.heatmap==='off'?'householdDensity':radiusSearch.heatmap)+'</details>':'';
-  return '<div class="area-search block-exploration"><div class="browse-layout"><section class="block-list">'+blockPage(block)+census+'</section>'+blockMapPanel()+'</div></div>';
+  return '<div class="area-search block-exploration">'+blockOverview(block)+'<div class="browse-layout"><section class="block-list">'+blockPage(block)+census+'</section>'+blockMapPanel()+'</div></div>';
 }
 
 function syncFilterWeights(){
