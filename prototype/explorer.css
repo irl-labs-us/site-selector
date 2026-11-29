@@ -267,3 +267,14 @@ body .brand{font-size:23px;white-space:nowrap}
   .block-overview .workspace-actions button{min-width:0;width:100%;padding:8px;font-size:13px}
   .block-exploration .browse-map{border-radius:12px}
 }
+
+/* Lead access preserves the current search and selected-block context. */
+.explorer-listings{scroll-margin-top:70px}
+#listing-leads-title{scroll-margin-top:70px;outline-offset:5px}
+.other-search-listings{border-top:1px solid var(--line);margin-top:24px;padding-top:16px}
+.other-search-listings>h3{margin:0 0 8px}
+.explorer-tools .listing-access{min-height:44px}
+@media(max-width:650px){
+  .explorer-tools{flex-wrap:wrap;justify-content:flex-end}
+  .explorer-tools [data-explorer-all]{font-size:11px}
+}

@@ -4,7 +4,7 @@ const areaExplorer = (() => {
   const defaults = {areas:[],minTraffic:'',minIncome:'',maxRent:'',minArea:'',interestsOnly:false,block:null,mode:'map'};
   let settings = {...defaults}, selection = null, restoring = false, calculator = false;
   let filtersTab = 'filters', mapLayer = null, listingMap = null;
-  let matchingGroups = new Set();
+  let matchingGroups = new Set(), searchBlocks = [];
   const neighborhoodNames = ['Park Slope','Windsor Terrace','Carroll Gardens','Sunset Park','Fort Greene',
     'Williamsburg','Greenpoint','Bushwick','Bedford-Stuyvesant','Downtown Brooklyn','Crown Heights','Flatbush',
     'Bay Ridge','Red Hook','Brooklyn Heights','DUMBO','Prospect Heights','Cobble Hill'];
@@ -38,7 +38,7 @@ const areaExplorer = (() => {
     } catch { $('status').textContent='Search settings could not be saved. Keep this tab open.'; }
   }
   function distance(a,b) { return Math.hypot((a[0]-b[0])*84500,(a[1]-b[1])*111100); }
-  function matchesBlock(block) {
+  function matchesBlock(block, includeSelection=true) {
     if(settings.areas.length && !settings.areas.some(name=>{
       const center=neighborhoodCenters.get(name);
       return center && distance(center.pin,block.pin)<=radiusSearch.miles*1609.344;
@@ -48,10 +48,11 @@ const areaExplorer = (() => {
     if(settings.minIncome!=='' && ((block.imputed||[]).includes('wealth') ||
       !(Number.isFinite(block.values.wealth)&&block.values.wealth>=Number(settings.minIncome))))return false;
     if(settings.interestsOnly && !(s.watchedBlocks||[]).includes(block.id))return false;
-    return !settings.block || settings.block===block.id;
+    return !includeSelection || !settings.block || settings.block===block.id;
   }
   function filterRanking(result) {
-    const blocks=result.blocks.filter(matchesBlock),seen=new Set();
+    searchBlocks=result.blocks.filter(block=>matchesBlock(block,false));
+    const blocks=searchBlocks.filter(block=>!settings.block||settings.block===block.id),seen=new Set();
     matchingGroups=new Set(blocks.map(block=>block.geoid));
     return {...result,blocks,count:blocks.length,recommendations:blocks.filter(b=>!seen.has(b.geoid)&&seen.add(b.geoid))};
   }
@@ -68,8 +69,7 @@ const areaExplorer = (() => {
       lead,evidence:lead.evidence||'Your lead · availability unconfirmed'
     }))];
   }
-  function matchingListings() {
-    const blocks=radiusSearch.result?.blocks||[];
+  function matchingListings(blocks=radiusSearch.result?.blocks||[]) {
     return inventory().filter(item=>{
       if(settings.maxRent!==''&&item.monthly!=null&&item.monthly>Number(settings.maxRent))return false;
       if(settings.minArea!==''&&!(Number.isFinite(item.sf)&&item.sf>=Number(settings.minArea)))return false;
@@ -85,14 +85,29 @@ const areaExplorer = (() => {
       '</p><button class="primary" data-explorer-listing="'+esc(item.id)+'">View listing</button></article>';
   }
   function listingsHTML() {
-    const listings=matchingListings();
-    return '<section class="explorer-listings"><h3>Listing leads in matching blocks</h3><p class="meta">'+
+    const listings=matchingListings(),selectedIds=new Set(listings.map(item=>item.id));
+    const selectedBlock=settings.block&&lookupBrooklynBlock(settings.block,journeyOptions());
+    const others=settings.block?matchingListings(searchBlocks).filter(item=>!selectedIds.has(item.id)):[];
+    return '<section class="explorer-listings" aria-labelledby="listing-leads-title"><h3 id="listing-leads-title" tabindex="-1">'+
+      (settings.block?'Listing leads near this block':'Listing leads in your search')+'</h3>'+
+      (selectedBlock?'<p class="meta">Selected · '+esc(corridorLabel(selectedBlock))+'</p>':'')+'<p class="meta">'+
       listings.length+' recorded leads · verify current availability. Unknown rents remain visible.</p>'+
-      (listings.length?listings.map(listingCard).join(''):'<p>No matching offers are recorded here. Save the block, adjust your filters, or add a sign you find.</p>')+'</section>';
+      (listings.length?listings.map(listingCard).join(''):
+        '<p>No recorded listing leads match '+(settings.block?'this block':'these search criteria')+'. This does not confirm that no spaces are available.</p>')+
+      (settings.block?'<section class="other-search-listings"><h3>Other listing leads in your search</h3><p class="meta">'+
+        others.length+' leads outside the selected block, using the same area and listing filters.</p>'+
+        (others.length?others.map(listingCard).join(''):'<p>No other leads match your current search. Adjust your filters or add a sign you find.</p>')+'</section>':'')+'</section>';
+  }
+  function showListingLeads(){
+    if(view!=='Discovery')navigate('Discovery');
+    settings.mode='list';document.body.dataset.explorerMode='list';save();saveNavigation(false);
+    const toggle=document.querySelector('button[data-explorer-mode]');if(toggle)toggle.textContent='Show map';
+    const heading=$('listing-leads-title');
+    if(heading){heading.focus({preventScroll:true});heading.scrollIntoView({block:'start'});}
   }
   function blockButtons(block) {
-    const watched=(s.watchedBlocks||[]).includes(block.id);
-    return '<div class="workspace-actions"><button class="primary" data-listings-block="'+esc(block.id)+'">View listing leads</button>'+
+    const watched=(s.watchedBlocks||[]).includes(block.id),count=matchingListings([block]).length;
+    return '<div class="workspace-actions"><button class="primary" data-listings-block="'+esc(block.id)+'">View listing leads ('+count+')</button>'+
       '<button class="secondary-save" data-watch="'+esc(block.id)+'">'+(watched?'Remove from saved blocks':'Save this block')+'</button></div>';
   }
   function summary() {
@@ -105,6 +120,7 @@ const areaExplorer = (() => {
       (active.length>2?' · '+(active.length-2)+' more':'')+'</summary><p>'+
       active.map(([k,v])=>esc(radiusLabels[k])+' '+num(v,0)+'%').join(' · ')+'</p></details></div>'+
       '<div class="explorer-tools"><button data-explorer-mode>'+(settings.mode==='map'?'Show results':'Show map')+'</button>'+
+      (view==='Discovery'?'<button class="listing-access" data-show-listing-leads>Listing leads ('+matchingListings(searchBlocks).length+')</button>':'')+
       (settings.block?'<button data-explorer-all>All matching blocks ×</button>':'')+
       '</div>';
   }
@@ -302,7 +318,7 @@ const areaExplorer = (() => {
     if(!lookupBrooklynBlock(id,journeyOptions()))return;
     settings.block=id;settings.mode='list';
     if(view!=='Discovery')navigate('Discovery');
-    refresh();
+    refresh();showListingLeads();
   }
   function augmentFilters() {
     const root=$('filter-fields');
@@ -360,7 +376,7 @@ const areaExplorer = (() => {
     $('choose-area').addEventListener('click',()=>{
       const dialog=$('location-dialog');
       if(!dialog.querySelector('#neighborhood-choices')){
-        dialog.insertAdjacentHTML('beforeend','<form id="neighborhood-choices"><h4>Combine neighborhood search areas</h4><p class="meta">Each area uses the radius around its named intersection, not administrative neighborhood boundaries.</p>'+
+        dialog.insertAdjacentHTML('beforeend','<form id="neighborhood-choices"><h4>Select Multiple Neighborhoods</h4><p class="meta">Each area uses the radius around its named intersection, not administrative neighborhood boundaries.</p>'+
           neighborhoodNames.map(name=>'<label class="places-toggle"><input type="checkbox" value="'+esc(name)+'" '+(settings.areas.includes(name)?'checked':'')+'>'+esc(name)+'</label>').join('')+
           '<button class="primary">Explore selected areas</button><button type="button" data-explorer-brooklyn>All Brooklyn</button></form>');
       }
@@ -376,6 +392,7 @@ const areaExplorer = (() => {
     if(tools && (!event.target.closest('.app-tools')||target))tools.open=false;
     if(!target)return;
     if(target.dataset.explorerListing){event.preventDefault();openListing(target.dataset.explorerListing);return;}
+    if(target.hasAttribute('data-show-listing-leads')){showListingLeads();return;}
     if(target.hasAttribute('data-zoom-ranked')){
       const blocks=displayedRadiusRecommendations(radiusSearch.result);
       if(blocks.length&&browseMap){
