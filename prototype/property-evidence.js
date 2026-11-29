@@ -93,7 +93,11 @@
   }
   function list(items,empty) {return items.length?'<ul>'+items.map(i=>'<li>'+i+'</li>').join('')+'</ul>':'<p>'+html(empty)+'</p>'}
   function report(header,scope,items,empty) {
-    return '<h4>'+html(header)+'</h4><small>'+html(scope)+'</small>'+list(items,empty);
+    const unavailable=scope==='Lookup unavailable';
+    const tally=unavailable?'Unavailable':items.length ? items.length+' shown' : 'No matches';
+    return '<section class="city-report"><div class="city-report-title"><h4>'+html(header)+'</h4><span class="city-tally'+
+      (unavailable?' city-unavailable':'')+'">'+tally+'</span></div>'+
+      '<small>'+html(scope)+'</small>'+list(items,empty)+'</section>';
   }
   async function deedReport(p,today){
     const scope=earliest(today,30);
@@ -196,19 +200,23 @@
     const query=current?.input??startingAddress(l);
     const original=startingAddress(l);
     const storefront=(/^3\d{9}$/.test(original)?'':original)||current?.door||'Address unconfirmed';
-    const alternatives=(current?.choices||[]).map(({parcel,door},index)=>
-      '<p>'+html(door)+' → '+html(parcel.address)+' · BBL '+html(String(Number(parcel.bbl)))+
-      '<br><button type="button" data-confirm-alternate="'+index+'">Use this city parcel</button></p>').join('');
-    const summary='<dl><dt>Storefront address</dt><dd>'+html(storefront)+'</dd><dt>City parcel</dt><dd>'+(p?'<strong>'+html(p.address)+'</strong> · BBL '+html(String(Number(p.bbl)))+' · PLUTO '+html(p.version||'edition unspecified')+'<br>Tax-lot owner: '+html(p.ownername||'unlisted')+'. Confirm ownership against the recorded deed.':'Awaiting parcel match')+'</dd></dl>';
+    const alternatives=(current?.choices||[]).map(({parcel},index)=>
+      '<div class="city-choice"><strong>'+html(parcel.address)+'</strong><small>BBL '+html(String(Number(parcel.bbl)))+
+      '</small><button type="button" data-confirm-alternate="'+index+'">Use this city parcel</button></div>').join('');
+    const summary='<dl class="city-addresses"><div><dt>Storefront address</dt><dd>'+html(storefront)+
+      '</dd></div><div><dt>City parcel</dt><dd>'+(p?html(p.address)+'<small>BBL '+html(String(Number(p.bbl)))+
+      ' · PLUTO '+html(p.version||'edition unspecified')+'</small>':'Awaiting parcel match')+'</dd></div></dl>'+
+      (p?'<p class="city-owner"><strong>Tax-lot owner</strong> '+html(p.ownername||'Unlisted')+
+        '<small>Confirm ownership against the recorded deed.</small></p>':'');
     const check='Confirm the rentable unit, lease authority, usable indoor and outdoor area, allowed café use, and working plumbing and electrical capacity before a tour.';
-    return '<section class="card" data-property-evidence="'+html(l.id)+'"><h3>Property records</h3>'+broker(l)+
+    return '<section class="card" data-property-evidence="'+html(l.id)+'">'+broker(l)+'<details data-building-records'+(current?' open':'')+'><summary>Look up city building records</summary><div class="city-content">'+
       (capturePin(l)?'<div><button type="button" data-property-nearby>Find addresses near the selected pin</button><small> Shares this pin with NYC Open Data.</small><div data-nearby-options role="status"></div></div>':'')+
       '<label>Brooklyn street address or ten-digit BBL<input data-property-address maxlength="140" value="'+html(query)+'" placeholder="e.g. 5205 Fifth Avenue"></label>'+
       '<small>Check the address before lookup. NYC Open Data receives the address or BBL. If the address has no exact parcel match, NYC Planning GeoSearch also receives the street address to find alternatives.</small>'+
-      '<p><button type="button" data-property-search '+(current?.busy?'disabled':'')+'>Confirm and look up records</button></p>'+
-      (current?.message?'<p role="status">'+html(current.message)+'</p>':'')+summary+alternatives+
-      Object.keys(headings).map(k=>current?.reports?.[k]||'').join('')+'<p>'+check+'</p>'+
-      '<details><summary>Public record sources</summary><p>'+buildingSources()+' · '+extLink('NYC Planning GeoSearch','https://geosearch.planninglabs.nyc/')+' · '+extLink('Find a parcel in ZoLa','https://zola.planning.nyc.gov/')+'</p></details></section>';
+      '<p><button class="primary" type="button" data-property-search '+(current?.busy?'disabled':'')+'>Confirm and look up records</button></p>'+
+      (current?.message?'<p class="city-status" role="status">'+html(current.message)+'</p>':'')+summary+alternatives+
+      Object.keys(headings).map(k=>current?.reports?.[k]||'').join('')+'<p class="city-next">'+check+'</p>'+
+      '<details><summary>Public record sources</summary><p>'+buildingSources()+' · '+extLink('NYC Planning GeoSearch','https://geosearch.planninglabs.nyc/')+' · '+extLink('Find a parcel in ZoLa','https://zola.planning.nyc.gov/')+'</p></details></div></details></section>';
   }
   function redraw(l){
     for(const el of document.querySelectorAll('[data-property-evidence]')){
@@ -245,6 +253,14 @@
       if(!p){
         if(!/^3\d{9}$/.test(input))state.choices=await addressAlternates(input);
         state.message=state.choices?.length?'NYC Planning matched the storefront to a different parcel address. Review the proposed lot before loading building records.':'No Brooklyn parcel matched. Check the street address or enter a ten-digit BBL from ZoLa.';
+        return;
+      }
+      const storefront=startingAddress(l);
+      if(!selected && storefront && !/^3\d{9}$/.test(storefront) &&
+          normalizeAddress(storefront)!==normalizeAddress(p.address||'') &&
+          !(previous?.signature===state.signature && previous.parcel?.bbl===p.bbl)){
+        state.choices=[{parcel:p,door:storefront}];
+        state.message='The city parcel uses a different address. Review the lot before loading building records.';
         return;
       }
       state.parcel=p;state.message='Parcel matched. Checking five public record collections…';redraw(l);

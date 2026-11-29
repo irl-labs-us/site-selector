@@ -45,3 +45,63 @@
 #rent-scenario .rent-fields+h3{margin-top:1.25rem}
 @media(max-width:760px){.rent-estimate{position:static}}
 .storefront-pin{display:grid;place-items:center;border:2px solid white;border-radius:50%;background:var(--green);color:white;font-weight:700;box-shadow:0 1px 4px #173f3970}
+
+.lease-review {container-type:inline-size;overflow-wrap:anywhere}
+.lease-review h3 {margin:0 0 .85rem}
+.lease-review dl {margin:0}
+.lease-review dd {margin:0}
+.lease-metrics {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem 1rem;background:#eaf1e8;border-radius:8px;padding:.85rem 1rem}
+.lease-metrics div:first-child {grid-column:1/-1}
+.lease-metrics dt,.lease-facts dt {color:var(--muted);font-size:.85rem;font-weight:600}
+.lease-metrics dd {font:1.25rem/1.25 Georgia,serif;margin-top:.2rem}
+.lease-facts>div {padding:.6rem 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:minmax(6rem, .85fr) minmax(0,1.35fr);gap:.75rem}
+.lease-review summary {font-weight:600}
+.lease-fields {display:grid;gap:.75rem;margin-top:1rem}
+.lease-fields label {margin:0}
+.lease-fields input,.lease-fields select {width:100%;min-width:0}
+@container (min-width:34rem) {
+  .lease-metrics {grid-template-columns:1.2fr 1fr 1fr}
+  .lease-metrics div:first-child {grid-column:auto}
+  .lease-fields {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@container (max-width:17rem) {
+  .lease-metrics,.lease-facts>div {grid-template-columns:1fr}
+  .lease-facts>div {gap:.15rem}
+}
+
+[data-building-records] {container-type:inline-size;overflow-wrap:anywhere;margin-top:1rem;border-top:1px solid var(--line)}
+[data-building-records]>summary {padding:.85rem 0;font-weight:650}
+.city-content {display:grid;gap:.85rem;padding:.25rem 0}
+.city-content :is(p,dl,dd,h4,ul,label) {margin:0}
+.city-content small {display:block;color:var(--muted);line-height:1.45}
+.city-content input,.city-content select {width:100%;min-width:0}
+.city-addresses {display:grid;gap:.75rem;background:#eaf1e8;border-radius:8px;padding:.9rem 1rem}
+.city-addresses dt {color:var(--muted);font-size:.82rem;font-weight:600}
+.city-addresses dd {font:1.15rem/1.35 Georgia,serif}
+.city-addresses small {font:normal .82rem/1.45 Arial,sans-serif;margin-top:.25rem}
+.city-status,.city-next {font-size:.92rem}
+.city-choice {display:grid;justify-items:start;gap:.35rem;border-left:3px solid var(--green);padding:.25rem .75rem}
+.city-report {border-top:1px solid var(--line);padding:.85rem 0 0}
+.city-report-title {display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.3rem .6rem}
+.city-report-title h4 {font:600 1rem/1.4 Arial,sans-serif}
+.city-tally {font-size:.82rem;color:var(--muted)}
+.city-unavailable {color:#854a20;font-weight:600}
+.city-report>small {margin:.25rem 0 .5rem}
+.city-report ul {padding-left:1.2rem}
+.city-report li+li {margin-top:.55rem}
+@container (min-width:27rem) {
+  .city-addresses {grid-template-columns:1fr 1fr}
+}
+
+.location-summary {overflow-wrap:anywhere}
+.location-summary h3 {font:normal 1.65rem/1.15 Georgia,serif;margin:0}
+.location-summary .location-unit {margin:.35rem 0 1rem;color:var(--muted)}
+.location-availability {display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.25rem .8rem;padding:.7rem .85rem;background:#eaf1e8;border-radius:8px}
+.location-availability span {font-size:.88rem}
+.location-source {margin-top:.65rem;border-top:1px solid var(--line)}
+.location-source summary {padding:.75rem 0;cursor:pointer;font-weight:650}
+.source-body {padding:.25rem 0 .65rem}
+.source-body h4,.source-body dd {margin:0}
+.source-body p {margin:.35rem 0}
+.source-body dl {display:flex;flex-wrap:wrap;gap:.5rem 1.5rem;margin:.85rem 0}
+.source-body dt {font-size:.85rem;color:var(--muted)}

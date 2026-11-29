@@ -8,8 +8,9 @@ function routeButton(label,route,primary=false){
 }
 function isScoutView(){return view==='Discovery'||view==='Locations';}
 function navigate(route){
+  const withinMap=isScoutView() && ['Discovery','Locations','Home'].includes(route);
   view=route==='Home'?'Discovery':route;
-  render();window.scrollTo(0,0);
+  render();if(!withinMap)window.scrollTo(0,0);
   const heading=isScoutView()?document.querySelector('.scout-tabs [aria-pressed="true"]'):$('heading');
   heading.focus({preventScroll:true});
 }
@@ -20,7 +21,7 @@ function corridorSignals(b){
   return '<div class="journey-data"><div><strong>'+num(o.day==='weekday'?b.am:b.weekend)+'</strong><small>Modeled pedestrians · 8–9 a.m.</small></div><div><strong>'+num(d.households)+'</strong><small>Estimated households within 400 m</small></div><div><strong>'+num(d.jobs)+'</strong><small>Primary jobs within 400 m</small></div></div>';
 }
 function blockActions(b){
-  return '<button data-open-block="'+esc(b.id)+'">Inspect block and openings</button> <button type="button" data-rent-block="'+esc(b.id)+'">Compare with my figures</button>';
+  return '<button data-open-block="'+esc(b.id)+'">Inspect block and openings</button> <button type="button" data-investigate-block="'+esc(b.id)+'">Investigate a location</button> <button type="button" data-rent-block="'+esc(b.id)+'">Compare with my figures</button>';
 }
 function getActiveLead(){return all().find(l=>l.id===activeLeadId && l.kind==='Storefronts')}
 function recordsWithin(b){
@@ -35,7 +36,7 @@ function leadLink(l){return '<p><button class="text-button" data-assess="'+esc(l
 function blockPage(b){
   const leads=recordsWithin(b),watched=(s.watchedBlocks||[]).includes(b.id);
   return '<section class="card"><h3>'+esc(corridorLabel(b))+'</h3>'+radiusDetailEvidence(b)+
-    '<div class="workspace-actions"><button data-watch="'+esc(b.id)+'">'+(watched?'Remove from saved blocks':'Save this block')+'</button></div></section>'+
+    '<div class="workspace-actions"><button type="button" data-investigate-block="'+esc(b.id)+'">Investigate a location</button><button data-watch="'+esc(b.id)+'">'+(watched?'Remove from saved blocks':'Save this block')+'</button></div></section>'+
     curatedAreaPanel(b.signals.geoid)+'<section class="card"><h3>Storefront leads nearby</h3><p>Owner-linked leads and pinned spaces within 250 m of the corridor midpoint.</p>'+(leads.length?leads.map(leadLink).join(''):'<p>No matching storefront leads in this workspace. Walk the block and capture a lease sign or save a tip.</p>')+
     '<button class="primary" data-capture-block>Add a lead on this block</button></section>';
 }
@@ -54,7 +55,7 @@ function assessmentPage(l){
     (l.capture?'<button data-edit-capture="'+esc(l.id)+'">Edit lead details</button>':'')+
     '<p>'+esc(assess(l))+'</p><p>'+esc(l.sizeLabel||(l.sf!=null?num(l.sf)+' sq ft':'Indoor area unknown'))+' · '+(base(l)!=null?money(base(l))+'/month base':'Rent unknown')+(l.rate?' · '+money(l.rate)+'/sq ft/year':'')+'</p><p>'+esc(l.check||'Confirm the unit, current asking rent, usable indoor area and remaining café fixtures before touring.')+'</p>'+
     ''+'</section>'+
-    records+'<section class="card"><h3>Neighborhood and foot traffic</h3><div id="lead-block-context">'+blockContext(l)+'</div><div class="workspace-actions"><button data-model-pin="'+esc(l.id)+'">Set entrance pin</button>'+countButton(l)+'</div></section>'+
+    leaseReviewPanel(l)+records+'<section class="card"><h3>Neighborhood and foot traffic</h3><div id="lead-block-context">'+blockContext(l)+'</div><div class="workspace-actions"><button data-model-pin="'+esc(l.id)+'">Set entrance pin</button>'+countButton(l)+'</div></section>'+
     '<section class="card"><h3>Does this space work financially?</h3><p>'+ (base(l)==null?'Asking rent is unknown. Confirm the base rent and additional charges.':'Monthly base rent '+money(base(l))+'. Confirm the terms before touring.')+'</p>'+
     '<div class="workspace-actions">'+'<button data-compare-from="'+esc(l.id)+'">Compare with another storefront</button>'+routeButton('See saved entrance counts','Field counts')+'</div><label>Your next step<input data-note="'+esc(l.id)+'" value="'+esc(s.notes[l.id])+'" placeholder="What would you check before a tour?"></label></section>';
 }
@@ -70,8 +71,8 @@ function layoutJourney(){
   $('add').textContent=view==='Blocks'?'Add a block':'Add a storefront lead';
   $('heading').textContent=({Discovery:'Find a block',Storefronts:'Your storefronts',Assessment:'Assess a storefront',Shortlist:'Saved places','Block detail':'Explore a block'})[view]||view;
   $('home-panel').hidden=!home;
-  $('block-search-toolbar').hidden=view!=='Discovery';
-  if(view==='Discovery'){
+  $('block-search-toolbar').hidden=!home;
+  if(home){
     $('choose-area').querySelector('strong').textContent=radiusSearch.center?.label||'Explore Brooklyn';
     $('open-filters').textContent=filterButtonLabel();
   }
@@ -81,6 +82,11 @@ function layoutJourney(){
 }
 function handleJourney(e){
   const t=e.target.closest('button');if(!t)return false;
+  if(t.dataset.investigateBlock){
+    const block=lookupBrooklynBlock(t.dataset.investigateBlock,journeyOptions());
+    if(block)investigateBlock(block);
+    return true;
+  }
   if(t.dataset.curatedId){openCuratedLocation(t.dataset.curatedId);return true}
   if(t.dataset.rentBlock){rentScenario.openMapBlock(t.dataset.rentBlock);return true}
   if(t.hasAttribute('data-new-storefront')){navigate('Storefronts');openStorefrontLead();return true}

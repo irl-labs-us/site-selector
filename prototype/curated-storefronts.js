@@ -48,7 +48,11 @@ const curatedStorefronts = (() => {
     const due = (evidenceType === 'advertised' ? checked : observed) + 14;
     if (today >= due) return null;
     const recheckOn = new Date(due * dayMs).toISOString().slice(0, 10);
-    return { id, address, unit, areaId, pin: pin.slice(), precision, evidenceType, sourceUrl, observedOn, checkedOn, recheckOn };
+    // Explicitly project only the unit terms cleared for pilot display.
+    const amount=value=>Number.isFinite(value) && value>=0 ? value : null;
+    return { id, address, unit, areaId, pin: pin.slice(), precision, evidenceType, sourceUrl,
+      observedOn, checkedOn, recheckOn, monthly:amount(entry.monthly), sf:amount(entry.sf),
+      terms:text(entry.terms)?entry.terms:'', cafeUse:text(entry.cafeUse)?entry.cafeUse:'' };
   }
 
   function active(inventory = records, now = new Date()) {

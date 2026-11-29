@@ -5,6 +5,7 @@ let mapSelectedBlockId=null,mapHoveredBlockId=null,mapFocusedBlockId=null;
 let highlightedCensusLayer=null,highlightLocation=null;
 let activeBrowsePopup=null,popupLayoutFrame=null,mapLayoutObserver=null,popupRevealRequested=false;
 function disposeBrowseMap(){
+  clearStorefrontLayer();
   mapLayoutObserver?.disconnect();mapLayoutObserver=null;
   if(popupLayoutFrame!==null)cancelAnimationFrame(popupLayoutFrame);
   popupLayoutFrame=null;popupRevealRequested=false;activeBrowsePopup=null;highlightedCensusLayer=null;highlightLocation=null;mapHoveredBlockId=null;mapFocusedBlockId=null;
