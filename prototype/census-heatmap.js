@@ -52,9 +52,9 @@ function censusLayerPopup(p,key){
 }
 function censusPopup(p,key){
   const detail=censusLayerPopup(p,key);
-  const index=radiusSearch.result?.blocks.findIndex(b=>b.geoid===p.geoid&&b.score!==null)??-1;
+  const index=radiusSearch.result?.recommendations.findIndex(b=>b.geoid===p.geoid&&b.score!==null)??-1;
   const score=computeComposite(radiusSearch.day,radiusSearch.weights,radiusSearch.cafePreference).byId.get(p.geoid)?.score;
-  const summary='<p class="selected-block-ranking">'+(index>=0?'Top street rank '+(index+1):'Unranked in this search')+(key==='compositeScore'?'':' · Composite '+(score===null||score===undefined?'unavailable':num(score,1)+'/100'))+'</p>';
+  const summary='<p class="selected-block-ranking">'+(index>=0?'Area rank '+(index+1):'Unranked in this search')+(key==='compositeScore'?'':' · Composite '+(score===null||score===undefined?'unavailable':num(score,1)+'/100'))+'</p>';
   return detail.replace('</strong>','</strong>'+summary);
 }
 function updateCensusOverlay(){
@@ -71,6 +71,10 @@ function updateCensusOverlay(){
     filter:feature=>feature.properties.siteEligible!==false,
     style:feature=>({color:'#fff',weight:.7,fillColor:censusColor(heatmapValue(feature.properties,key).value,config),fillOpacity:radiusSearch.heatOpacity}),
     onEachFeature:(feature,layer)=>{
+      layer.on('click',()=>{
+        const block=radiusSearch.result?.recommendations.find(b=>b.geoid===feature.properties.geoid);
+        if(block)selectRecommendationFromMap(block);
+      });
       layer.bindPopup(()=>{
         const content=document.createElement('div');
         content.innerHTML=censusPopup(feature.properties,key);
@@ -83,9 +87,10 @@ function updateCensusOverlay(){
         };
         content.append(button);
         return content;
-      });
+      },{keepInView:true,autoPanPaddingTopLeft:[16,90],autoPanPaddingBottomRight:[16,16]});
     }
   }).addTo(browseMap);
+  syncRecommendationHighlights();
   if(selected)censusOverlay.getLayers().find(layer=>layer.feature.properties.geoid===selected)?.openPopup();
   if(!legend)return;
   legend.hidden=false;

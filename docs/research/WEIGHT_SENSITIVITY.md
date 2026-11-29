@@ -1,6 +1,6 @@
 # Historical component weight sensitivity — November 28, 2026
 
-This report evaluates the pre-revision model at commit a4d4766. The analysis script loads that historical snapshot explicitly. For the current fixed-share controls and revised components, see [COMPOSITE_REVISION.md](COMPOSITE_REVISION.md).
+This report evaluates the pre-revision model at commit 9b70248. The analysis script loads that historical snapshot explicitly. For the current fixed-share controls and revised components, see [COMPOSITE_REVISION.md](COMPOSITE_REVISION.md).
 
 The default model is locally stable, but the controls can become sensitive when total active weight is small. Shared block-group scores and map marker selection can amplify visible changes. This analysis diagnoses the current model. It does not validate commercial outcomes or select economically optimal weights.
 

@@ -55,8 +55,9 @@ function radiusEvidence(block,result) {
 function radiusDetailEvidence(b) {
   const result=radiusSearch.result;
   const local=result?.blocks.find(row=>row.id===b.id);
+  const groupIndex=result?.recommendations.findIndex(row=>row.geoid===local?.geoid)??-1;
   let html=local?radiusEvidence(local,result):corridorSignals(b);
-  if(local)html='<p class="selected-block-ranking">'+(local.score===null?'Unranked':'Rank '+(result.blocks.indexOf(local)+1)+' · Composite '+num(local.score,1)+'/100')+'</p>'+html;
+  if(local)html='<p class="selected-block-ranking">'+(local.score===null?'Unranked':'Rank '+(groupIndex+1)+' · Composite '+num(local.score,1)+'/100')+'</p>'+html;
   if(local)html+='<p class="meta">Ranking uses the containing Census block group. Street stretches in the same group share its composite. Values above are block-group traffic or density measures.</p>';
   const places=placesAtBlock(b.pin);
   if(typeof brooklynPlaces!=='undefined'){
@@ -64,14 +65,21 @@ function radiusDetailEvidence(b) {
   }
   return html;
 }
+function displayedRadiusRecommendations(result){
+  const listed=result.recommendations.slice(0,radiusSearch.limit);
+  const selected=result.recommendations.find(b=>b.id===mapSelectedBlockId);
+  if(selected&&!listed.some(b=>b.id===selected.id))listed.push(selected);
+  return listed;
+}
 function radiusCards(result) {
-  return result.blocks.slice(0,radiusSearch.limit).map((b,i)=>{
+  return displayedRadiusRecommendations(result).map(b=>{
+    const i=result.recommendations.indexOf(b);
     const active=Object.keys(radiusLabels).filter(k=>radiusSearch.weights[k]>0 && Number.isFinite(b.percentiles[k]));
     active.sort((a,c)=>(b.percentiles[c]-50)*radiusSearch.weights[c]-(b.percentiles[a]-50)*radiusSearch.weights[a]);
     const strongest=active[0];
     const reason=b.score===null?'Listed by distance.':strongest && b.percentiles[strongest]>50?
       'Strongest block-group signal: '+(strongest==='cafes'&&radiusSearch.cafePreference==='fewer'?'fewer nearby cafés':radiusLabels[strongest])+'.':'No active signal is above the Brooklyn block-group midpoint for your preferences.';
-    return '<article class="radius-card"><small>'+ (b.score===null?'Unranked':'Rank '+(i+1)+' · '+num(b.score,1)+'/100')+' · '+num(b.distanceMiles,2)+' mi from center</small><h4>'+esc(corridorLabel(b))+'</h4><p>'+reason+'</p><details><summary>Why this block?</summary>'+radiusEvidence(b,result)+'</details>'+blockActions(b)+'</article>';
+    return '<article class="radius-card" tabindex="0" data-block-id="'+esc(b.id)+'" data-group-id="'+esc(b.geoid)+'"><small>'+ (b.score===null?'Unranked':'Rank '+(i+1)+' · '+num(b.score,1)+'/100')+' · '+num(b.distanceMiles,2)+' mi from center</small><h4>'+esc(corridorLabel(b))+'</h4><p>'+reason+'</p><details><summary>Why this block?</summary>'+radiusEvidence(b,result)+'</details>'+blockActions(b)+'</article>';
   }).join('');
 }
 function recommendedAreas(){
@@ -86,10 +94,10 @@ function recommendedAreas(){
 }
 function radiusResults(){
   const a=radiusSearch, r=radiusRanking();
-  return '<div class="browse-layout"><section class="block-list"><div class="list-heading"><h3>'+(a.center?'Top blocks in your area':'Recommended blocks in Brooklyn')+'</h3><p>'+num(r.count)+' measured stretches'+(a.center?' within '+num(a.miles,2)+' miles':' across Brooklyn')+'</p></div>'+
+  return '<div class="browse-layout"><section class="block-list"><div class="list-heading"><h3>'+(a.center?'Top blocks in your area':'Recommended blocks in Brooklyn')+'</h3><p>'+num(r.recommendations.length)+' block groups · '+num(r.count)+' measured stretches'+(a.center?' within '+num(a.miles,2)+' miles':' across Brooklyn')+'</p></div>'+
     (!r.count?'<p>No measured stretches here. Try a wider radius or another location.</p>':'')+
     (r.count&&!r.blocks.some(b=>b.score!==null)?'<p>Showing nearby blocks. Enable a priority to rank them; missing components use their Brooklyn median.</p>':'')+
-    radiusCards(r)+(r.count>a.limit?'<button id="more-blocks">Show more blocks</button>':'')+'</section>'+
+    radiusCards(r)+(r.recommendations.length>a.limit?'<button id="more-blocks">Show more blocks</button>':'')+'</section>'+
     blockMapPanel()+'</div>';
 }
 function discoveryPage(){
@@ -199,13 +207,23 @@ function bindRadiusSearch(){
     $('filter-dialog').close();refreshRadius();
   };
   $('area-results').onclick=e=>{if(e.target.closest('#more-blocks')){a.limit+=10;refreshRadius();}};
+  $('area-results').onpointerover=e=>{
+    const card=e.target.closest('.radius-card');
+    if(card&&!card.contains(e.relatedTarget))setMapRecommendationHover(card.dataset.blockId);
+  };
+  $('area-results').onpointerout=e=>{
+    const card=e.target.closest('.radius-card');
+    if(card&&!card.contains(e.relatedTarget))setMapRecommendationHover(null);
+  };
+  $('area-results').addEventListener('focusin',e=>{const card=e.target.closest('.radius-card');if(card)setMapRecommendationFocus(card.dataset.blockId);});
+  $('area-results').addEventListener('focusout',e=>{const card=e.target.closest('.radius-card');if(card&&!card.contains(e.relatedTarget))setMapRecommendationFocus(null);});
   initBrowseMap();
   bindCensusControls();
 }
 
 function blockMapPanel(){
   const a=radiusSearch;
-  return '<section class="browse-map"><div class="heat-controls"><label for="heatmap-layer">Map layer</label><select id="heatmap-layer">'+radiusOptions([['off','Off'],...Object.entries(censusLayers).map(([key,v])=>[key,v.label])],a.heatmap)+'</select><label for="heatmap-opacity">Opacity</label><input id="heatmap-opacity" aria-label="Heat map opacity" type="range" min=".1" max=".85" step=".05" value="'+a.heatOpacity+'"></div>'+componentSwitches()+comparisonControl()+'<div id="browse-map"  aria-label="Map of recommended Brooklyn blocks"></div><button id="search-map-area" class="map-search" hidden>Search this area</button><div id="census-legend" class="census-legend" hidden></div><p class="map-legend">Numbers link to recommended blocks · rust dots are mapped cafés</p></section>';
+  return '<section class="browse-map"><div class="heat-controls"><label for="heatmap-layer">Map layer</label><select id="heatmap-layer">'+radiusOptions([['off','Off'],...Object.entries(censusLayers).map(([key,v])=>[key,v.label])],a.heatmap)+'</select><label for="heatmap-opacity">Opacity</label><input id="heatmap-opacity" aria-label="Heat map opacity" type="range" min=".1" max=".85" step=".05" value="'+a.heatOpacity+'"></div>'+componentSwitches()+comparisonControl()+'<div id="browse-map"  aria-label="Map of recommended Brooklyn blocks"></div><button id="search-map-area" class="map-search" hidden>Search this area</button><div id="census-legend" class="census-legend" hidden></div><p class="map-legend">One recommendation per block group · area clusters zoom in to nearby recommendations</p></section>';
 }
 
 function blockExplorePage(block){

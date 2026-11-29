@@ -9,6 +9,7 @@ function toggleBlockComparison(item){
   else if(blockComparison.selections.length<2)blockComparison.selections.push(item);
   else blockComparison.message='Two blocks selected. Remove one to choose another.';
   updateBlockComparison();
+  scheduleMapPopupLayout({reveal:true});
 }
 function addGroupToComparison(p,latlng){
   toggleBlockComparison({id:'group:'+p.geoid,geoid:p.geoid,label:'Block group '+p.geoid,pin:[latlng.lng,latlng.lat]});
@@ -36,6 +37,7 @@ function updateBlockComparison(){
   }
   const dialog=$('block-comparison-dialog');
   if(dialog?.open)renderBlockComparison(dialog);
+  scheduleMapPopupLayout();
 }
 function currentComparisonRows(){
   const model=computeComposite(radiusSearch.day,radiusSearch.weights,radiusSearch.cafePreference);

@@ -10,6 +10,12 @@ Current implementation as of November 28, 2026. Angela authorized optional rent,
 - Rent remains in the comparison table, monthly-area scenario and standalone layer. It affects scores only when enabled. Its existing-lease source limitations and median fallback remain visible.
 - Missing values continue to use observed Brooklyn medians, with imputation labels and observed coverage retained. All other sources, source periods, Overture confidence > 0.70, land exclusions, saved identifiers and local financial-input boundaries remain as documented below.
 
+## Recommendation presentation and map interaction
+
+The current shortlist has one representative street per Census block group. It keeps the first (highest scored, then closest) eligible street in each group from the existing street ranking. Numbered area ranks refer to these unique group recommendations. The full street catalog and all composite calculations remain unchanged. Nearby listed recommendations consolidate into labeled map clusters such as “3 areas”, with zoom-in selection and a choice list at maximum detail.
+
+Hovering or focusing a list card highlights its map label/cluster, area outline and representative point. Selecting a map recommendation highlights and scrolls to its card. Selecting a group outside the initial shortlist reveals its representative as one extra card, without expanding hundreds of intermediate ranks. Comparison changes recalculate popup dimensions, reserve space below the zoom controls and reveal the map when necessary on phone.
+
 ## Implementation history
 
 The following v1 record preserves the earlier source decisions and build history. Its starting weights, income-index definition, station-density metric and relative-vote controls are superseded by the current rules above.

@@ -3,7 +3,7 @@ function rankRadiusBlocks(center,radiusMiles,day='weekday',weights=defaultCompos
   const composite=computeComposite(day,weights,cafePreference);
   const blocks=[];
   if(!Array.isArray(center)||center.length!==2||!center.every(Number.isFinite)||Math.abs(center[0])>180||Math.abs(center[1])>90||!Number.isFinite(radiusMiles)||radiusMiles<=0){
-    return {blocks,stats:composite.stats,count:0};
+    return {blocks,recommendations:[],stats:composite.stats,count:0};
   }
   const radians=Math.PI/180;
   for(const [index,row] of discoveryCorridors.entries()){
@@ -18,5 +18,7 @@ function rankRadiusBlocks(center,radiusMiles,day='weekday',weights=defaultCompos
       values:data?.values||{},percentiles:data?.scores||{},score:data?.score??null,coverage:data?.coverage??0,imputed:data?.imputed||[]});
   }
   blocks.sort((a,b)=>(b.score??-1)-(a.score??-1)||a.distanceMiles-b.distanceMiles||a.id.localeCompare(b.id));
-  return {blocks,stats:composite.stats,count:blocks.length};
+  const seen=new Set();
+  const recommendations=blocks.filter(block=>!seen.has(block.geoid)&&seen.add(block.geoid));
+  return {blocks,recommendations,stats:composite.stats,count:blocks.length};
 }

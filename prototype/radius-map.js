@@ -1,7 +1,74 @@
 let browseMap=null;
 let recommendationMarkers=null;
 let focusedMapBlock=null;
-function disposeBrowseMap(){if(browseMap){browseMap.remove();browseMap=null;}}
+let mapSelectedBlockId=null,mapHoveredBlockId=null,mapFocusedBlockId=null;
+let highlightedCensusLayer=null,highlightLocation=null;
+let activeBrowsePopup=null,popupLayoutFrame=null,mapLayoutObserver=null,popupRevealRequested=false;
+function disposeBrowseMap(){
+  mapLayoutObserver?.disconnect();mapLayoutObserver=null;
+  if(popupLayoutFrame!==null)cancelAnimationFrame(popupLayoutFrame);
+  popupLayoutFrame=null;popupRevealRequested=false;activeBrowsePopup=null;highlightedCensusLayer=null;highlightLocation=null;mapHoveredBlockId=null;mapFocusedBlockId=null;
+  if(browseMap){browseMap.remove();browseMap=null;}
+  censusOverlay=null;recommendationMarkers=null;comparisonMarkers=null;
+}
+function scheduleMapPopupLayout(options={}){
+  if(options.reveal===true)popupRevealRequested=true;
+  if(!browseMap||popupLayoutFrame!==null)return;
+  const map=browseMap;
+  popupLayoutFrame=requestAnimationFrame(()=>{
+    popupLayoutFrame=null;
+    if(browseMap!==map)return;
+    map.invalidateSize({pan:false});
+    const popup=activeBrowsePopup;
+    const reveal=popupRevealRequested;popupRevealRequested=false;
+    if(!popup?.isOpen())return;
+    if(reveal)map.getContainer().scrollIntoView({block:'nearest',behavior:'instant'});
+    popup.options.maxHeight=Math.max(80,map.getContainer().clientHeight-160);
+    popup.options.autoPanPaddingTopLeft=L.point(16,90);
+    popup.options.autoPanPaddingBottomRight=L.point(16,16);
+    popup.options.maxWidth=Math.max(150,Math.min(360,map.getContainer().clientWidth-64));
+    popup.update();
+  });
+}
+function setMapRecommendationHover(id){mapHoveredBlockId=id;syncRecommendationHighlights();}
+function setMapRecommendationFocus(id){mapFocusedBlockId=id;syncRecommendationHighlights();}
+function syncRecommendationHighlights(){
+  const activeId=focusedMapBlock?null:mapHoveredBlockId||mapFocusedBlockId||mapSelectedBlockId;
+  const block=radiusSearch.result?.recommendations.find(b=>b.id===activeId);
+  document.querySelectorAll('.radius-card[data-block-id]').forEach(card=>{
+    card.classList.toggle('is-map-selected',card.dataset.blockId===mapSelectedBlockId);
+    card.classList.toggle('is-map-hovered',card.dataset.blockId===(mapHoveredBlockId||mapFocusedBlockId));
+    if(card.dataset.blockId===mapSelectedBlockId)card.setAttribute('aria-current','true');else card.removeAttribute('aria-current');
+  });
+  document.querySelectorAll('[data-map-block-ids]').forEach(button=>{
+    const ids=JSON.parse(button.dataset.mapBlockIds);
+    button.classList.toggle('is-linked-highlight',ids.includes(activeId));
+    button.setAttribute('aria-pressed',String(ids.includes(mapSelectedBlockId)));
+  });
+  if(highlightedCensusLayer){highlightedCensusLayer.setStyle({color:'#fff',weight:.7});highlightedCensusLayer=null;}
+  if(!browseMap)return;
+  if(block){
+    highlightedCensusLayer=censusOverlay?.getLayers().find(layer=>layer.feature.properties.geoid===block.geoid);
+    highlightedCensusLayer?.setStyle({color:'#245f98',weight:3});highlightedCensusLayer?.bringToFront();
+    if(!highlightLocation)highlightLocation=L.circleMarker([block.pin[1],block.pin[0]],{radius:7,color:'#245f98',weight:3,fillOpacity:.15,interactive:false}).addTo(browseMap);
+    else highlightLocation.setLatLng([block.pin[1],block.pin[0]]);
+  }else if(highlightLocation){browseMap.removeLayer(highlightLocation);highlightLocation=null;}
+}
+function selectRecommendationFromMap(block){
+  const representative=radiusSearch.result?.recommendations.find(b=>b.geoid===block.geoid);
+  if(!representative||view!=='Discovery')return;
+  const before=displayedRadiusRecommendations(radiusSearch.result).map(b=>b.id).join('\n');
+  mapSelectedBlockId=representative.id;mapHoveredBlockId=null;mapFocusedBlockId=null;
+  const after=displayedRadiusRecommendations(radiusSearch.result).map(b=>b.id).join('\n');
+  if(before!==after){
+    const template=document.createElement('template');template.innerHTML=radiusResults();
+    document.querySelector('.block-list').replaceWith(template.content.querySelector('.block-list'));
+    updateRecommendationMarkers();
+  }
+  syncRecommendationHighlights();
+  const card=[...document.querySelectorAll('.radius-card')].find(card=>card.dataset.blockId===representative.id);
+  requestAnimationFrame(()=>{if(card?.isConnected)card.scrollIntoView({behavior:'smooth',block:'nearest'});});
+}
 function initBrowseMap(focusBlock=null){
   disposeBrowseMap();
   focusedMapBlock=focusBlock;
@@ -10,6 +77,9 @@ function initBrowseMap(focusBlock=null){
   const a=radiusSearch,r=a.result||radiusRanking();
   browseMap=L.map(target,{scrollWheelZoom:true}).setView([40.65,-73.95],12);
   const map=browseMap;
+  map.on('popupopen',event=>{activeBrowsePopup=event.popup;scheduleMapPopupLayout();});
+  map.on('popupclose',event=>{if(activeBrowsePopup===event.popup)activeBrowsePopup=null;});
+  mapLayoutObserver=new ResizeObserver(scheduleMapPopupLayout);mapLayoutObserver.observe(target.parentElement);
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{
     maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
     referrerPolicy:'strict-origin-when-cross-origin'
@@ -48,6 +118,7 @@ function initBrowseMap(focusBlock=null){
   requestAnimationFrame(()=>{if(browseMap===map)map.invalidateSize();});
 }
 function selectMapBlock(block,index){
+  selectRecommendationFromMap(block);
   const content=document.createElement('div');
   const title=document.createElement('strong');
   title.textContent=corridorLabel(block);
@@ -64,7 +135,7 @@ function selectMapBlock(block,index){
   };
   const actions=document.createElement('div');actions.className='popup-block-actions';actions.append(inspect,compare);
   content.append(title,explanation,actions);
-  L.popup().setLatLng([block.pin[1],block.pin[0]]).setContent(content).openOn(browseMap);
+  L.popup({keepInView:true,autoPanPaddingTopLeft:[16,90],autoPanPaddingBottomRight:[16,16]}).setLatLng([block.pin[1],block.pin[0]]).setContent(content).openOn(browseMap);
 }
 
 function updateRecommendationMarkers(){
@@ -72,10 +143,11 @@ function updateRecommendationMarkers(){
   const map=browseMap,r=radiusSearch.result;
   if(recommendationMarkers)map.removeLayer(recommendationMarkers);
   recommendationMarkers=L.layerGroup().addTo(map);
-  // Only listed ranks appear. Nearby labels share a row instead of hiding one another.
-  const listed=focusedMapBlock?[]:r.blocks.slice(0,radiusSearch.limit);
+  // Only listed areas appear. Nearby recommendations consolidate into one labeled cluster.
+  const listed=focusedMapBlock?[]:displayedRadiusRecommendations(r);
   const groups=[];
-  for(const [i,b] of listed.entries()){
+  for(const b of listed){
+    const i=r.recommendations.indexOf(b);
     if(b.score===null)continue;
     const point=map.latLngToContainerPoint([b.pin[1],b.pin[0]]);
     let group=groups.find(g=>g.point.distanceTo(point)<55);
@@ -83,12 +155,11 @@ function updateRecommendationMarkers(){
     group.items.push({block:b,index:i});
   }
   const layout=group=>{
-    const columns=Math.min(5,group.items.length);
-    const cellWidth=Math.max(31,16+8*Math.max(...group.items.map(item=>String(item.index+1).length)));
+    const clustered=group.items.length>1;
+    const width=clustered?Math.max(76,54+8*String(group.items.length).length):Math.max(32,24+8*String(group.items[0].index+1).length);
     const lat=group.items.reduce((sum,item)=>sum+item.block.pin[1],0)/group.items.length;
     const lon=group.items.reduce((sum,item)=>sum+item.block.pin[0],0)/group.items.length;
-    return {lat,lon,point:map.latLngToContainerPoint([lat,lon]),columns,cellWidth,
-      width:columns*(cellWidth+3)-3,height:Math.ceil(group.items.length/columns)*33-3};
+    return {lat,lon,point:map.latLngToContainerPoint([lat,lon]),width,height:32};
   };
   // Centroid and label footprint both change when groups combine. Recheck until clear.
   let joined=true;
@@ -104,16 +175,27 @@ function updateRecommendationMarkers(){
   }
   for(const group of groups){
     const dimensions=layout(group);
-    const row=document.createElement('div');row.className='listed-ranks';
-    row.style.gridTemplateColumns='repeat('+dimensions.columns+','+dimensions.cellWidth+'px)';
-    row.setAttribute('role','group');row.setAttribute('aria-label','Nearby listed recommendations');
-    for(const {block,index} of group.items){
-      const button=document.createElement('button');button.type='button';
-      button.textContent=String(index+1);
+    const button=document.createElement('button');button.type='button';
+    button.dataset.mapBlockIds=JSON.stringify(group.items.map(item=>item.block.id));
+    if(group.items.length===1){
+      const {block,index}=group.items[0];button.textContent=String(index+1);
       button.setAttribute('aria-label','Rank '+(index+1)+': '+corridorLabel(block));
       button.onclick=event=>{L.DomEvent.stopPropagation(event);selectMapBlock(block,index);};
-      row.append(button);
+    }else{
+      button.className='recommendation-cluster';button.textContent=group.items.length+' areas';
+      button.setAttribute('aria-label',group.items.length+' nearby recommendations. Zoom in to choose.');
+      button.onclick=event=>{
+        L.DomEvent.stopPropagation(event);
+        if(map.getZoom()<18){map.fitBounds(L.latLngBounds(group.items.map(item=>[item.block.pin[1],item.block.pin[0]])),{padding:[55,55],maxZoom:18});return;}
+        const choices=document.createElement('div');choices.className='cluster-choices';
+        for(const {block,index} of group.items){
+          const choice=document.createElement('button');choice.type='button';choice.textContent='Rank '+(index+1)+' · '+corridorLabel(block);
+          choice.onclick=()=>selectMapBlock(block,index);choices.append(choice);
+        }
+        L.popup({keepInView:true,autoPanPaddingTopLeft:[16,90],autoPanPaddingBottomRight:[16,16]}).setLatLng([dimensions.lat,dimensions.lon]).setContent(choices).openOn(map);
+      };
     }
-    L.marker([dimensions.lat,dimensions.lon],{keyboard:false,icon:L.divIcon({className:'block-pin',html:row,iconSize:[dimensions.width,dimensions.height],iconAnchor:[dimensions.width/2,dimensions.height/2]})}).addTo(recommendationMarkers);
+    L.marker([dimensions.lat,dimensions.lon],{keyboard:false,icon:L.divIcon({className:'block-pin',html:button,iconSize:[dimensions.width,dimensions.height],iconAnchor:[dimensions.width/2,dimensions.height/2]})}).addTo(recommendationMarkers);
   }
+  syncRecommendationHighlights();
 }

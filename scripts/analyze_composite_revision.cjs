@@ -1,6 +1,6 @@
 // Run from repository root. Output is reproducible from tracked inputs and the prior model commit.
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),{execFileSync}=require('node:child_process');
-const prior='a4d4766fcc03ba0443f5ea8225d636781e2a7170';
+const prior='9b702487fff89666af9c2c0defdea0a766c2b519';
 function model(historical=false){
  const context=vm.createContext({console});
  for(const name of ['component-definitions','discovery-data','land-eligibility','census-data','composite-model','radius-model','radius-streets','radius-location']){

@@ -32,3 +32,11 @@ vm.runInContext(`
   assert.equal(brooklynLocationSearch.resolve('unmapped test street').length,0);
 `,context);
 console.log('PASS Brooklyn location lookup, radius membership, ranking, local baselines and places confidence.');
+
+vm.runInContext(`
+ const grouped=rankRadiusBlocks([-73.95,40.65],10);
+ assert(grouped.recommendations.length<grouped.blocks.length);
+ assert.equal(new Set(grouped.recommendations.map(b=>b.geoid)).size,grouped.recommendations.length);
+ for(const rec of grouped.recommendations)assert.equal(rec.id,grouped.blocks.find(b=>b.geoid===rec.geoid).id);
+ assert.equal(rankRadiusBlocks(null,.5).recommendations.length,0);
+`,context);

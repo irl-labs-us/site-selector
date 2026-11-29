@@ -150,5 +150,11 @@ body:has(.area-search) main{padding:0 14px 20px}
 .priority-heading input[type=checkbox]{width:auto;margin:0 4px 0 0}
 .map-weight-control input[type=range]:disabled,.priority-slider input[type=range]:disabled{opacity:.45;cursor:default}
 
-.listed-ranks{display:grid;gap:3px;width:max-content}
-.listed-ranks button{width:100%;height:30px;box-sizing:border-box;line-height:20px;padding:4px 7px;white-space:nowrap}
+
+.radius-card{scroll-margin-top:24px;border-radius:8px}
+.radius-card.is-map-selected{outline:2px solid #245f98;outline-offset:4px;background:#eef5fb}
+.radius-card.is-map-hovered{background:#f0f6fa}
+.block-pin button.is-linked-highlight{background:#245f98;color:white;border-color:white;box-shadow:0 0 0 3px #245f9855}
+.block-pin .recommendation-cluster{height:32px;min-width:76px;font-size:13px;font-weight:600;white-space:nowrap}
+.cluster-choices{display:grid;gap:8px}
+.cluster-choices button{text-align:left;font-size:13px}
