@@ -6,7 +6,7 @@
   refresh.textContent = 'Refresh saved blocks';
   const footer = document.querySelector('footer');
   footer.prepend(status, refresh);
-  $('storage').textContent = 'Saved blocks sync across your devices. Financial inputs, leads and backups stay in this browser.';
+  $('storage').textContent = 'Saved blocks sync across your devices. Save calculator figures separately with a private code. Leads and backups stay in this browser.';
   const imported = 'site-selector-preview-blocks-imported-v1';
   let queue = Promise.resolve();
   function schedule(fn) {

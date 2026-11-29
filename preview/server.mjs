@@ -1,4 +1,5 @@
 import http from 'node:http';
+import { worksheetRequest } from './worksheet.mjs';
 import { readFile, stat } from 'node:fs/promises';
 import { createReadStream } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -60,6 +61,9 @@ async function handle(req, res) {
     if (path==='/' && req.method==='GET') return reply(res,200,login,'text/html');
     return reply(res,401,'Open the preview and sign in again.');
   }
+  if (path === '/api/worksheet') {
+    return worksheetRequest({req,res,body,reply,endpoint,apiKey,token:session.token});
+  }
   if (path === '/api/blocks') {
     const headers = {apikey:apiKey, Authorization:'Bearer '+session.token};
     let query = '?select=block_id';
@@ -96,7 +100,7 @@ async function handle(req, res) {
   const info = await stat(file).catch(()=>null);
   if (!info?.isFile()) return reply(res,404);
   if (file === resolve(root,'index.html')) {
-    const html = (await readFile(file,'utf8')).replace('</body>','<script src="/block-sync.js"></script></body>');
+    const html = (await readFile(file,'utf8')).replace('<html lang="en">','<html lang="en" data-private-preview>').replace('</body>','<script src="/block-sync.js"></script><script src="/worksheet-save.js"></script></body>');
     return reply(res,200,html,'text/html');
   }
   res.writeHead(200,{'Content-Type':mime[extname(file)],'Content-Length':info.size});

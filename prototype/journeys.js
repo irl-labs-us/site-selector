@@ -6,7 +6,9 @@ function journeyOptions(){
 function routeButton(label,route,primary=false){
   return '<button type="button" data-route="'+route+'" class="'+(primary?'primary':'')+'">'+label+'</button>';
 }
+let homeRentOpen=false;
 function navigate(route){
+  homeRentOpen=false;
   view=route;render();window.scrollTo(0,0);
   const heading=$('heading');if(!heading.parentElement.hidden)heading.focus({preventScroll:true});
 }
@@ -15,7 +17,7 @@ function homePanel(){
     '<button class="entry-choice" data-route="Discovery"><span><strong>Help me find a block</strong><small>Explore morning traffic, nearby households and potential openings.</small></span><span class="arrow">→</span></button>'+
     '<button class="entry-choice" data-new-storefront><span><strong>I have a storefront in mind</strong><small>Start with an address, a description or a photo of a lease sign.</small></span><span class="arrow">→</span></button></div>'+
     '<figure class="map-preview"><img src="park-slope-map.png" alt="The Seventh Avenue corridor in the Park Slope street grid"><figcaption class="map-caption">Seventh Avenue, Park Slope · Census street geometry</figcaption></figure></section>'+
-    '<div class="entry-note">'+routeButton('Revisit storefront leads','Storefronts')+' '+routeButton('Saved blocks and shortlist','Shortlist')+'</div>';
+    '<div class="entry-note">'+routeButton('Revisit storefront leads','Storefronts')+' '+routeButton('Saved blocks and shortlist','Shortlist')+' <button id="rent-toggle" data-toggle-rent aria-controls="rent-panel" aria-expanded="'+homeRentOpen+'">Monthly rent calculator</button></div>';
 }
 function num(value,digits=0){return Number.isFinite(value)?value.toLocaleString('en-US',{maximumFractionDigits:digits}):'Unknown'}
 function corridorLabel(b){return b.name+' · '+b.bounds.join(' to ')}
@@ -66,7 +68,7 @@ function afterStorefrontLeadSaved(lead){activeLeadId=lead.id;view='Assessment';r
 function layoutJourney(){
   const home=view==='Home', tool=['Compare','Assessment','Field counts'].includes(view);
   document.querySelector('.grid').className='grid '+(home?'home':tool?'':'single');
-  document.querySelector('aside').hidden=!(home || tool);$('crumbs').hidden=home;$('heading').parentElement.hidden=home;
+  document.querySelector('aside').hidden=!(home && homeRentOpen || tool);$('crumbs').hidden=home;$('heading').parentElement.hidden=home;
   $('add').hidden=!['Storefronts','Blocks'].includes(view);
   $('add').textContent=view==='Blocks'?'Add a block':'Add a storefront lead';
   $('heading').textContent=({Discovery:'Find a block',Storefronts:'Your storefronts',Assessment:'Assess a storefront',Shortlist:'Saved places','Block detail':'Explore a block'})[view]||view;
@@ -76,6 +78,13 @@ function layoutJourney(){
 }
 function handleJourney(e){
   const t=e.target.closest('button');if(!t)return false;
+  if(t.hasAttribute('data-toggle-rent')){
+    homeRentOpen=!homeRentOpen;
+    layoutJourney();
+    t.setAttribute('aria-expanded',String(homeRentOpen));
+    if(homeRentOpen) $('rent').focus();
+    return true;
+  }
   if(t.hasAttribute('data-new-storefront')){navigate('Storefronts');openStorefrontLead();return true}
   if(t.dataset.route){navigate(t.dataset.route);return true}
   if(t.hasAttribute('data-reveal-ranks')){s.reveal=true;persist();render();return true}

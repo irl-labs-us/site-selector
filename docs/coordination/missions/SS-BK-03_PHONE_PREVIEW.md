@@ -15,3 +15,7 @@ This phase covers implementation, private preview deployment and verification. N
 ## Home screen rent worksheet
 
 Angela requested a permanent place for the rent calculator and selected the existing phone preview in the November 29 chat. Codex chose the space below the two home-screen journeys so owners can use the worksheet before choosing a storefront. Show it after the home layout initializes and retain its existing browser-local values. Verify the initial state, home placement, calculation and reload at phone width. Angela retains on-device acceptance.
+
+## Optional private calculator save
+
+Angela requested a home-screen button and optional database storage on November 29. She specified that only the individual who saved a worksheet should reopen it. This supersedes the earlier home-placement and device-only decisions for the five calculator inputs. Codex selected a collapsible calculator and a random private recovery code alongside the existing shared preview login. The code stays in tab memory until the user copies it. The database checks both the login and proof of the code for reads and writes. New inputs stay in memory until Save figures. Existing local drafts remain available on their original browser. Angela retains acceptance and merge authority. Verify calculation, explicit save, separate-browser recovery, isolation between worksheets, updates and clean reloads.
