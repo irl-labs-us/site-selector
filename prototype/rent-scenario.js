@@ -58,7 +58,12 @@ const rentScenario = (() => {
   }
   function chooseCandidate(id) {
     const street=byId.get(id);
-    if(!street)return;
+    if(!street){
+      chosenForComparison='';
+      $('candidate-search').value='';
+      options('candidate',[]);
+      refreshRecommendations();render();return;
+    }
     chosenForComparison=id;
     $('candidate-search').value=street.label;
     options('candidate',[street],id);
@@ -67,10 +72,9 @@ const rentScenario = (() => {
   }
   function openMapBlock(id) {
     if(!byId.has(id))return;
-    disposeBrowseMap();
-    navigate('Home',true);
+    if(!isScoutView())navigate('Discovery');
     chooseCandidate(id);
-    $('candidate-search').focus();
+    fields.candidate.focus();
   }
   function groupStreet(geoid) {
     const ranked=radiusSearch.result?.recommendations.find(block=>block.geoid===geoid);
@@ -113,9 +117,16 @@ const rentScenario = (() => {
     if ([newLabor,newCosts,profit].some(n=>n===null)) {detail.textContent='Enter labor, other costs and desired profit to calculate affordable rent.';return;}
     const ceiling=projected-newLabor-newCosts-profit;
     detail.textContent=cash(projected)+' revenue − '+cash(newLabor)+' labor − '+cash(newCosts)+' other costs − '+cash(profit)+' desired profit.';
-    const result=document.createElement('strong');out.prepend(result,document.createElement('br'));
+    const result=document.createElement('strong');out.prepend(result);
     if (ceiling<0) result.textContent='No affordable rent at this profit target. Monthly shortfall before rent: '+cash(-ceiling)+'.';
-    else result.textContent=cash(ceiling)+'/month'+(area!==null?' · '+cash(ceiling*12/area)+'/sq ft/year':' · Enter rentable square feet for the annual rate per sq ft.');
+    else {
+      result.textContent=cash(ceiling)+'/month';
+      if(area!==null){
+        const annualRate=document.createElement('p');
+        annualRate.textContent=cash(ceiling*12/area)+'/sq ft/year';
+        result.after(annualRate);
+      }
+    }
   }
   for (const name of places) {
     $(name+'-search').oninput=event=>{
@@ -152,5 +163,6 @@ const rentScenario = (() => {
     if(selected)chooseCandidate(selected);
     else refreshRecommendations();
   }
-  return {values,restore,restoreSaved,refreshRecommendations,openMapBlock,groupStreet,hasFigures:()=>Object.keys(values()).some(name=>name!=='day')};
+  refreshRecommendations();
+  return {chooseCandidate,values,restore,restoreSaved,refreshRecommendations,openMapBlock,groupStreet,hasFigures:()=>Object.keys(values()).some(name=>name!=='day')};
 })();

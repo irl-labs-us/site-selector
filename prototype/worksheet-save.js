@@ -13,7 +13,7 @@
     hosted?'<a href="/account" id="profile-signin">Sign in to save to a profile</a>':'')+'</div><p id="worksheet-status" role="status"></p>';
   $('rent-help').textContent='Enter your own figures or try a scenario.';
   window.positionWorksheetControls=()=>{
-    const slot=view==='Home'?$('starting-save'):$('rent-panel');
+    const slot=isScoutView()?$('starting-save'):$('rent-panel');
     if(controls.parentElement!==slot)slot.append(controls);
   };
   window.positionWorksheetControls();
@@ -97,7 +97,7 @@
     finally{busy=false;$('save-figures').disabled=$('load-figures').disabled=false;}
   }
   $('save-figures').onclick=()=>{
-    const home=view==='Home';
+    const home=isScoutView();
     if(!(home?$('scenario-form'):form).reportValidity())return;
     if(home?!rentScenario.hasFigures():inputs.every(el=>!el.value))return message('Enter at least one figure to save.');
     request('PUT',home?{scenario:rentScenario.values()}:Object.fromEntries(inputs.map(el=>[el.id,el.value===''?null:el.valueAsNumber])));

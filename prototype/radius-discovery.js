@@ -102,7 +102,7 @@ function radiusResults(){
     blockMapPanel()+'</div>';
 }
 function discoveryPage(){
-  return '<div class="area-search"><div class="search-toolbar"><button id="choose-area" class="location-pill"><span>Where would you open?</span><strong>'+esc(radiusSearch.center?.label||'Explore Brooklyn')+'</strong></button><button id="open-filters">'+filterButtonLabel()+'</button></div>'+
+  return '<div class="area-search">'+
     '<section id="area-results">'+radiusResults()+'</section>'+
     '<dialog id="location-dialog" class="search-dialog"><div class="dialog-heading"><h3>Where would you open?</h3><button type="button" data-close-dialog="location-dialog" aria-label="Close location search">×</button></div>'+
     '<form id="location-search"><label for="area-query">Address, intersection or neighborhood</label><div class="address-row"><input id="area-query" autocomplete="off" placeholder="Search Brooklyn" required><button class="primary">Search</button></div></form>'+
@@ -128,6 +128,7 @@ function refreshRadius(){
   $('area-results').innerHTML=radiusResults();
   initBrowseMap();
   bindCensusControls();
+  rentScenario.refreshRecommendations();
   $('choose-area').querySelector('strong').textContent=radiusSearch.center?.label||'Explore Brooklyn';
   $('open-filters').textContent=filterButtonLabel();
 }
