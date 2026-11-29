@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const context = vm.createContext({assert});
-for (const name of ['component-definitions','discovery-data','land-eligibility','census-data','composite-model','brooklyn-places','radius-streets','radius-location','radius-model','radius-discovery']) {
+for (const name of ['component-definitions','discovery-data','land-eligibility','commercial-sites','census-data','composite-model','brooklyn-places','radius-streets','radius-location','radius-model','radius-discovery']) {
   const file = path.join(__dirname,'../../prototype',name+'.js');
   vm.runInContext(fs.readFileSync(file,'utf8'),context,{filename:file});
 }
@@ -39,4 +39,13 @@ vm.runInContext(`
  assert.equal(new Set(grouped.recommendations.map(b=>b.geoid)).size,grouped.recommendations.length);
  for(const rec of grouped.recommendations)assert.equal(rec.id,grouped.blocks.find(b=>b.geoid===rec.geoid).id);
  assert.equal(rankRadiusBlocks(null,.5).recommendations.length,0);
+`,context);
+
+vm.runInContext(`
+ const commerciallyScreened=rankRadiusBlocks([-73.95,40.65],10,'weekday',defaultCompositeWeights,'fewer',{requireCommercial:true});
+ assert.equal(commerciallyScreened.blocks.length,6802);
+ assert.equal(commerciallyScreened.recommendations.length,1785);
+ assert(commerciallyScreened.blocks.every(b=>b.commercial[0]>0));
+ assert(grouped.blocks.some(b=>b.commercial[0]===0));
+ for(const r of commerciallyScreened.recommendations)assert.equal(r.score,grouped.blocks.find(b=>b.id===r.id).score);
 `,context);

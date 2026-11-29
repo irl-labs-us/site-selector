@@ -1,6 +1,6 @@
-# Area opportunity composite v2
+# Area opportunity composite v3
 
-Current implementation as of November 28, 2026. Angela authorized optional rent, walking access to transit, simplified income and less sensitive weight sliders. Detailed evaluation and rebuild instructions: [COMPOSITE_REVISION.md](COMPOSITE_REVISION.md).
+Current implementation as of November 28, 2026. Commercial-capacity revision: [COMMERCIAL_CAPACITY.md](COMMERCIAL_CAPACITY.md). Near-retail screening starts on, and retail-property supply contributes 10% with households 15% and jobs 10%. The prior v2 starting weights below are historical. Compact direction arrows now sit beside component control names; longer explanations are in info cards. Angela authorized optional rent, walking access to transit, simplified income and less sensitive weight sliders. Detailed evaluation and rebuild instructions: [COMPOSITE_REVISION.md](COMPOSITE_REVISION.md).
 
 - Default shares: foot traffic 30%, households 20%, jobs 15%, median household income 10%, schools/libraries 10%, walk to subway 5%, cafés 10%. Income trend and rent start off.
 - Each slider sets a percentage share of a fixed 100% budget. Other enabled shares redistribute proportionally. Disabled components remain off. Switches explicitly enable optional components. A sole selection holds 100% with its slider disabled until another is enabled. All-off produces no score. Filters use an isolated draft, and Cancel preserves applied preferences.

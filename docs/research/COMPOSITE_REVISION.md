@@ -1,6 +1,6 @@
 # Composite revision: walking access, income and stable shares
 
-Implemented November 28, 2026 following Angela’s authorization. Existing private preview and draft PR only. Human business interpretation, final acceptance and merge decisions remain with Angela.
+Historical v2 evaluation, pinned to pre-commercial commit 78574588eceb29192575000ded1743c8c43d702c. Current commercial screening and retail-supply changes are documented in COMMERCIAL_CAPACITY.md. Implemented November 28, 2026 following Angela’s authorization. Existing private preview and draft PR only. Human business interpretation, final acceptance and merge decisions remain with Angela.
 
 ## Current behavior
 

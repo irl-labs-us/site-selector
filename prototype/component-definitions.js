@@ -1,9 +1,9 @@
 // Shared names, units and icons for map controls, recommendation bullets and calculations.
 const compositeLabels={
   traffic:'Foot traffic',households:'Households',jobs:'Jobs',wealth:'Household income',
-  destinations:'Schools & libraries',transit:'Walk to subway',cafes:'Cafés',trend:'Income trend',rent:'Commercial rent'
+  destinations:'Schools & libraries',transit:'Walk to subway',cafes:'Cafés',trend:'Income trend',rent:'Commercial rent',retail:'Retail sites nearby'
 };
-const componentIcons={traffic:'🚶',households:'🏠',jobs:'💼',wealth:'💵',destinations:'🏫',transit:'🚇',cafes:'☕',trend:'📈',rent:'🏪'};
+const componentIcons={traffic:'🚶',households:'🏠',jobs:'💼',wealth:'💵',destinations:'🏫',transit:'🚇',cafes:'☕',trend:'📈',rent:'🏪',retail:'🏬'};
 function componentName(key){
   return '<span aria-hidden="true">'+componentIcons[key]+'</span> '+esc(compositeLabels[key]);
 }
@@ -12,13 +12,15 @@ function componentDirection(key,cafePreference=radiusSearch.cafePreference){
   if(key==='rent')return '↓ Lower rent favored';
   if(key==='transit')return '↓ Shorter walk favored';
   if(key==='cafes')return cafePreference==='fewer'?'↓ Fewer cafés favored':'↑ More cafés favored';
-  return {traffic:'↑ More foot traffic favored',households:'↑ More households/km² favored',jobs:'↑ More jobs/km² favored',wealth:'↑ Higher median income favored',destinations:'↑ More destinations/km² favored',trend:'↑ Higher real income growth favored'}[key];
+  return {traffic:'↑ More foot traffic favored',households:'↑ More households/km² favored',jobs:'↑ More jobs/km² favored',wealth:'↑ Higher median income favored',destinations:'↑ More destinations/km² favored',trend:'↑ Higher real income growth favored',retail:'↑ More nearby retail properties favored'}[key];
 }
 function componentDirectionLabel(key,cafePreference=radiusSearch.cafePreference){
-  return '<small class="component-direction" data-direction="'+key+'">'+esc(componentDirection(key,cafePreference))+'</small>';
+  return '<span class="component-direction" role="img" data-direction="'+key+'" aria-label="'+esc(componentDirection(key,cafePreference))+'">'+componentDirection(key,cafePreference).slice(0,1)+'</span>';
 }
+function componentControlName(key){return componentName(key)+' '+componentDirectionLabel(key);}
 
 const componentHelp={
+  retail:{meaning:'Typical number of distinct properties with recorded retail floor area or a registered storefront within 400 meters of candidate street midpoints. Counts use straight-line distance and can include sites across group boundaries. These describe commercial capacity, not shop units or spaces currently for lease. Reported vacancies are separate, dated December 31, 2025.',units:'Distinct retail/storefront properties within 400 m · group median',source:'NYC DCP PLUTO 26v3 · November 2026; NYC DOF storefront registration · 2025',direction:'More nearby retail properties increase fit. The separate Near retail sites filter requires a recorded property within 100 meters of a candidate midpoint.'},
   traffic:{meaning:'Modeled 8–9 a.m. pedestrian volume averaged across network segments inside the block group. Weekday or weekend follows your filter.',units:'Pedestrians per hour per segment',source:'MIT NYCWalks · 2018–19',direction:'Higher volume increases fit.'},
   households:{meaning:'Occupied households divided by the block group’s land area. This describes the nearby residential base.',units:'Households per km²',source:'Census ACS B25003 · 2020–24',direction:'Higher density increases fit.'},
   jobs:{meaning:'Primary jobs located inside the block group, divided by its land area. Attendance and work schedules need checking.',units:'Primary jobs per km²',source:'Census LODES · 2023',direction:'Higher density increases fit.'},
@@ -38,6 +40,7 @@ function showComponentInfo(key,cafePreference=radiusSearch.cafePreference){
     document.body.append(dialog);
   }
   dialog.innerHTML='<div class="dialog-heading"><h3>'+componentName(key)+'</h3><button type="button" aria-label="Close component information">×</button></div><p>'+esc(info.meaning)+'</p><p><strong>'+esc(info.units)+'</strong><br>'+esc(info.source)+'</p><p>'+esc(componentDirection(key,cafePreference))+'. '+esc(info.direction)+'</p><small>Missing values use the observed Brooklyn median and are marked “median used”. Arrows compare raw values with that median.</small>';
+  dialog.insertAdjacentHTML('beforeend','<p><small>Weights total 100%. Moving one redistributes the other enabled shares. A sole component holds 100% until another is enabled. One percentage-point change moves each score by at most one point; close ranks can still swap.</small></p>');
   dialog.querySelector('button').onclick=()=>dialog.close();
   dialog.showModal();
 }

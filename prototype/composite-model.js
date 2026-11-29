@@ -1,5 +1,5 @@
 // Agent-selected pilot weights, adjustable in Filters. These are hypotheses for field review.
-const defaultCompositeWeights={traffic:30,households:20,jobs:15,wealth:10,destinations:10,transit:5,cafes:10,trend:0,rent:0};
+const defaultCompositeWeights={traffic:30,households:15,jobs:10,wealth:10,destinations:10,transit:5,cafes:10,trend:0,rent:0,retail:10};
 // UI weights share a fixed 100% budget. Scoring also accepts other positive weights.
 function normalizedCompositeWeights(weights){
   const clean=Object.fromEntries(Object.keys(defaultCompositeWeights).map(k=>[k,Number.isFinite(weights[k])?Math.max(0,weights[k]):0]));
@@ -43,7 +43,7 @@ function computeComposite(day,weights,cafePreference){
   if(compositeCache?.signature===signature)return compositeCache;
   const rows=censusHeatmap.features.map(f=>f.properties).filter(p=>p.siteEligible!==false);
   const metricKeys={traffic:day==='weekend'?'weekendTraffic':'weekdayTraffic',households:'householdDensity',jobs:'jobsDensity',
-    destinations:'destinationsDensity',transit:'transitWalkMinutes',cafes:'cafesDensity',trend:'incomeTrend',rent:'commercialRent'};
+    destinations:'destinationsDensity',transit:'transitWalkMinutes',cafes:'cafesDensity',trend:'incomeTrend',rent:'commercialRent',retail:'retailSites400m'};
   const normalized=Object.fromEntries(Object.entries(metricKeys).map(([metric,key])=>[metric,percentileValues(rows,key,metric==='rent'||metric==='transit'||metric==='cafes'&&cafePreference==='fewer')]));
   const income=percentileValues(rows,'medianIncome');
   const active=Object.keys(compositeLabels).filter(k=>Number.isFinite(weights[k])&&weights[k]>0);
@@ -108,7 +108,7 @@ function componentComparison(value,median,key){
 
 function componentValueAndChange(value,median,key,imputed=false){
   if(!Number.isFinite(value))return '<strong class="metric-value">Unavailable</strong>';
-  const units={traffic:'/hr/segment',households:'/km²',jobs:'/km²',wealth:'/yr',destinations:'/km²',transit:' min walk',cafes:'/km²',trend:'%',rent:'/sq ft/yr'};
+  const units={traffic:'/hr/segment',households:'/km²',jobs:'/km²',wealth:'/yr',destinations:'/km²',transit:' min walk',cafes:'/km²',trend:'%',rent:'/sq ft/yr',retail:' properties/400 m'};
   const actual=key==='wealth'&&value===250001?'$250,000+/yr':(key==='rent'||key==='wealth'?'$':'')+num(value,key==='wealth'?0:1)+units[key];
   let delta='';
   if(Number.isFinite(median)){

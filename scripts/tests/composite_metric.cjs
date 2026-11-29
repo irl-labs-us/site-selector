@@ -1,6 +1,6 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const context=vm.createContext({assert});
-for(const name of ['component-definitions','discovery-data','land-eligibility','census-data','composite-model','radius-model']){
+for(const name of ['component-definitions','discovery-data','land-eligibility','commercial-sites','census-data','composite-model','radius-model']){
  vm.runInContext(fs.readFileSync('prototype/'+name+'.js','utf8'),context);
 }
 vm.runInContext(`

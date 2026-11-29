@@ -142,8 +142,6 @@ body:has(.area-search) main{padding:0 14px 20px}
 .priority-heading{display:flex;align-items:center;gap:10px}
 .priority-heading label{flex:1}
 
-.component-direction{display:block;font-size:11px;line-height:1.4;color:var(--muted)}
-.map-weight-control .component-direction{grid-column:1/-1}
 
 .component-weight-hint{grid-column:1/-1;margin:0;font-size:11px;color:var(--muted)}
 
@@ -158,3 +156,7 @@ body:has(.area-search) main{padding:0 14px 20px}
 .block-pin .recommendation-cluster{height:32px;min-width:76px;font-size:13px;font-weight:600;white-space:nowrap}
 .cluster-choices{display:grid;gap:8px}
 .cluster-choices button{text-align:left;font-size:13px}
+.component-direction{display:inline;font-size:14px;line-height:1;margin-left:2px;color:var(--muted)}
+.commercial-context{font-size:12px!important;color:var(--muted)}
+.commercial-site-details{font-size:12px;margin-top:10px}
+.commercial-site-details p,.commercial-site-details li{font-size:12px;line-height:1.4}

@@ -1,4 +1,6 @@
 const censusLayers = {
+  retailSites400m:{label:'Retail sites nearby',unit:'typical distinct retail/storefront properties within 400 m',breaks:[5,20,50,100],source:'PLUTO 26v3 · DOF 2025 registrations · straight-line distance'},
+  reportedVacantProperties400m:{label:'Reported vacant properties · Dec 2025',unit:'typical properties with a reported vacant storefront within 400 m',breaks:[1,3,6,12],source:'NYC DOF · December 31, 2025 · not current listings'},
   commercialRent:{label:'Commercial rent · 2024 benchmark',unit:'annual dollars / sq ft',breaks:[30,45,60,90],source:'NYC DOF 2024 · tract median rent received × 12'},
 
   incomeTrend:{label:'Income trend · real change',unit:'percent change in inflation-adjusted median',breaks:[-20,-5,5,20],source:'ACS B19013 · 2015–19 vs 2020–24 · BLS CPI-U'},
@@ -68,7 +70,7 @@ function updateCensusOverlay(){
   if(!browseMap.getPane('census'))browseMap.createPane('census').style.zIndex=350;
   censusOverlay=L.geoJSON(censusHeatmap,{
     pane:'census',
-    filter:feature=>feature.properties.siteEligible!==false,
+    filter:feature=>feature.properties.siteEligible!==false&&(!radiusSearch.requireCommercial||focusedMapBlock||feature.properties.commercialCandidateCount>0),
     style:feature=>({color:'#fff',weight:.7,fillColor:censusColor(heatmapValue(feature.properties,key).value,config),fillOpacity:radiusSearch.heatOpacity}),
     onEachFeature:(feature,layer)=>{
       layer.on('click',()=>{
@@ -94,7 +96,7 @@ function updateCensusOverlay(){
   if(selected)censusOverlay.getLayers().find(layer=>layer.feature.properties.geoid===selected)?.openPopup();
   if(!legend)return;
   legend.hidden=false;
-  legend.innerHTML='<strong>'+config.label+'</strong><small>'+config.unit+'</small><div class="heat-scale">'+(key==='compositeScore'?opportunityColors:key.startsWith('incomeTrend')?incomeTrendColors:censusColors).map((color,i)=>{
+  legend.innerHTML=(radiusSearch.requireCommercial&&!focusedMapBlock?'<small>Near retail sites filter on · 100 m</small>':'')+'<strong>'+config.label+'</strong><small>'+config.unit+'</small><div class="heat-scale">'+(key==='compositeScore'?opportunityColors:key.startsWith('incomeTrend')?incomeTrendColors:censusColors).map((color,i)=>{
     const low=i?config.breaks[i-1]:0,high=config.breaks[i];
     const label=i===0?'Under '+num(high):high?num(low)+'–'+num(high):num(low)+'+';
     return '<span><i style="background:'+color+'"></i>'+label+'</span>';
@@ -149,10 +151,10 @@ function bindCensusControls(){
   };
 }
 function componentSwitches(){
-  return '<details class="map-weight-accordion"><summary>Component weights <small>Adjust importance</small></summary><fieldset id="component-switches" class="component-switches"><legend class="sr">Component weights</legend><p class="component-weight-hint">Shares total 100%. Moving one redistributes the rest. Enable another component to adjust a sole selection.</p>'+
+  return '<details class="map-weight-accordion"><summary>Component weights <small>Adjust importance</small></summary><fieldset id="component-switches" class="component-switches"><legend class="sr">Component weights</legend><p class="component-weight-hint">Weights total 100%; adjusting one redistributes the rest.</p>'+
     Object.keys(compositeLabels).map(key=>{
       const weight=radiusSearch.weights[key];
-      return '<div class="map-weight-control"><label><input type="checkbox" data-component="'+key+'" aria-label="'+compositeLabels[key]+'" '+(weight>0?'checked':'')+'>'+componentName(key)+'<output id="component-weight-'+key+'">'+(weight>0?num(weight,1)+'%':'Off')+'</output></label><button type="button" class="component-info" data-component-info="'+key+'" aria-label="About '+compositeLabels[key]+'">i</button><input type="range" min="0" max="100" step=".1" '+(weightControlsLocked(radiusSearch.weights,key)?'disabled ':'')+'value="'+weight+'" data-map-weight="'+key+'" aria-label="'+compositeLabels[key]+' weight">'+componentDirectionLabel(key)+'</div>';
+      return '<div class="map-weight-control"><label><input type="checkbox" data-component="'+key+'" aria-label="'+compositeLabels[key]+'" '+(weight>0?'checked':'')+'>'+componentControlName(key)+'<output id="component-weight-'+key+'">'+(weight>0?num(weight,1)+'%':'Off')+'</output></label><button type="button" class="component-info" data-component-info="'+key+'" aria-label="About '+compositeLabels[key]+'">i</button><input type="range" min="0" max="100" step=".1" '+(weightControlsLocked(radiusSearch.weights,key)?'disabled ':'')+'value="'+weight+'" data-map-weight="'+key+'" aria-label="'+compositeLabels[key]+' weight"></div>';
     }).join('')+'</fieldset></details>';
 }
 function applyLiveComponents(){

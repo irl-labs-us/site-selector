@@ -1,11 +1,12 @@
 // Run from repository root. Output is reproducible from tracked inputs and the prior model commit.
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),{execFileSync}=require('node:child_process');
 const prior='9b702487fff89666af9c2c0defdea0a766c2b519';
+const evaluated='78574588eceb29192575000ded1743c8c43d702c'; // Historical fixed-share/subway revision, before retail screening.
 function model(historical=false){
  const context=vm.createContext({console});
  for(const name of ['component-definitions','discovery-data','land-eligibility','census-data','composite-model','radius-model','radius-streets','radius-location']){
   const path='prototype/'+name+'.js';
-  vm.runInContext(historical?execFileSync('git',['show',prior+':'+path],{encoding:'utf8',maxBuffer:20e6}):fs.readFileSync(path,'utf8'),context);
+  vm.runInContext(execFileSync('git',['show',(historical?prior:evaluated)+':'+path],{encoding:'utf8',maxBuffer:20e6}),context);
  }
  return {context,weights:vm.runInContext('({...defaultCompositeWeights})',context)};
 }

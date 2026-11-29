@@ -17,3 +17,8 @@ https://data.ny.gov/Transportation/MTA-Subway-Entrances-and-Exits-2024/i9wp-a4ja
 Walking distances use US Census TIGER/Line 2025 Kings County EDGES topology (S1200, S1400, S1710, S1720, S1730). Census geography is public-domain US government data.
 https://www2.census.gov/geo/tiger/TIGER2025/EDGES/tl_2025_36047_edges.zip
 MTA and Census do not endorse these modeled estimates. The model excludes buses, frequency, live closures and accessibility routing. The archived entrance fields and reproducible method are documented in docs/research/COMPOSITE_REVISION.md.
+
+Commercial capacity uses NYC DCP PLUTO 26v3 (retail floor-area-positive tax lots, November 2026) and NYC DOF 2025 storefront registrations. Nearby sites are distinct tax properties and straight-line distance proxies, not available leasing units. Vacancy context means at least one storefront on a property was reported vacant December 31, 2025. Source coverage is incomplete and reported vacancies are not current listings.
+https://data.cityofnewyork.us/d/64uk-42ks
+https://data.cityofnewyork.us/d/92iy-9c3n
+Minimal public snapshots, provenance and rebuild instructions: docs/research/COMMERCIAL_CAPACITY.md.
