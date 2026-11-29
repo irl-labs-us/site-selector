@@ -1,6 +1,6 @@
-# SS-BK-04 · Find a storefront and investigate its address
+# SS-BK-06 · Find a storefront and investigate its address
 
-**Review draft for Angela · November 29, 2026.** Proposed before the SS-BK-03 phone rehearsal. Angela requested scope for both finding open storefronts and pulling information about a location of interest. This packet funds no execution.
+**Review draft for Angela · November 29, 2026.** Proposed before the SS-BK-05 phone rehearsal. Angela requested scope for both finding open storefronts and pulling information about a location of interest. This packet funds no execution.
 
 ## Outcome and priority
 
