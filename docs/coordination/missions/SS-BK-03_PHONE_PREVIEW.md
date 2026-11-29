@@ -11,3 +11,7 @@ Use two independent browser sessions to save a catalog block on one, read and re
 ## Scope and handoff
 
 This phase covers implementation, private preview deployment and verification. No new numeric budget was agreed for this added scope. Pause on a privacy or decision-changing discrepancy and hand the evidence to Angela. The next owner is Angela for the phone rehearsal and decision on inviting Long Shadow. See the draft PR for the verified build and browser evidence. Keep the preview password outside Git.
+
+## Home screen rent worksheet
+
+Angela requested a permanent place for the rent calculator and selected the existing phone preview in the November 29 chat. Codex chose the space below the two home-screen journeys so owners can use the worksheet before choosing a storefront. Show it after the home layout initializes and retain its existing browser-local values. Verify the initial state, home placement, calculation and reload at phone width. Angela retains on-device acceptance.

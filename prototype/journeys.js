@@ -66,7 +66,7 @@ function afterStorefrontLeadSaved(lead){activeLeadId=lead.id;view='Assessment';r
 function layoutJourney(){
   const home=view==='Home', tool=['Compare','Assessment','Field counts'].includes(view);
   document.querySelector('.grid').className='grid '+(home?'home':tool?'':'single');
-  document.querySelector('aside').hidden=!tool;$('crumbs').hidden=home;$('heading').parentElement.hidden=home;
+  document.querySelector('aside').hidden=!(home || tool);$('crumbs').hidden=home;$('heading').parentElement.hidden=home;
   $('add').hidden=!['Storefronts','Blocks'].includes(view);
   $('add').textContent=view==='Blocks'?'Add a block':'Add a storefront lead';
   $('heading').textContent=({Discovery:'Find a block',Storefronts:'Your storefronts',Assessment:'Assess a storefront',Shortlist:'Saved places','Block detail':'Explore a block'})[view]||view;
