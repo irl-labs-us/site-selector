@@ -192,3 +192,44 @@ body .brand{font-size:23px;white-space:nowrap}
   .listing-detail h2{font-size:29px}
   .explorer-detail .listing-detail .card{margin:0 0 14px}
 }
+/* Locations follows lookup → selected property → saved places → shared inventory. */
+.locations-panel{display:grid;gap:16px;min-width:0}
+.locations-panel h2{font:normal 27px/1.2 Georgia,serif;margin:0 0 8px}
+.locations-panel h3{font:600 17px/1.35 Arial,sans-serif;margin:0;display:flex;align-items:center;gap:8px}
+.location-search-card,.location-collection{padding:20px;background:white;border:1px solid var(--line);border-radius:12px}
+.locations-panel .meta,.location-empty{font-size:14px;line-height:1.5;color:var(--muted);margin:8px 0 16px}
+.locations-panel label{font-size:14px;margin:16px 0 6px}
+.location-search-row{display:flex;align-items:stretch;gap:8px}
+.location-search-row input{min-width:0;flex:1;margin:0;font-size:16px;font-weight:400}
+.location-search-row button{flex-shrink:0;white-space:nowrap}
+.locations-panel button{min-height:44px;font-size:14px;border-radius:8px;padding:9px 12px}
+.locations-panel #spot-pin{margin-top:10px;background:transparent;border-color:transparent;text-decoration:underline;text-underline-offset:3px;padding-left:0}
+.locations-panel #spot-pin[aria-pressed=true]{background:var(--green);color:white;padding-left:12px}
+.locations-section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.location-count{font:400 12px/1.4 Arial,sans-serif;background:#edf1eb;border-radius:20px;padding:3px 8px;color:var(--muted)}
+.locations-panel .location-row{padding:14px 0}
+.locations-panel .location-row:last-child{border-bottom:0;padding-bottom:0}
+.locations-panel .location-row button{text-align:left;font:600 16px/1.4 Arial,sans-serif;background:transparent;border:0;padding:4px 0}
+.locations-panel .location-row small{font-size:13px;color:var(--muted)}
+.locations-panel .location-empty{margin:12px 0 0}
+.locations-secondary{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+.locations-secondary button{background:transparent;border-color:transparent;padding-left:0;text-decoration:underline;text-underline-offset:3px}
+.location-reference{margin:0;padding:0 4px;font-size:14px}
+.location-reference>summary{min-height:44px;cursor:pointer;font-weight:600;padding:10px 0}
+#location-selection:empty{display:none}
+#location-selection>.card{margin:0 0 12px}
+.location-context{font-size:13px;padding:8px 10px;background:#edf1eb;border-radius:6px}
+@media(max-width:1050px){.location-search-row{flex-direction:column}.location-search-row button{align-self:flex-start}}
+@media(max-width:650px){
+  .explorer-locations[data-explorer-mode=map] .explorer-results{display:block}
+  .explorer-locations[data-explorer-mode=list] .browse-map{display:block}
+  .explorer-locations .explorer-tools [data-explorer-mode]{display:none}
+  .explorer-locations .browse-layout{display:flex;flex-direction:column;gap:16px}
+  .explorer-locations .browse-map{order:0}
+  .explorer-locations .browse-layout>.block-list,.explorer-locations .browse-layout>.browse-map{width:100%}
+  .explorer-locations #browse-map{height:42dvh;min-height:300px}
+  .location-search-card,.location-collection{padding:16px}
+  .locations-section-heading{align-items:flex-start}
+  .locations-panel h2{font-size:25px}
+  .locations-panel .location-reference{padding:0}
+}

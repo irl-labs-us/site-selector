@@ -64,6 +64,7 @@ function assessmentPage(l){
 }
 function afterStorefrontLeadSaved(lead){activeLeadId=lead.id;navigate('Assessment')}
 function layoutJourney(){
+  document.body.classList.toggle('explorer-locations',view==='Locations');
   const home=isScoutView(), tool=['Compare','Assessment','Field counts'].includes(view);
   document.querySelector('.grid').className='grid '+(home?'home':tool?'':'single');
   document.querySelector('aside').hidden=!(home || tool);$('crumbs').hidden=home;$('heading').parentElement.hidden=home;
