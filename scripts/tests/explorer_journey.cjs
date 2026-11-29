@@ -134,6 +134,9 @@ const results=[];
         assert(values.length>0&&values.every(value=>value>=300));
         const weight=await page.evaluate(()=>radiusSearch.weights.traffic);
         assert.equal(weight,60);
+        assert.equal(await page.locator('.explorer-summary').count(),1);
+        assert((await page.locator('.filter-context .explorer-summary').innerText()).includes('300+ pedestrians/hr'));
+        assert((await page.locator('.filter-context .explorer-summary').innerText()).includes('Foot traffic 60%'));
       });
       await test('Cancel and reset preserve or clear applied limits',async()=>{
         await button('Filters & priorities').click();

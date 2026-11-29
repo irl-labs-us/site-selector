@@ -127,6 +127,13 @@ const areaExplorer = (() => {
     }
     toolbar.hidden=false;
     toolbar.innerHTML=summary();
+    let filterContext=document.querySelector('.filter-context');
+    if(!filterContext){
+      filterContext=document.createElement('div');filterContext.className='filter-context';
+      $('open-filters').before(filterContext);filterContext.append($('open-filters'));
+    }
+    filterContext.querySelector('.explorer-summary')?.remove();
+    filterContext.append(toolbar.querySelector('.explorer-summary'));
     document.querySelector('.block-list')?.classList.add('explorer-results');
     document.querySelector('.explorer-listings')?.remove();
     if(view==='Discovery')document.querySelector('.block-list')?.insertAdjacentHTML('beforeend',listingsHTML());

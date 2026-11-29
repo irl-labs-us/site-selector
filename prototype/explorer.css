@@ -233,3 +233,18 @@ body .brand{font-size:23px;white-space:nowrap}
   .locations-panel h2{font-size:25px}
   .locations-panel .location-reference{padding:0}
 }
+
+/* Keep applied criteria with the filter control they describe. */
+.explorer-home .search-toolbar{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,390px);align-items:start}
+.filter-context{display:grid;gap:6px;min-width:0}
+.filter-context #open-filters{justify-self:start}
+.filter-context .explorer-summary{font-size:12px;line-height:1.4;overflow-wrap:anywhere}
+.filter-context .explorer-summary summary{font-size:12px;line-height:1.4;min-height:24px}
+.filter-context .explorer-summary p{margin:4px 0 0}
+#explorer-toolbar{justify-content:flex-end;padding:2px 0}
+@media(max-width:650px){
+  .explorer-home .search-toolbar{grid-template-columns:minmax(0,1fr) auto;gap:6px 10px}
+  .filter-context{display:contents}
+  .filter-context .explorer-summary{grid-column:1/-1;margin:2px 0 4px}
+  #explorer-toolbar{padding:2px 0 6px}
+}
