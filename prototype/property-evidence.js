@@ -140,7 +140,34 @@
       sun5205:{label:'Sara Baker · Portabella · 212-239-7380',url:'https://sunsetparkbid.org/property/5205-5th-avenue/'}
     }[l.id];
     const contact=phone?'Contact entered from the lead: '+html(phone)+'. Verify the role and whether the space is still offered.':published?html(published.label)+' · '+extLink('Published contact',published.url)+'. Reviewed November 28, 2026. Confirm the space and the contact’s authority.':url?'Open the listing to check its advertised leasing contact and last update.':'Ask the person who shared the lead or check a current lease sign for an authorized contact.';
-    return '<h4>Leasing contact</h4><p>'+contact+(url?' '+extLink('Listing source',url):'')+'</p>';
+    return '<h4>Leasing contact</h4><p>'+contact+(url?' '+extLink('View listing details at the source',url):'')+'</p><button type="button" data-draft-inquiry>Draft broker note</button>';
+  }
+  // Drafts live in this tab and survive property-panel redraws.
+  const inquiries=new Map();
+  function editInquiry(lead){
+    const location=lead.name || startingAddress(lead) || 'this storefront';
+    const draft=inquiries.get(lead.id) || {
+      recipient:'', subject:'Availability inquiry: '+location,
+      body:'Hello,\n\nIs '+location+' still available to lease separately for café use? If it is, could you confirm the asking rent and any additional charges? If it has been leased or withdrawn, please let me know.\n\nMay we show the address, the terms you confirm and a link to the listing on our shared pilot map?\n\nThank you!'
+    };
+    const dialog=document.createElement('dialog');
+    dialog.setAttribute('aria-labelledby','inquiry-title');
+    dialog.innerHTML='<form><h2 id="inquiry-title">Draft broker note</h2><label>Broker email<input type="email" name="recipient" required></label><label>Subject<input name="subject" required maxlength="240"></label><label>Message<textarea name="body" rows="9" required></textarea></label><p>Review the draft and send it from your email app.</p><div class="actions"><button class="primary">Open in email app</button><button type="button" data-close-inquiry>Close</button></div></form>';
+    document.body.append(dialog);
+    const form=dialog.querySelector('form');
+    for(const key of Object.keys(draft))form.elements[key].value=draft[key];
+    form.oninput=()=>{
+      for(const key of Object.keys(draft))draft[key]=form.elements[key].value;
+      inquiries.set(lead.id,draft);
+    };
+    form.onsubmit=event=>{
+      event.preventDefault();
+      const {recipient,subject,body}=form.elements;
+      window.location.href='mailto:'+encodeURIComponent(recipient.value.trim()).replace('%40','@')+'?subject='+encodeURIComponent(subject.value)+'&body='+encodeURIComponent(body.value);
+    };
+    dialog.querySelector('[data-close-inquiry]').onclick=()=>dialog.close();
+    dialog.onclose=()=>dialog.remove();
+    dialog.showModal();
   }
   function capturePin(l){
     const coords=l.capture?.pin;
@@ -189,6 +216,12 @@
     }
   }
   document.addEventListener('click',async event=>{
+    const inquiry=event.target.closest('[data-draft-inquiry]');
+    if(inquiry){
+      const lead=leads.get(inquiry.closest('[data-property-evidence]')?.dataset.propertyEvidence);
+      if(lead)editInquiry(lead);
+      return;
+    }
     const nearby=event.target.closest('[data-property-nearby]');
     if(nearby){const lead=leads.get(nearby.closest('[data-property-evidence]').dataset.propertyEvidence);if(lead)await suggestParcels(nearby,lead);return}
     const confirm=event.target.closest('[data-confirm-alternate]');
