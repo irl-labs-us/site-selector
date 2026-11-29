@@ -6,11 +6,12 @@ function journeyOptions(){
 function routeButton(label,route,primary=false){
   return '<button type="button" data-route="'+route+'" class="'+(primary?'primary':'')+'">'+label+'</button>';
 }
-let homeRentOpen=false;
-function navigate(route,openCalculator=false){
-  homeRentOpen=route==='Home' && openCalculator;
-  view=route;render();window.scrollTo(0,0);
-  const heading=$('heading');if(!heading.parentElement.hidden)heading.focus({preventScroll:true});
+function isScoutView(){return view==='Discovery'||view==='Locations';}
+function navigate(route){
+  view=route==='Home'?'Discovery':route;
+  render();window.scrollTo(0,0);
+  const heading=isScoutView()?document.querySelector('.scout-tabs [aria-pressed="true"]'):$('heading');
+  heading.focus({preventScroll:true});
 }
 function num(value,digits=0){return Number.isFinite(value)?value.toLocaleString('en-US',{maximumFractionDigits:digits}):'Unknown'}
 function corridorLabel(b){return b.name+' · '+b.bounds.join(' to ')}
@@ -59,9 +60,9 @@ function assessmentPage(l){
 }
 function afterStorefrontLeadSaved(lead){activeLeadId=lead.id;view='Assessment';render();window.scrollTo(0,0)}
 function layoutJourney(){
-  const home=view==='Home', tool=['Compare','Assessment','Field counts'].includes(view);
+  const home=isScoutView(), tool=['Compare','Assessment','Field counts'].includes(view);
   document.querySelector('.grid').className='grid '+(home?'home':tool?'':'single');
-  document.querySelector('aside').hidden=!(home && homeRentOpen || tool);$('crumbs').hidden=home;$('heading').parentElement.hidden=home;
+  document.querySelector('aside').hidden=!(home || tool);$('crumbs').hidden=home;$('heading').parentElement.hidden=home;
   $('rent-scenario').hidden=!home;
   $('morning-worksheet').hidden=home;
   window.positionWorksheetControls?.();
@@ -69,18 +70,12 @@ function layoutJourney(){
   $('add').textContent=view==='Blocks'?'Add a block':'Add a storefront lead';
   $('heading').textContent=({Discovery:'Find a block',Storefronts:'Your storefronts',Assessment:'Assess a storefront',Shortlist:'Saved places','Block detail':'Explore a block'})[view]||view;
   $('home-panel').hidden=!home;
-  $('rent-toggle').setAttribute('aria-expanded',String(homeRentOpen));
+  document.querySelectorAll('.scout-tabs button').forEach(button=>button.setAttribute('aria-pressed',String(view===button.dataset.route)));
   const back=['Assessment','Compare','Field counts'].includes(view)?'Storefronts':view==='Block detail'?'Discovery':'';
-  $('crumbs').innerHTML=routeButton('Workspace','Home')+(back?' / '+routeButton(back==='Discovery'?'Find a block':'Storefronts',back):'');
+  $('crumbs').innerHTML=routeButton('Scout map','Discovery')+(back?' / '+routeButton(back==='Discovery'?'Find a block':'Storefronts',back):'');
 }
 function handleJourney(e){
   const t=e.target.closest('button');if(!t)return false;
-  if(t.hasAttribute('data-toggle-rent')){
-    homeRentOpen=!homeRentOpen;
-    layoutJourney();
-    if(homeRentOpen){rentScenario.refreshRecommendations();$('scenario-heading').focus();}
-    return true;
-  }
   if(t.dataset.rentBlock){rentScenario.openMapBlock(t.dataset.rentBlock);return true}
   if(t.hasAttribute('data-new-storefront')){navigate('Storefronts');openStorefrontLead();return true}
   if(t.dataset.route){navigate(t.dataset.route);return true}

@@ -58,6 +58,7 @@ function selectRecommendationFromMap(block){
   const representative=radiusSearch.result?.recommendations.find(b=>b.geoid===block.geoid);
   if(!representative||view!=='Discovery')return;
   const before=displayedRadiusRecommendations(radiusSearch.result).map(b=>b.id).join('\n');
+  rentScenario.chooseCandidate(representative.id);
   mapSelectedBlockId=representative.id;mapHoveredBlockId=null;mapFocusedBlockId=null;
   const after=displayedRadiusRecommendations(radiusSearch.result).map(b=>b.id).join('\n');
   if(before!==after){

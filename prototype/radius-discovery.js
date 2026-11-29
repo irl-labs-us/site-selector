@@ -128,6 +128,7 @@ function refreshRadius(){
   $('area-results').innerHTML=radiusResults();
   initBrowseMap();
   bindCensusControls();
+  rentScenario.refreshRecommendations();
   $('choose-area').querySelector('strong').textContent=radiusSearch.center?.label||'Explore Brooklyn';
   $('open-filters').textContent=filterButtonLabel();
 }

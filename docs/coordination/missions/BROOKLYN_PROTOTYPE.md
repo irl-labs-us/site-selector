@@ -77,3 +77,7 @@ The project canvas is named Page 1. It contains the Site Selector prototype and 
 - [Find a Block](https://www.magicpatterns.com/os/nyDPXwFsovopHs1AidvJMc/jyvG1RZPeXHCFiTBnCb7Ua)
 - [Capture a Lead](https://www.magicpatterns.com/os/nyDPXwFsovopHs1AidvJMc/b1NhDPKke4kzg7rBR1whRY)
 - [Assess Storefront](https://www.magicpatterns.com/os/nyDPXwFsovopHs1AidvJMc/sHbbh4BNUW9VzfvJ9KqbgC)
+
+### Scout Map implementation handoff
+
+Angela selected the standalone [Scout Map](https://www.magicpatterns.com/os/nyDPXwFsovopHs1AidvJMc?file=r62G9v2sCubYHp2745PR1X) and requested implementation with Blocks and Locations tabs and the monthly rent calculator underneath. Her follow-up requested a cleaner calculator. The proposed implementation uses the existing Brooklyn data, map and worksheet, groups sales and costs, and gives the estimate its own panel. Angela retains implementation acceptance and pilot review.
