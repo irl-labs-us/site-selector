@@ -7,8 +7,8 @@ function routeButton(label,route,primary=false){
   return '<button type="button" data-route="'+route+'" class="'+(primary?'primary':'')+'">'+label+'</button>';
 }
 let homeRentOpen=false;
-function navigate(route){
-  homeRentOpen=false;
+function navigate(route,openCalculator=false){
+  homeRentOpen=route==='Home' && openCalculator;
   view=route;render();window.scrollTo(0,0);
   const heading=$('heading');if(!heading.parentElement.hidden)heading.focus({preventScroll:true});
 }
@@ -26,7 +26,7 @@ function corridorSignals(b){
   return '<div class="journey-data"><div><strong>'+num(o.day==='weekday'?b.am:b.weekend)+'</strong><small>Modeled pedestrians · 8–9 a.m.</small></div><div><strong>'+num(d.households)+'</strong><small>Estimated households within 400 m</small></div><div><strong>'+num(d.jobs)+'</strong><small>Primary jobs within 400 m</small></div></div>';
 }
 function blockActions(b){
-  return '<button data-open-block="'+esc(b.id)+'">Inspect block and openings</button>';
+  return '<button data-open-block="'+esc(b.id)+'">Inspect block and openings</button> <button type="button" data-rent-block="'+esc(b.id)+'">Compare with my figures</button>';
 }
 function getActiveLead(){return all().find(l=>l.id===activeLeadId && l.kind==='Storefronts')}
 function recordsWithin(b){
@@ -71,6 +71,7 @@ function layoutJourney(){
   document.querySelector('aside').hidden=!(home && homeRentOpen || tool);$('crumbs').hidden=home;$('heading').parentElement.hidden=home;
   $('rent-scenario').hidden=!home;
   $('morning-worksheet').hidden=home;
+  window.positionWorksheetControls?.();
   $('add').hidden=!['Storefronts','Blocks'].includes(view);
   $('add').textContent=view==='Blocks'?'Add a block':'Add a storefront lead';
   $('heading').textContent=({Discovery:'Find a block',Storefronts:'Your storefronts',Assessment:'Assess a storefront',Shortlist:'Saved places','Block detail':'Explore a block'})[view]||view;
@@ -84,9 +85,10 @@ function handleJourney(e){
     homeRentOpen=!homeRentOpen;
     layoutJourney();
     t.setAttribute('aria-expanded',String(homeRentOpen));
-    if(homeRentOpen) $('scenario-heading').focus();
+    if(homeRentOpen){rentScenario.refreshRecommendations();$('scenario-heading').focus();}
     return true;
   }
+  if(t.dataset.rentBlock){rentScenario.openMapBlock(t.dataset.rentBlock);return true}
   if(t.hasAttribute('data-new-storefront')){navigate('Storefronts');openStorefrontLead();return true}
   if(t.dataset.route){navigate(t.dataset.route);return true}
   if(t.hasAttribute('data-reveal-ranks')){s.reveal=true;persist();render();return true}

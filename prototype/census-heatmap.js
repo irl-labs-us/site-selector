@@ -88,6 +88,13 @@ function updateCensusOverlay(){
           button.textContent=blockComparison.selections.some(s=>s.id===id)?'Remove from comparison':'Add area to comparison';
         };
         content.append(button);
+        const street=rentScenario.groupStreet(feature.properties.geoid);
+        if(street){
+          const rent=document.createElement('button');
+          rent.textContent='Compare '+street.label+' with my figures';
+          rent.onclick=()=>rentScenario.openMapBlock(street.id);
+          content.append(rent);
+        }
         return content;
       },{keepInView:true,autoPanPaddingTopLeft:[16,90],autoPanPaddingBottomRight:[16,16]});
     }

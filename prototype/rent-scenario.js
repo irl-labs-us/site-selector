@@ -27,6 +27,45 @@ const rentScenario = (() => {
     for (const street of rows) select.add(new Option(street.label,street.id));
     select.value=selected;
   }
+  const recommendations=$('rent-recommendations');
+  let chosenForComparison='';
+  function refreshRecommendations() {
+    const ranked=radiusSearch.result || radiusRanking();
+    const choices=ranked.recommendations.filter(block=>
+      block.score!==null && block.id!==fields.origin.value && byId.has(block.id) &&
+      Number.isFinite(byId.get(block.id).group[fields.day.value==='weekend'?'weekendTraffic':'weekdayTraffic'])
+    ).slice(0,3);
+    recommendations.replaceChildren(new Option('Choose a map recommendation',''));
+    for(const block of choices) recommendations.add(new Option(byId.get(block.id).label,block.id));
+    recommendations.value=choices.some(block=>block.id===fields.candidate.value)?fields.candidate.value:'';
+    recommendations.disabled=!choices.length;
+    $('rent-recommendation-help').textContent=choices.length?'Top blocks for your current map area and filters.':'No ranked blocks match these filters. Search for a location or adjust the map.';
+  }
+  function chooseCandidate(id) {
+    const street=byId.get(id);
+    if(!street)return;
+    chosenForComparison=id;
+    $('candidate-search').value=street.label;
+    options('candidate',[street],id);
+    refreshRecommendations();
+    render();
+  }
+  function openMapBlock(id) {
+    if(!byId.has(id))return;
+    disposeBrowseMap();
+    navigate('Home',true);
+    chooseCandidate(id);
+    $('candidate-search').focus();
+  }
+  function groupStreet(geoid) {
+    const ranked=radiusSearch.result?.recommendations.find(block=>block.geoid===geoid);
+    return byId.get(ranked?.id) || streets.find(street=>street.group.geoid===geoid);
+  }
+  recommendations.onchange=()=>{if(recommendations.value)chooseCandidate(recommendations.value);};
+  $('rent-pick-map').onclick=()=>navigate('Discovery');
+  fields.origin.onchange=refreshRecommendations;
+  fields.day.onchange=refreshRecommendations;
+  fields.candidate.onchange=()=>{chosenForComparison=fields.candidate.value;refreshRecommendations();};
   const number = name=>fields[name].value!=='' && fields[name].validity.valid ? fields[name].valueAsNumber : null;
   const cash = n=>n.toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:2});
   const count = n=>n.toLocaleString('en-US',{maximumFractionDigits:1});
@@ -65,12 +104,14 @@ const rentScenario = (() => {
   for (const name of places) {
     $(name+'-search').oninput=event=>{
       options(name,matches(event.target.value.trim()));
+      if(name==='candidate'){chosenForComparison='';recommendations.value='';}
       render();
     };
   }
   form.oninput=render;
   form.onsubmit=event=>event.preventDefault();
   function restore(data={}) {
+    chosenForComparison='';
     form.reset();
     for (const name of places) {
       const street=byId.get(data?.[name]);
@@ -87,5 +128,11 @@ const rentScenario = (() => {
       [el.name,el.type==='number'?el.valueAsNumber:el.value]));
   }
   restore();
-  return {values,restore,hasFigures:()=>Object.keys(values()).some(name=>name!=='day')};
+  function restoreSaved(data) {
+    const selected=chosenForComparison;
+    restore(data);
+    if(selected)chooseCandidate(selected);
+    else refreshRecommendations();
+  }
+  return {values,restore,restoreSaved,refreshRecommendations,openMapBlock,groupStreet,hasFigures:()=>Object.keys(values()).some(name=>name!=='day')};
 })();

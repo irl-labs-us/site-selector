@@ -134,6 +134,10 @@ function selectMapBlock(block,index){
     compare.textContent=blockComparison.selections.some(s=>s.id===block.id)?'Remove from comparison':'Add to comparison';
   };
   const actions=document.createElement('div');actions.className='popup-block-actions';actions.append(inspect,compare);
+  const rent=document.createElement('button');
+  rent.textContent='Compare with my figures';
+  rent.onclick=()=>rentScenario.openMapBlock(block.id);
+  actions.append(rent);
   const commercial=document.createElement('div');commercial.innerHTML=commercialSiteDetails(block);
   content.append(title,explanation,actions,commercial);
   L.popup({keepInView:true,autoPanPaddingTopLeft:[16,90],autoPanPaddingBottomRight:[16,16]}).setLatLng([block.pin[1],block.pin[0]]).setContent(content).openOn(browseMap);

@@ -5,23 +5,33 @@
   $('rent-help').textContent = 'Try a scenario here. Choose Save figures to keep a private copy for another visit.';
   const controls = document.createElement('section');
   controls.innerHTML = `
+    <p id="baseline-save-help">Save your starting figures now to reuse them for other blocks. Open saved figures with your private code.</p>
     <div class="workspace-actions">
       <button type="button" id="save-figures">Save figures</button>
       <button type="button" id="lock-figures" hidden>Lock and clear</button>
     </div>
     <div id="saved-key-box" hidden>
       <label for="saved-key">Your private recovery code</label>
-      <input id="saved-key" type="text" readonly autocomplete="off" spellcheck="false">
+      <input id="saved-key" form="open-figures" type="text" readonly autocomplete="off" spellcheck="false">
       <small>Keep this code in your password manager. Anyone with the code and preview access can open your figures.</small>
     </div>
     <details id="recover-figures"><summary>Open saved figures</summary>
-      <form id="open-figures"><label for="worksheet-key">Private recovery code</label>
-        <input id="worksheet-key" type="password" required autocomplete="off" autocapitalize="none" spellcheck="false">
-        <button>Open figures</button>
-      </form>
+      <label for="worksheet-key">Private recovery code</label>
+        <input id="worksheet-key" form="open-figures" type="password" required autocomplete="off" autocapitalize="none" spellcheck="false">
+        <button type="submit" form="open-figures">Open figures</button>
     </details>
     <p id="worksheet-status" role="status"></p>`;
-  panel.append(controls);
+  const recoveryForm = document.createElement('form');
+  recoveryForm.id = 'open-figures';
+  panel.append(recoveryForm);
+  window.positionWorksheetControls = () => {
+    const onHome = view==='Home';
+    const slot = onHome ? $('starting-save') : panel;
+    if (controls.parentElement!==slot) slot.append(controls);
+    $('save-figures').textContent = onHome ? 'Save my figures' : 'Save figures';
+    $('baseline-save-help').hidden = !onHome;
+  };
+  window.positionWorksheetControls();
 
   let activeKey = '';
   let pendingKey = '';
@@ -82,7 +92,7 @@
       if (current !== revision) return;
       if (row) {
         s.worksheet = Object.fromEntries(inputs.map(input=>[input.id,String(row[input.id] ?? '')]));
-        rentScenario.restore(row.scenario ?? (row.rent!=null ? {rent:row.rent} : {}));
+        rentScenario.restoreSaved(row.scenario ?? (row.rent!=null ? {rent:row.rent} : {}));
         sync();
       }
       pendingKey = '';
