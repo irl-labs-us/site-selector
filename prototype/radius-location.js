@@ -111,7 +111,7 @@ const brooklynLocationSearch = (() => {
     return discoveryCorridors.filter(row=>normalize(row[0])===key).slice(0,12)
       .map(([street,start,end,lon,lat])=>({label:street+' · '+start+' to '+end,pin:[lon,lat]}));
   }
-  return {resolve};
+  return {resolve,normalize};
 })();
 async function resolveBrooklynLocation(query) {
   return brooklynLocationSearch.resolve(query);

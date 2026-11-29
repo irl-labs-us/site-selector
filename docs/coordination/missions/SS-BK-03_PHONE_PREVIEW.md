@@ -27,3 +27,7 @@ Angela requested starting-location economics, traffic-based sales at a second lo
 ## Reuse starting figures across map locations
 
 Angela requested saving starting figures once, comparing them with map locations, and an optional shortlist in the candidate section. The preview operator selected up to three distinct ranked map recommendations under the current area and filters, excluding the starting stretch and candidates without measured model coverage. Save and recovery use the existing private-code worksheet. A map or manual selection carries through opening saved figures. Trying a different location updates the estimate in memory until the user explicitly saves. Verify a baseline-only save, map-to-calculator navigation, recommendation changes, code recovery, recalculation and legacy worksheet access. Angela retains device acceptance.
+
+## Starting-location picker repair
+
+Angela reported that the Brooklyn street stretch dropdown under the starting location was unusable. Codex found an empty initial list and inconsistent matching between long street names and catalog abbreviations. Populate the starting picker on first opening the calculator, keep the full list available after restoring figures or clearing a search, and reuse Brooklyn street normalization for typed searches. Verify at phone width with no search, a spelled-out avenue, address input, and saved figures. Angela retains on-device acceptance.

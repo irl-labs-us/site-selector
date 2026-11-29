@@ -9,7 +9,13 @@ const rentScenario = (() => {
   })).filter(street=>street.eligible && street.group && street.group.siteEligible!==false);
   const byId = new Map(streets.map(street=>[street.id,street]));
   const places = ['origin','candidate'];
-  for (const street of streets) street.search = street.label.toLowerCase();
+  const collator = new Intl.Collator('en',{numeric:true,sensitivity:'base'});
+  const catalog = [...streets].sort((a,b)=>collator.compare(a.label,b.label));
+  let originReady = false;
+  for (const street of catalog) {
+    street.search = brooklynLocationSearch.normalize(street.label);
+    street.road = brooklynLocationSearch.normalize(street.label.split(' · ')[0]);
+  }
   function matches(query) {
     if (!query) return [];
     const hits = brooklynLocationSearch.resolve(query);
@@ -18,18 +24,27 @@ const rentScenario = (() => {
         Math.hypot((x-street.x)*84500,(y-street.y)*111100)))}));
       return distances.filter(row=>row.meters<=400).sort((a,b)=>a.meters-b.meters).slice(0,12).map(row=>row.street);
     }
-    const terms=query.toLowerCase().trim().split(/\s+/);
-    return streets.filter(street=>terms.every(term=>street.search.includes(term))).slice(0,16);
+    const normalized=brooklynLocationSearch.normalize(query.replace(/,?\s+Brooklyn(?:,?\s+(?:NY|New York))?(?:\s+112\d{2})?$/i,''));
+    const terms=normalized.split(/\s+/);
+    const exact=catalog.filter(street=>street.road===normalized);
+    if(exact.length)return exact;
+    return catalog.filter(street=>terms.every(term=>street.search.includes(term)));
   }
   function options(name, rows, selected='') {
     const select=fields[name];
-    select.replaceChildren(new Option(rows.length?'Choose a street stretch':'Search for a Brooklyn location',''));
-    for (const street of rows) select.add(new Option(street.label,street.id));
+    const choices=document.createDocumentFragment();
+    choices.append(new Option(rows.length?'Choose a street stretch':'Search for a Brooklyn location',''));
+    for (const street of rows) choices.append(new Option(street.label,street.id));
+    select.replaceChildren(choices);
     select.value=selected;
   }
   const recommendations=$('rent-recommendations');
   let chosenForComparison='';
   function refreshRecommendations() {
+    if(!originReady){
+      originReady=true;
+      options('origin',catalog,fields.origin.value);
+    }
     const ranked=radiusSearch.result || radiusRanking();
     const choices=ranked.recommendations.filter(block=>
       block.score!==null && block.id!==fields.origin.value && byId.has(block.id) &&
@@ -103,7 +118,9 @@ const rentScenario = (() => {
   }
   for (const name of places) {
     $(name+'-search').oninput=event=>{
-      options(name,matches(event.target.value.trim()));
+      const query=event.target.value.trim();
+      options(name,name==='origin' && !query ? catalog : matches(query));
+      if(name==='origin')refreshRecommendations();
       if(name==='candidate'){chosenForComparison='';recommendations.value='';}
       render();
     };
@@ -115,8 +132,8 @@ const rentScenario = (() => {
     form.reset();
     for (const name of places) {
       const street=byId.get(data?.[name]);
-      $(name+'-search').value=street?.label??'';
-      options(name,street?[street]:[],street?.id);
+      $(name+'-search').value=name==='origin'?'':street?.label??'';
+      options(name,name==='origin' && originReady?catalog:street?[street]:[],street?.id);
     }
     for (const field of fields) {
       if (field.name && !places.includes(field.name) && data?.[field.name]!=null) field.value=data[field.name];
