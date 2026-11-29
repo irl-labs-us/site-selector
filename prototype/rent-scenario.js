@@ -102,7 +102,7 @@ const rentScenario = (() => {
       refreshRecommendations();render();return;
     }
     $('candidate-search').value=street.label;
-    options('candidate',[street],id);
+    options('candidate',[street],street.id);
     refreshRecommendations();
     render();
   }
