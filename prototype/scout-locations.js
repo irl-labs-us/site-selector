@@ -43,7 +43,7 @@ function showCuratedOffer(record){
 // Only place markers for leads with an entrance, capture, visit or parcel pin.
 function renderScoutLocations(cards){
   const offers=curatedStorefronts.active();
-  const leads=all().filter(lead=>lead.kind==='Storefronts');
+  const leads=all().filter(lead=>lead.kind==='Storefronts' && lead.id!=='mex');
   const pins=new Map(leads.map(lead=>[lead.id,frontagePin(lead).coords||propertyEvidencePin(lead)]));
   cards.innerHTML='<div class="browse-layout location-layout"><section class="block-list"><h2>Curated storefronts</h2>'+ (offers.length?offers.map(curatedRow).join(''):'<p>No current permissioned offers. You can still look up a Brooklyn address.</p>')+
     '<form id="spot-search"><label>Investigate a location<input name="address" required maxlength="140" placeholder="Brooklyn address or tax lot"></label><button>Review location</button></form><button type="button" id="spot-pin" aria-pressed="false">Choose a pin on the map</button><div class="list-heading"><h2>Your locations</h2><button class="primary" data-new-storefront>Add a location</button></div>'+
