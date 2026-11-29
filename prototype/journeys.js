@@ -70,6 +70,11 @@ function layoutJourney(){
   $('add').textContent=view==='Blocks'?'Add a block':'Add a storefront lead';
   $('heading').textContent=({Discovery:'Find a block',Storefronts:'Your storefronts',Assessment:'Assess a storefront',Shortlist:'Saved places','Block detail':'Explore a block'})[view]||view;
   $('home-panel').hidden=!home;
+  $('block-search-toolbar').hidden=view!=='Discovery';
+  if(view==='Discovery'){
+    $('choose-area').querySelector('strong').textContent=radiusSearch.center?.label||'Explore Brooklyn';
+    $('open-filters').textContent=filterButtonLabel();
+  }
   document.querySelectorAll('.scout-tabs button').forEach(button=>button.setAttribute('aria-pressed',String(view===button.dataset.route)));
   const back=['Assessment','Compare','Field counts'].includes(view)?'Storefronts':view==='Block detail'?'Discovery':'';
   $('crumbs').innerHTML=routeButton('Scout map','Discovery')+(back?' / '+routeButton(back==='Discovery'?'Find a block':'Storefronts',back):'');
