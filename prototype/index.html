@@ -458,7 +458,7 @@ function valid(x){const plain=o=>o&&typeof o==='object'&&!Array.isArray(o);const
 try{const raw=localStorage.getItem(key);if(raw){const parsed=JSON.parse(raw);if(!valid(parsed))throw Error();s=parsed}}catch{$('storage').textContent='Browser storage could not be read. Keep an exported backup.'}
 // Keep pre-existing device drafts intact. Private preview edits live in memory until explicitly saved.
 const previewWorksheet=document.documentElement.hasAttribute('data-private-preview');
-const previousDeviceWorksheet=s.worksheet;
+let previousDeviceWorksheet=s.worksheet;
 function deviceWorkspace(){return previewWorksheet?{...s,worksheet:previousDeviceWorksheet}:s}
 if(previewWorksheet)s.worksheet={...previousDeviceWorksheet};
 function persist(){try{localStorage.setItem(key,JSON.stringify(deviceWorkspace()))}catch{$('storage').textContent='Browser saving is unavailable. Export a backup before closing.'}}
@@ -547,6 +547,6 @@ $('add').onclick=()=>{
   });
 };
 $('backup').onclick=()=>{const href=URL.createObjectURL(new Blob([JSON.stringify(deviceWorkspace(),null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=href;a.download='site-selector-workspace.json';a.click();setTimeout(()=>URL.revokeObjectURL(href),1000)};
-$('importBtn').onclick=()=>$('importFile').click();$('importFile').onchange=async e=>{try{const f=e.target.files[0];if(!f)return;const x=JSON.parse(await f.text());if(!valid(x))throw Error();if(confirm('Replace this browser workspace with the selected backup?')){window.resetRentAccess?.();s=x;pairIds=[];rentScenarios.clear();if(s.entranceCounts?.length)selectObservation(s.entranceCounts.length-1);persist();sync();window.importSavedBlockSelections?.();$('status').textContent='Backup restored.'}}catch{$('status').textContent='Could not restore this file. Choose a Site Selector JSON backup.'}finally{e.target.value=''}};
+$('importBtn').onclick=()=>$('importFile').click();$('importFile').onchange=async e=>{try{const f=e.target.files[0];if(!f)return;const x=JSON.parse(await f.text());if(!valid(x))throw Error();if(confirm('Replace this browser workspace with the selected backup?')){window.resetRentAccess?.();s=x;if(previewWorksheet){previousDeviceWorksheet={...x.worksheet};s.worksheet={...previousDeviceWorksheet}}pairIds=[];rentScenarios.clear();if(s.entranceCounts?.length)selectObservation(s.entranceCounts.length-1);persist();sync();window.importSavedBlockSelections?.();$('status').textContent='Backup restored.'}}catch{$('status').textContent='Could not restore this file. Choose a Site Selector JSON backup.'}finally{e.target.value=''}};
 if(s.entranceCounts?.length)selectObservation(s.entranceCounts.length-1);sync();
 </script></body></html>
