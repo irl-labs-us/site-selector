@@ -59,6 +59,10 @@ body.explorer-home main{max-width:1440px;padding:0 28px 30px}
   .explorer-home .scout-title{margin:16px 0 10px;gap:8px}
   .explorer-home .scout-title h1{font-size:29px}
   .explorer-home .scout-title>[data-route=Shortlist]{display:none}
+  .explorer-home .scout-title{height:0;margin:0;overflow:hidden}
+  .explorer-home .scout-title h1{position:absolute;width:1px;height:1px;clip-path:inset(50%)}
+  .explorer-home .scout-tabs{width:100%;gap:4px}
+  .explorer-home .scout-tabs button{min-width:0;flex:1;font-size:14px;padding:8px}
   .explorer-home .search-toolbar{gap:8px}
   .explorer-home .location-pill{min-width:0;padding:10px 14px;box-shadow:none}
   .explorer-home #open-filters{font-size:14px;padding:12px;border-radius:12px}
@@ -66,7 +70,6 @@ body.explorer-home main{max-width:1440px;padding:0 28px 30px}
   #explorer-toolbar{position:sticky;top:0;z-index:5;background:var(--paper);padding:2px 0 8px}
   .explorer-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding-bottom:4px}
   .explorer-tools button{min-width:0;padding:8px;font-size:13px;white-space:normal}
-  .explorer-tools [data-route=Shortlist]{grid-column:1/-1}
   .explorer-home #open-filters{background:var(--green);color:white}
   .explorer-tools [data-explorer-mode]{display:block;background:var(--ink);color:white}
   .explorer-home[data-explorer-mode=map] .explorer-results{display:none}

@@ -96,7 +96,11 @@ function handleJourney(e){
   if(t.dataset.route){navigate(t.dataset.route);return true}
   if(t.hasAttribute('data-reveal-ranks')){s.reveal=true;persist();render();return true}
   if(t.dataset.compareFrom){pairIds=[t.dataset.compareFrom];navigate('Storefronts');return true}
-  if(t.dataset.assess){activeLeadId=t.dataset.assess;navigate('Assessment');return true}
+  if(t.dataset.assess){
+    activeLeadId=t.dataset.assess;
+    if(catalog.some(lead=>lead.id===activeLeadId)){s.reveal=true;persist();}
+    navigate('Assessment');return true;
+  }
   if(t.dataset.openBlock){activeBlockId=t.dataset.openBlock;navigate('Block detail');return true}
   if(t.dataset.watch){
     const current=new Set(s.watchedBlocks||[]);

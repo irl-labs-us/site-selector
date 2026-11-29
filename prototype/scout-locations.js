@@ -213,7 +213,7 @@ function refreshDatedInventory(){
   const day=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York'}).format(new Date());
   const changed=lastInventoryDay && day!==lastInventoryDay;
   lastInventoryDay=day;
-  if(changed && (view==='Locations'||view==='Block detail'))render();
+  if(changed && ['Locations','Block detail','Discovery','Listing detail'].includes(view))render();
 }
 refreshDatedInventory();
 setInterval(refreshDatedInventory,30000);

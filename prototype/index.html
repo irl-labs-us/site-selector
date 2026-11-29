@@ -142,7 +142,7 @@ function openCountForm(leadId) {
     s.entranceCounts??=[];
     s.entranceCounts.push(obs);
     selectObservation(s.entranceCounts.length-1);
-    view='Field counts';
+    navigate('Field counts');
     requestAnimationFrame(()=>document.querySelector('#entrance-comparison')?.scrollIntoView({block:'center'}));
   });
   const locate=$('locate'),status=$('gps-status'),lat=$('entrance-lat'),lng=$('entrance-lng');
@@ -553,7 +553,7 @@ $('cards').oninput=e=>{
     return;
   }
   if(e.target.dataset.note){s.notes[e.target.dataset.note]=e.target.value;persist()}};
-$('cards').onclick=e=>{if(handleJourney(e))return;if(e.target.dataset.modelPin){setFrontagePin(e.target.dataset.modelPin);return}if(e.target.closest('[data-open-pair]')&&pairIds.length===2){view='Compare';render();document.querySelector('[data-pair]').focus();return}const marker=e.target.closest('[data-observation]');if(marker){selectObservation(Number(marker.dataset.observation));refreshHeat();return}const counter=e.target.closest('[data-count-entrance]');if(counter){openCountForm(counter.dataset.countEntrance);return}const pt=e.target.closest('[data-point]');if(pt){heatLocation=Number(pt.dataset.point);refreshHeat();return}const id=e.target.dataset.save;if(id){s.saved=s.saved.includes(id)?s.saved.filter(x=>x!==id):[...s.saved,id];persist();render()}if(e.target.dataset.rent){const lead=all().find(l=>l.id===e.target.dataset.rent);s.worksheet.rent=String(base(lead));persist();sync();$('rent').focus()}};
+$('cards').onclick=e=>{if(handleJourney(e))return;if(e.target.dataset.modelPin){setFrontagePin(e.target.dataset.modelPin);return}if(e.target.closest('[data-open-pair]')&&pairIds.length===2){navigate('Compare');document.querySelector('[data-pair]').focus();return}const marker=e.target.closest('[data-observation]');if(marker){selectObservation(Number(marker.dataset.observation));refreshHeat();return}const counter=e.target.closest('[data-count-entrance]');if(counter){openCountForm(counter.dataset.countEntrance);return}const pt=e.target.closest('[data-point]');if(pt){heatLocation=Number(pt.dataset.point);refreshHeat();return}const id=e.target.dataset.save;if(id){s.saved=s.saved.includes(id)?s.saved.filter(x=>x!==id):[...s.saved,id];persist();render()}if(e.target.dataset.rent){const lead=all().find(l=>l.id===e.target.dataset.rent);s.worksheet.rent=String(base(lead));persist();sync();$('rent').focus()}};
 $('cards').onchange=e=>{const t=e.target;if(t.dataset.priority)return;if(t.id==='traffic-source'){comparisonSource=t.value;calc();return}if(t.id==='corridor-day'){corridorDay=t.value;render();$('corridor-day').focus();return}if(t.dataset.compareId){
   const id=t.dataset.compareId;
   pairIds=t.checked?[...new Set([...pairIds,id])].slice(0,2):pairIds.filter(existing=>existing!==id);

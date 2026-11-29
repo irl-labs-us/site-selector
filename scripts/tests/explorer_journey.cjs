@@ -14,6 +14,7 @@ const results=[];
       // Keep the recorded local data usable while testing remote-service failure recovery.
       await context.route(/^https:/,route=>route.abort());
       const page=await context.newPage();
+      await page.clock.install();
       page.setDefaultTimeout(5000);
       let errors=[];
       page.on('pageerror',error=>errors.push(error.message));
@@ -178,6 +179,72 @@ const results=[];
         await page.locator('[data-property-search]').click();
         await page.waitForFunction(()=>document.querySelector('[data-property-evidence]').textContent.includes('Lookup incomplete'));
         assert((await page.locator('#cards').innerText()).includes('Lease details'));
+      });
+      await test('Advertised lead retains pin, count and comparison tools',async()=>{
+        await list();await page.locator('[data-explorer-listing="pros"]').first().click();
+        await button('Full assessment and field counts').click();
+        await button('Set entrance pin').click();
+        assert(await page.locator('#model-lat').isVisible());await button('Cancel').click();
+        await button('Count foot traffic').click();
+        assert(await page.locator('#count-minutes').isVisible());await button('Cancel').click();
+        await button('Compare with another storefront').click();
+        assert(await page.locator('[data-compare-id=pros]').isChecked());
+        const second=await page.locator('[data-compare-id]:not(:checked)').first().getAttribute('data-compare-id');
+        await page.locator('[data-compare-id="'+second+'"]').check();
+        await button('Compare selected storefronts').click();
+        await page.reload();
+        assert.equal(await page.locator('[data-pair]').count(),2);
+        assert((await page.locator('#cards').innerText()).includes('1240 Prospect Avenue'));
+      });
+      await test('Conservative sales response survives reload',async()=>{
+        await button('Calculate my rent range').click();
+        await page.locator('#traffic-response').fill('50');
+        await page.reload();await button('Calculate my rent range').click();
+        assert.equal(await page.locator('#traffic-response').inputValue(),'50');
+      });
+      await test('Filtered map polygons match reloaded search and interests',async()=>{
+        await list();await page.locator('.radius-card [data-watch]').first().click();
+        await button('Blocks of interest (1)').click();
+        await page.locator('.radius-card [data-watch]').click();
+        assert.equal(await page.evaluate(()=>censusOverlay.getLayers().length),0);
+        await page.reload();await list();
+        assert.equal(await page.locator('.radius-card').count(),0);
+        assert.equal(await page.evaluate(()=>censusOverlay.getLayers().length),0);
+      });
+      await test('Locations clears exploration pins and previews',async()=>{
+        await page.locator('.listing-pin button').first().click();
+        await page.locator('.listing-preview').waitFor();
+        await button('Locations').click();
+        assert.equal(await page.locator('.listing-pin').count(),0);
+        assert.equal(await page.locator('.listing-preview').count(),0);
+      });
+      await test('Opening estimate survives saved-block rerender',async()=>{
+        await list();await page.locator('[data-rent-block]').first().click();
+        assert(await page.locator('#rent-panel').isVisible());
+        await page.locator('.radius-card [data-watch]').first().click();
+        assert(await page.locator('#rent-panel').isVisible());
+      });
+      await test('Shared inventory expires while listing details stay open',async()=>{
+        await page.clock.setSystemTime(new Date('2026-11-29T23:59:00-05:00'));
+        // A synthetic provider boundary exercises the existing date gate without changing bundled inventory.
+        await page.evaluate(()=>{
+          const block=radiusSearch.result.blocks[0],deadline=Date.parse('2026-11-30T00:00:00-05:00');
+          const record={id:'date-regression',address:'Synthetic expiration check',unit:'Test unit',areaId:block.geoid,
+            pin:block.pin,precision:'address',evidenceType:'advertised',sourceUrl:'https://example.com/test',
+            observedOn:'2026-11-16',checkedOn:'2026-11-16',recheckOn:'2026-11-30',monthly:null,sf:null,terms:'',cafeUse:''};
+          curatedStorefronts.active=()=>Date.now()<deadline?[record]:[];
+          render();refreshDatedInventory();
+        });
+        await list();
+        assert(await page.locator('[data-explorer-listing="shared-date-regression"]').count()>0);
+        await page.clock.fastForward(90000);
+        assert.equal(await page.locator('[data-explorer-listing="shared-date-regression"]').count(),0);
+        await page.clock.setSystemTime(new Date('2026-11-29T23:59:00-05:00'));
+        await page.evaluate(()=>refreshDatedInventory());
+        await page.locator('[data-explorer-listing="shared-date-regression"]').first().click();
+        await page.clock.fastForward(90000);
+        assert((await page.locator('#cards').innerText()).includes('no longer available'));
+        await page.clock.setSystemTime(new Date());await page.clock.resume();
       });
       await fresh();await page.screenshot({path:output+'/'+device+'-map.png'});
       await list();await page.screenshot({path:output+'/'+device+'-results.png'});

@@ -122,7 +122,8 @@ const rentScenario = (() => {
     if(!byId.has(id))return;
     if(!isScoutView())navigate('Discovery');
     chooseCandidate(id);
-    document.body.classList.add('calculator-open');
+    if(window.areaExplorer)areaExplorer.openCalculator();
+    else document.body.classList.add('calculator-open');
     $('rent-panel').scrollIntoView({block:'start'});
     if (fields.origin.value) $('scenario-heading').focus();
     else $('edit-shop').focus();
@@ -151,6 +152,9 @@ const rentScenario = (() => {
   }
   function render() {
     currentCeiling=null;
+    if(responseInput.value!==''&&responseInput.validity.valid){
+      try {sessionStorage.setItem(responseKey,responseInput.value);} catch {}
+    }
     window.storeRentDraft?.();
     const origin=traffic('origin'), candidate=traffic('candidate');
     const ticket=number('ticket'), sales=number('transactions'), rent=number('rent'), labor=number('labor'), costs=number('costs');
@@ -234,7 +238,9 @@ const rentScenario = (() => {
   function restore(data={},savedSites={},savedSite='') {
     siteDrafts=new Map(Object.entries(savedSites || {}).filter(([id])=>byId.has(id)||id.startsWith('lead:')));
     activeSite=savedSite.startsWith('lead:')?savedSite:(byId.has(data?.candidate)?data.candidate:'');
+    const response=responseInput.value;
     form.reset();
+    responseInput.value=response;
     shopForm.reset();
     for (const name of places) {
       const street=byId.get(data?.[name]);

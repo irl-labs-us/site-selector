@@ -110,7 +110,7 @@ const areaExplorer = (() => {
       '<button data-explorer-calculator>Calculate my rent range</button>'+
       '<button data-explorer-interests aria-pressed="'+settings.interestsOnly+'">Blocks of interest ('+(s.watchedBlocks||[]).length+')</button>'+
       (settings.block?'<button data-explorer-all>All matching blocks ×</button>':'')+
-      '<button data-new-storefront>Add a listing</button><button data-route="Shortlist">Saved places</button></div>';
+      '<button data-new-storefront>Add a listing</button></div>';
   }
   function afterRender() {
     const scout=isScoutView();
@@ -138,7 +138,13 @@ const areaExplorer = (() => {
       controls.before(details);details.append(controls);
       const weights=document.querySelector('.map-weight-accordion');if(weights)details.append(weights);
     }
-    if(view==='Discovery')addListingPins();
+    if(view==='Discovery'){
+      updateCensusOverlay();
+      addListingPins();
+    }else{
+      if(mapLayer)mapLayer.remove();
+      document.querySelector('.listing-preview')?.remove();
+    }
   }
   function addListingPins() {
     if(!browseMap)return;
@@ -208,7 +214,7 @@ const areaExplorer = (() => {
   }
   function snapshot() {
     return {view,lead:activeLeadId,block:activeBlockId,selection,settings:{...settings},scroll:window.scrollY,
-      curated:selectedCuratedId,privateLead:selectedPrivateId,investigation:investigationBlock?.id||null};
+      curated:selectedCuratedId,privateLead:selectedPrivateId,investigation:investigationBlock?.id||null,pairs:[...pairIds]};
   }
   function saveNavigation(push=true) {
     if(restoring)return;
@@ -223,6 +229,7 @@ const areaExplorer = (() => {
     if(entry.settings && ['map','list'].includes(entry.settings.mode))settings={...settings,...entry.settings};
     activeLeadId=entry.lead||null;activeBlockId=entry.block||null;selection=entry.selection||null;
     selectedCuratedId=entry.curated||null;selectedPrivateId=entry.privateLead||null;
+    pairIds=Array.isArray(entry.pairs)?entry.pairs.filter(id=>typeof id==='string').slice(0,2):[];
     investigationBlock=entry.investigation?lookupBrooklynBlock(entry.investigation,journeyOptions()):null;
     const routes=['Discovery','Locations','Listing detail','Assessment','Shortlist','Block detail','Compare','Storefronts','Field counts'];
     view=routes.includes(entry.view)?entry.view:'Discovery';
@@ -305,17 +312,20 @@ const areaExplorer = (() => {
     if(target.hasAttribute('data-apply-rent-filter')){
       const ceiling=rentScenario.ceiling();
       if(ceiling==null||ceiling<0)return;
-      settings.maxRent=String(Math.round(ceiling));calculator=false;navigate('Discovery');refresh();
+      settings.maxRent=String(ceiling);calculator=false;navigate('Discovery');refresh();
     }
   });
   window.addEventListener('popstate',event=>restoreNavigation(event.state?.siteSelector||{view:'Discovery'}));
   function init() {
     read();
+    const savedPlaces=document.querySelector('.scout-title [data-route="Shortlist"]');
+    if(savedPlaces)document.querySelector('.scout-tabs').append(savedPlaces);
     bindFilters();
     const saved=history.state?.siteSelector;
     if(saved)restoreNavigation(saved);else {render();saveNavigation(false);}
   }
   return {init,afterRender,filterRanking,matchesBlock,resetArea,bindFilters,blockButtons,save,
+    openCalculator:()=>{calculator=true;document.body.classList.add('calculator-open');},
     showGroup:id=>!isScoutView()||matchingGroups.has(id),
     saveNavigation,snapshot,renderListingDetail,refresh,openListing};
 })();
