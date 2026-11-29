@@ -117,12 +117,19 @@ function renderScoutLocations(cards){
   const offers=curatedStorefronts.active();
   const leads=all().filter(lead=>lead.kind==='Storefronts' && lead.id!=='mex');
   const pins=new Map(leads.map(lead=>[lead.id,frontagePin(lead).coords||propertyEvidencePin(lead)]));
-  cards.innerHTML='<h2>Curated storefronts</h2>'+ (offers.length?offers.map(curatedRow).join(''):'<p>No current permissioned offers. You can still look up a Brooklyn address.</p>')+
-    '<p><button type="button" id="review-atlantic">Review listing · 199 Atlantic Avenue</button></p>'+
-    (investigationBlock?'<p>Investigating '+esc(corridorLabel(investigationBlock))+'</p>':'')+
-    '<form id="spot-search"><label>Investigate a location<input name="address" required maxlength="140" placeholder="Brooklyn address or tax lot"></label><button>Review location</button></form><button type="button" id="spot-pin" aria-pressed="false">Choose a pin on the map</button><div class="list-heading"><h2>Your locations</h2><button class="primary" data-new-storefront>Add a location</button></div>'+
-    leads.map(lead=>'<article class="location-row"><button class="choose-location" data-location-id="'+esc(lead.id)+'">'+esc(lead.name)+'</button><small>'+esc(lead.area||'Area unknown')+' · '+(pins.get(lead.id)?'Mapped':'Pin needed')+'</small></article>').join('')+
-    routeButton('Manage and compare leads','Storefronts')+'<div id="location-selection" aria-live="polite"></div>';
+  cards.innerHTML='<div class="locations-panel"><section class="location-search-card" aria-labelledby="locations-title">'+
+    '<h2 id="locations-title">Investigate a location</h2><p class="meta">Look up a Brooklyn address or choose its position on the map.</p>'+
+    (investigationBlock?'<p class="location-context">Near '+esc(corridorLabel(investigationBlock))+'</p>':'')+
+    '<form id="spot-search"><label for="spot-address">Address or tax lot</label><div class="location-search-row"><input id="spot-address" name="address" required maxlength="140" placeholder="e.g. 199 Atlantic Avenue"><button class="primary">Review location</button></div></form>'+
+    '<button type="button" id="spot-pin" aria-pressed="false">Choose a pin on the map</button><p id="spot-pin-hint" class="meta" role="status" hidden>Tap the map to choose a location.</p></section>'+
+    '<div id="location-selection" aria-live="polite"></div>'+
+    '<section class="location-collection" aria-labelledby="your-locations-title"><div class="locations-section-heading"><h3 id="your-locations-title">Your locations <span class="location-count">'+leads.length+'</span></h3><button data-new-storefront>Add a location</button></div>'+
+    (leads.length?leads.map(lead=>'<article class="location-row"><button class="choose-location" data-location-id="'+esc(lead.id)+'">'+esc(lead.name)+'</button><small>'+esc(lead.area||'Area unknown')+' · '+(pins.get(lead.id)?'Mapped':'Pin needed')+'</small></article>').join(''):
+      '<p class="location-empty">Keep places you spot on a walk here, with photos, notes and listing details.</p>')+
+    '<div class="locations-secondary">'+routeButton('Manage and compare leads','Storefronts')+'</div></section>'+
+    '<section class="location-collection shared-locations" aria-labelledby="shared-locations-title"><div class="locations-section-heading"><h3 id="shared-locations-title">Shared listings <span class="location-count">'+offers.length+'</span></h3></div>'+
+    (offers.length?offers.map(curatedRow).join(''):'<p class="location-empty">No current shared listings are recorded. You can still investigate any address above.</p>')+'</section>'+
+    '<details class="location-reference"><summary>Listing to review · 199 Atlantic Avenue</summary><p class="meta">Compare the recorded space options and source details. Current availability needs confirmation.</p><button type="button" id="review-atlantic">Review listing · 199 Atlantic Avenue</button></details></div>';
   const map=browseMap;
   const markers=L.layerGroup().addTo(map);
   function select(lead){
@@ -170,11 +177,18 @@ function renderScoutLocations(cards){
     const value=form.elements.address.value.trim();
     if(value)inspect(value,null);
   };
-  pinButton.onclick=()=>pinButton.setAttribute('aria-pressed',String(pinButton.getAttribute('aria-pressed')!=='true'));
+  function setPinMode(active){
+    pinButton.setAttribute('aria-pressed',String(active));
+    $('spot-pin-hint').hidden=!active;
+  }
+  pinButton.onclick=()=>{
+    const active=pinButton.getAttribute('aria-pressed')!=='true';setPinMode(active);
+    if(active)map.getContainer().scrollIntoView({block:'center'});
+  };
   const choosePin=event=>{
     if(pinButton.getAttribute('aria-pressed')!=='true')return;
-    pinButton.setAttribute('aria-pressed','false');
     if(event.target.closest('.leaflet-control'))return;
+    setPinMode(false);
     event.preventDefault();
     event.stopImmediatePropagation();
     const point=map.mouseEventToLatLng(event);
@@ -213,7 +227,7 @@ function refreshDatedInventory(){
   const day=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York'}).format(new Date());
   const changed=lastInventoryDay && day!==lastInventoryDay;
   lastInventoryDay=day;
-  if(changed && (view==='Locations'||view==='Block detail'))render();
+  if(changed && ['Locations','Block detail','Discovery','Listing detail'].includes(view))render();
 }
 refreshDatedInventory();
 setInterval(refreshDatedInventory,30000);

@@ -8,11 +8,13 @@ function routeButton(label,route,primary=false){
 }
 function isScoutView(){return view==='Discovery'||view==='Locations';}
 function navigate(route){
+  window.areaExplorer?.saveNavigation(false);
   const withinMap=isScoutView() && ['Discovery','Locations','Home'].includes(route);
   view=route==='Home'?'Discovery':route;
   render();if(!withinMap)window.scrollTo(0,0);
   const heading=isScoutView()?document.querySelector('.scout-tabs [aria-pressed="true"]'):$('heading');
-  heading.focus({preventScroll:true});
+  heading?.focus({preventScroll:true});
+  window.areaExplorer?.saveNavigation(true);
 }
 function num(value,digits=0){return Number.isFinite(value)?value.toLocaleString('en-US',{maximumFractionDigits:digits}):'Unknown'}
 function corridorLabel(b){return b.name+' · '+b.bounds.join(' to ')}
@@ -21,9 +23,10 @@ function corridorSignals(b){
   return '<div class="journey-data"><div><strong>'+num(o.day==='weekday'?b.am:b.weekend)+'</strong><small>Modeled pedestrians · 8–9 a.m.</small></div><div><strong>'+num(d.households)+'</strong><small>Estimated households within 400 m</small></div><div><strong>'+num(d.jobs)+'</strong><small>Primary jobs within 400 m</small></div></div>';
 }
 function blockActions(b){
+  if(window.areaExplorer)return areaExplorer.blockButtons(b);
   return '<button data-open-block="'+esc(b.id)+'">Inspect block and openings</button> <button type="button" data-investigate-block="'+esc(b.id)+'">Investigate a location</button> <button type="button" data-rent-block="'+esc(b.id)+'">Compare with my figures</button>';
 }
-function getActiveLead(){return all().find(l=>l.id===activeLeadId && l.kind==='Storefronts')}
+function getActiveLead(){return [...all(),...catalog].find(l=>l.id===activeLeadId && l.kind==='Storefronts')}
 function recordsWithin(b){
   return all().filter(l=>{
     if(l.kind!=='Storefronts')return false;
@@ -33,10 +36,19 @@ function recordsWithin(b){
   });
 }
 function leadLink(l){return '<p><button class="text-button" data-assess="'+esc(l.id)+'">'+esc(l.name)+'</button> · '+esc(l.evidence||'Owner lead · availability unconfirmed')+'</p>'}
+function blockOverview(b){
+  const watched=(s.watchedBlocks||[]).includes(b.id);
+  const result=radiusSearch.result,local=result?.blocks.find(row=>row.id===b.id);
+  const groupIndex=result?.recommendations.findIndex(row=>row.geoid===local?.geoid)??-1;
+  return '<section class="card block-overview"><h3>'+esc(corridorLabel(b))+'</h3>'+
+    (local?'<p class="selected-block-ranking">'+(local.score===null?'Unranked':'Rank '+(groupIndex+1)+' · Composite '+num(local.score,1)+'/100')+'</p>':'')+
+    '<div class="workspace-actions"><button class="primary" data-listings-block="'+esc(b.id)+'">View listing leads</button>'+
+    '<button data-rent-block="'+esc(b.id)+'">Estimate rent here</button><button type="button" data-investigate-block="'+esc(b.id)+'">Investigate a location</button>'+
+    '<button data-watch="'+esc(b.id)+'">'+(watched?'Remove from saved blocks':'Save this block')+'</button></div></section>';
+}
 function blockPage(b){
-  const leads=recordsWithin(b),watched=(s.watchedBlocks||[]).includes(b.id);
-  return '<section class="card"><h3>'+esc(corridorLabel(b))+'</h3>'+radiusDetailEvidence(b)+
-    '<div class="workspace-actions"><button type="button" data-investigate-block="'+esc(b.id)+'">Investigate a location</button><button data-watch="'+esc(b.id)+'">'+(watched?'Remove from saved blocks':'Save this block')+'</button></div></section>'+
+  const leads=recordsWithin(b);
+  return '<details class="card block-detail-evidence"><summary>Block evidence and nearby places</summary>'+radiusDetailEvidence(b)+'</details>'+
     curatedAreaPanel(b.signals.geoid)+'<section class="card"><h3>Storefront leads nearby</h3><p>Owner-linked leads and pinned spaces within 250 m of the corridor midpoint.</p>'+(leads.length?leads.map(leadLink).join(''):'<p>No matching storefront leads in this workspace. Walk the block and capture a lease sign or save a tip.</p>')+
     '<button class="primary" data-capture-block>Add a lead on this block</button></section>';
 }
@@ -59,12 +71,14 @@ function assessmentPage(l){
     '<section class="card"><h3>Does this space work financially?</h3><p>'+ (base(l)==null?'Asking rent is unknown. Confirm the base rent and additional charges.':'Monthly base rent '+money(base(l))+'. Confirm the terms before touring.')+'</p>'+
     '<div class="workspace-actions">'+'<button data-compare-from="'+esc(l.id)+'">Compare with another storefront</button>'+routeButton('See saved entrance counts','Field counts')+'</div><label>Your next step<input data-note="'+esc(l.id)+'" value="'+esc(s.notes[l.id])+'" placeholder="What would you check before a tour?"></label></section>';
 }
-function afterStorefrontLeadSaved(lead){activeLeadId=lead.id;view='Assessment';render();window.scrollTo(0,0)}
+function afterStorefrontLeadSaved(lead){activeLeadId=lead.id;navigate('Assessment')}
 function layoutJourney(){
+  document.body.classList.toggle('explorer-locations',view==='Locations');
   const home=isScoutView(), tool=['Compare','Assessment','Field counts'].includes(view);
   document.querySelector('.grid').className='grid '+(home?'home':tool?'':'single');
   document.querySelector('aside').hidden=!(home || tool);$('crumbs').hidden=home;$('heading').parentElement.hidden=home;
   $('rent-scenario').hidden=!home;
+  if(view==='Listing detail'){$('crumbs').hidden=true;$('heading').parentElement.hidden=true;}
   $('morning-worksheet').hidden=home;
   window.positionWorksheetControls?.();
   $('add').hidden=!['Storefronts','Blocks'].includes(view);
@@ -93,7 +107,11 @@ function handleJourney(e){
   if(t.dataset.route){navigate(t.dataset.route);return true}
   if(t.hasAttribute('data-reveal-ranks')){s.reveal=true;persist();render();return true}
   if(t.dataset.compareFrom){pairIds=[t.dataset.compareFrom];navigate('Storefronts');return true}
-  if(t.dataset.assess){activeLeadId=t.dataset.assess;navigate('Assessment');return true}
+  if(t.dataset.assess){
+    activeLeadId=t.dataset.assess;
+    if(catalog.some(lead=>lead.id===activeLeadId)){s.reveal=true;persist();}
+    navigate('Assessment');return true;
+  }
   if(t.dataset.openBlock){activeBlockId=t.dataset.openBlock;navigate('Block detail');return true}
   if(t.dataset.watch){
     const current=new Set(s.watchedBlocks||[]);
@@ -102,7 +120,7 @@ function handleJourney(e){
       return true;
     }
     if(current.has(t.dataset.watch))current.delete(t.dataset.watch);else current.add(t.dataset.watch);
-    s.watchedBlocks=[...current];persist();render();return true;
+    s.watchedBlocks=[...current];persist();render();window.areaExplorer?.saveNavigation(false);return true;
   }
   if(t.hasAttribute('data-capture-block')){
     const b=lookupBrooklynBlock(activeBlockId,journeyOptions());

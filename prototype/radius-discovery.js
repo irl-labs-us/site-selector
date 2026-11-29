@@ -41,13 +41,16 @@ function radiusOptions(values,current) {
 function radiusRanking(){
   const a=radiusSearch;
   a.result=rankRadiusBlocks(a.center?.pin||[-73.95,40.65],a.center?a.miles:10,a.day,a.weights,a.cafePreference,{requireCommercial:a.requireCommercial});
+  if(window.areaExplorer)a.result=areaExplorer.filterRanking(a.result);
   return a.result;
 }
 function radiusEvidence(block,result) {
   const active=Object.keys(radiusLabels).filter(k=>radiusSearch.weights[k]>0 && Number.isFinite(block.percentiles[k]));
   const impact=k=>(block.percentiles[k]-50)*radiusSearch.weights[k];
   active.sort((a,b)=>impact(b)-impact(a));
-  const comparison=k=>componentName(k)+': '+componentValueAndChange(block.values[k],result.stats[k].median,k,(block.imputed||[]).includes(k));
+  const total=Object.values(radiusSearch.weights).reduce((sum,value)=>sum+value,0);
+  const comparison=k=>componentName(k)+': '+componentValueAndChange(block.values[k],result.stats[k].median,k,(block.imputed||[]).includes(k))+
+    (total&&radiusSearch.weights[k]>0?' · '+num(block.percentiles[k]*radiusSearch.weights[k]/total,1)+' points · '+num(radiusSearch.weights[k]*100/total,1)+'% weight':'');
   const lines=active.map(comparison);
   if(!lines.length)for(const k of ['traffic','households','jobs'])lines.push(comparison(k));
   return '<ul class="radius-reasons">'+lines.map(l=>'<li>'+l+'</li>').join('')+'</ul>';
@@ -55,9 +58,7 @@ function radiusEvidence(block,result) {
 function radiusDetailEvidence(b) {
   const result=radiusSearch.result;
   const local=result?.blocks.find(row=>row.id===b.id);
-  const groupIndex=result?.recommendations.findIndex(row=>row.geoid===local?.geoid)??-1;
   let html=local?radiusEvidence(local,result):corridorSignals(b);
-  if(local)html='<p class="selected-block-ranking">'+(local.score===null?'Unranked':'Rank '+(groupIndex+1)+' · Composite '+num(local.score,1)+'/100')+'</p>'+html;
   if(local)html+='<p class="meta">Ranking uses the containing Census block group. Street stretches in the same group share its composite. Values above are block-group traffic or density measures.</p>';
   html+=commercialSiteDetails(b);
   const places=placesAtBlock(b.pin);
@@ -79,8 +80,8 @@ function radiusCards(result) {
     active.sort((a,c)=>(b.percentiles[c]-50)*radiusSearch.weights[c]-(b.percentiles[a]-50)*radiusSearch.weights[a]);
     const strongest=active[0];
     const reason=b.score===null?'Listed by distance.':strongest && b.percentiles[strongest]>50?
-      'Strongest block-group signal: '+(strongest==='cafes'&&radiusSearch.cafePreference==='fewer'?'fewer nearby cafés':radiusLabels[strongest])+'.':'No active signal is above the Brooklyn block-group midpoint for your preferences.';
-    return '<article class="radius-card" tabindex="0" data-block-id="'+esc(b.id)+'" data-group-id="'+esc(b.geoid)+'"><small>'+ (b.score===null?'Unranked':'Rank '+(i+1)+' · '+num(b.score,1)+'/100')+' · '+num(b.distanceMiles,2)+' mi from center</small><h4>'+esc(corridorLabel(b))+'</h4><p>'+reason+'</p>'+commercialSiteSummary(b)+'<details><summary>Why this block?</summary>'+radiusEvidence(b,result)+'</details>'+blockActions(b)+'</article>';
+      'Leading area signal · '+(strongest==='cafes'&&radiusSearch.cafePreference==='fewer'?'fewer nearby cafés':radiusLabels[strongest])+'.':'No active signal is above the Brooklyn block-group midpoint for your preferences.';
+    return '<article class="radius-card" tabindex="0" data-block-id="'+esc(b.id)+'" data-group-id="'+esc(b.geoid)+'"><small>'+ (b.score===null?'Unranked':'Rank '+(i+1)+' · '+num(b.score,1)+'/100')+(radiusSearch.center?' · '+num(b.distanceMiles,2)+' mi from '+esc(radiusSearch.center.label):'')+'</small><h4><button class="block-title" data-open-block="'+esc(b.id)+'">'+esc(corridorLabel(b))+'</button></h4><p>'+reason+'</p>'+commercialSiteSummary(b)+'<details><summary>Why this block?</summary>'+radiusEvidence(b,result)+'</details>'+blockActions(b)+'</article>';
   }).join('');
 }
 function recommendedAreas(){
@@ -95,7 +96,7 @@ function recommendedAreas(){
 }
 function radiusResults(){
   const a=radiusSearch, r=radiusRanking();
-  return '<div class="browse-layout"><section class="block-list"><div class="list-heading"><h3>'+(a.center?'Top blocks in your area':'Recommended blocks in Brooklyn')+'</h3><p>'+num(r.recommendations.length)+' block groups · '+num(r.count)+' measured stretches'+(a.center?' within '+num(a.miles,2)+' miles':' across Brooklyn')+'</p></div>'+
+  return '<div class="browse-layout"><section class="block-list"><div class="list-heading"><h3>'+(a.center?'Blocks near your search':'Blocks to explore')+'</h3><p>'+num(r.recommendations.length)+' block groups · '+num(r.count)+' measured stretches'+(a.center?' within '+num(a.miles,2)+' miles':' across Brooklyn')+'</p></div>'+
     (!r.count?'<p>'+(a.requireCommercial?'No stretches with recorded retail sites within 100 m. Widen the radius or turn off the retail-site filter.':'No measured stretches here. Try a wider radius or another location.')+'</p>':'')+
     (r.count&&!r.blocks.some(b=>b.score!==null)?'<p>Showing nearby blocks. Enable a priority to rank them; missing components use their Brooklyn median.</p>':'')+
     radiusCards(r)+(r.recommendations.length>a.limit?'<button id="more-blocks">Show more blocks</button>':'')+'</section>'+
@@ -104,11 +105,11 @@ function radiusResults(){
 function discoveryPage(){
   return '<div class="area-search">'+
     '<section id="area-results">'+radiusResults()+'</section>'+
-    '<dialog id="location-dialog" class="search-dialog"><div class="dialog-heading"><h3>Where would you open?</h3><button type="button" data-close-dialog="location-dialog" aria-label="Close location search">×</button></div>'+
+    '<dialog id="location-dialog" class="search-dialog" aria-labelledby="area-title"><div class="dialog-heading"><h3 id="area-title">Where would you open?</h3><button type="button" data-close-dialog="location-dialog" aria-label="Close location search">×</button></div>'+
     '<form id="location-search"><label for="area-query">Address, intersection or neighborhood</label><div class="address-row"><input id="area-query" autocomplete="off" placeholder="Search Brooklyn" required><button class="primary">Search</button></div></form>'+
     '<button id="detect-area" class="nearby-choice"><strong>Nearby</strong><span>Find blocks around your current location</span></button><p id="area-feedback" role="status"></p><div id="area-choices"></div>'+
     '<h4>Areas to explore</h4><p class="meta">Strong measured blocks within ½ mile of each area’s named intersection.</p><div id="suggested-areas"></div></dialog>'+
-    '<dialog id="filter-dialog" class="search-dialog"><div class="dialog-heading"><h3>Filters and priorities</h3><button type="button" data-close-dialog="filter-dialog" aria-label="Close filters">×</button></div><form id="filter-form"><div id="filter-fields"></div><div class="filter-footer"><button type="button" id="reset-filters">Reset</button><button class="primary">Show blocks</button></div></form></dialog></div>';
+    '<dialog id="filter-dialog" class="search-dialog" aria-labelledby="filter-title"><div class="dialog-heading"><h3 id="filter-title">Filters and priorities</h3><button type="button" data-close-dialog="filter-dialog" aria-label="Close filters">×</button></div><form id="filter-form"><div id="filter-fields"></div><div class="filter-footer"><button type="button" id="reset-filters">Reset</button><button class="primary">Show blocks</button></div></form></dialog></div>';
 }
 function filterFields(){
   const a=radiusSearch;
@@ -132,13 +133,15 @@ function refreshRadius(){
   rentScenario.refreshRecommendations();
   $('choose-area').querySelector('strong').textContent=radiusSearch.center?.label||'Explore Brooklyn';
   $('open-filters').textContent=filterButtonLabel();
+  window.areaExplorer?.afterRender();
 }
 function setAreaCenter(center){
   if(!isScoutView()||!$('area-results'))return;
   ++radiusSearch.request;
+  window.areaExplorer?.resetArea();
   radiusSearch.center=center;radiusSearch.limit=5;
   $('location-dialog').close();
-  refreshRadius();
+  if(window.areaExplorer)window.areaExplorer.refresh();else refreshRadius();
 }
 function bindRadiusSearch(){
   const a=radiusSearch,feedback=$('area-feedback');
@@ -236,6 +239,7 @@ function bindRadiusSearch(){
   $('area-results').addEventListener('focusout',e=>{const card=e.target.closest('.radius-card');if(card&&!card.contains(e.relatedTarget))setMapRecommendationFocus(null);});
   initBrowseMap();
   bindCensusControls();
+  window.areaExplorer?.bindFilters();
 }
 
 function blockMapPanel(){
@@ -246,7 +250,7 @@ function blockMapPanel(){
 function blockExplorePage(block){
   const group=censusHeatmap.features.find(f=>f.properties.geoid===block.signals.geoid);
   const census=group?'<details class="card"><summary>Census block group '+esc(group.properties.geoid)+'</summary>'+censusPopup(group.properties,radiusSearch.heatmap==='off'?'householdDensity':radiusSearch.heatmap)+'</details>':'';
-  return '<div class="area-search block-exploration"><div class="browse-layout"><section class="block-list">'+blockPage(block)+census+'</section>'+blockMapPanel()+'</div></div>';
+  return '<div class="area-search block-exploration">'+blockOverview(block)+'<div class="browse-layout"><section class="block-list">'+blockPage(block)+census+'</section>'+blockMapPanel()+'</div></div>';
 }
 
 function syncFilterWeights(){

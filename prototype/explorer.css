@@ -1,0 +1,269 @@
+/* Area exploration uses the existing fonts, map layers and controls. */
+body.explorer-home main{max-width:1440px;padding:0 28px 30px}
+.explorer-home .scout-title{margin:20px 0 12px}
+.explorer-home .scout-title h1{font-size:clamp(30px,3vw,44px)}
+.explorer-home .search-toolbar{justify-content:flex-start;padding-bottom:12px}
+.explorer-summary{display:grid;gap:6px;font-size:13px;color:var(--muted);margin:12px 0}
+.explorer-summary details{margin:0;border:0}
+.explorer-summary summary{font-weight:400;min-height:24px}
+.explorer-summary p{margin:6px 0}
+#explorer-map-settings{margin:0;background:white}
+#explorer-map-settings>summary{padding:12px;font-size:14px;min-height:44px}
+.explorer-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.explorer-tools button{min-height:44px}
+.explorer-tools [data-explorer-mode]{display:none}
+.explorer-tools [aria-pressed=true]{background:var(--green);color:white}
+.explorer-home .browse-layout{grid-template-columns:minmax(320px,.85fr) minmax(0,1.15fr)}
+.explorer-home .grid.home .block-list{max-height:none;overflow:visible;padding:0}
+.explorer-home .grid.home #rent-panel{display:none}
+.explorer-home.calculator-open .grid.home #rent-panel{display:block}
+.explorer-home .radius-card,.explorer-listing{background:white;border:1px solid var(--line);border-radius:12px;padding:20px;margin:12px 0}
+.explorer-home .radius-card h4{font:normal 25px/1.2 Georgia,serif}
+.explorer-home .radius-card .workspace-actions{display:flex;gap:8px;flex-wrap:wrap}
+.explorer-home .radius-card button{border-radius:8px;min-height:44px}
+.explorer-listings>h3{margin-top:24px}
+.listing-pin{background:none;border:0}
+.listing-pin button{min-height:44px;min-width:80px;border:2px solid white;border-radius:24px;box-shadow:0 2px 7px #173f3940;font-size:13px;padding:7px}
+.listing-pin button:hover{background:var(--green);color:white}
+.listing-preview{padding:10px;background:var(--paper);max-height:42dvh;overflow:auto}
+.listing-preview .card{margin:0}
+.listing-preview .card+.card{margin-top:10px}
+.listing-detail{max-width:1000px;margin:20px auto}
+.listing-detail .card{margin:16px 0}
+.listing-detail h2{font:normal 32px/1.15 Georgia,serif}
+.listing-detail button{margin:4px;min-height:44px}
+#filter-dialog{width:min(920px,96vw)}
+#filter-fields{display:grid;grid-template-columns:1fr 1fr;gap:0 28px;align-items:start}
+#explorer-filter-limits{grid-column:1;grid-row:1}
+#filter-fields>.explorer-priorities{grid-column:2;grid-row:1/8}
+#filter-fields>fieldset:not(.explorer-priorities),#filter-fields>label,#filter-fields>details{grid-column:1}
+.filter-panel-tabs{display:none}
+#filter-dialog .filter-footer{gap:12px;z-index:2}
+#filter-dialog .priority-slider{margin:14px 0}
+#filter-dialog input[type=number]{font-size:16px}
+#neighborhood-choices{margin-top:20px;border-top:1px solid var(--line);padding-top:12px}
+#neighborhood-choices label{font-size:15px;padding:4px 0}
+#neighborhood-choices button{margin:8px 4px 0 0}
+.explorer-home .map-weight-accordion{font-size:14px}
+.explorer-home .browse-map{top:12px}
+.explorer-home #browse-map{height:440px;min-height:300px}
+.explorer-home .scout-tabs button{min-height:44px}
+@media(min-width:651px) and (max-width:950px){
+  .explorer-home .browse-layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+  .explorer-home .radius-card{padding:15px}
+}
+
+@media(max-width:650px){
+  body.explorer-home main{padding:0 14px 20px}
+  .explorer-home header>div{padding:0 14px;min-height:56px}
+  .explorer-home .brand{font-size:21px}
+  .explorer-home .scout-title{margin:16px 0 10px;gap:8px}
+  .explorer-home .scout-title h1{font-size:29px}
+  .explorer-home .scout-title>[data-route=Shortlist]{display:none}
+  .explorer-home .scout-title{height:0;margin:0;overflow:hidden}
+  .explorer-home .scout-title h1{position:absolute;width:1px;height:1px;clip-path:inset(50%)}
+  .explorer-home .scout-tabs{width:100%;gap:4px}
+  .explorer-home .scout-tabs button{min-width:0;flex:1;font-size:14px;padding:8px}
+  .explorer-home .search-toolbar{gap:8px}
+  .explorer-home .location-pill{min-width:0;padding:10px 14px;box-shadow:none}
+  .explorer-home #open-filters{font-size:14px;padding:12px;border-radius:12px}
+  .explorer-summary{font-size:12px;gap:4px}
+  #explorer-toolbar{position:sticky;top:0;z-index:5;background:var(--paper);padding:2px 0 8px}
+  .explorer-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding-bottom:4px}
+  .explorer-tools button{min-width:0;padding:8px;font-size:13px;white-space:normal}
+  .explorer-home #open-filters{background:var(--green);color:white}
+  .explorer-tools [data-explorer-mode]{display:block;background:var(--ink);color:white}
+  .explorer-home[data-explorer-mode=map] .explorer-results{display:none}
+  .explorer-home[data-explorer-mode=list] .browse-map{display:none}
+  .explorer-home .browse-layout{display:block}
+  .explorer-home .browse-map{position:relative;top:0;overflow:visible}
+  .explorer-home #browse-map{height:300px;min-height:280px}
+  .explorer-home .heat-controls{display:flex;gap:6px}
+  .explorer-home .heat-controls select{min-width:0;width:100%;flex:1}
+  .explorer-home .heat-controls input{max-width:70px}
+  .explorer-home .radius-card{padding:17px}
+  .listing-preview{max-height:none;padding:0 0 10px}
+  #filter-fields{display:block}
+  .filter-panel-tabs{display:flex;gap:8px;position:sticky;top:-20px;z-index:3;padding:12px 0;background:white}
+  .filter-panel-tabs button{min-height:44px}
+  .filter-panel-tabs [aria-pressed=true]{background:var(--green);color:white}
+  #filter-fields[data-panel=filters]>.explorer-priorities{display:none}
+  #filter-fields[data-panel=priorities]>:not(.explorer-priorities):not(.filter-panel-tabs){display:none}
+  #filter-dialog .filter-footer{bottom:-20px;padding:12px 0}
+  #filter-dialog .filter-footer button{font-size:14px}
+  .listing-detail{margin-top:12px}
+  .listing-detail .card{padding:17px}
+}
+/* Keep geography and results immediately below search context. */
+body header>div{min-height:60px;max-width:1440px;padding:0 28px}
+body .brand{font-size:23px;white-space:nowrap}
+.app-tools{position:relative;margin:0}
+.app-tools>summary{list-style:none;cursor:pointer;padding:10px 14px;border:1px solid var(--line);border-radius:8px;min-height:44px;font-weight:600}
+.app-tools>div{position:absolute;right:0;top:50px;z-index:1100;display:grid;gap:6px;width:240px;padding:12px;background:white;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 30px #173f3920}
+.app-tools:not([open])>div{display:none}
+.app-tools button{text-align:left;min-height:44px}
+.explorer-home .scout-title{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
+.explorer-home .search-toolbar{padding:14px 0 10px;gap:10px}
+.explorer-home .location-pill{max-width:none;min-width:0;flex:1;border-radius:12px;padding:10px 16px;box-shadow:none}
+.explorer-home #open-filters{border-radius:10px;padding:12px 18px}
+.explorer-home .scout-tabs{background:transparent;border-radius:0;padding:0;border-bottom:1px solid var(--line);gap:8px}
+.explorer-home .scout-tabs button{background:transparent;color:var(--muted);border-radius:0;min-width:0;min-height:44px;padding:8px 16px}
+.explorer-home .scout-tabs button[aria-pressed=true]{color:var(--ink);box-shadow:inset 0 -3px var(--green);background:transparent}
+#explorer-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;background:var(--paper)}
+.explorer-summary{margin:0;font-size:13px;gap:1px}
+.explorer-summary summary{font-size:13px}
+.explorer-tools{display:flex;gap:6px}
+.explorer-home .area-search{margin:4px 0}
+.explorer-home .list-heading h3{font:normal 25px/1.2 Georgia,serif}
+.explorer-home .list-heading p{font-size:13px;margin:5px 0 10px}
+.explorer-home .radius-card{margin:0 0 12px;padding:18px}
+.explorer-home .radius-card h4{margin:5px 0 10px}
+.explorer-home .radius-card .block-title{padding:0;border:0;border-radius:0;background:transparent;font:inherit;text-align:left;min-height:44px}
+.explorer-home .radius-card .secondary-save{border-color:transparent;background:transparent;padding:8px}
+.explorer-home .radius-card .meta{line-height:1.5}
+.explorer-home .browse-map{position:sticky;top:12px;border-radius:12px}
+.explorer-home #browse-map{height:clamp(400px,65dvh,700px)}
+#explorer-map-settings{position:absolute;right:10px;top:10px;z-index:450;border:1px solid var(--line);border-radius:8px;max-width:calc(100% - 64px)}
+#explorer-map-settings>summary{padding:10px 14px}
+#explorer-map-settings[open]{width:320px}
+.explorer-home .map-weight-accordion{display:none}
+.block-comparison-controls:not(:has([data-remove-comparison])){display:none}
+.explorer-map-key{position:absolute;left:10px;bottom:10px;z-index:450;max-width:calc(100% - 20px);background:#fffffff2;padding:8px 10px;border-radius:8px;font-size:12px;box-shadow:0 1px 5px #173f3920}
+.explorer-map-key span{display:flex;align-items:center;gap:7px}
+.explorer-map-key i{width:90px;height:9px;background:linear-gradient(to right,#edf3dc,#8ac38c,#155747)}
+.explorer-map-key small{display:block;font-size:12px;margin-top:3px}
+.explorer-map-key [data-zoom-ranked]{margin-top:6px;min-height:36px;padding:5px 10px;font-size:13px}
+.explorer-home #census-legend{display:none}
+.listing-source-action{display:inline-block;padding:10px 16px;background:var(--green);color:white;border-radius:8px;font-weight:600}
+.listing-detail .lease-metrics{display:none}
+.listing-detail .card:first-of-type{padding-top:18px}
+.listing-detail .listing-tools{background:#f1f3ec}
+#filter-fields{align-items:start}
+.filter-geography h3{font-size:22px}
+.filter-scope-disclosure{margin:4px 0 8px}
+.filter-scope-disclosure>summary{padding:8px 0;min-height:44px;font-size:14px}
+#filter-geography>fieldset{padding-top:8px;margin-top:10px}
+#filter-fields .priority-heading label>span[aria-hidden],#filter-fields .component-direction,#filter-fields .priority-slider>.range-ends{display:none}
+#filter-fields .explorer-priorities{margin-top:0}
+#filter-fields .priority-slider{padding:6px 0 12px;margin:8px 0;border-bottom:1px solid var(--line)}
+#filter-fields .explorer-priorities .meta{margin-bottom:12px}
+#filter-fields .explorer-priorities .meta{font-size:13px;line-height:1.35;margin:6px 0}
+#filter-dialog #filter-fields fieldset{margin:8px 0 0;padding:6px 0}
+#filter-dialog #filter-fields legend{padding:0;font-size:16px;line-height:1.4}
+#filter-dialog #filter-fields label{margin:8px 0 4px}
+#filter-dialog #filter-fields .segmented label{padding:8px 10px;margin:4px 0;min-height:44px}
+#explorer-filter-limits .meta{font-size:13px;line-height:1.35;margin:6px 0}
+#filter-fields .priority-slider{margin:4px 0;padding:2px 0 4px}
+#filter-fields .priority-heading label{margin:0;min-height:36px}
+#explorer-filter-limits fieldset{margin:12px 0 0;padding:8px 0}
+.listing-detail>details>summary{font-size:17px;min-height:44px;display:flex;align-items:center;font-weight:600}
+.listing-detail>details>.card{border:0;margin:0;padding:12px 0 0}
+.listing-detail>details.card{padding:0 16px}
+.listing-detail>details>summary{min-height:54px;justify-content:space-between;gap:16px}
+.listing-detail>details>summary::after{content:'+';font-size:22px;font-weight:400}
+.listing-detail>details[open]>summary::after{content:'−'}
+.explorer-home .map-search{top:66px;bottom:auto;z-index:460}
+#filter-dialog[open]{display:flex;flex-direction:column;height:min(840px,90dvh);overflow:hidden}
+#filter-dialog .dialog-heading{flex-shrink:0;margin-bottom:10px}
+#filter-form{display:flex;flex-direction:column;flex:1;min-height:0}
+#filter-fields{overflow:auto;min-height:0;padding:0 8px 16px 0;overscroll-behavior:contain}
+#filter-dialog .filter-footer{position:static;flex-shrink:0;flex-wrap:wrap;margin:0;padding:8px 0 0}
+.filter-scroll-cue{flex-basis:100%;font-size:12px;min-height:18px;color:var(--muted)}
+.filter-panel-tabs{top:0}
+@media(max-width:650px){
+  body header>div{padding:0 14px;min-height:54px}
+  body .brand{font-size:21px}
+  .explorer-home .search-toolbar{padding-top:10px;margin:0}
+  .explorer-home .scout-tabs{width:100%}
+  .explorer-home .scout-tabs button{font-size:14px}
+  #explorer-toolbar{position:sticky;top:0;z-index:500;padding:6px 0;align-items:center}
+  .explorer-summary{font-size:12px;min-width:0;flex:1}
+  .explorer-summary summary{font-size:12px;line-height:1.4}
+  .explorer-tools{display:flex;flex-shrink:0}
+  .explorer-tools button{font-size:12px;padding:8px}
+  .explorer-home .radius-card{padding:16px}
+  .explorer-home .list-heading h3{font-size:23px}
+  .explorer-home #browse-map{height:58dvh;min-height:330px}
+  .explorer-home .browse-map{position:relative;top:0}
+  .explorer-home .radius-card h4{font-size:24px}
+  .explorer-home .radius-card .workspace-actions{justify-content:space-between}
+  .explorer-detail main{padding:0 14px 24px}
+  .listing-detail>button{margin:0 0 12px}
+  .listing-detail h2{font-size:29px}
+  .explorer-detail .listing-detail .card{margin:0 0 14px}
+}
+/* Locations follows lookup → selected property → saved places → shared inventory. */
+.locations-panel{display:grid;gap:16px;min-width:0}
+.locations-panel h2{font:normal 27px/1.2 Georgia,serif;margin:0 0 8px}
+.locations-panel h3{font:600 17px/1.35 Arial,sans-serif;margin:0;display:flex;align-items:center;gap:8px}
+.location-search-card,.location-collection{padding:20px;background:white;border:1px solid var(--line);border-radius:12px}
+.locations-panel .meta,.location-empty{font-size:14px;line-height:1.5;color:var(--muted);margin:8px 0 16px}
+.locations-panel label{font-size:14px;margin:16px 0 6px}
+.location-search-row{display:flex;align-items:stretch;gap:8px}
+.location-search-row input{min-width:0;flex:1;margin:0;font-size:16px;font-weight:400}
+.location-search-row button{flex-shrink:0;white-space:nowrap}
+.locations-panel button{min-height:44px;font-size:14px;border-radius:8px;padding:9px 12px}
+.locations-panel #spot-pin{margin-top:10px;background:transparent;border-color:transparent;text-decoration:underline;text-underline-offset:3px;padding-left:0}
+.locations-panel #spot-pin[aria-pressed=true]{background:var(--green);color:white;padding-left:12px}
+.locations-section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.location-count{font:400 12px/1.4 Arial,sans-serif;background:#edf1eb;border-radius:20px;padding:3px 8px;color:var(--muted)}
+.locations-panel .location-row{padding:14px 0}
+.locations-panel .location-row:last-child{border-bottom:0;padding-bottom:0}
+.locations-panel .location-row button{text-align:left;font:600 16px/1.4 Arial,sans-serif;background:transparent;border:0;padding:4px 0}
+.locations-panel .location-row small{font-size:13px;color:var(--muted)}
+.locations-panel .location-empty{margin:12px 0 0}
+.locations-secondary{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+.locations-secondary button{background:transparent;border-color:transparent;padding-left:0;text-decoration:underline;text-underline-offset:3px}
+.location-reference{margin:0;padding:0 4px;font-size:14px}
+.location-reference>summary{min-height:44px;cursor:pointer;font-weight:600;padding:10px 0}
+#location-selection:empty{display:none}
+#location-selection>.card{margin:0 0 12px}
+.location-context{font-size:13px;padding:8px 10px;background:#edf1eb;border-radius:6px}
+@media(max-width:1050px){.location-search-row{flex-direction:column}.location-search-row button{align-self:flex-start}}
+@media(max-width:650px){
+  .explorer-locations[data-explorer-mode=map] .explorer-results{display:block}
+  .explorer-locations[data-explorer-mode=list] .browse-map{display:block}
+  .explorer-locations .explorer-tools [data-explorer-mode]{display:none}
+  .explorer-locations .browse-layout{display:flex;flex-direction:column;gap:16px}
+  .explorer-locations .browse-map{order:0}
+  .explorer-locations .browse-layout>.block-list,.explorer-locations .browse-layout>.browse-map{width:100%}
+  .explorer-locations #browse-map{height:42dvh;min-height:300px}
+  .location-search-card,.location-collection{padding:16px}
+  .locations-section-heading{align-items:flex-start}
+  .locations-panel h2{font-size:25px}
+  .locations-panel .location-reference{padding:0}
+}
+
+/* Keep applied criteria with the filter control they describe. */
+.explorer-home .search-toolbar{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,390px);align-items:start}
+.filter-context{display:grid;gap:6px;min-width:0}
+.filter-context #open-filters{justify-self:start}
+.filter-context .explorer-summary{font-size:12px;line-height:1.4;overflow-wrap:anywhere}
+.filter-context .explorer-summary summary{font-size:12px;line-height:1.4;min-height:24px}
+.filter-context .explorer-summary p{margin:4px 0 0}
+#explorer-toolbar{justify-content:flex-end;padding:2px 0}
+@media(max-width:650px){
+  .explorer-home .search-toolbar{grid-template-columns:minmax(0,1fr) auto;gap:6px 10px}
+  .filter-context{display:contents}
+  .filter-context .explorer-summary{grid-column:1/-1;margin:2px 0 4px}
+  #explorer-toolbar{padding:2px 0 6px}
+}
+
+/* Selected-block actions precede supporting map and evidence. */
+.block-overview{margin:0 0 16px;padding:20px}
+.block-overview h3{font:normal 27px/1.2 Georgia,serif;margin:0 0 8px}
+.block-overview .selected-block-ranking{font-size:14px;color:var(--muted);margin:0}
+.block-overview .workspace-actions{margin:16px 0 0;gap:8px}
+.block-overview button{min-height:44px;border-radius:8px}
+.block-detail-evidence>summary{font-size:16px;font-weight:600;min-height:44px;cursor:pointer}
+.block-detail-evidence .radius-reasons{font-size:14px;line-height:1.5;padding-left:20px}
+.block-detail-evidence .radius-reasons li{margin:10px 0}
+.block-exploration #browse-map{height:clamp(300px,45dvh,480px);min-height:300px}
+#filter-fields .filter-rent-helper{background:transparent;border-color:transparent;padding:8px 0;min-height:44px;text-align:left;text-decoration:underline;text-underline-offset:3px;font-size:13px}
+@media(max-width:650px){
+  .block-overview{padding:16px;margin-bottom:16px}
+  .block-overview h3{font-size:25px}
+  .block-overview .workspace-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .block-overview .workspace-actions button{min-width:0;width:100%;padding:8px;font-size:13px}
+  .block-exploration .browse-map{border-radius:12px}
+}

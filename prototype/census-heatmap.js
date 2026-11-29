@@ -86,7 +86,8 @@ function updateCensusOverlay(){
   if(!browseMap.getPane('census'))browseMap.createPane('census').style.zIndex=350;
   censusOverlay=L.geoJSON(censusHeatmap,{
     pane:'census',
-    filter:feature=>feature.properties.siteEligible!==false&&(!radiusSearch.requireCommercial||focusedMapBlock||feature.properties.commercialCandidateCount>0),
+    filter:feature=>feature.properties.siteEligible!==false&&(!radiusSearch.requireCommercial||focusedMapBlock||feature.properties.commercialCandidateCount>0)&&
+      (!window.areaExplorer||areaExplorer.showGroup(feature.properties.geoid)),
     style:feature=>({color:'#fff',weight:.7,fillColor:censusColor(heatmapValue(feature.properties,key).value,config),fillOpacity:radiusSearch.heatOpacity}),
     onEachFeature:(feature,layer)=>{
       layer.on('click',()=>{
@@ -168,6 +169,7 @@ function bindCensusControls(){
   $('heatmap-layer').onchange=e=>{
     radiusSearch.heatmap=e.target.value;
     updateCensusOverlay();
+    window.areaExplorer?.refreshMapKey();
   };
   $('heatmap-opacity').oninput=e=>{
     radiusSearch.heatOpacity=Number(e.target.value);
@@ -198,6 +200,8 @@ function applyLiveComponents(){
   }
   updateCensusOverlay();
   updateBlockComparison();
+  window.areaExplorer?.afterRender();
+  window.areaExplorer?.save();
 }
 
 function incomeTrendPopup(p){

@@ -24,6 +24,16 @@ const rentScenario = (() => {
   const shopNames = ['origin','ticket','transactions','labor','costs','rent'];
   const siteNames = ['area','profit','newTicket','newLabor','newCosts'];
   let beforeSetup = null;
+  let currentCeiling = null;
+  const responseKey='site-selector-sales-response-'+(document.documentElement.dataset.scope||'offline');
+  const responseLabel=document.createElement('label');
+  responseLabel.innerHTML='Sales response to traffic change (%)<input id="traffic-response" type="number" min="0" max="100" step="any" value="100"><small>100% assumes sales change in proportion to modeled traffic. Lower this for sales less dependent on passersby.</small>';
+  form.querySelector('fieldset').append(responseLabel);
+  const responseInput=responseLabel.querySelector('input');
+  try {
+    const saved=sessionStorage.getItem(responseKey);
+    if(saved!==null && saved.trim()!=='' && Number.isFinite(Number(saved)) && Number(saved)>=0 && Number(saved)<=100)responseInput.value=saved;
+  } catch {}
   let siteDrafts = new Map();
   const groups = new Map(censusHeatmap.features.map(({properties:p})=>[p.geoid,p]));
   const streets = discoveryCorridors.map((row,index)=>({
@@ -112,6 +122,9 @@ const rentScenario = (() => {
     if(!byId.has(id))return;
     if(!isScoutView())navigate('Discovery');
     chooseCandidate(id);
+    if(window.areaExplorer)areaExplorer.openCalculator();
+    else document.body.classList.add('calculator-open');
+    $('rent-panel').scrollIntoView({block:'start'});
     if (fields.origin.value) $('scenario-heading').focus();
     else $('edit-shop').focus();
   }
@@ -138,6 +151,10 @@ const rentScenario = (() => {
     return Number.isFinite(value)?value:null;
   }
   function render() {
+    currentCeiling=null;
+    if(responseInput.value!==''&&responseInput.validity.valid){
+      try {sessionStorage.setItem(responseKey,responseInput.value);} catch {}
+    }
     window.storeRentDraft?.();
     const origin=traffic('origin'), candidate=traffic('candidate');
     const ticket=number('ticket'), sales=number('transactions'), rent=number('rent'), labor=number('labor'), costs=number('costs');
@@ -153,17 +170,23 @@ const rentScenario = (() => {
     if (origin===null || candidate===null) {out.textContent='Choose two street stretches with MIT traffic estimates.';return;}
     if (origin<=0) {out.textContent='The starting location has zero modeled traffic, so a sales ratio is unavailable.';return;}
     if (revenue===null) {out.textContent='Enter your average sale and monthly transaction count.';return;}
-    const ratio=candidate/origin, orders=sales*ratio, projected=orders*(number('newTicket')??ticket);
+    const trafficRatio=candidate/origin, response=Number(responseInput.value)/100;
+    if(responseInput.value===''){out.textContent='Enter a sales response between 0 and 100%.';return;}
+    const ratio=Math.max(0,1+(trafficRatio-1)*response), orders=sales*ratio, projected=orders*(number('newTicket')??ticket);
+    try {sessionStorage.setItem(responseKey,responseInput.value);} catch {}
     const newLabor=number('newLabor')??labor, newCosts=number('newCosts')??costs, profit=number('profit'), area=number('area');
-    out.textContent=count(orders)+' estimated transactions/month × '+cash(number('newTicket')??ticket)+' average sale = '+cash(projected)+' projected monthly revenue. Traffic ratio: '+count(candidate)+' ÷ '+count(origin)+' = '+ratio.toFixed(2)+'×.';
+    out.textContent=count(orders)+' estimated transactions/month × '+cash(number('newTicket')??ticket)+' average sale = '+cash(projected)+' projected monthly revenue. Traffic ratio: '+count(candidate)+' ÷ '+count(origin)+' = '+trafficRatio.toFixed(2)+'×. Sales response: '+responseInput.value+'%.';
     const detail=document.createElement('p');out.append(detail);
     if ([newLabor,newCosts,profit].some(n=>n===null)) {detail.textContent='Enter labor, other costs and desired profit to calculate affordable rent.';return;}
-    const ceiling=projected-newLabor-newCosts-profit;
+    const ceiling=Math.round((projected-newLabor-newCosts-profit)*100)/100;
+    currentCeiling=ceiling;
     detail.textContent=cash(projected)+' revenue − '+cash(newLabor)+' labor − '+cash(newCosts)+' other costs − '+cash(profit)+' desired profit.';
     const result=document.createElement('strong');out.prepend(result);
     if (ceiling<0) result.textContent='No affordable rent at this profit target. Monthly shortfall before rent: '+cash(-ceiling)+'.';
     else {
       result.textContent=cash(ceiling)+'/month';
+      const apply=document.createElement('button');apply.type='button';apply.dataset.applyRentFilter='';
+      apply.textContent='Use as maximum rent filter';out.append(apply);
       if(area!==null){
         const annualRate=document.createElement('p');
         annualRate.textContent=cash(ceiling*12/area)+'/sq ft/year';
@@ -215,7 +238,9 @@ const rentScenario = (() => {
   function restore(data={},savedSites={},savedSite='') {
     siteDrafts=new Map(Object.entries(savedSites || {}).filter(([id])=>byId.has(id)||id.startsWith('lead:')));
     activeSite=savedSite.startsWith('lead:')?savedSite:(byId.has(data?.candidate)?data.candidate:'');
+    const response=responseInput.value;
     form.reset();
+    responseInput.value=response;
     shopForm.reset();
     for (const name of places) {
       const street=byId.get(data?.[name]);
@@ -257,5 +282,5 @@ const rentScenario = (() => {
   refreshRecommendations();
   return {chooseCandidate,values,restore,restoreSaved,refreshRecommendations,openMapBlock,groupStreet,
     shopValues,legacySite,closeSetup,activeSite:()=>activeSite,siteDrafts:()=>Object.fromEntries(siteDrafts),
-    hasFigures:()=>Object.keys(values()).some(name=>name!=='day')};
+    recalculate:render,ceiling:()=>currentCeiling,hasFigures:()=>Object.keys(values()).some(name=>name!=='day')};
 })();
