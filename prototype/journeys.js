@@ -69,6 +69,8 @@ function layoutJourney(){
   const home=view==='Home', tool=['Compare','Assessment','Field counts'].includes(view);
   document.querySelector('.grid').className='grid '+(home?'home':tool?'':'single');
   document.querySelector('aside').hidden=!(home && homeRentOpen || tool);$('crumbs').hidden=home;$('heading').parentElement.hidden=home;
+  $('rent-scenario').hidden=!home;
+  $('morning-worksheet').hidden=home;
   $('add').hidden=!['Storefronts','Blocks'].includes(view);
   $('add').textContent=view==='Blocks'?'Add a block':'Add a storefront lead';
   $('heading').textContent=({Discovery:'Find a block',Storefronts:'Your storefronts',Assessment:'Assess a storefront',Shortlist:'Saved places','Block detail':'Explore a block'})[view]||view;
@@ -82,7 +84,7 @@ function handleJourney(e){
     homeRentOpen=!homeRentOpen;
     layoutJourney();
     t.setAttribute('aria-expanded',String(homeRentOpen));
-    if(homeRentOpen) $('rent').focus();
+    if(homeRentOpen) $('scenario-heading').focus();
     return true;
   }
   if(t.hasAttribute('data-new-storefront')){navigate('Storefronts');openStorefrontLead();return true}

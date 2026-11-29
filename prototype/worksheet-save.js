@@ -29,9 +29,11 @@
   let busy = false;
   const message = text => { $('worksheet-status').textContent = text; };
   const inputs = Array.from(form.elements);
+  const scenarioForm = $('scenario-form');
+  const scenarioInputs = Array.from(scenarioForm.querySelectorAll('input,select'));
   const setBusy = value => {
     busy = value;
-    for (const el of [...inputs, ...controls.querySelectorAll('button,input')]) el.disabled = value;
+    for (const el of [...inputs, ...scenarioInputs, ...controls.querySelectorAll('button,input')]) el.disabled = value;
   };
   function displayKey(key) {
     activeKey = key;
@@ -44,6 +46,7 @@
   }
   window.resetRentAccess = () => {
     revision++;
+    rentScenario.restore();
     pendingKey = '';
     displayKey('');
     setBusy(false);
@@ -79,11 +82,13 @@
       if (current !== revision) return;
       if (row) {
         s.worksheet = Object.fromEntries(inputs.map(input=>[input.id,String(row[input.id] ?? '')]));
+        rentScenario.restore(row.scenario ?? (row.rent!=null ? {rent:row.rent} : {}));
         sync();
       }
       pendingKey = '';
       displayKey(key);
-      message(row ? 'Saved figures opened.' : 'Figures saved. Keep your recovery code.');
+      message(row && view==='Home' && !row.scenario ? 'Earlier worksheet opened. Add your business and location details to compare rents.' :
+        row ? 'Saved figures opened.' : 'Figures saved. Keep your recovery code.');
     } catch (error) {
       if (current === revision) message(error instanceof TypeError ? 'Connection unavailable. Reconnect and retry.' : error.message);
     } finally {
@@ -91,20 +96,21 @@
     }
   }
   $('save-figures').onclick = () => {
-    if (!form.reportValidity()) return;
-    if (inputs.every(input=>input.value === '')) return message('Enter at least one figure to save.');
+    const scenario = view==='Home';
+    if (!(scenario ? scenarioForm : form).reportValidity()) return;
+    if (scenario ? !rentScenario.hasFigures() : inputs.every(input=>input.value === '')) return message('Enter at least one figure to save.');
     if (!activeKey && !pendingKey) {
       pendingKey = Array.from(crypto.getRandomValues(new Uint8Array(16)),byte=>byte.toString(16).padStart(2,'0')).join('');
     }
-    const figures = Object.fromEntries(inputs.map(input=>[input.id,input.value === '' ? null : input.valueAsNumber]));
+    const figures = scenario ? {scenario:rentScenario.values()} : Object.fromEntries(inputs.map(input=>[input.id,input.value === '' ? null : input.valueAsNumber]));
     perform('PUT',activeKey || pendingKey,figures);
   };
   $('open-figures').onsubmit = event => {
     event.preventDefault();
     const key = $('worksheet-key').value.trim().toLowerCase();
     if (!/^[0-9a-f]{32}$/.test(key)) return message('Enter the full 32-character recovery code.');
-    if (inputs.some(input=>input.value !== '') && !confirm('Replace the current figures with your saved worksheet?')) return;
+    if ((rentScenario.hasFigures() || inputs.some(input=>input.value !== '')) && !confirm('Replace the current figures with your saved worksheet?')) return;
     perform('GET',key);
   };
-  form.addEventListener('input',()=>message(''));
+  for (const editor of [form,scenarioForm]) editor.addEventListener('input',()=>message(''));
 })();

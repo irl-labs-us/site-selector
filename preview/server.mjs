@@ -62,7 +62,7 @@ async function handle(req, res) {
     return reply(res,401,'Open the preview and sign in again.');
   }
   if (path === '/api/worksheet') {
-    return worksheetRequest({req,res,body,reply,endpoint,apiKey,token:session.token});
+    return worksheetRequest({req,res,body,reply,endpoint,apiKey,ids,token:session.token});
   }
   if (path === '/api/blocks') {
     const headers = {apikey:apiKey, Authorization:'Bearer '+session.token};
