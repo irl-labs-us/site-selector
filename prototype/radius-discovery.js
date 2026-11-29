@@ -162,11 +162,23 @@ function bindRadiusSearch(){
   $('detect-area').onclick=()=>{
     const id=++a.request;
     const current=()=>id===a.request&&feedback.isConnected&&$('location-dialog').open;
-    if(!navigator.geolocation){feedback.textContent='Device location is unavailable. Enter an address above.';return;}
+    function showLocationError(message){
+      if(current())feedback.textContent=message+' You can also enter a Brooklyn address or intersection above.';
+    }
+    if(!window.isSecureContext)return showLocationError('Open this page over HTTPS to use Nearby.');
+    const policy=document.permissionsPolicy||document.featurePolicy;
+    if(policy?.allowsFeature?.('geolocation')===false){
+      return showLocationError('This page blocks location access. If you are in a preview, open the site directly in your browser.');
+    }
+    if(!navigator.geolocation)return showLocationError('This browser does not provide device location. Try opening the site in another browser.');
     feedback.textContent='Waiting for your location…';
     navigator.geolocation.getCurrentPosition(p=>{
       if(current())setAreaCenter({label:'Near you (±'+Math.round(p.coords.accuracy)+' m)',pin:[p.coords.longitude,p.coords.latitude]});
-    },()=>{if(current()){feedback.textContent='Location is unavailable. Enter an address or intersection above.';$('area-query').focus();}},{timeout:10000,enableHighAccuracy:true});
+    },error=>{
+      if(error.code===1)return showLocationError('Location access was blocked. Check the location permission for this site and your browser, then try Nearby again.');
+      if(error.code===3)return showLocationError('Finding your location took too long. Try Nearby again.');
+      showLocationError('Your device could not determine its location. Check that location services are on, then try Nearby again.');
+    },{timeout:20000,maximumAge:60000,enableHighAccuracy:false});
   };
   document.querySelectorAll('[data-close-dialog]').forEach(b=>b.onclick=()=>$ (b.dataset.closeDialog).close());
   $('location-dialog').addEventListener('close',()=>{++a.request;});
