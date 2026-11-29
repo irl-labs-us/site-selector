@@ -233,12 +233,15 @@ const rentScenario = (() => {
   restore();
   // Older profiles held one storefront alongside the reusable shop figures.
   function legacySite(data={}) {
-    if (!data?.candidate) return {};
+    if (!data) return {};
     return Object.fromEntries(['candidate','day',...siteNames]
       .filter(name=>data[name]!=null).map(name=>[name,data[name]]));
   }
   function restoreSaved(data) {
     const site=legacySite(data);
+    if (!site.candidate && !activeSite && !Object.keys(readFields(siteNames)).length) {
+      for (const name of [...siteNames,'day']) if(site[name]!=null) fields[name].value=site[name];
+    }
     if (byId.has(site.candidate) && !siteDrafts.has(site.candidate) && activeSite!==site.candidate) {
       siteDrafts.set(site.candidate,site);
       if (!activeSite && !fields.candidate.value && !Object.keys(readFields(siteNames)).length) {
