@@ -92,7 +92,9 @@ async function handle(req, res) {
       const admit=await fetch(endpoint+'/rest/v1/preview_profile_invitations',{method:'POST',
         headers:{...authHeaders(grant),Prefer:'resolution=ignore-duplicates,return=minimal'},body:JSON.stringify({email:address})});
       if(!admit.ok)return show(503,'Profile registration is unavailable. Try again later.');
-      const signup=await fetch(endpoint+'/auth/v1/signup',{method:'POST',headers:{apikey:apiKey,'Content-Type':'application/json'},
+      const signupUrl=new URL('/auth/v1/signup',endpoint);
+      signupUrl.searchParams.set('redirect_to','https://phone-preview-phone-preview-a71260df.up.railway.app/account');
+      const signup=await fetch(signupUrl,{method:'POST',headers:{apikey:apiKey,'Content-Type':'application/json'},
         body:JSON.stringify({email:address,password})});
       if(!signup.ok)return show(signup.status,'Could not create this profile. If you already registered, sign in above. Otherwise check the email and password or try again later.');
       const auth=await signup.json();
