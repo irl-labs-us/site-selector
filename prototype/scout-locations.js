@@ -15,20 +15,21 @@ function renderScoutLocations(cards){
     const street=pin&&nearestBrooklynBlock(pin,journeyOptions());
     rentScenario.chooseCandidate(street?.id);
     cards.querySelectorAll('[data-location-id]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.locationId===lead.id)));
-    if(pin)map.setView([pin[1],pin[0]],16);
+    if(pin)map.setView([pin[1],pin[0]],16,{animate:false});
     const selected=$('scenario-form').elements.candidate.selectedOptions[0];
     const hint=selected?.value?'Rent comparison uses the nearby stretch '+selected.textContent+'.':'Choose the candidate street stretch in the calculator below.';
     $('location-selection').innerHTML='<section class="card"><h3>'+esc(lead.name)+'</h3><p>'+esc(hint)+'</p><button data-assess="'+esc(lead.id)+'">Assess storefront</button></section>';
   }
   const bounds=[];
+  const icon=L.divIcon({className:'storefront-pin',html:'<span aria-hidden="true">S</span>',iconSize:[30,30],iconAnchor:[15,15]});
   for(const lead of leads){
     const pin=pins.get(lead.id);
     if(!pin)continue;
     const latlng=[pin[1],pin[0]];
     bounds.push(latlng);
-    L.marker(latlng,{title:lead.name,alt:lead.name}).addTo(map).bindTooltip(esc(lead.name)).on('click',()=>select(lead));
+    L.marker(latlng,{icon,title:lead.name,alt:lead.name}).addTo(map).bindTooltip(esc(lead.name)).on('click',()=>select(lead));
   }
-  if(bounds.length)map.fitBounds(bounds,{padding:[32,32],maxZoom:15});
+  if(bounds.length)map.fitBounds(bounds,{padding:[32,32],maxZoom:15,animate:false});
   for(const button of cards.querySelectorAll('[data-location-id]')){
     button.onclick=()=>select(leads.find(lead=>lead.id===button.dataset.locationId));
   }

@@ -121,7 +121,11 @@ const rentScenario = (() => {
     if (ceiling<0) result.textContent='No affordable rent at this profit target. Monthly shortfall before rent: '+cash(-ceiling)+'.';
     else {
       result.textContent=cash(ceiling)+'/month';
-      if(area!==null)result.after(document.createTextNode(cash(ceiling*12/area)+'/sq ft/year'));
+      if(area!==null){
+        const annualRate=document.createElement('p');
+        annualRate.textContent=cash(ceiling*12/area)+'/sq ft/year';
+        result.after(annualRate);
+      }
     }
   }
   for (const name of places) {

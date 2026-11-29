@@ -44,3 +44,4 @@
 #rent-scenario .rent-summary{margin-bottom:.75rem}
 #rent-scenario .rent-fields+h3{margin-top:1.25rem}
 @media(max-width:760px){.rent-estimate{position:static}}
+.storefront-pin{display:grid;place-items:center;border:2px solid white;border-radius:50%;background:var(--green);color:white;font-weight:700;box-shadow:0 1px 4px #173f3970}
