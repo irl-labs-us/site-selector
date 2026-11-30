@@ -146,6 +146,23 @@ def test_wrong_risk_class_fails_while_review_is_pending(repo, tmp_path):
     result = check(repo, base, head, body("AGENTS.md"), tmp_path)
     assert result.returncode == 1
     assert "requires Risk class: high" in result.stderr
+    # The failure names the reason the scope is high risk.
+    assert "high-risk paths: AGENTS.md" in result.stderr
+
+
+def test_merge_commit_failure_explains_how_to_rebase(repo, tmp_path):
+    repo, base = repo
+    commit(repo, "docs/note.md")
+    git(repo, "checkout", "-qb", "staging", base)
+    commit(repo, "docs/other.md")
+    git(repo, "checkout", "-q", "feature")
+    git(repo, "merge", "-q", "--no-ff", "--no-edit", "staging")
+    head = git(repo, "rev-parse", "HEAD")
+    result = check(repo, base, head, body("docs/note.md"), tmp_path)
+    assert result.returncode == 1
+    assert "feature range contains merge commits (" in result.stderr
+    assert "git rebase origin/staging" in result.stderr
+    assert "--force-with-lease" in result.stderr
 
 
 @pytest.mark.parametrize("rc,state,gh_rc,fails", [

@@ -213,7 +213,9 @@ def validate_review_evidence(
     head_sha: str,
     high_risk: bool,
     config: FrameworkConfig,
+    high_risk_reason: str = "",
 ) -> None:
+    risk_detail = f" ({high_risk_reason})" if high_risk_reason else ""
     heading = "Risk and review evidence"
     fields = _field_lines(body, heading)
     # A review is bound to one exact head. When none is recorded for this head
@@ -237,7 +239,7 @@ def validate_review_evidence(
             if _meaningful(declared_risk) and declared_risk not in RISK_CLASSES:
                 raise GovernanceError("Risk class must be ordinary or high")
             if high_risk and declared_risk != "high":
-                raise GovernanceError("actual high-risk scope requires Risk class: high")
+                raise GovernanceError(f"actual high-risk scope{risk_detail} requires Risk class: high")
             if _meaningful(recorded):
                 raise ReviewPending(
                     f"review evidence is bound to {recorded}, not current head {head_sha}. "
@@ -290,7 +292,7 @@ def validate_review_evidence(
     if policy_version != expected_policy:
         raise GovernanceError(f"Policy/config version must be {expected_policy}")
     if high_risk and risk_class != "high":
-        raise GovernanceError("actual high-risk scope requires Risk class: high")
+        raise GovernanceError(f"actual high-risk scope{risk_detail} requires Risk class: high")
     if high_risk and independence != "independent":
         raise GovernanceError("high-risk scope requires an independent reviewer declaration")
     # In small-team mode the principal is one of several peer operators and may
@@ -486,8 +488,12 @@ def validate(args: argparse.Namespace) -> tuple[list[str], int, bool]:
     if not release_path:
         merges = git(repo, "rev-list", "--merges", f"{args.base_sha}..{args.head_sha}")
         if merges:
+            shas = ", ".join(line[:12] for line in merges.split())
             raise GovernanceError(
-                "feature range contains merge commits; rebase/recreate or obtain a recorded exceptional recovery"
+                f"feature range contains merge commits ({shas}). Feature branches must be "
+                f"linear: do not merge {base_ref} into the branch to update it. Run "
+                f"`git fetch && git rebase origin/{base_ref}`, re-run the tests, then "
+                "`git push --force-with-lease`, or obtain a recorded exceptional recovery"
             )
 
     files = changed_files(repo, args.base_sha, args.head_sha, release_path=release_path)
@@ -528,20 +534,26 @@ def validate(args: argparse.Namespace) -> tuple[list[str], int, bool]:
         )
 
     lines = changed_lines(repo, args.base_sha, args.head_sha, release_path=release_path)
-    high_risk = (
-        release_path
-        or len(files) > 20
-        or lines > 1000
-        or any(
-            is_high_risk(path, config.git_governance.high_risk_paths)
-            for path in files
-        )
-    )
+    risky_paths = [
+        path for path in files if is_high_risk(path, config.git_governance.high_risk_paths)
+    ]
+    reasons = []
+    if release_path:
+        reasons.append("release path")
+    if len(files) > 20:
+        reasons.append(f"{len(files)} files changed, over 20")
+    if lines > 1000:
+        reasons.append(f"{lines} lines changed, over 1000")
+    if risky_paths:
+        shown = ", ".join(risky_paths[:5]) + (", ..." if len(risky_paths) > 5 else "")
+        reasons.append(f"high-risk paths: {shown}")
+    high_risk = bool(reasons)
     validate_review_evidence(
         body,
         head_sha=args.head_sha,
         high_risk=high_risk,
         config=config,
+        high_risk_reason="; ".join(reasons),
     )
     return files, lines, high_risk
 
