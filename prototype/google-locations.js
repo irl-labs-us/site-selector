@@ -125,7 +125,7 @@
     const label=document.createElement('strong');label.textContent='Search Google Places';panel.append(label);
     const status=document.createElement('p');status.setAttribute('role','status');
     if(!window.siteGoogleMapsEnabled||!google.maps.places?.PlaceAutocompleteElement){
-      status.textContent='Google Maps or Places is unavailable. Existing area search, lists and location review remain available.';panel.append(status);map.before(panel);return;
+      status.textContent='Google Maps or Places is unavailable. Existing area search, lists and location review remain available.';panel.append(status);map.after(panel);return;
     }
     const search=new google.maps.places.PlaceAutocompleteElement({includedRegionCodes:['us'],
       locationRestriction:{west:-74.05,east:-73.83,south:40.56,north:40.75}});
@@ -157,7 +157,7 @@
     search.addEventListener('gmp-error',()=>{status.textContent='Google Places is unavailable. Use the existing address search and location review.';});
     panel.append(search,status);
     const terms=document.createElement('small');terms.innerHTML='Search uses Google Maps. <a href="https://maps.google.com/help/terms_maps/" target="_blank" rel="noreferrer">Google Maps terms</a> · <a href="https://policies.google.com/privacy" target="_blank" rel="noreferrer">Google privacy policy</a>';
-    panel.append(terms);map.before(panel);
+    panel.append(terms);map.after(panel);
   }
   window.googleLocationTools={addSnapshot,clearSnapshot,matchesAddress};
   window.gm_authFailure=()=>{

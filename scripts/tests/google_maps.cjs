@@ -43,6 +43,15 @@ const base=process.env.GOOGLE_TEST_URL||'http://127.0.0.1:8977/';
         return settings.top>=map.top&&settings.bottom<=map.bottom;
       });
       assert(positioned,'Map controls must stay on the map below Google search and imagery');
+      const placesLayout=await page.evaluate(()=>{
+        const map=document.querySelector('#browse-map').getBoundingClientRect();
+        const panel=document.querySelector('.google-location-tools');
+        const box=panel.getBoundingClientRect();
+        return {below:box.top>=map.bottom,labelSize:parseFloat(getComputedStyle(panel.querySelector('strong')).fontSize),fits:box.width<=innerWidth};
+      });
+      assert(placesLayout.below,'Google Places search must follow the map so exploration comes first');
+      assert(placesLayout.labelSize<=14&&placesLayout.fits,'Secondary Places search remains compact and fits the viewport');
+
 
       assert((await page.locator('.radius-card').count())>0,'Ranked block cards remain available');
       await page.evaluate(()=>{const block=radiusSearch.result.recommendations[0];browseMap.setView([block.pin[1],block.pin[0]],18);});
@@ -67,6 +76,9 @@ const base=process.env.GOOGLE_TEST_URL||'http://127.0.0.1:8977/';
       assert.equal(persisted.radius.center,null,'Google result content must not persist in saved searches');
       const atlanticPoint=await page.evaluate(()=>radiusSearch.center.pin.slice());
       results.push(width+': live Google Places prediction selected; session-only center and ranking updated');
+      await page.waitForTimeout(1200); // Let Google finish painting tiles before visual evidence.
+      await page.locator('.browse-map').screenshot({path:'/private/tmp/ss-google-explore-first-'+width+'.png'});
+
       await page.evaluate(()=>{
         google.maps.StreetViewService=class{getPanorama(){throw Error('Snapshot must not reuse JS-service panorama IDs');}};
         window.googleLocationTools.addSnapshot(document.querySelector('main'),radiusSearch.center.pin);
