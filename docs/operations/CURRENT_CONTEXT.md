@@ -11,3 +11,8 @@ Angela retains sole merge authority. Update this index with her pilot decision a
 ## SS-BK-02 review follow-ups
 
 Angela approved the [follow-up mission](../coordination/missions/SS-BK-02_REVIEW_FOLLOWUPS.md). The baseline is `27b4428` on `codex/owner-journeys`. The locally rehearsed rent guard is `7b6d8f0` on `claude/ss-bk-02-followups`. See the [results, screen pairs and exact design changes](../coordination/evidence/ss-bk-02/README.md). Angela owns the design edits, final wording, pilot decision and merge. Angela authorized publication of the branch history, pilot documents, rehearsal review and screenshots. [Draft PR #1](https://github.com/irl-labs-us/site-selector/pull/1) targets `staging`. Its Git operations covenant reads policy from the staging base, which lacks the configuration file at `71cb366`. Angela owns the trusted-base transition. The separate brooklyn-prototype-mission and discovery-evidence-model worktrees retain their previously reported stale copies.
+
+
+## SS-BK-09 dynamic listing search
+
+Angela approved the [dynamic listing mission](../coordination/missions/SS-BK-09_DYNAMIC_LISTINGS.md), team and 20–32 person-hour allocation on November 29, 2026. Researcher-assisted requests, top 10–20 area seed, existing accepted explorer design, rent/area/evidence filters and iPhone 17 Pro Chrome/Firefox are accepted. Implementation and local verification are recorded in the mission on `codex/dynamic-listing-search` from staging `10c501d52c56c06c683aeebe8453c036b0aaacd9`. Source admission remains empty; [operator and enablement gates](../research/DYNAMIC_LISTING_OPERATIONS.md) distinguish the implemented queue from a deployed, staffed service. Angela retains physical-device, evidence, wording, merge and release acceptance.

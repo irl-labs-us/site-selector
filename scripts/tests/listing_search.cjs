@@ -1,0 +1,30 @@
+const assert=require('node:assert/strict');
+const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
+const api=vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../../prototype/curated-storefronts.js'),'utf8')+'\nlistingSearch',{URL});
+const geometry={type:'bounds',west:-73.99,south:40.67,east:-73.97,north:40.69};
+const request={geometry,filters:{maxRent:5000,minArea:750,maxArea:1500,includeUnknownRent:false,includeUnknownArea:false}};
+const unit={id:'a',pin:[-73.98,40.68],monthly:4000,sf:800,evidenceStatus:'advertised'};
+const results=items=>Array.from(api.query(items,request),item=>item.id);
+assert.deepEqual(results([unit,{...unit,id:'b',monthly:6000},{...unit,id:'c',monthly:null},{...unit,id:'d',sf:null}]),['a']);
+assert.deepEqual(results([unit,{...unit,id:'edge',pin:[geometry.east,geometry.north]},{...unit,id:'outside',pin:[geometry.east+.000001,40.68]}]),['a','edge']);
+assert.deepEqual(results([unit,{...unit},{...unit,id:'suite-b'}]),['a','suite-b']);
+assert.equal(api.query([{...unit,monthly:null,sf:null}],{geometry,filters:{maxRent:5000,minArea:750}}).length,1);
+assert.equal(api.query([{...unit,evidenceStatus:'needs-recheck'}],{geometry}).length,0);
+assert.equal(api.query([{...unit,evidenceStatus:'needs-recheck'}],{geometry,filters:{evidence:'needs-recheck'}}).length,1);
+assert.equal(api.query([unit],{geometry:{type:'radius',centers:[unit.pin],miles:.1}}).length,1);
+assert.throws(()=>api.normalize({geometry,filters:{minArea:900,maxArea:800}}));
+assert.throws(()=>api.geometry({type:'bounds',west:0,east:1,south:40,north:41}));
+assert.throws(()=>api.filters({maxRent:Infinity}));
+assert.equal(api.fingerprint(request),api.fingerprint(JSON.parse(JSON.stringify(request))));
+assert.notEqual(api.fingerprint(request),api.fingerprint({...request,filters:{...request.filters,includeUnknownRent:true}}));
+assert.equal(api.coverage.length,20);assert.equal(api.coverage.filter(row=>row.pass==='main').length,10);
+assert(api.coverage.every(row=>row.scope==='representative-street-only'&&row.completeness==='partial'));
+const admission=vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../../prototype/curated-storefronts.js'),'utf8')+'\ncuratedStorefronts',{URL});
+const record={id:'confirmed-test',address:'Synthetic',unit:'One divisible offer',areaId:'360470009002',pin:unit.pin,precision:'entrance',
+  evidenceType:'confirmed',sourceUrl:'https://example.test/source',observedOn:'2026-11-20',confirmedOn:'2026-11-20',checkedOn:'2026-12-01',status:'active',
+  permission:{status:'granted',scope:'shared-pilot',reference:'synthetic'}};
+assert.equal(admission.active([record],new Date('2026-12-03T12:00:00Z')).length,1);
+assert.equal(admission.active([record],new Date('2026-12-04T12:00:00Z')).length,0,'A page recheck must not renew confirmation');
+assert.equal(admission.reviewed([record],new Date('2026-12-04T12:00:00Z'))[0].freshness,'needs-recheck');
+assert.equal(admission.active([{...record,confirmedOn:null}],new Date('2026-12-03T12:00:00Z')).length,0);
+console.log('Listing geometry, filters, identity, coverage and request fingerprints passed.');
