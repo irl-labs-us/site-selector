@@ -1,0 +1,472 @@
+{
+  "frozen_at_utc": "2026-11-30T01:32:28.689320+00:00",
+  "selected_count": 27,
+  "cap": 30,
+  "selection": "All27 bounded opening-news candidates enumerated before outcome queries; no outcome-based replacement. No random/population sampling claim.13reported2017\u201319,14reported2020\u201322. Source pages purposively found by opening-topic searches; not exhaustive annual coverage. Eligibility uncertainties retained in sample.",
+  "limitations": [
+    "Media/publicity and geographic selection; predominant North/Central Brooklyn.",
+    "Historical dated sections are opening reports, often only open-by upper bounds. Current page retrieval is not proof of historical capture/availability.",
+    "Current navigation/sidebar ignored; no current operational status used in selection.",
+    "Unused3slots are not filled after outcomes become known."
+  ],
+  "sources": {
+    "A": {
+      "url": "https://ny.eater.com/2017/1/10/14224368/recent-nyc-restaurant-openings-2017",
+      "displayed_last_update": "2017-09-19",
+      "publisher": "Eater NY",
+      "type": "historical rolling opening roundup; dated entry sections retained separately"
+    },
+    "B": {
+      "url": "https://ny.eater.com/2018/1/2/16842128/winter-spring-recent-nyc-restaurant-openings-2018",
+      "displayed_last_update": "2018-03-28",
+      "publisher": "Eater NY",
+      "type": "historical rolling opening roundup; dated entry sections retained separately"
+    },
+    "C": {
+      "url": "https://ny.eater.com/2018/4/4/17199660/spring-summer-recent-nyc-restaurant-openings-2018",
+      "displayed_last_update": "2018-08-29",
+      "publisher": "Eater NY",
+      "type": "historical rolling opening roundup; dated entry sections retained separately"
+    },
+    "D": {
+      "url": "https://ny.eater.com/2019/6/5/18653958/summer-recent-nyc-restaurant-openings-2019",
+      "displayed_last_update": "2019-08-29",
+      "publisher": "Eater NY",
+      "type": "historical rolling opening roundup; dated entry sections retained separately"
+    },
+    "E": {
+      "url": "https://ny.eater.com/2019/9/4/20849289/fall-recent-nyc-restaurant-openings-2019",
+      "displayed_last_update": "2019-11-22",
+      "publisher": "Eater NY",
+      "type": "historical rolling opening roundup; dated entry sections retained separately"
+    },
+    "F": {
+      "url": "https://ny.eater.com/2020/10/1/21492547/nyc-restaurant-openings-october-2020",
+      "displayed_last_update": "2020-10-29",
+      "publisher": "Eater NY",
+      "type": "historical rolling opening roundup; dated entry sections retained separately"
+    },
+    "G": {
+      "url": "https://ny.eater.com/2021/9/2/22649137/nyc-restaurant-openings-september-2021",
+      "displayed_last_update": "2021-09-30",
+      "publisher": "Eater NY",
+      "type": "historical rolling opening roundup; dated entry sections retained separately"
+    },
+    "H": {
+      "url": "https://ny.eater.com/2021/10/7/22702503/nyc-restaurant-openings-october-2021",
+      "displayed_last_update": "2021-10-28",
+      "publisher": "Eater NY",
+      "type": "historical rolling opening roundup; dated entry sections retained separately"
+    },
+    "I": {
+      "url": "https://ny.eater.com/2022/5/5/23055172/nyc-restaurant-openings-may-2022",
+      "displayed_last_update": "2022-05-26",
+      "publisher": "Eater NY",
+      "type": "historical rolling opening roundup; dated entry sections retained separately"
+    },
+    "J": {
+      "url": "https://ny.eater.com/2022/6/2/23143536/nyc-restaurant-openings-june-2022",
+      "displayed_last_update": "2022-06-30",
+      "publisher": "Eater NY",
+      "type": "historical rolling opening roundup; dated entry sections retained separately"
+    },
+    "K": {
+      "url": "https://ny.eater.com/2022/7/7/23190435/nyc-restaurant-openings-july-2022",
+      "displayed_last_update": "2022-07-28",
+      "publisher": "Eater NY",
+      "type": "historical rolling opening roundup; dated entry sections retained separately"
+    },
+    "L": {
+      "url": "https://ny.eater.com/2022/9/1/23329111/nyc-restaurant-openings-september-2022",
+      "displayed_last_update": "2022-09-29",
+      "publisher": "Eater NY",
+      "type": "historical rolling opening roundup; dated entry sections retained separately"
+    },
+    "M": {
+      "url": "https://ny.eater.com/2022/11/3/23427303/nyc-restaurant-openings-november-2022",
+      "displayed_last_update": "2022-11-23",
+      "publisher": "Eater NY",
+      "type": "historical rolling opening roundup; dated entry sections retained separately"
+    }
+  },
+  "selected": [
+    {
+      "id": "01",
+      "name": "Extraction Lab",
+      "address": "51 35th St",
+      "neighborhood": "Sunset Park/Industry City",
+      "source_id": "A",
+      "section_report_date": "2017-02-07",
+      "opening": {
+        "earliest": null,
+        "latest": "2017-02-07"
+      },
+      "provisional_format": "roastery_showroom",
+      "frame_assertion": "New coffee shop reported open."
+    },
+    {
+      "id": "02",
+      "name": "Dean Street Cafe",
+      "address": "87 Utica Ave",
+      "neighborhood": "Crown Heights",
+      "source_id": "A",
+      "section_report_date": "2017-02-07",
+      "opening": {
+        "earliest": "2017-01-01",
+        "latest": "2017-01-31"
+      },
+      "provisional_format": "standalone",
+      "frame_assertion": "Opened last month;25seats, own roasting brand."
+    },
+    {
+      "id": "03",
+      "name": "Uptown Roasters",
+      "address": "355 Seventh Ave",
+      "neighborhood": "Park Slope",
+      "source_id": "A",
+      "section_report_date": "2017-02-21",
+      "opening": {
+        "earliest": "2017-02-01",
+        "latest": "2017-02-21"
+      },
+      "provisional_format": "standalone",
+      "frame_assertion": "Second area outpost opened earlier this month."
+    },
+    {
+      "id": "04",
+      "name": "East One Coffee Roasters",
+      "address": "384 Court St",
+      "neighborhood": "Carroll Gardens",
+      "source_id": "A",
+      "section_report_date": "2017-04-18",
+      "opening": {
+        "earliest": null,
+        "latest": "2017-04-18"
+      },
+      "provisional_format": "roastery_cafe",
+      "frame_assertion": "New all-day roastery cafe reported open."
+    },
+    {
+      "id": "05",
+      "name": "Think Coffee",
+      "address": "10 Devoe St",
+      "neighborhood": "Williamsburg",
+      "source_id": "A",
+      "section_report_date": "2017-08-22",
+      "opening": {
+        "earliest": "2017-08-22",
+        "latest": "2017-08-22"
+      },
+      "provisional_format": "roastery_cafe",
+      "frame_assertion": "Local chain cafe/bakery/roastery opens today."
+    },
+    {
+      "id": "06",
+      "name": "Ovenly",
+      "address": "43 North 5th St",
+      "neighborhood": "Williamsburg",
+      "source_id": "B",
+      "section_report_date": "2018-03-07",
+      "opening": {
+        "earliest": null,
+        "latest": "2018-03-07"
+      },
+      "provisional_format": "bakery_scope_uncertain",
+      "frame_assertion": "Fourth bakery location reported open; coffee-led status unconfirmed."
+    },
+    {
+      "id": "07",
+      "name": "Devocion",
+      "address": "33 Bond St",
+      "neighborhood": "Downtown Brooklyn",
+      "source_id": "C",
+      "section_report_date": "2018-04-11",
+      "opening": {
+        "earliest": null,
+        "latest": "2018-04-11"
+      },
+      "provisional_format": "standalone",
+      "frame_assertion": "Added40seat local coffee-shop location."
+    },
+    {
+      "id": "08",
+      "name": "Bar Beau",
+      "address": "61 Withers St",
+      "neighborhood": "Williamsburg",
+      "source_id": "C",
+      "section_report_date": "2018-07-25",
+      "opening": {
+        "earliest": null,
+        "latest": "2018-07-25"
+      },
+      "provisional_format": "coffee_cocktail_hybrid",
+      "frame_assertion": "New all-day cafe with Parlor coffee and night cocktails."
+    },
+    {
+      "id": "09",
+      "name": "Alice's Teacup To-Go",
+      "address": "43 Hicks St",
+      "neighborhood": "Brooklyn Heights",
+      "source_id": "D",
+      "section_report_date": "2019-07-02",
+      "opening": {
+        "earliest": null,
+        "latest": "2019-07-02"
+      },
+      "provisional_format": "tea_counter_scope_uncertain",
+      "frame_assertion": "Tea-led brand coffee/pastry counter; eligibility provisional."
+    },
+    {
+      "id": "10",
+      "name": "Kahkow",
+      "address": "97 North 10th St,1G",
+      "neighborhood": "Williamsburg",
+      "source_id": "D",
+      "section_report_date": "2019-07-02",
+      "opening": {
+        "earliest": null,
+        "latest": "2019-07-02"
+      },
+      "provisional_format": "chocolate_cafe_scope_uncertain",
+      "frame_assertion": "Chocolate retail plus seated coffee shop; eligibility provisional."
+    },
+    {
+      "id": "11",
+      "name": "Win Son Bakery",
+      "address": "164 Graham Ave",
+      "neighborhood": "East Williamsburg",
+      "source_id": "E",
+      "section_report_date": "2019-09-04",
+      "opening": {
+        "earliest": null,
+        "latest": "2019-09-04"
+      },
+      "provisional_format": "bakery_scope_uncertain",
+      "frame_assertion": "Official opening after breakfast popups; coffee-led status unconfirmed."
+    },
+    {
+      "id": "12",
+      "name": "Daymoves",
+      "address": "295 Grand St",
+      "neighborhood": "Williamsburg",
+      "source_id": "E",
+      "section_report_date": "2019-09-19",
+      "opening": {
+        "earliest": null,
+        "latest": "2019-09-19"
+      },
+      "provisional_format": "coffee_lounge_hybrid",
+      "frame_assertion": "Coffee shop beside Four Horsemen reported open; lounge planned."
+    },
+    {
+      "id": "13",
+      "name": "La Bicyclette Bakery",
+      "address": "667 Driggs Ave",
+      "neighborhood": "Williamsburg",
+      "source_id": "E",
+      "section_report_date": "2019-10-30",
+      "opening": {
+        "earliest": null,
+        "latest": "2019-10-30"
+      },
+      "provisional_format": "bakery_scope_uncertain",
+      "frame_assertion": "New bakery; coffee-led status unconfirmed."
+    },
+    {
+      "id": "14",
+      "name": "Paloma Espresso",
+      "address": "117 Meserole Ave",
+      "neighborhood": "Greenpoint",
+      "source_id": "F",
+      "section_report_date": "2020-10-01",
+      "opening": {
+        "earliest": null,
+        "latest": "2020-10-01"
+      },
+      "provisional_format": "standalone",
+      "frame_assertion": "First customer-facing coffee storefront this week; weekday lower bound not assumed."
+    },
+    {
+      "id": "15",
+      "name": "Yardsale Cafe",
+      "address": "620 Fifth Ave",
+      "neighborhood": "South Slope",
+      "source_id": "F",
+      "section_report_date": "2020-10-01",
+      "opening": {
+        "earliest": null,
+        "latest": "2020-10-01"
+      },
+      "provisional_format": "coffee_antiques_hybrid",
+      "frame_assertion": "Newly opened coffee/antiques shop."
+    },
+    {
+      "id": "16",
+      "name": "Sofreh Cafe",
+      "address": "252 Varet St",
+      "neighborhood": "Bushwick",
+      "source_id": "G",
+      "section_report_date": "2021-09-23",
+      "opening": {
+        "earliest": null,
+        "latest": "2021-09-23"
+      },
+      "provisional_format": "bakery_scope_uncertain",
+      "frame_assertion": "Restaurant operator's daytime cafe/bakery; coffee-led status needs confirmation."
+    },
+    {
+      "id": "17",
+      "name": "Brooklyn Perk Plus",
+      "address": "450 Nostrand Ave",
+      "neighborhood": "Bedford-Stuyvesant",
+      "source_id": "G",
+      "section_report_date": "2021-09-30",
+      "opening": {
+        "earliest": null,
+        "latest": "2021-09-30"
+      },
+      "provisional_format": "standalone",
+      "frame_assertion": "Second coffee-shop location with seating/backyard."
+    },
+    {
+      "id": "18",
+      "name": "Land to Sea",
+      "address": "402 Graham Ave",
+      "neighborhood": "East Williamsburg",
+      "source_id": "H",
+      "section_report_date": "2021-10-07",
+      "opening": {
+        "earliest": null,
+        "latest": "2021-10-07"
+      },
+      "provisional_format": "coffee_events_hybrid",
+      "frame_assertion": "New coffee/events shop with espresso and first-time owners."
+    },
+    {
+      "id": "19",
+      "name": "Alex Coffee Roasters",
+      "address": "168 Wythe Ave",
+      "neighborhood": "Williamsburg",
+      "source_id": "H",
+      "section_report_date": "2021-10-07",
+      "opening": {
+        "earliest": null,
+        "latest": "2021-10-07"
+      },
+      "provisional_format": "standalone_independence_uncertain",
+      "frame_assertion": "Prior Buenos Aires/Miami locations; independent status needs verification."
+    },
+    {
+      "id": "20",
+      "name": "L'Appartement4F",
+      "address": "115 Montague St",
+      "neighborhood": "Brooklyn Heights",
+      "source_id": "I",
+      "section_report_date": "2022-05-19",
+      "opening": {
+        "earliest": null,
+        "latest": "2022-05-19"
+      },
+      "provisional_format": "bakery_scope_uncertain",
+      "frame_assertion": "First standalone bakery; coffee-led status unconfirmed."
+    },
+    {
+      "id": "21",
+      "name": "Honeybird Coffee",
+      "address": "2 North Sixth Place",
+      "neighborhood": "Williamsburg waterfront",
+      "source_id": "I",
+      "section_report_date": "2022-05-19",
+      "opening": {
+        "earliest": null,
+        "latest": "2022-05-19"
+      },
+      "provisional_format": "standalone",
+      "frame_assertion": "New coffee shop; source neighborhood Greenpoint conflicts with address."
+    },
+    {
+      "id": "22",
+      "name": "Clever Blend",
+      "address": "142 Nassau Ave",
+      "neighborhood": "Greenpoint",
+      "source_id": "J",
+      "section_report_date": "2022-06-09",
+      "opening": {
+        "earliest": null,
+        "latest": "2022-06-09"
+      },
+      "provisional_format": "standalone",
+      "frame_assertion": "Local coffee shop added North Brooklyn location."
+    },
+    {
+      "id": "23",
+      "name": "Rita & Maria",
+      "address": "558 Halsey St",
+      "neighborhood": "Bedford-Stuyvesant",
+      "source_id": "J",
+      "section_report_date": "2022-06-30",
+      "opening": {
+        "earliest": null,
+        "latest": "2022-06-30"
+      },
+      "provisional_format": "standalone",
+      "frame_assertion": "Cafe with espresso; owner reports now open."
+    },
+    {
+      "id": "24",
+      "name": "Artshack Cafe/Bar",
+      "address": "1129 Bedford Ave",
+      "neighborhood": "Bedford-Stuyvesant",
+      "source_id": "K",
+      "section_report_date": "2022-07-07",
+      "opening": {
+        "earliest": null,
+        "latest": "2022-07-07"
+      },
+      "provisional_format": "studio_cafe_scope_uncertain",
+      "frame_assertion": "Ceramics studio/daytime cafe; coffee-led status unconfirmed."
+    },
+    {
+      "id": "25",
+      "name": "Dear Friend",
+      "address": "343A Tompkins Ave",
+      "neighborhood": "Bedford-Stuyvesant",
+      "source_id": "K",
+      "section_report_date": "2022-07-07",
+      "opening": {
+        "earliest": null,
+        "latest": "2022-07-07"
+      },
+      "provisional_format": "bookstore_cafe_scope_uncertain",
+      "frame_assertion": "Bookstore with attached cafe serving coffee; eligibility provisional."
+    },
+    {
+      "id": "26",
+      "name": "Textbook",
+      "address": "118 Dekalb Ave",
+      "neighborhood": "Fort Greene",
+      "source_id": "L",
+      "section_report_date": "2022-09-01",
+      "opening": {
+        "earliest": null,
+        "latest": "2022-09-01"
+      },
+      "provisional_format": "standalone",
+      "frame_assertion": "New coffee shop with breakfast sandwiches."
+    },
+    {
+      "id": "27",
+      "name": "Rhythm Zero",
+      "address": "32 Kent St",
+      "neighborhood": "Greenpoint",
+      "source_id": "M",
+      "section_report_date": "2022-11-17",
+      "opening": {
+        "earliest": null,
+        "latest": "2022-11-17"
+      },
+      "provisional_format": "standalone",
+      "frame_assertion": "New coffee shop in November17section."
+    }
+  ]
+}

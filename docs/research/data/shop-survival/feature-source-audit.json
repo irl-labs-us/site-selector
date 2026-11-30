@@ -1,0 +1,121 @@
+{
+  "scope": "Source-family feasibility audit only; no historical numerical features acquired or per-shop spatial joins completed. Do not interpret candidate source availability as27-case feature coverage.",
+  "as_of": "2026-11-29",
+  "families": [
+    {
+      "family": "hour/frontage demand",
+      "disposition": "conditional_historical_sparse_or_prospective",
+      "sources": [
+        {
+          "url": "https://data.cityofnewyork.us/Transportation/Bi-Annual-Pedestrian-Counts/cqsj-cfgu",
+          "reference": "count-specific observation dates",
+          "public_since": "2015-12-29",
+          "fields": "screenline location, dates and AM/PM/Saturday pedestrian totals"
+        },
+        {
+          "url": "https://www.nyc.gov/html/dot/downloads/pdf/bi-annual-ped-count-readme.pdf",
+          "reference": "metadata;114citywide sites, weekday7\u20139am/4\u20137pm,Saturdaynoon\u20132pm;0meansnotcollected;restartOctober2020"
+        }
+      ],
+      "limitations": [
+        "No audited-shop entrance proximity or publication-before-opening joins were performed.",
+        "Counts are sparse screenlines, not every frontage or full shop hours.",
+        "Current/2026NYCWalks estimates are excluded as opening-time predictors for2017\u201322; prospective counts would need36months outcome follow-up."
+      ]
+    },
+    {
+      "family": "competition/formats",
+      "disposition": "conditional_archives_or_historical_mapping",
+      "sources": [
+        {
+          "url": "https://catalog.data.gov/dataset/dohmh-new-york-city-restaurant-inspection-results",
+          "reference": "current active-administrative record catalogue; not historical operating inventory"
+        },
+        {
+          "url": "https://archive.org/help/wayback_api.php",
+          "reference": "closest capture can postdate requested date; requirecapture<=opening"
+        },
+        {
+          "url": "https://heigit.org/ohsome-2-0-has-arrived-2/",
+          "reference": "historicalOSMsourcepath;v2 announced; endpoint access not verified"
+        }
+      ],
+      "limitations": [
+        "No candidate-specific historical competitor inventories were acquired.",
+        "Permit/cuisine changes, counters, duplicate identities and map coverage vary.",
+        "HistoricalOSM describes what was mapped, not complete actual competition; later start_date edits cannot leak backward.",
+        "Earlier2020registry is post-opening for2017\u201319 and cannot be retrofitted as their opening predictor."
+      ]
+    },
+    {
+      "family": "operator/shop format",
+      "disposition": "promising_reconstruction_strict_forecast_conditional",
+      "sources": [
+        {
+          "url": "https://archive.org/help/wayback_api.php",
+          "reference": "archived operator menus/hours/location pages; capture and availability dates required"
+        },
+        {
+          "url": "https://www.dnainfo.com/new-york/20170324/carroll-gardens/east-one-coffee-roasters-court-street.amp/",
+          "reference": "planned hours/operator/format announcement dated2017-03-24; actual opening confirmation is separate"
+        },
+        {
+          "url": "https://www.nyc.gov/assets/brooklyncb3/downloads/pdf/minutes/2022/Minutes-for-March-7-2022-Meeting.pdf",
+          "reference": "Rita&Maria planned format in dated board minutes; original release timing unverified"
+        }
+      ],
+      "limitations": [
+        "Opening roundups often postdate trading and support historical description, not strict public-knowledge-at-opening prediction.",
+        "No complete coded historical seating/hour/operator table acquired.",
+        "No guaranteed repeated-operator sample or within-operator effect estimate."
+      ]
+    },
+    {
+      "family": "income/households",
+      "disposition": "historical_source_definition_feasible_values_not_acquired",
+      "sources": [
+        {
+          "url": "https://www.census.gov/data/developers/data-sets/acs-5year.2017.html",
+          "fields": "B19013income estimate/MOE;B11001households;vintage-specific blockgroups/tracts"
+        },
+        {
+          "url": "https://www.census.gov/newsroom/press-releases/2018/2013-2017-acs-5year.html",
+          "reference": "2013\u201317released2018-12-06"
+        },
+        {
+          "url": "https://www.census.gov/newsroom/press-releases/2019/acs-5-year.html",
+          "reference": "2014\u201318released2019-12-19"
+        },
+        {
+          "url": "https://www.census.gov/newsroom/press-releases/2022/acs-5-year-estimates.html",
+          "reference": "2016\u201320delayedrelease2022-03-17"
+        }
+      ],
+      "limitations": [
+        "Metadata/source definitions and release dates checked, not successful acquisition of27location values.",
+        "Prior separate study hit APIkey/access barriers; no credentials requested or reused.",
+        "Respect MOE, top codes and boundary vintage; survey endyear is not publicavailabilitydate.",
+        "Current2020\u201324ACSvalues are not opening-time predictors."
+      ]
+    },
+    {
+      "family": "cost/financial feasibility",
+      "disposition": "defer_real_economics_separate_protocol",
+      "sources": [
+        {
+          "url": "https://assets.ctfassets.net/6zi14rd5umxw/1FJuf7DsIKxbJcGM3m0ylk/860e88287e8c0471142d89536498d437/REBNY_Brooklyn_Retail_Report_Summer_2017.pdf",
+          "reference": "historical asking-rent corridor report; exact original publication date not established"
+        },
+        {
+          "url": "https://www.nyc.gov/site/finance/property/storefront-registry-requirement.page",
+          "reference": "2019law/storefront registry; cannot provide pre2019registryhistory"
+        }
+      ],
+      "limitations": [
+        "Corridor asking rents are not actual unit rent, staffing, margins or viable orders.",
+        "No financial data or derived owner feasibility measures collected.",
+        "Any real owner-controlled study requires separately accepted consent/retention rules."
+      ]
+    }
+  ]
+}

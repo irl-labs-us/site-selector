@@ -1,0 +1,1679 @@
+{
+  "as_of_date": "2026-11-29",
+  "selection_frozen_at_utc": "2026-11-30T01:32:28.689320+00:00",
+  "phase": "feasibility_only",
+  "review_status": "independent_review_pending",
+  "warnings": [
+    "Verified labels are source-supported auditor proposals, not independent or human evidence acceptance.",
+    "No population survival rate, training, scoring change or predictor benefit is estimated.",
+    "Two specialist agents hit a usage limit before assigned case-audit results; root performed all27 bounded case checks.",
+    "Source search paths are retained; no search absence is a closure."
+  ],
+  "cases": [
+    {
+      "id": "01",
+      "name": "Extraction Lab",
+      "address": "51 35th St",
+      "neighborhood": "Sunset Park/Industry City",
+      "source_id": "A",
+      "section_report_date": "2017-02-07",
+      "opening": {
+        "earliest": "2017-01-01",
+        "latest": "2017-01-31"
+      },
+      "provisional_format": "roastery_showroom",
+      "frame_assertion": "New coffee shop reported open.",
+      "outcome": "verified_exit_by_36_months",
+      "exit_type": "permanent_closure",
+      "exit_interval": {
+        "earliest": "2017-01-01",
+        "latest": "2018-12-21"
+      },
+      "current_presence_only": false,
+      "eligibility": "provisionally_in_scope",
+      "evidence": [
+        {
+          "url": "https://ny.eater.com/2017/1/10/14224368/recent-nyc-restaurant-openings-2017",
+          "published_date": "2017-09-19",
+          "entry_date": "2017-02-07",
+          "kind": "opening_report",
+          "assertion": "New coffee shop reported open.",
+          "disposition": "opening-frame evidence; latest page update differs from dated entry; not a historical capture"
+        },
+        {
+          "url": "https://dailycoffeenews.com/2018/08/08/brewer-maker-alpha-dominche-turns-to-the-crowd-for-1-million-seed-campaign/",
+          "published_date": "2018-08-08",
+          "kind": "retrospective_opening",
+          "assertion": "Photo caption dates Extraction Lab opening to January2017.",
+          "disposition": "supports stated business fact; not independent acceptance"
+        },
+        {
+          "url": "https://ny.eater.com/2018/12/21/18151410/exctraction-lab-closed-expensive-coffee",
+          "published_date": "2018-12-21",
+          "kind": "permanent_closure",
+          "assertion": "Reports Extraction Lab closed after parent ceased operations earlier that month.",
+          "disposition": "supports stated business fact; not independent acceptance"
+        }
+      ],
+      "search_paths": [
+        "\"Extraction Lab\" \"51 35th\" closed",
+        "\"Extraction Lab\" \"Alpha Dominche\" shutdown December2018"
+      ],
+      "adjudication": "January2017 opening and confirmed closure by December2018 place the original-location exit before36months. Parent-company failure is not proof of weak location demand.",
+      "predictor_availability": {
+        "opening_time_numeric_features": "not_retrieved_in_this_phase",
+        "format_description": "opening-report reconstruction; publication-before-opening not established",
+        "unit_history": "unknown"
+      },
+      "date_check": {
+        "horizon_earliest": "2020-01-01",
+        "horizon_latest": "2020-01-31",
+        "maturity": "mature",
+        "exit_timing": "by_horizon"
+      },
+      "review_status": "independent_review_pending",
+      "auditor": "root; read-only team frame/protocol/source audit contributions retained separately",
+      "retrieved_at_utc": "2026-11-30T01:42:03.257299+00:00",
+      "accepted_outcome": null,
+      "outcome_label_authority": "auditor_proposal_pending_independent_and_human_acceptance"
+    },
+    {
+      "id": "02",
+      "name": "Dean Street Cafe",
+      "address": "87 Utica Ave",
+      "neighborhood": "Crown Heights",
+      "source_id": "A",
+      "section_report_date": "2017-02-07",
+      "opening": {
+        "earliest": "2017-01-01",
+        "latest": "2017-01-31"
+      },
+      "provisional_format": "standalone",
+      "frame_assertion": "Opened last month;25seats, own roasting brand.",
+      "outcome": "unknown",
+      "exit_type": "unknown",
+      "exit_interval": null,
+      "current_presence_only": false,
+      "eligibility": "provisionally_in_scope",
+      "evidence": [
+        {
+          "url": "https://ny.eater.com/2017/1/10/14224368/recent-nyc-restaurant-openings-2017",
+          "published_date": "2017-09-19",
+          "entry_date": "2017-02-07",
+          "kind": "opening_report",
+          "assertion": "Opened last month;25seats, own roasting brand.",
+          "disposition": "opening-frame evidence; latest page update differs from dated entry; not a historical capture"
+        },
+        {
+          "url": "https://www.dnainfo.com/new-york/20170109/crown-heights/cafe-with-crown-heights-roasted-coffee-opening-on-utica-avenue/",
+          "published_date": "2017-01-09",
+          "kind": "planned_opening",
+          "assertion": "Reports planned Monday trading opening,25seats and coffee/food format at87Utica.",
+          "disposition": "supports stated business fact; not independent acceptance"
+        },
+        {
+          "url": "https://www.restaurantji.com/ny/brooklyn/dean-street-cafe-/",
+          "published_date": null,
+          "kind": "current_directory_status",
+          "assertion": "Directory marks original address closed without an exit date.",
+          "disposition": "Insufficient for permanent exit timing or36-month outcome."
+        }
+      ],
+      "search_paths": [
+        "\"Dean Street Cafe\" \"87 Utica\" closed",
+        "\"Dean Street Cafe\" Utica closure2019 2020"
+      ],
+      "adjudication": "Current closed flag supplies no historical exit date or continuity evidence. Planned opening is not actual trading confirmation.",
+      "predictor_availability": {
+        "opening_time_numeric_features": "not_retrieved_in_this_phase",
+        "format_description": "opening-report reconstruction; publication-before-opening not established",
+        "unit_history": "unknown"
+      },
+      "date_check": {
+        "horizon_earliest": "2020-01-01",
+        "horizon_latest": "2020-01-31",
+        "maturity": "mature",
+        "exit_timing": "unknown"
+      },
+      "review_status": "independent_review_pending",
+      "auditor": "root; read-only team frame/protocol/source audit contributions retained separately",
+      "retrieved_at_utc": "2026-11-30T01:42:03.257423+00:00",
+      "accepted_outcome": null,
+      "outcome_label_authority": "auditor_proposal_pending_independent_and_human_acceptance"
+    },
+    {
+      "id": "03",
+      "name": "Uptown Roasters",
+      "address": "355 Seventh Ave",
+      "neighborhood": "Park Slope",
+      "source_id": "A",
+      "section_report_date": "2017-02-21",
+      "opening": {
+        "earliest": "2017-02-08",
+        "latest": "2017-02-08"
+      },
+      "provisional_format": "standalone",
+      "frame_assertion": "Second area outpost opened earlier this month.",
+      "outcome": "unknown",
+      "exit_type": "unknown",
+      "exit_interval": null,
+      "current_presence_only": false,
+      "eligibility": "provisionally_in_scope",
+      "evidence": [
+        {
+          "url": "https://ny.eater.com/2017/1/10/14224368/recent-nyc-restaurant-openings-2017",
+          "published_date": "2017-09-19",
+          "entry_date": "2017-02-21",
+          "kind": "opening_report",
+          "assertion": "Second area outpost opened earlier this month.",
+          "disposition": "opening-frame evidence; latest page update differs from dated entry; not a historical capture"
+        },
+        {
+          "url": "https://www.dnainfo.com/new-york/20170209/park-slope/new-park-slope-cafe-welcomes-baby-groups-with-open-arms/",
+          "published_date": "2017-02-09",
+          "kind": "actual_opening",
+          "assertion": "Reports original-location trading began Wednesday,February8,2017.",
+          "disposition": "supports stated business fact; not independent acceptance"
+        },
+        {
+          "url": "https://patch.com/new-york/parkslope/park-slope-7th-ave-cafe-suddenly-closes-until-further-notice",
+          "published_date": "2019-08-12",
+          "kind": "temporary_or_indefinite_closure",
+          "assertion": "Dated report records an until-further-notice sign; permanent closure was not established then.",
+          "disposition": "supports stated business fact; not independent acceptance"
+        }
+      ],
+      "search_paths": [
+        "\"Uptown Roasters\" \"355\" \"closed\"",
+        "\"Uptown Roasters\" \"South Slope Local\" closed2018"
+      ],
+      "adjudication": "Indefinite interruption before36months plus a later undated permanent-closed flag does not establish the permanent-exit date.",
+      "predictor_availability": {
+        "opening_time_numeric_features": "not_retrieved_in_this_phase",
+        "format_description": "opening-report reconstruction; publication-before-opening not established",
+        "unit_history": "unknown"
+      },
+      "date_check": {
+        "horizon_earliest": "2020-02-08",
+        "horizon_latest": "2020-02-08",
+        "maturity": "mature",
+        "exit_timing": "unknown"
+      },
+      "review_status": "independent_review_pending",
+      "auditor": "root; read-only team frame/protocol/source audit contributions retained separately",
+      "retrieved_at_utc": "2026-11-30T01:42:03.257433+00:00",
+      "accepted_outcome": null,
+      "outcome_label_authority": "auditor_proposal_pending_independent_and_human_acceptance"
+    },
+    {
+      "id": "04",
+      "name": "East One Coffee Roasters",
+      "address": "384 Court St",
+      "neighborhood": "Carroll Gardens",
+      "source_id": "A",
+      "section_report_date": "2017-04-18",
+      "opening": {
+        "earliest": null,
+        "latest": "2017-04-06"
+      },
+      "provisional_format": "roastery_cafe",
+      "frame_assertion": "New all-day roastery cafe reported open.",
+      "outcome": "unknown",
+      "exit_type": "unknown",
+      "exit_interval": null,
+      "current_presence_only": false,
+      "eligibility": "provisionally_in_scope",
+      "evidence": [
+        {
+          "url": "https://ny.eater.com/2017/1/10/14224368/recent-nyc-restaurant-openings-2017",
+          "published_date": "2017-09-19",
+          "entry_date": "2017-04-18",
+          "kind": "opening_report",
+          "assertion": "New all-day roastery cafe reported open.",
+          "disposition": "opening-frame evidence; latest page update differs from dated entry; not a historical capture"
+        },
+        {
+          "url": "https://www.dnainfo.com/new-york/20170324/carroll-gardens/east-one-coffee-roasters-court-street.amp/",
+          "published_date": "2017-03-24",
+          "kind": "planned_opening",
+          "assertion": "Announcement gives planned April6 opening, operators, hours and format at384Court.",
+          "disposition": "supports stated business fact; not independent acceptance"
+        },
+        {
+          "url": "https://www.bkmag.com/2017/04/06/east-one-coffee-roasters-caffeinates-court-street/",
+          "published_date": "2017-04-06",
+          "kind": "affirmative_operation",
+          "assertion": "Opening-period report describes coffee/food operation at384Court.",
+          "disposition": "supports stated business fact; not independent acceptance"
+        }
+      ],
+      "search_paths": [
+        "\"East One Coffee\" \"384 Court\" \"anniversary\"",
+        "East One Coffee Roasters about founded April2017 Court Street"
+      ],
+      "adjudication": "Opening evidence is stronger; no dated three-year continuity/exit source was resolved within the bounded searches. Pre-opening publicity is a promising format-feature path, not validated complete coverage.",
+      "predictor_availability": {
+        "opening_time_numeric_features": "not_retrieved_in_this_phase",
+        "format_description": "opening-report reconstruction; publication-before-opening not established",
+        "unit_history": "unknown"
+      },
+      "date_check": {
+        "horizon_earliest": null,
+        "horizon_latest": "2020-04-06",
+        "maturity": "mature",
+        "exit_timing": "unknown"
+      },
+      "review_status": "independent_review_pending",
+      "auditor": "root; read-only team frame/protocol/source audit contributions retained separately",
+      "retrieved_at_utc": "2026-11-30T01:42:03.257439+00:00",
+      "accepted_outcome": null,
+      "outcome_label_authority": "auditor_proposal_pending_independent_and_human_acceptance"
+    },
+    {
+      "id": "05",
+      "name": "Think Coffee",
+      "address": "10 Devoe St",
+      "neighborhood": "Williamsburg",
+      "source_id": "A",
+      "section_report_date": "2017-08-22",
+      "opening": {
+        "earliest": "2017-08-22",
+        "latest": "2017-08-22"
+      },
+      "provisional_format": "roastery_cafe",
+      "frame_assertion": "Local chain cafe/bakery/roastery opens today.",
+      "outcome": "unknown",
+      "exit_type": "unknown",
+      "exit_interval": null,
+      "current_presence_only": true,
+      "eligibility": "provisionally_in_scope",
+      "evidence": [
+        {
+          "url": "https://ny.eater.com/2017/1/10/14224368/recent-nyc-restaurant-openings-2017",
+          "published_date": "2017-09-19",
+          "entry_date": "2017-08-22",
+          "kind": "opening_report",
+          "assertion": "Local chain cafe/bakery/roastery opens today.",
+          "disposition": "opening-frame evidence; latest page update differs from dated entry; not a historical capture"
+        },
+        {
+          "url": "https://thinkcoffee.com/pages/locations-catering",
+          "published_date": null,
+          "kind": "current_operator_listing",
+          "assertion": "Operator lists roastery/bakery/cafe at10Devoe with current hours.",
+          "disposition": "supports stated business fact; not independent acceptance"
+        }
+      ],
+      "search_paths": [
+        "\"Think Coffee\" \"10 Devoe\" \"2017\" \"2021\"",
+        "Think Coffee10Devoe Street location official"
+      ],
+      "adjudication": "Current operator presence alone cannot certify continuity through August2020; COVID interruptions and original unit history remain unchecked.",
+      "predictor_availability": {
+        "opening_time_numeric_features": "not_retrieved_in_this_phase",
+        "format_description": "opening-report reconstruction; publication-before-opening not established",
+        "unit_history": "unknown"
+      },
+      "date_check": {
+        "horizon_earliest": "2020-08-22",
+        "horizon_latest": "2020-08-22",
+        "maturity": "mature",
+        "exit_timing": "unknown"
+      },
+      "review_status": "independent_review_pending",
+      "auditor": "root; read-only team frame/protocol/source audit contributions retained separately",
+      "retrieved_at_utc": "2026-11-30T01:42:03.257447+00:00",
+      "accepted_outcome": null,
+      "outcome_label_authority": "auditor_proposal_pending_independent_and_human_acceptance"
+    },
+    {
+      "id": "06",
+      "name": "Ovenly",
+      "address": "43 North 5th St",
+      "neighborhood": "Williamsburg",
+      "source_id": "B",
+      "section_report_date": "2018-03-07",
+      "opening": {
+        "earliest": null,
+        "latest": "2018-03-07"
+      },
+      "provisional_format": "bakery_scope_uncertain",
+      "frame_assertion": "Fourth bakery location reported open; coffee-led status unconfirmed.",
+      "outcome": "unknown",
+      "exit_type": "unknown",
+      "exit_interval": null,
+      "current_presence_only": false,
+      "eligibility": "scope_uncertain",
+      "evidence": [
+        {
+          "url": "https://ny.eater.com/2018/1/2/16842128/winter-spring-recent-nyc-restaurant-openings-2018",
+          "published_date": "2018-03-28",
+          "entry_date": "2018-03-07",
+          "kind": "opening_report",
+          "assertion": "Fourth bakery location reported open; coffee-led status unconfirmed.",
+          "disposition": "opening-frame evidence; latest page update differs from dated entry; not a historical capture"
+        },
+        {
+          "url": "https://bklyner.com/ovenly-williamsburg/",
+          "published_date": null,
+          "kind": "opening_report",
+          "assertion": "Describes soft-opening week and planned March3 grand opening at43North5th; bakery with coffee.",
+          "disposition": "supports stated business fact; not independent acceptance"
+        },
+        {
+          "url": "https://ny.eater.com/2023/4/7/23667898/nyc-restaurant-closings-april-2023",
+          "published_date": "2023-04-07",
+          "kind": "later_closure",
+          "assertion": "Reports Williamsburg bakery closed at end of March2023; branch not street-addressed in closure paragraph.",
+          "disposition": "supports stated business fact; not independent acceptance"
+        }
+      ],
+      "search_paths": [
+        "\"Ovenly\" \"43 North\" closed",
+        "Ovenly Williamsburg43North5th closed2022"
+      ],
+      "adjudication": "Later branch closure suggests persistence but does not independently resolve same-unit continuity at the March2021 horizon; coffee-led scope remains provisional.",
+      "predictor_availability": {
+        "opening_time_numeric_features": "not_retrieved_in_this_phase",
+        "format_description": "opening-report reconstruction; publication-before-opening not established",
+        "unit_history": "unknown"
+      },
+      "date_check": {
+        "horizon_earliest": null,
+        "horizon_latest": "2021-03-07",
+        "maturity": "mature",
+        "exit_timing": "unknown"
+      },
+      "review_status": "independent_review_pending",
+      "auditor": "root; read-only team frame/protocol/source audit contributions retained separately",
+      "retrieved_at_utc": "2026-11-30T01:42:03.257452+00:00",
+      "accepted_outcome": null,
+      "outcome_label_authority": "auditor_proposal_pending_independent_and_human_acceptance"
+    },
+    {
+      "id": "07",
+      "name": "Devocion",
+      "address": "33 Bond St",
+      "neighborhood": "Downtown Brooklyn",
+      "source_id": "C",
+      "section_report_date": "2018-04-11",
+      "opening": {
+        "earliest": null,
+        "latest": "2018-04-11"
+      },
+      "provisional_format": "standalone",
+      "frame_assertion": "Added40seat local coffee-shop location.",
+      "outcome": "unknown",
+      "exit_type": "unknown",
+      "exit_interval": null,
+      "current_presence_only": false,
+      "eligibility": "provisionally_in_scope",
+      "evidence": [
+        {
+          "url": "https://ny.eater.com/2018/4/4/17199660/spring-summer-recent-nyc-restaurant-openings-2018",
+          "published_date": "2018-08-29",
+          "entry_date": "2018-04-11",
+          "kind": "opening_report",
+          "assertion": "Added40seat local coffee-shop location.",
+          "disposition": "opening-frame evidence; latest page update differs from dated entry; not a historical capture"
+        },
+        {
+          "url": "https://www.devocion.com/pages/cafes",
+          "published_date": null,
+          "kind": "current_operator_listing",
+          "assertion": "Operator Downtown Brooklyn address is276Livingston, different from opening report33Bond.",
+          "disposition": "supports stated business fact; not independent acceptance"
+        }
+      ],
+      "search_paths": [
+        "\"Devocion\" \"33 Bond\" \"2021\" coffee",
+        "Devocion33Bond Street cafe official location Brooklyn"
+      ],
+      "adjudication": "Different reported addresses may be alternate entrances or a move; no unit/date reconciliation was obtained, so no relocation or survival label is assigned.",
+      "predictor_availability": {
+        "opening_time_numeric_features": "not_retrieved_in_this_phase",
+        "format_description": "opening-report reconstruction; publication-before-opening not established",
+        "unit_history": "unknown"
+      },
+      "date_check": {
+        "horizon_earliest": null,
+        "horizon_latest": "2021-04-11",
+        "maturity": "mature",
+        "exit_timing": "unknown"
+      },
+      "review_status": "independent_review_pending",
+      "auditor": "root; read-only team frame/protocol/source audit contributions retained separately",
+      "retrieved_at_utc": "2026-11-30T01:42:03.257457+00:00",
+      "accepted_outcome": null,
+      "outcome_label_authority": "auditor_proposal_pending_independent_and_human_acceptance"
+    },
+    {
+      "id": "08",
+      "name": "Bar Beau",
+      "address": "61 Withers St",
+      "neighborhood": "Williamsburg",
+      "source_id": "C",
+      "section_report_date": "2018-07-25",
+      "opening": {
+        "earliest": null,
+        "latest": "2018-07-25"
+      },
+      "provisional_format": "coffee_cocktail_hybrid",
+      "frame_assertion": "New all-day cafe with Parlor coffee and night cocktails.",
+      "outcome": "verified_36_month_continuity",
+      "exit_type": "business_replacement",
+      "exit_interval": {
+        "earliest": "2023-08-01",
+        "latest": "2023-08-31"
+      },
+      "current_presence_only": false,
+      "eligibility": "provisionally_in_scope",
+      "evidence": [
+        {
+          "url": "https://ny.eater.com/2018/4/4/17199660/spring-summer-recent-nyc-restaurant-openings-2018",
+          "published_date": "2018-08-29",
+          "entry_date": "2018-07-25",
+          "kind": "opening_report",
+          "assertion": "New all-day cafe with Parlor coffee and night cocktails.",
+          "disposition": "opening-frame evidence; latest page update differs from dated entry; not a historical capture"
+        },
+        {
+          "url": "https://www.timeout.com/newyork/bars/mr-melo",
+          "published_date": "2025-07-25",
+          "kind": "conflicting_retrospective_date",
+          "assertion": "Review says Bar Beau closed in2022.",
+          "disposition": "Conflicts with contemporaneous2023 reports; do not use2022 as ground truth."
+        },
+        {
+          "url": "https://ny.eater.com/2023/12/7/23983007/nyc-restaurant-openings-december-2023",
+          "published_date": "2023-12-21",
+          "kind": "explicit_retrospective_continuity",
+          "assertion": "Dated December roundup reports August2023 closure after five years at61Withers, then conversion to MrMelo.",
+          "disposition": "supports stated business fact; not independent acceptance"
+        }
+      ],
+      "search_paths": [
+        "\"Bar Beau\" \"closed\" Williamsburg2024 2025"
+      ],
+      "adjudication": "Contemporaneous2023 five-year history at original premises supports exceeding36months; later2022 closure claim conflicts and is rejected provisionally. Concept changed after horizon.",
+      "predictor_availability": {
+        "opening_time_numeric_features": "not_retrieved_in_this_phase",
+        "format_description": "opening-report reconstruction; publication-before-opening not established",
+        "unit_history": "unknown"
+      },
+      "date_check": {
+        "horizon_earliest": null,
+        "horizon_latest": "2021-07-25",
+        "maturity": "mature",
+        "exit_timing": "after_horizon"
+      },
+      "review_status": "independent_review_pending",
+      "auditor": "root; read-only team frame/protocol/source audit contributions retained separately",
+      "retrieved_at_utc": "2026-11-30T01:42:03.257463+00:00",
+      "accepted_outcome": null,
+      "outcome_label_authority": "auditor_proposal_pending_independent_and_human_acceptance"
+    },
+    {
+      "id": "09",
+      "name": "Alice's Teacup To-Go",
+      "address": "43 Hicks St",
+      "neighborhood": "Brooklyn Heights",
+      "source_id": "D",
+      "section_report_date": "2019-07-02",
+      "opening": {
+        "earliest": null,
+        "latest": "2019-07-02"
+      },
+      "provisional_format": "tea_counter_scope_uncertain",
+      "frame_assertion": "Tea-led brand coffee/pastry counter; eligibility provisional.",
+      "outcome": "unknown",
+      "exit_type": "unknown",
+      "exit_interval": null,
+      "current_presence_only": false,
+      "eligibility": "scope_uncertain",
+      "evidence": [
+        {
+          "url": "https://ny.eater.com/2019/6/5/18653958/summer-recent-nyc-restaurant-openings-2019",
+          "published_date": "2019-08-29",
+          "entry_date": "2019-07-02",
+          "kind": "opening_report",
+          "assertion": "Tea-led brand coffee/pastry counter; eligibility provisional.",
+          "disposition": "opening-frame evidence; latest page update differs from dated entry; not a historical capture"
+        },
+        {
+          "url": "https://www.alicesteacup.com/location/alices-to-go/",
+          "published_date": null,
+          "kind": "current_operator_listing",
+          "assertion": "Operator page describes bakery/cafe at43Hicks with coffee as well as tea.",
+          "disposition": "supports stated business fact; not independent acceptance"
+        },
+        {
+          "url": "https://www.westsiderag.com/2020/12/15/alices-tea-cup-closes-for-now-because-outdoor-service-cant-pay-the-bills",
+          "published_date": "2020-12-15",
+          "kind": "temporary_closure_context",
+          "assertion": "Report distinguishes Manhattan dining interruption from Brooklyn bakery taking cake orders.",
+          "disposition": "supports stated business fact; not independent acceptance"
+        },
+        {
+          "url": "https://www.ilovetheupperwestside.com/new-ownership-saves-alices-tea-cup-from-the-brink-of-closure/",
+          "published_date": "2024-07-31",
+          "kind": "ownership_change_context",
+          "assertion": "Reports ownership transition across brand including43Hicks; no original-unit36-month history.",
+          "disposition": "supports stated business fact; not independent acceptance"
+        }
+      ],
+      "search_paths": [
+        "\"Alice’s Teacup To-Go\" \"43 Hicks\" closed",
+        "Alice Teacup To Go Brooklyn43Hicks closed2020 2021"
+      ],
+      "adjudication": "Brand ownership and temporary-closure reports cannot establish original-unit continuity; current operator listing conflicts with other closed flags. Coffee-service scope is supported, coffee-led boundary still needs human judgment.",
+      "predictor_availability": {
+        "opening_time_numeric_features": "not_retrieved_in_this_phase",
+        "format_description": "opening-report reconstruction; publication-before-opening not established",
+        "unit_history": "unknown"
+      },
+      "date_check": {
+        "horizon_earliest": null,
+        "horizon_latest": "2022-07-02",
+        "maturity": "mature",
+        "exit_timing": "unknown"
+      },
+      "review_status": "independent_review_pending",
+      "auditor": "root; read-only team frame/protocol/source audit contributions retained separately",
+      "retrieved_at_utc": "2026-11-30T01:42:03.257468+00:00",
+      "accepted_outcome": null,
+      "outcome_label_authority": "auditor_proposal_pending_independent_and_human_acceptance"
+    },
+    {
+      "id": "10",
+      "name": "Kahkow",
+      "address": "97 North 10th St,1G",
+      "neighborhood": "Williamsburg",
+      "source_id": "D",
+      "section_report_date": "2019-07-02",
+      "opening": {
+        "earliest": null,
+        "latest": "2019-07-02"
+      },
+      "provisional_format": "chocolate_cafe_scope_uncertain",
+      "frame_assertion": "Chocolate retail plus seated coffee shop; eligibility provisional.",
+      "outcome": "unknown",
+      "exit_type": "unknown",
+      "exit_interval": null,
+      "current_presence_only": true,
+      "eligibility": "scope_uncertain",
+      "evidence": [
+        {
+          "url": "https://ny.eater.com/2019/6/5/18653958/summer-recent-nyc-restaurant-openings-2019",
+          "published_date": "2019-08-29",
+          "entry_date": "2019-07-02",
+          "kind": "opening_report",
+          "assertion": "Chocolate retail plus seated coffee shop; eligibility provisional.",
+          "disposition": "opening-frame evidence; latest page update differs from dated entry; not a historical capture"
+        },
+        {
+          "url": "https://www.gayot.com/restaurants/kahkow-brooklyn-ny-11249_1ny190706.html",
+          "published_date": null,
+          "kind": "current_directory_presence",
+          "assertion": "Directory lists chocolate/coffee shop at unit1G,97North10th.",
+          "disposition": "supports stated business fact; not independent acceptance"
+        }
+      ],
+      "search_paths": [
+        "\"Kahkow\" \"97\" coffee Brooklyn closed",
+        "Kahkow Brooklyn97North10official cafe"
+      ],
+      "adjudication": "Current chocolatier/cafe listings supply no dated36-month continuity; coffee-led eligibility remains unclear.",
+      "predictor_availability": {
+        "opening_time_numeric_features": "not_retrieved_in_this_phase",
+        "format_description": "opening-report reconstruction; publication-before-opening not established",
+        "unit_history": "unknown"
+      },
+      "date_check": {
+        "horizon_earliest": null,
+        "horizon_latest": "2022-07-02",
+        "maturity": "mature",
+        "exit_timing": "unknown"
+      },
+      "review_status": "independent_review_pending",
+      "auditor": "root; read-only team frame/protocol/source audit contributions retained separately",
+      "retrieved_at_utc": "2026-11-30T01:42:03.257473+00:00",
+      "accepted_outcome": null,
+      "outcome_label_authority": "auditor_proposal_pending_independent_and_human_acceptance"
+    },
+    {
+      "id": "11",
+      "name": "Win Son Bakery",
+      "address": "164 Graham Ave",
+      "neighborhood": "East Williamsburg",
+      "source_id": "E",
+      "section_report_date": "2019-09-04",
+      "opening": {
+        "earliest": null,
+        "latest": "2019-09-04"
+      },
+      "provisional_format": "bakery_scope_uncertain",
+      "frame_assertion": "Official opening after breakfast popups; coffee-led status unconfirmed.",
+      "outcome": "unknown",
+      "exit_type": "unknown",
+      "exit_interval": null,
+      "current_presence_only": false,
+      "eligibility": "scope_uncertain",
+      "evidence": [
+        {
+          "url": "https://ny.eater.com/2019/9/4/20849289/fall-recent-nyc-restaurant-openings-2019",
+          "published_date": "2019-11-22",
+          "entry_date": "2019-09-04",
+          "kind": "opening_report",
+          "assertion": "Official opening after breakfast popups; coffee-led status unconfirmed.",
+          "disposition": "opening-frame evidence; latest page update differs from dated entry; not a historical capture"
+        },
+        {
+          "url": "https://winsonbrooklyn.com/bakery",
+          "published_date": null,
+          "kind": "current_operator_listing",
+          "assertion": "Operator identifies original164Graham outlet as Taiwanese-American cafe serving multiple meals.",
+          "disposition": "supports stated business fact; not independent acceptance"
+        },
+        {
+          "url": "https://ny.eater.com/2025/3/6/24378756/win-son-bakery-open-east-village-new",
+          "published_date": "2025-03-19",
+          "kind": "retrospective_business_history",
+          "assertion": "Updated article traces original bakery from2019 to later expansion; exact36-month/unit continuity not explicit.",
+          "disposition": "supports stated business fact; not independent acceptance"
+        }
+      ],
+      "search_paths": [
+        "\"Win Son Bakery\" \"six years\" 2025",
+        "Win Son Bakery Brooklyn2019original Graham official about"
+      ],
+      "adjudication": "Retrospective trajectory is promising but no precise original-location horizon evidence was accepted; cafe-versus-restaurant-led scope requires adjudication.",
+      "predictor_availability": {
+        "opening_time_numeric_features": "not_retrieved_in_this_phase",
+        "format_description": "opening-report reconstruction; publication-before-opening not established",
+        "unit_history": "unknown"
+      },
+      "date_check": {
+        "horizon_earliest": null,
+        "horizon_latest": "2022-09-04",
+        "maturity": "mature",
+        "exit_timing": "unknown"
+      },
+      "review_status": "independent_review_pending",
+      "auditor": "root; read-only team frame/protocol/source audit contributions retained separately",
+      "retrieved_at_utc": "2026-11-30T01:42:03.257479+00:00",
+      "accepted_outcome": null,
+      "outcome_label_authority": "auditor_proposal_pending_independent_and_human_acceptance"
+    },
+    {
+      "id": "12",
+      "name": "Daymoves",
+      "address": "295 Grand St",
+      "neighborhood": "Williamsburg",
+      "source_id": "E",
+      "section_report_date": "2019-09-19",
+      "opening": {
+        "earliest": null,
+        "latest": "2019-09-19"
+      },
+      "provisional_format": "coffee_lounge_hybrid",
+      "frame_assertion": "Coffee shop beside Four Horsemen reported open; lounge planned.",
+      "outcome": "unknown",
+      "exit_type": "unknown",
+      "exit_interval": null,
+      "current_presence_only": false,
+      "eligibility": "provisionally_in_scope",
+      "evidence": [
+        {
+          "url": "https://ny.eater.com/2019/9/4/20849289/fall-recent-nyc-restaurant-openings-2019",
+          "published_date": "2019-11-22",
+          "entry_date": "2019-09-19",
+          "kind": "opening_report",
+          "assertion": "Coffee shop beside Four Horsemen reported open; lounge planned.",
+          "disposition": "opening-frame evidence; latest page update differs from dated entry; not a historical capture"
+        },
+        {
+          "url": "https://www.theinfatuation.com/new-york/reviews/daymoves",
+          "published_date": "2019-11-08",
+          "kind": "mutable_review_closed_flag",
+          "assertion": "Original review describes coffee service; present closed flag has no historical update date.",
+          "disposition": "supports stated business fact; not independent acceptance"
+        },
+        {
+          "url": "https://alexrapine.substack.com/p/nightmoves",
+          "published_date": "2023-04-21",
+          "kind": "temporary_closure_context",
+          "assertion": "Writer reports Daymoves listed temporarily closed since pandemic while Nightmoves occupies same space.",
+          "disposition": "supports stated business fact; not independent acceptance"
+        }
+      ],
+      "search_paths": [
+        "\"Daymoves\" coffee \"closed\" Grand",
+        "Retrieved dated Nightmoves account linked by first search"
+      ],
+      "adjudication": "Daytime coffee service and nighttime venue have distinct identities; temporary/permanent status and timing conflict, so original coffee-business outcome remains unknown.",
+      "predictor_availability": {
+        "opening_time_numeric_features": "not_retrieved_in_this_phase",
+        "format_description": "opening-report reconstruction; publication-before-opening not established",
+        "unit_history": "unknown"
+      },
+      "date_check": {
+        "horizon_earliest": null,
+        "horizon_latest": "2022-09-19",
+        "maturity": "mature",
+        "exit_timing": "unknown"
+      },
+      "review_status": "independent_review_pending",
+      "auditor": "root; read-only team frame/protocol/source audit contributions retained separately",
+      "retrieved_at_utc": "2026-11-30T01:42:03.257484+00:00",
+      "accepted_outcome": null,
+      "outcome_label_authority": "auditor_proposal_pending_independent_and_human_acceptance"
+    },
+    {
+      "id": "13",
+      "name": "La Bicyclette Bakery",
+      "address": "667 Driggs Ave",
+      "neighborhood": "Williamsburg",
+      "source_id": "E",
+      "section_report_date": "2019-10-30",
+      "opening": {
+        "earliest": null,
+        "latest": "2019-10-30"
+      },
+      "provisional_format": "bakery_scope_uncertain",
+      "frame_assertion": "New bakery; coffee-led status unconfirmed.",
+      "outcome": "unknown",
+      "exit_type": "unknown",
+      "exit_interval": null,
+      "current_presence_only": false,
+      "eligibility": "scope_uncertain",
+      "evidence": [
+        {
+          "url": "https://ny.eater.com/2019/9/4/20849289/fall-recent-nyc-restaurant-openings-2019",
+          "published_date": "2019-11-22",
+          "entry_date": "2019-10-30",
+          "kind": "opening_report",
+          "assertion": "New bakery; coffee-led status unconfirmed.",
+          "disposition": "opening-frame evidence; latest page update differs from dated entry; not a historical capture"
+        },
+        {
+          "url": "https://www.labicyclettebakery.com/contact-us",
+          "published_date": null,
+          "kind": "current_operator_listing",
+          "assertion": "Operator lists original667Driggs alongside additional stores.",
+          "disposition": "supports stated business fact; not independent acceptance"
+        },
+        {
+          "url": "https://linewaitersgazette.com/2026/05/05/supplier-spotlight-starrlight-bakery-la-bicyclette-bakery-and-creature-bread/",
+          "published_date": "2026-05-05",
+          "kind": "retrospective_business_history",
+          "assertion": "Supplier story links2019Williamsburg launch to seven-year expansion; not an explicit same-unit continuity audit.",
+          "disposition": "supports stated business fact; not independent acceptance"
+        }
+      ],
+      "search_paths": [
+        "\"La Bicyclette\" \"667 Driggs\" \"closed\"",
+        "La Bicyclette Bakery Williamsburg opened2019coffee anniversary"
+      ],
+      "adjudication": "Brand longevity and current original-address listing do not settle original-unit36-month continuity under the strict protocol; coffee-led scope is unresolved.",
+      "predictor_availability": {
+        "opening_time_numeric_features": "not_retrieved_in_this_phase",
+        "format_description": "opening-report reconstruction; publication-before-opening not established",
+        "unit_history": "unknown"
+      },
+      "date_check": {
+        "horizon_earliest": null,
+        "horizon_latest": "2022-10-30",
+        "maturity": "mature",
+        "exit_timing": "unknown"
+      },
+      "review_status": "independent_review_pending",
+      "auditor": "root; read-only team frame/protocol/source audit contributions retained separately",
+      "retrieved_at_utc": "2026-11-30T01:42:03.257488+00:00",
+      "accepted_outcome": null,
+      "outcome_label_authority": "auditor_proposal_pending_independent_and_human_acceptance"
+    },
+    {
+      "id": "14",
+      "name": "Paloma Espresso",
+      "address": "117 Meserole Ave",
+      "neighborhood": "Greenpoint",
+      "source_id": "F",
+      "section_report_date": "2020-10-01",
+      "opening": {
+        "earliest": "2020-09-17",
+        "latest": "2020-09-17"
+      },
+      "provisional_format": "standalone",
+      "frame_assertion": "First customer-facing coffee storefront this week; weekday lower bound not assumed.",
+      "outcome": "unknown",
+      "exit_type": "unknown",
+      "exit_interval": null,
+      "current_presence_only": false,
+      "eligibility": "provisionally_in_scope",
+      "evidence": [
+        {
+          "url": "https://ny.eater.com/2020/10/1/21492547/nyc-restaurant-openings-october-2020",
+          "published_date": "2020-10-29",
+          "entry_date": "2020-10-01",
+          "kind": "opening_report",
+          "assertion": "First customer-facing coffee storefront this week; weekday lower bound not assumed.",
+          "disposition": "opening-frame evidence; latest page update differs from dated entry; not a historical capture"
+        },
+        {
+          "url": "https://greenpointers.com/2020/09/24/espresso-paloma-opens-coffee-window-in-greenpoint/",
+          "published_date": "2020-09-24",
+          "kind": "actual_opening",
+          "assertion": "Reports Espresso Paloma opened September17,2020 at117Meserole; coffee window with outdoor tables.",
+          "disposition": "supports stated business fact; not independent acceptance"
+        }
+      ],
+      "search_paths": [
+        "\"Paloma Espresso\" \"117 Meserole\" closed",
+        "Paloma Espresso117Meserole opened2020coffee"
+      ],
+      "adjudication": "Actual trading date/format found; no independently dated September2023 continuity or permanent-exit evidence resolved.",
+      "predictor_availability": {
+        "opening_time_numeric_features": "not_retrieved_in_this_phase",
+        "format_description": "opening-report reconstruction; publication-before-opening not established",
+        "unit_history": "unknown"
+      },
+      "date_check": {
+        "horizon_earliest": "2023-09-17",
+        "horizon_latest": "2023-09-17",
+        "maturity": "mature",
+        "exit_timing": "unknown"
+      },
+      "review_status": "independent_review_pending",
+      "auditor": "root; read-only team frame/protocol/source audit contributions retained separately",
+      "retrieved_at_utc": "2026-11-30T01:42:03.257496+00:00",
+      "accepted_outcome": null,
+      "outcome_label_authority": "auditor_proposal_pending_independent_and_human_acceptance"
+    },
+    {
+      "id": "15",
+      "name": "Yardsale Cafe",
+      "address": "620 Fifth Ave",
+      "neighborhood": "South Slope",
+      "source_id": "F",
+      "section_report_date": "2020-10-01",
+      "opening": {
+        "earliest": "2020-09-23",
+        "latest": "2020-09-23"
+      },
+      "provisional_format": "coffee_antiques_hybrid",
+      "frame_assertion": "Newly opened coffee/antiques shop.",
+      "outcome": "verified_36_month_continuity",
+      "exit_type": "none_verified",
+      "exit_interval": null,
+      "current_presence_only": false,
+      "eligibility": "provisionally_in_scope",
+      "evidence": [
+        {
+          "url": "https://ny.eater.com/2020/10/1/21492547/nyc-restaurant-openings-october-2020",
+          "published_date": "2020-10-29",
+          "entry_date": "2020-10-01",
+          "kind": "opening_report",
+          "assertion": "Newly opened coffee/antiques shop.",
+          "disposition": "opening-frame evidence; latest page update differs from dated entry; not a historical capture"
+        },
+        {
+          "url": "https://thelocavore.com/article/featured-shop-yardsale-cafe",
+          "published_date": "2023-11-07",
+          "kind": "explicit_continuous_operation",
+          "assertion": "Owner interview gives September23,2020 opening and says shop passed its three-year mark.",
+          "disposition": "Original HTML __NEXT_DATA__ article body and publishDate verified after web parser returned navigation only.",
+          "response_sha256": "d5375d9d93c1e899b5332d6b61fc91c7dffb5b8fd0df6d125877a6b5c26b6805",
+          "response_field_path": "HTML script#__NEXT_DATA__: article.publishDate and article block text; no full response retained in repository"
+        }
+      ],
+      "search_paths": [
+        "\"Yardsale Cafe\" \"620\" anniversary closed",
+        "Yardsale Cafe Brooklyn opened2020about"
+      ],
+      "adjudication": "Owner interview explicitly confirms three-year history at the same cafe; opening address corroborated by contemporaneous2020report.",
+      "predictor_availability": {
+        "opening_time_numeric_features": "not_retrieved_in_this_phase",
+        "format_description": "opening-report reconstruction; publication-before-opening not established",
+        "unit_history": "unknown"
+      },
+      "date_check": {
+        "horizon_earliest": "2023-09-23",
+        "horizon_latest": "2023-09-23",
+        "maturity": "mature",
+        "exit_timing": "unknown"
+      },
+      "review_status": "independent_review_pending",
+      "auditor": "root; read-only team frame/protocol/source audit contributions retained separately",
+      "retrieved_at_utc": "2026-11-30T01:42:03.257503+00:00",
+      "accepted_outcome": null,
+      "outcome_label_authority": "auditor_proposal_pending_independent_and_human_acceptance"
+    },
+    {
+      "id": "16",
+      "name": "Sofreh Cafe",
+      "address": "252 Varet St",
+      "neighborhood": "Bushwick",
+      "source_id": "G",
+      "section_report_date": "2021-09-23",
+      "opening": {
+        "earliest": null,
+        "latest": "2021-09-23"
+      },
+      "provisional_format": "bakery_scope_uncertain",
+      "frame_assertion": "Restaurant operator's daytime cafe/bakery; coffee-led status needs confirmation.",
+      "outcome": "verified_exit_by_36_months",
+      "exit_type": "business_replacement",
+      "exit_interval": {
+        "earliest": "2021-09-23",
+        "latest": "2022-06-17"
+      },
+      "current_presence_only": false,
+      "eligibility": "scope_uncertain",
+      "evidence": [
+        {
+          "url": "https://ny.eater.com/2021/9/2/22649137/nyc-restaurant-openings-september-2021",
+          "published_date": "2021-09-30",
+          "entry_date": "2021-09-23",
+          "kind": "opening_report",
+          "assertion": "Restaurant operator's daytime cafe/bakery; coffee-led status needs confirmation.",
+          "disposition": "opening-frame evidence; latest page update differs from dated entry; not a historical capture"
+        },
+        {
+          "url": "https://ny.eater.com/2022/6/10/23143548/nyc-restaurant-closings-june-2022",
+          "published_date": "2022-06-24",
+          "kind": "permanent_closure",
+          "assertion": "June17entry quotes owner confirming Varet cafe closed less than a year after opening; unit converted to adjacent restaurant dining.",
+          "disposition": "supports stated business fact; not independent acceptance"
+        }
+      ],
+      "search_paths": [
+        "\"Sofreh Cafe\" \"252 Varet\" \"closed\"",
+        "Sofreh Cafe Bushwick closed moved Eyval cafe252Varet"
+      ],
+      "adjudication": "Owner-confirmed less-than-one-year original-cafe exit. Keep coffee-led eligibility provisional and business-concept replacement distinct from financial failure.",
+      "predictor_availability": {
+        "opening_time_numeric_features": "not_retrieved_in_this_phase",
+        "format_description": "opening-report reconstruction; publication-before-opening not established",
+        "unit_history": "unknown"
+      },
+      "relative_exit_age_upper_months": 12,
+      "date_check": {
+        "horizon_earliest": null,
+        "horizon_latest": "2024-09-23",
+        "maturity": "mature",
+        "exit_timing": "unknown",
+        "relative_age_support": "Source explicitly states exit less than12months after opening; exact lower opening bound remains unknown."
+      },
+      "review_status": "independent_review_pending",
+      "auditor": "root; read-only team frame/protocol/source audit contributions retained separately",
+      "retrieved_at_utc": "2026-11-30T01:42:03.257508+00:00",
+      "accepted_outcome": null,
+      "outcome_label_authority": "auditor_proposal_pending_independent_and_human_acceptance"
+    },
+    {
+      "id": "17",
+      "name": "Brooklyn Perk Plus",
+      "address": "450 Nostrand Ave",
+      "neighborhood": "Bedford-Stuyvesant",
+      "source_id": "G",
+      "section_report_date": "2021-09-30",
+      "opening": {
+        "earliest": null,
+        "latest": "2021-09-30"
+      },
+      "provisional_format": "standalone",
+      "frame_assertion": "Second coffee-shop location with seating/backyard.",
+      "outcome": "unknown",
+      "exit_type": "unknown",
+      "exit_interval": null,
+      "current_presence_only": false,
+      "eligibility": "provisionally_in_scope",
+      "evidence": [
+        {
+          "url": "https://ny.eater.com/2021/9/2/22649137/nyc-restaurant-openings-september-2021",
+          "published_date": "2021-09-30",
+          "entry_date": "2021-09-30",
+          "kind": "opening_report",
+          "assertion": "Second coffee-shop location with seating/backyard.",
+          "disposition": "opening-frame evidence; latest page update differs from dated entry; not a historical capture"
+        },
+        {
+          "url": "https://caflet.com/nyc/brooklyn/",
+          "published_date": null,
+          "kind": "current_directory_other_business",
+          "assertion": "Directory lists Rep Music Cafe at450Nostrand.",
+          "disposition": "Another tenant at building is not proof of same-unit replacement or exit timing."
+        }
+      ],
+      "search_paths": [
+        "\"Brooklyn Perk Plus\" \"450 Nostrand\" closed",
+        "\"Brooklyn Perk Plus\" \"Rep\" cafe"
+      ],
+      "adjudication": "Only opening report and current other-business directory evidence resolved; original-unit identity and dates unknown.",
+      "predictor_availability": {
+        "opening_time_numeric_features": "not_retrieved_in_this_phase",
+        "format_description": "opening-report reconstruction; publication-before-opening not established",
+        "unit_history": "unknown"
+      },
+      "date_check": {
+        "horizon_earliest": null,
+        "horizon_latest": "2024-09-30",
+        "maturity": "mature",
+        "exit_timing": "unknown"
+      },
+      "review_status": "independent_review_pending",
+      "auditor": "root; read-only team frame/protocol/source audit contributions retained separately",
+      "retrieved_at_utc": "2026-11-30T01:42:03.257513+00:00",
+      "accepted_outcome": null,
+      "outcome_label_authority": "auditor_proposal_pending_independent_and_human_acceptance"
+    },
+    {
+      "id": "18",
+      "name": "Land to Sea",
+      "address": "402 Graham Ave",
+      "neighborhood": "East Williamsburg",
+      "source_id": "H",
+      "section_report_date": "2021-10-07",
+      "opening": {
+        "earliest": null,
+        "latest": "2021-10-07"
+      },
+      "provisional_format": "coffee_events_hybrid",
+      "frame_assertion": "New coffee/events shop with espresso and first-time owners.",
+      "outcome": "unknown",
+      "exit_type": "unknown",
+      "exit_interval": null,
+      "current_presence_only": false,
+      "eligibility": "provisionally_in_scope",
+      "evidence": [
+        {
+          "url": "https://ny.eater.com/2021/10/7/22702503/nyc-restaurant-openings-october-2021",
+          "published_date": "2021-10-28",
+          "entry_date": "2021-10-07",
+          "kind": "opening_report",
+          "assertion": "New coffee/events shop with espresso and first-time owners.",
+          "disposition": "opening-frame evidence; latest page update differs from dated entry; not a historical capture"
+        }
+      ],
+      "search_paths": [
+        "\"Land to Sea\" \"third anniversary\"",
+        "Land to Sea cafe402Graham anniversary2024 2025"
+      ],
+      "adjudication": "Two bounded searches did not resolve a dated36-month outcome; opening-date conflict remains (roundup open-byOctober7versus other retrospective references toOctober9). No date is silently overwritten.",
+      "predictor_availability": {
+        "opening_time_numeric_features": "not_retrieved_in_this_phase",
+        "format_description": "opening-report reconstruction; publication-before-opening not established",
+        "unit_history": "unknown"
+      },
+      "date_check": {
+        "horizon_earliest": null,
+        "horizon_latest": "2024-10-07",
+        "maturity": "mature",
+        "exit_timing": "unknown"
+      },
+      "review_status": "independent_review_pending",
+      "auditor": "root; read-only team frame/protocol/source audit contributions retained separately",
+      "retrieved_at_utc": "2026-11-30T01:42:03.257518+00:00",
+      "accepted_outcome": null,
+      "outcome_label_authority": "auditor_proposal_pending_independent_and_human_acceptance"
+    },
+    {
+      "id": "19",
+      "name": "Alex Coffee Roasters",
+      "address": "168 Wythe Ave",
+      "neighborhood": "Williamsburg",
+      "source_id": "H",
+      "section_report_date": "2021-10-07",
+      "opening": {
+        "earliest": "2021-10-01",
+        "latest": "2021-10-07"
+      },
+      "provisional_format": "standalone_independence_uncertain",
+      "frame_assertion": "Prior Buenos Aires/Miami locations; independent status needs verification.",
+      "outcome": "unknown",
+      "exit_type": "unknown",
+      "exit_interval": null,
+      "current_presence_only": false,
+      "eligibility": "scope_uncertain",
+      "evidence": [
+        {
+          "url": "https://ny.eater.com/2021/10/7/22702503/nyc-restaurant-openings-october-2021",
+          "published_date": "2021-10-28",
+          "entry_date": "2021-10-07",
+          "kind": "opening_report",
+          "assertion": "Prior Buenos Aires/Miami locations; independent status needs verification.",
+          "disposition": "opening-frame evidence; latest page update differs from dated entry; not a historical capture"
+        },
+        {
+          "url": "https://dailycoffeenews.com/2021/11/30/argentinas-alex-coffee-roasters-feels-right-at-home-in-brooklyn-and-miami/",
+          "published_date": "2021-11-30",
+          "kind": "retrospective_opening",
+          "assertion": "Reports October2021Brooklyn launch at168Wythe and preexisting international locations.",
+          "disposition": "supports stated business fact; not independent acceptance"
+        },
+        {
+          "url": "https://greenpointers.com/2025/11/26/mediterranean-chain-motek-to-open-in-williamsburg/",
+          "published_date": "2025-11-26",
+          "kind": "ambiguous_retrospective_closure",
+          "assertion": "Reports address previously held Alex and CafeRosarito before January2024closure; pronoun does not uniquely identify Alex unit.",
+          "disposition": "supports stated business fact; not independent acceptance"
+        }
+      ],
+      "search_paths": [
+        "\"Alex Coffee Roasters\" \"168\" Brooklyn closed opened",
+        "\"Alex Coffee\" \"Rosarito\" \"January 2024\""
+      ],
+      "adjudication": "January2024closure would precede horizon if it refers to Alex; shared-address/pronoun ambiguity prevents definitive attribution. Independent status also requires confirmation.",
+      "predictor_availability": {
+        "opening_time_numeric_features": "not_retrieved_in_this_phase",
+        "format_description": "opening-report reconstruction; publication-before-opening not established",
+        "unit_history": "unknown"
+      },
+      "date_check": {
+        "horizon_earliest": "2024-10-01",
+        "horizon_latest": "2024-10-07",
+        "maturity": "mature",
+        "exit_timing": "unknown"
+      },
+      "review_status": "independent_review_pending",
+      "auditor": "root; read-only team frame/protocol/source audit contributions retained separately",
+      "retrieved_at_utc": "2026-11-30T01:42:03.257525+00:00",
+      "accepted_outcome": null,
+      "outcome_label_authority": "auditor_proposal_pending_independent_and_human_acceptance"
+    },
+    {
+      "id": "20",
+      "name": "L'Appartement4F",
+      "address": "115 Montague St",
+      "neighborhood": "Brooklyn Heights",
+      "source_id": "I",
+      "section_report_date": "2022-05-19",
+      "opening": {
+        "earliest": null,
+        "latest": "2022-05-19"
+      },
+      "provisional_format": "bakery_scope_uncertain",
+      "frame_assertion": "First standalone bakery; coffee-led status unconfirmed.",
+      "outcome": "unknown",
+      "exit_type": "unknown",
+      "exit_interval": null,
+      "current_presence_only": true,
+      "eligibility": "scope_uncertain",
+      "evidence": [
+        {
+          "url": "https://ny.eater.com/2022/5/5/23055172/nyc-restaurant-openings-may-2022",
+          "published_date": "2022-05-26",
+          "entry_date": "2022-05-19",
+          "kind": "opening_report",
+          "assertion": "First standalone bakery; coffee-led status unconfirmed.",
+          "disposition": "opening-frame evidence; latest page update differs from dated entry; not a historical capture"
+        },
+        {
+          "url": "https://www.lappartement4f.com/",
+          "published_date": null,
+          "kind": "current_operator_listing",
+          "assertion": "Operator currently lists Brooklyn Heights bakery and evening wine-bar concept.",
+          "disposition": "supports stated business fact; not independent acceptance"
+        }
+      ],
+      "search_paths": [
+        "\"L’Appartement 4F\" \"115 Montague\" anniversary2025",
+        "\"L Appartement 4F\" \"third anniversary\" 2025"
+      ],
+      "adjudication": "Current bakery presence alone cannot establish May2025continuity; coffee-led scope remains unconfirmed.",
+      "predictor_availability": {
+        "opening_time_numeric_features": "not_retrieved_in_this_phase",
+        "format_description": "opening-report reconstruction; publication-before-opening not established",
+        "unit_history": "unknown"
+      },
+      "date_check": {
+        "horizon_earliest": null,
+        "horizon_latest": "2025-05-19",
+        "maturity": "mature",
+        "exit_timing": "unknown"
+      },
+      "review_status": "independent_review_pending",
+      "auditor": "root; read-only team frame/protocol/source audit contributions retained separately",
+      "retrieved_at_utc": "2026-11-30T01:42:03.257530+00:00",
+      "accepted_outcome": null,
+      "outcome_label_authority": "auditor_proposal_pending_independent_and_human_acceptance"
+    },
+    {
+      "id": "21",
+      "name": "Honeybird Coffee",
+      "address": "2 North Sixth Place",
+      "neighborhood": "Williamsburg waterfront",
+      "source_id": "I",
+      "section_report_date": "2022-05-19",
+      "opening": {
+        "earliest": null,
+        "latest": "2022-05-16"
+      },
+      "provisional_format": "standalone",
+      "frame_assertion": "New coffee shop; source neighborhood Greenpoint conflicts with address.",
+      "outcome": "unknown",
+      "exit_type": "unknown",
+      "exit_interval": null,
+      "current_presence_only": false,
+      "eligibility": "provisionally_in_scope",
+      "evidence": [
+        {
+          "url": "https://ny.eater.com/2022/5/5/23055172/nyc-restaurant-openings-may-2022",
+          "published_date": "2022-05-26",
+          "entry_date": "2022-05-19",
+          "kind": "opening_report",
+          "assertion": "New coffee shop; source neighborhood Greenpoint conflicts with address.",
+          "disposition": "opening-frame evidence; latest page update differs from dated entry; not a historical capture"
+        },
+        {
+          "url": "https://greenpointers.com/2022/05/16/honeybird-coffee-opens-in-front-of-north-williamsburg-ferry/",
+          "published_date": "2022-05-16",
+          "kind": "opening_report",
+          "assertion": "Reports family-owned coffee shop opened a few weeks earlier at2North6thPlace; no exact lower bound.",
+          "disposition": "supports stated business fact; not independent acceptance"
+        },
+        {
+          "url": "https://nycrestaurantinspections.com/facility/honeybird-coffee",
+          "published_date": null,
+          "kind": "registry_presence_only",
+          "assertion": "Inspection aggregator reports2022–26records, including May2025; not independent trading-continuity evidence.",
+          "disposition": "supports stated business fact; not independent acceptance"
+        }
+      ],
+      "search_paths": [
+        "\"Honeybird Coffee\" \"North\" Brooklyn closed opened",
+        "\"Honeybird Coffee\" \"2022\" opening"
+      ],
+      "adjudication": "Inspection history cannot certify uninterrupted same-business operation; opening earliest bound remains unknown and neighborhood label differs from address.",
+      "predictor_availability": {
+        "opening_time_numeric_features": "not_retrieved_in_this_phase",
+        "format_description": "opening-report reconstruction; publication-before-opening not established",
+        "unit_history": "unknown"
+      },
+      "date_check": {
+        "horizon_earliest": null,
+        "horizon_latest": "2025-05-16",
+        "maturity": "mature",
+        "exit_timing": "unknown"
+      },
+      "review_status": "independent_review_pending",
+      "auditor": "root; read-only team frame/protocol/source audit contributions retained separately",
+      "retrieved_at_utc": "2026-11-30T01:42:03.257535+00:00",
+      "accepted_outcome": null,
+      "outcome_label_authority": "auditor_proposal_pending_independent_and_human_acceptance"
+    },
+    {
+      "id": "22",
+      "name": "Clever Blend",
+      "address": "142 Nassau Ave",
+      "neighborhood": "Greenpoint",
+      "source_id": "J",
+      "section_report_date": "2022-06-09",
+      "opening": {
+        "earliest": "2022-06-01",
+        "latest": "2022-06-09"
+      },
+      "provisional_format": "standalone",
+      "frame_assertion": "Local coffee shop added North Brooklyn location.",
+      "outcome": "verified_exit_by_36_months",
+      "exit_type": "business_replacement",
+      "exit_interval": {
+        "earliest": "2022-06-01",
+        "latest": "2023-01-04"
+      },
+      "current_presence_only": false,
+      "eligibility": "provisionally_in_scope",
+      "evidence": [
+        {
+          "url": "https://ny.eater.com/2022/6/2/23143536/nyc-restaurant-openings-june-2022",
+          "published_date": "2022-06-30",
+          "entry_date": "2022-06-09",
+          "kind": "opening_report",
+          "assertion": "Local coffee shop added North Brooklyn location.",
+          "disposition": "opening-frame evidence; latest page update differs from dated entry; not a historical capture"
+        },
+        {
+          "url": "https://greenpointers.com/2023/01/04/greenpoints-newest-coffee-shop-poetica-opens-in-former-clever-blend-space/",
+          "published_date": "2023-01-04",
+          "kind": "business_replacement",
+          "assertion": "Original co-owner confirms sale of Greenpoint location; report dates opening toJune2022 and replacement at142Nassau.",
+          "disposition": "supports stated business fact; not independent acceptance"
+        }
+      ],
+      "search_paths": [
+        "\"Clever Blend\" \"142 Nassau\" anniversary closed"
+      ],
+      "adjudication": "Original Clever Blend business replaced byJanuary2023, within36months. Owner described a favorable sale, so this is not a demonstrated financial failure.",
+      "predictor_availability": {
+        "opening_time_numeric_features": "not_retrieved_in_this_phase",
+        "format_description": "opening-report reconstruction; publication-before-opening not established",
+        "unit_history": "unknown"
+      },
+      "date_check": {
+        "horizon_earliest": "2025-06-01",
+        "horizon_latest": "2025-06-09",
+        "maturity": "mature",
+        "exit_timing": "by_horizon"
+      },
+      "review_status": "independent_review_pending",
+      "auditor": "root; read-only team frame/protocol/source audit contributions retained separately",
+      "retrieved_at_utc": "2026-11-30T01:42:03.257544+00:00",
+      "accepted_outcome": null,
+      "outcome_label_authority": "auditor_proposal_pending_independent_and_human_acceptance"
+    },
+    {
+      "id": "23",
+      "name": "Rita & Maria",
+      "address": "558 Halsey St",
+      "neighborhood": "Bedford-Stuyvesant",
+      "source_id": "J",
+      "section_report_date": "2022-06-30",
+      "opening": {
+        "earliest": null,
+        "latest": "2022-06-30"
+      },
+      "provisional_format": "standalone",
+      "frame_assertion": "Cafe with espresso; owner reports now open.",
+      "outcome": "unknown",
+      "exit_type": "unknown",
+      "exit_interval": null,
+      "current_presence_only": false,
+      "eligibility": "provisionally_in_scope",
+      "evidence": [
+        {
+          "url": "https://ny.eater.com/2022/6/2/23143536/nyc-restaurant-openings-june-2022",
+          "published_date": "2022-06-30",
+          "entry_date": "2022-06-30",
+          "kind": "opening_report",
+          "assertion": "Cafe with espresso; owner reports now open.",
+          "disposition": "opening-frame evidence; latest page update differs from dated entry; not a historical capture"
+        },
+        {
+          "url": "https://order.toasttab.com/online/rita-maria-558-halsey",
+          "published_date": null,
+          "kind": "current_operator_menu",
+          "assertion": "Current ordering page supplies cafe menu at558Halsey; no historical publication date.",
+          "disposition": "supports stated business fact; not independent acceptance"
+        },
+        {
+          "url": "https://www.nyc.gov/assets/brooklyncb3/downloads/pdf/minutes/2022/Minutes-for-March-7-2022-Meeting.pdf",
+          "published_date": "2022-03-07",
+          "kind": "planned_format",
+          "assertion": "Board minutes describe proposed coffee-shop/daytime and wine-bar/evening format at558Halsey; publication-before-opening not verified.",
+          "disposition": "supports stated business fact; not independent acceptance"
+        }
+      ],
+      "search_paths": [
+        "\"Rita & Maria\" cafe \"2025\" Halsey",
+        "\"Rita & Maria\" cafe Brooklyn official"
+      ],
+      "adjudication": "Current ordering and inspections do not establish June2025continuity. Dated board minutes are promising planned-format evidence, with original publication timing still unverified.",
+      "predictor_availability": {
+        "opening_time_numeric_features": "not_retrieved_in_this_phase",
+        "format_description": "opening-report reconstruction; publication-before-opening not established",
+        "unit_history": "unknown"
+      },
+      "date_check": {
+        "horizon_earliest": null,
+        "horizon_latest": "2025-06-30",
+        "maturity": "mature",
+        "exit_timing": "unknown"
+      },
+      "review_status": "independent_review_pending",
+      "auditor": "root; read-only team frame/protocol/source audit contributions retained separately",
+      "retrieved_at_utc": "2026-11-30T01:42:03.257549+00:00",
+      "accepted_outcome": null,
+      "outcome_label_authority": "auditor_proposal_pending_independent_and_human_acceptance"
+    },
+    {
+      "id": "24",
+      "name": "Artshack Cafe/Bar",
+      "address": "1129 Bedford Ave",
+      "neighborhood": "Bedford-Stuyvesant",
+      "source_id": "K",
+      "section_report_date": "2022-07-07",
+      "opening": {
+        "earliest": null,
+        "latest": "2022-07-07"
+      },
+      "provisional_format": "studio_cafe_scope_uncertain",
+      "frame_assertion": "Ceramics studio/daytime cafe; coffee-led status unconfirmed.",
+      "outcome": "unknown",
+      "exit_type": "unknown",
+      "exit_interval": null,
+      "current_presence_only": false,
+      "eligibility": "scope_uncertain",
+      "evidence": [
+        {
+          "url": "https://ny.eater.com/2022/7/7/23190435/nyc-restaurant-openings-july-2022",
+          "published_date": "2022-07-28",
+          "entry_date": "2022-07-07",
+          "kind": "opening_report",
+          "assertion": "Ceramics studio/daytime cafe; coffee-led status unconfirmed.",
+          "disposition": "opening-frame evidence; latest page update differs from dated entry; not a historical capture"
+        },
+        {
+          "url": "https://www.artshackbrooklyn.org/studio-event/open-call-artshack-brooklyn-artist-in-residence-2024",
+          "published_date": null,
+          "kind": "operator_program_description",
+          "assertion": "2024–25residency page mentions cafe facilities, but not original cafe unit or36-month endpoint.",
+          "disposition": "supports stated business fact; not independent acceptance"
+        }
+      ],
+      "search_paths": [
+        "\"Artshack Cafe\" opened2022anniversary2025",
+        "\"Artshack\" \"cafe\" \"2025\" anniversary"
+      ],
+      "adjudication": "Studio program/cafe references and registry presence do not establish original cafe continuity; coffee-led scope and unit identity remain unresolved.",
+      "predictor_availability": {
+        "opening_time_numeric_features": "not_retrieved_in_this_phase",
+        "format_description": "opening-report reconstruction; publication-before-opening not established",
+        "unit_history": "unknown"
+      },
+      "date_check": {
+        "horizon_earliest": null,
+        "horizon_latest": "2025-07-07",
+        "maturity": "mature",
+        "exit_timing": "unknown"
+      },
+      "review_status": "independent_review_pending",
+      "auditor": "root; read-only team frame/protocol/source audit contributions retained separately",
+      "retrieved_at_utc": "2026-11-30T01:42:03.257554+00:00",
+      "accepted_outcome": null,
+      "outcome_label_authority": "auditor_proposal_pending_independent_and_human_acceptance"
+    },
+    {
+      "id": "25",
+      "name": "Dear Friend",
+      "address": "343A Tompkins Ave",
+      "neighborhood": "Bedford-Stuyvesant",
+      "source_id": "K",
+      "section_report_date": "2022-07-07",
+      "opening": {
+        "earliest": null,
+        "latest": "2022-07-07"
+      },
+      "provisional_format": "bookstore_cafe_scope_uncertain",
+      "frame_assertion": "Bookstore with attached cafe serving coffee; eligibility provisional.",
+      "outcome": "unknown",
+      "exit_type": "unknown",
+      "exit_interval": null,
+      "current_presence_only": false,
+      "eligibility": "scope_uncertain",
+      "evidence": [
+        {
+          "url": "https://ny.eater.com/2022/7/7/23190435/nyc-restaurant-openings-july-2022",
+          "published_date": "2022-07-28",
+          "entry_date": "2022-07-07",
+          "kind": "opening_report",
+          "assertion": "Bookstore with attached cafe serving coffee; eligibility provisional.",
+          "disposition": "opening-frame evidence; latest page update differs from dated entry; not a historical capture"
+        },
+        {
+          "url": "https://www.brownstoner.com/brooklyn-life/bed-stuy-bookstore-the-word-is-change-dear-friend-books/",
+          "published_date": "2022-11-15",
+          "kind": "opening_identity_history",
+          "assertion": "Reports June2022storefront activity, tea service and closure/reopening for renovation; primarily a bookstore.",
+          "disposition": "supports stated business fact; not independent acceptance"
+        },
+        {
+          "url": "https://ma.to/venue/dearfriendbooks",
+          "published_date": null,
+          "kind": "conflicting_directory_claim",
+          "assertion": "Aggregator claims September2024closure but also describes later closing events.",
+          "disposition": "Rejected as closure ground truth; conflicts with dated2026report."
+        },
+        {
+          "url": "https://ny.eater.com/news/414164/nyc-restaurants-closed-october-2026",
+          "published_date": "2026-10",
+          "kind": "later_closure",
+          "assertion": "Reports original343ATompkins business closed at end ofSeptember2026.",
+          "disposition": "supports stated business fact; not independent acceptance"
+        }
+      ],
+      "search_paths": [
+        "\"Dear Friend\" \"343\" cafe closed2025Brooklyn",
+        "\"Dear Friend Books\" \"closing\" 2026"
+      ],
+      "adjudication": "Conflicting opening/reopening history and coffee-led eligibility prevent definitive horizon adjudication. Dated2026closure disproves treating aggregator2024date as verified.",
+      "predictor_availability": {
+        "opening_time_numeric_features": "not_retrieved_in_this_phase",
+        "format_description": "opening-report reconstruction; publication-before-opening not established",
+        "unit_history": "unknown"
+      },
+      "date_check": {
+        "horizon_earliest": null,
+        "horizon_latest": "2025-07-07",
+        "maturity": "mature",
+        "exit_timing": "unknown"
+      },
+      "review_status": "independent_review_pending",
+      "auditor": "root; read-only team frame/protocol/source audit contributions retained separately",
+      "retrieved_at_utc": "2026-11-30T01:42:03.257559+00:00",
+      "accepted_outcome": null,
+      "outcome_label_authority": "auditor_proposal_pending_independent_and_human_acceptance"
+    },
+    {
+      "id": "26",
+      "name": "Textbook",
+      "address": "118 Dekalb Ave",
+      "neighborhood": "Fort Greene",
+      "source_id": "L",
+      "section_report_date": "2022-09-01",
+      "opening": {
+        "earliest": null,
+        "latest": "2022-09-01"
+      },
+      "provisional_format": "standalone",
+      "frame_assertion": "New coffee shop with breakfast sandwiches.",
+      "outcome": "unknown",
+      "exit_type": "unknown",
+      "exit_interval": null,
+      "current_presence_only": false,
+      "eligibility": "provisionally_in_scope",
+      "evidence": [
+        {
+          "url": "https://ny.eater.com/2022/9/1/23329111/nyc-restaurant-openings-september-2022",
+          "published_date": "2022-09-29",
+          "entry_date": "2022-09-01",
+          "kind": "opening_report",
+          "assertion": "New coffee shop with breakfast sandwiches.",
+          "disposition": "opening-frame evidence; latest page update differs from dated entry; not a historical capture"
+        },
+        {
+          "url": "https://www.diningoutnyc.info/sites/default/files/2025-06/outdoor-dining-conditional-approvals-sidewalk-cafes.pdf",
+          "published_date": "2025-06",
+          "kind": "administrative_presence",
+          "assertion": "Lists Textbook at118Dekalb with June11,2025conditional approval; precedes latest September2025horizon.",
+          "disposition": "supports stated business fact; not independent acceptance"
+        }
+      ],
+      "search_paths": [
+        "\"Textbook\" coffee \"118\" \"2025\" Brooklyn",
+        "\"Textbook\" \"coffee\" \"third anniversary\""
+      ],
+      "adjudication": "Administrative approval and later inspection do not certify same-unit continuity at36months; no anniversary evidence resolved.",
+      "predictor_availability": {
+        "opening_time_numeric_features": "not_retrieved_in_this_phase",
+        "format_description": "opening-report reconstruction; publication-before-opening not established",
+        "unit_history": "unknown"
+      },
+      "date_check": {
+        "horizon_earliest": null,
+        "horizon_latest": "2025-09-01",
+        "maturity": "mature",
+        "exit_timing": "unknown"
+      },
+      "review_status": "independent_review_pending",
+      "auditor": "root; read-only team frame/protocol/source audit contributions retained separately",
+      "retrieved_at_utc": "2026-11-30T01:42:03.257566+00:00",
+      "accepted_outcome": null,
+      "outcome_label_authority": "auditor_proposal_pending_independent_and_human_acceptance"
+    },
+    {
+      "id": "27",
+      "name": "Rhythm Zero",
+      "address": "32 Kent St",
+      "neighborhood": "Greenpoint",
+      "source_id": "M",
+      "section_report_date": "2022-11-17",
+      "opening": {
+        "earliest": null,
+        "latest": "2022-11-17"
+      },
+      "provisional_format": "standalone",
+      "frame_assertion": "New coffee shop in November17section.",
+      "outcome": "unknown",
+      "exit_type": "unknown",
+      "exit_interval": null,
+      "current_presence_only": false,
+      "eligibility": "provisionally_in_scope",
+      "evidence": [
+        {
+          "url": "https://ny.eater.com/2022/11/3/23427303/nyc-restaurant-openings-november-2022",
+          "published_date": "2022-11-23",
+          "entry_date": "2022-11-17",
+          "kind": "opening_report",
+          "assertion": "New coffee shop in November17section.",
+          "disposition": "opening-frame evidence; latest page update differs from dated entry; not a historical capture"
+        },
+        {
+          "url": "https://www.rhythmzeronyc.com/newsletter/issue12",
+          "published_date": null,
+          "kind": "undated_anniversary_claim",
+          "assertion": "Owner newsletter says celebrating three years, labeledMay29without accessible year; original premises not explicitly tied to anniversary.",
+          "disposition": "supports stated business fact; not independent acceptance"
+        },
+        {
+          "url": "https://www.rhythmzero.nyc/",
+          "published_date": null,
+          "kind": "current_operator_history",
+          "assertion": "Operator says brand started with one Brooklyn cafe in2022 and lists32Kent today.",
+          "disposition": "supports stated business fact; not independent acceptance"
+        }
+      ],
+      "search_paths": [
+        "\"Rhythm Zero\" \"32 Kent\" anniversary2025",
+        "\"Rhythm Zero\" \"three years\""
+      ],
+      "adjudication": "Brand anniversary with missing publication year plus current Kent listing is promising but cannot certify original-location36-month endpoint.",
+      "predictor_availability": {
+        "opening_time_numeric_features": "not_retrieved_in_this_phase",
+        "format_description": "opening-report reconstruction; publication-before-opening not established",
+        "unit_history": "unknown"
+      },
+      "date_check": {
+        "horizon_earliest": null,
+        "horizon_latest": "2025-11-17",
+        "maturity": "mature",
+        "exit_timing": "unknown"
+      },
+      "review_status": "independent_review_pending",
+      "auditor": "root; read-only team frame/protocol/source audit contributions retained separately",
+      "retrieved_at_utc": "2026-11-30T01:42:03.257571+00:00",
+      "accepted_outcome": null,
+      "outcome_label_authority": "auditor_proposal_pending_independent_and_human_acceptance"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "selected": 27,
+  "audited": 27,
+  "outcomes": {
+    "verified_exit_by_36_months": 3,
+    "unknown": 22,
+    "verified_36_month_continuity": 2
+  },
+  "note": "Structural/date validation only; source quality and continuity acceptance require independent and human review."
+}
