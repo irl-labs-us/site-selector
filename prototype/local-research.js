@@ -53,7 +53,7 @@
     if(!enabled)return;
     const key=document.createElement('div');key.className='local-research-map-key';key.innerHTML='<strong>Research only</strong><br>Approx. · unconfirmed';document.getElementById('browse-map').append(key);
     if(observedMap!==browseMap){
-      if(observedMap)observedMap.off('zoomend',render);
+      if(observedMap)observedMap.off?.('zoomend',render);
       observedMap=browseMap;observedMap.on('zoomend',render);
     }
     layer=L.layerGroup().addTo(browseMap);

@@ -48,9 +48,20 @@ const output=process.env.RESEARCH_OUTPUT||'/private/tmp/ss-research-map';fs.mkdi
    const search=await page.locator('#search-map-area').boundingBox();
    if(search)assert(search.y+search.height<=heading.y || search.y>=heading.y+heading.height || search.x+search.width<=heading.x || search.x>=heading.x+heading.width,'Map search obscures research heading');
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
-   assert.deepEqual(errors,[]);
    await page.screenshot({path:output+'/'+device+'-unplaced-units.png',fullPage:true});
-   results.push({device,result:'passed',checks:'9 mapped records / 8 address pins; separate suites; 5 unplaced; directions and property review; unknown financial fields; independent toggle; no shared promotion, private endpoint leak, overflow or runtime errors'});
+   await page.evaluate(()=>{
+    // Isolate the Google on/emit-only contract at the research cleanup boundary.
+    // Leaflet's own layer disposal still needs its real detach method.
+    const previous=browseMap,detach=previous.off;navigate('Locations');
+    Object.defineProperty(previous,'off',{configurable:true,get(){
+      const caller=new Error().stack.split('\n')[2]||'';
+      return caller.includes('/local-research.js:')?undefined:detach;
+    }});
+    navigate('Discovery');
+   });
+   assert((await page.locator('.local-research-pin').count())>0,'Research pins must survive a provider without off');
+   assert.deepEqual(errors,[]);
+   results.push({device,result:'passed',checks:'9 mapped records / 8 address pins; separate suites; 5 unplaced; directions and property review; unknown financial fields; independent toggle; on/emit-only provider cleanup simulation; no shared promotion, private endpoint leak, overflow or runtime errors'});
    await context.close();
   }
   const failureContext=await browser.newContext({viewport:{width:402,height:874}});
