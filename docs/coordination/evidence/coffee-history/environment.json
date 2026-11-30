@@ -1,0 +1,11 @@
+{
+  "python": "3.9.9 | packaged by conda-forge | (main, Dec 20 2021, 02:41:37) \n[Clang 11.1.0 ]",
+  "packages": {
+    "numpy": "1.26.4",
+    "scipy": "1.7.3",
+    "scikit-learn": "1.0.2",
+    "pandas": "2.3.3",
+    "pyarrow": "21.0.0"
+  },
+  "note": "The installed SciPy1.7.3 emits a compatibility warning with NumPy1.26.4; primary AUC/Brier calculations matched independent standard-library arithmetic. No package modifications made."
+}

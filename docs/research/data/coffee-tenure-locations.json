@@ -1,0 +1,134 @@
+{
+  "retrievedAt": "2026-11-30T00:12:10.017348+00:00",
+  "metadata": {
+    "name": "DOHMH New York City Restaurant Inspection Results",
+    "description": "The dataset contains every sustained or not yet adjudicated violation citation from every full or special program inspection conducted up to three years prior to the most recent inspection for restaurants and college cafeterias in an active status on the RECORD DATE (date of the data pull). When an inspection results in more than one violation, values for associated fields are repeated for each additional violation record.  Establishments are uniquely identified by their CAMIS (record ID) number. Keep in mind that thousands of restaurants start business and go out of business every year; only restaurants in an active status are included in the dataset. \r\nRecords are also included for each restaurant that has applied for a permit but has not yet been inspected and for inspections resulting in no violations. Establishments with inspection date of 1/1/1900 are new establishments that have not yet received an inspection. Restaurants that received no violations are represented by a single row and coded as having no violations using the ACTION field. \r\nBecause this dataset is compiled from several large administrative data systems, it contains some illogical values that could be a result of data entry or transfer errors. Data may also be missing. \r\nThis dataset and the information on the Health Department\u2019s Restaurant Grading website come from the same data source.  The Health Department\u2019s Restaurant Grading website is here: \r\nhttp://www1.nyc.gov/site/doh/services/restaurant-grades.page\r\nSee the data dictionary file in the Attachments section of the OpenData website for a summary of data fields and allowable values.",
+    "rowsUpdatedAt": 1795820989
+  },
+  "queries": [
+    "https://data.cityofnewyork.us/resource/43nn-pn8j.json?%24select=camis%2Cdba%2Cbuilding%2Cstreet%2Czipcode%2Clatitude%2Clongitude%2Ccensus_tract%2Cmin%28inspection_date%29+as+first_in_window%2Cmax%28inspection_date%29+as+last_in_window&%24where=boro%3D%27Brooklyn%27+AND+cuisine_description%3D%27Coffee%2FTea%27+AND+inspection_date+%3E+%271900-01-01T00%3A00%3A00%27&%24group=camis%2Cdba%2Cbuilding%2Cstreet%2Czipcode%2Clatitude%2Clongitude%2Ccensus_tract&%24limit=5000&%24order=camis",
+    "https://data.cityofnewyork.us/resource/43nn-pn8j.json?%24select=camis%2Cdba%2Cbuilding%2Cstreet%2Czipcode%2Clatitude%2Clongitude%2Ccensus_tract%2Cmin%28inspection_date%29+as+first_in_window%2Cmax%28inspection_date%29+as+last_in_window&%24where=boro%3D%27Brooklyn%27+AND+dba+like+%27%25GRUMPY%25%27+AND+inspection_date+%3E+%271900-01-01T00%3A00%3A00%27&%24group=camis%2Cdba%2Cbuilding%2Cstreet%2Czipcode%2Clatitude%2Clongitude%2Ccensus_tract&%24limit=100"
+  ],
+  "rows": [
+    {
+      "camis": "41132975",
+      "dba": "CAFE GRUMPY",
+      "building": "193",
+      "street": "MESEROLE AVENUE",
+      "zipcode": "11222",
+      "latitude": "40.728443967516",
+      "longitude": "-73.948622016034",
+      "census_tract": "057300",
+      "first_in_window": "2024-02-07T00:00:00.000",
+      "last_in_window": "2026-10-30T00:00:00.000"
+    },
+    {
+      "camis": "41412502",
+      "dba": "CAFE GRUMPY",
+      "building": "383",
+      "street": "7 AVENUE",
+      "zipcode": "11215",
+      "latitude": "40.665296992612",
+      "longitude": "-73.98289628946",
+      "census_tract": "015100",
+      "first_in_window": "2023-12-18T00:00:00.000",
+      "last_in_window": "2026-08-13T00:00:00.000"
+    },
+    {
+      "camis": "41333910",
+      "dba": "VARIETY COFFEE ROASTERS",
+      "building": "368",
+      "street": "GRAHAM AVENUE",
+      "zipcode": "11211",
+      "latitude": "40.715390684527",
+      "longitude": "-73.944516192474",
+      "census_tract": "049700",
+      "first_in_window": "2024-07-22T00:00:00.000",
+      "last_in_window": "2026-11-02T00:00:00.000"
+    },
+    {
+      "camis": "50090797",
+      "dba": "VARIETY COFFEE ROASTERS",
+      "building": "142",
+      "street": "DRIGGS AVENUE",
+      "zipcode": "11222",
+      "latitude": "40.72307866892",
+      "longitude": "-73.944286089047",
+      "census_tract": "059100",
+      "first_in_window": "2023-04-13T00:00:00.000",
+      "last_in_window": "2025-10-17T00:00:00.000"
+    },
+    {
+      "camis": "50008061",
+      "dba": "VARIETY COFFEE ROASTERS",
+      "building": "146",
+      "street": "WYCKOFF AVENUE",
+      "zipcode": "11237",
+      "latitude": "40.70287160305",
+      "longitude": "-73.916950465494",
+      "census_tract": "044300",
+      "first_in_window": "2024-10-18T00:00:00.000",
+      "last_in_window": "2026-11-05T00:00:00.000"
+    },
+    {
+      "camis": "41403924",
+      "dba": "KOS KAFFE",
+      "building": "251",
+      "street": "5 AVENUE",
+      "zipcode": "11215",
+      "latitude": "40.674815675726",
+      "longitude": "-73.981581585474",
+      "census_tract": "013300",
+      "first_in_window": "2023-11-24T00:00:00.000",
+      "last_in_window": "2026-01-09T00:00:00.000"
+    },
+    {
+      "camis": "50071557",
+      "dba": "SEY COFFEE",
+      "building": "18",
+      "street": "GRATTAN STREET",
+      "zipcode": "11206",
+      "latitude": "40.7055030998",
+      "longitude": "-73.932553621499",
+      "census_tract": "045300",
+      "first_in_window": "2024-04-23T00:00:00.000",
+      "last_in_window": "2026-07-31T00:00:00.000"
+    },
+    {
+      "camis": "50115009",
+      "dba": "LAND TO SEA",
+      "building": "402",
+      "street": "GRAHAM AVENUE",
+      "zipcode": "11211",
+      "latitude": "40.716812589198",
+      "longitude": "-73.944753090851",
+      "census_tract": "049700",
+      "first_in_window": "2024-06-28T00:00:00.000",
+      "last_in_window": "2026-11-25T00:00:00.000"
+    },
+    {
+      "camis": "50116563",
+      "dba": "VILLAGER",
+      "building": "841",
+      "street": "CLASSON AVENUE",
+      "zipcode": "11238",
+      "latitude": "40.672002647313",
+      "longitude": "-73.961099099405",
+      "census_tract": "021700",
+      "first_in_window": "2023-06-05T00:00:00.000",
+      "last_in_window": "2026-04-02T00:00:00.000"
+    },
+    {
+      "camis": "50178594",
+      "dba": "HIGH BEAM COFFEE ROASTERY",
+      "building": "369",
+      "street": "VAN BRUNT STREET",
+      "zipcode": "11231",
+      "latitude": "40.676611414842",
+      "longitude": "-74.013746586936",
+      "census_tract": "005300",
+      "first_in_window": "2026-02-10T00:00:00.000",
+      "last_in_window": "2026-10-01T00:00:00.000"
+    }
+  ]
+}

@@ -1,0 +1,4458 @@
+{
+  "baselineCommit": "10c501d52c56c06c683aeebe8453c036b0aaacd9",
+  "asOf": "2026-11-29",
+  "scenarioPolicy": "Predeclared budgets, preserve activity ratios and redistribute released share proportionally to other enabled components. No parameter search or outcome training.",
+  "scenarios": [
+    {
+      "name": "original",
+      "weights": {
+        "traffic": 30,
+        "households": 15,
+        "jobs": 10,
+        "wealth": 10,
+        "destinations": 10,
+        "transit": 5,
+        "cafes": 10,
+        "trend": 0,
+        "rent": 0,
+        "retail": 10
+      },
+      "activityBudget": 55,
+      "observations": [
+        {
+          "id": "grumpy-greenpoint",
+          "name": "Cafe Grumpy · Greenpoint",
+          "brand": "Grumpy",
+          "geoid": "360470573001",
+          "tenureMinYears": 20.91213371937822,
+          "tenureMaxYears": 21.90873186992204,
+          "ageOrder": -1120262400000,
+          "score": 41.97145788722843,
+          "cafeCount": 12.57,
+          "cafeFit": 24.893111638954863,
+          "rank": 1233,
+          "rankOutOf": 1785,
+          "localRank": 31,
+          "localGroups": 35,
+          "selfExcludedScore": null
+        },
+        {
+          "id": "grumpy-park-slope",
+          "name": "Cafe Grumpy · Park Slope",
+          "brand": "Grumpy",
+          "geoid": "360470151002",
+          "tenureMinYears": 16.91205158216801,
+          "tenureMaxYears": 17.90864973271183,
+          "ageOrder": -1246492800000,
+          "score": 67.68440295908084,
+          "cafeCount": 26.7,
+          "cafeFit": 10.712589073634206,
+          "rank": 272,
+          "rankOutOf": 1785,
+          "localRank": 21,
+          "localGroups": 44,
+          "selfExcludedScore": null
+        },
+        {
+          "id": "variety-graham",
+          "name": "Variety · Graham",
+          "brand": "Variety",
+          "geoid": "360470497002",
+          "tenureMinYears": 17.911387639718818,
+          "tenureMaxYears": 18.91072369726962,
+          "ageOrder": -1214913600000,
+          "score": 68.53049877218703,
+          "cafeCount": 64.11,
+          "cafeFit": 2.1377672209026173,
+          "rank": 243,
+          "rankOutOf": 1785,
+          "localRank": 11,
+          "localGroups": 33,
+          "selfExcludedScore": null
+        },
+        {
+          "id": "variety-driggs",
+          "name": "Variety · Driggs",
+          "brand": "Variety",
+          "geoid": "360470591004",
+          "tenureMinYears": 16.91205158216801,
+          "tenureMaxYears": 17.90864973271183,
+          "ageOrder": -1246492800000,
+          "score": 35.036608858517894,
+          "cafeCount": 25.35,
+          "cafeFit": 12.304038004750595,
+          "rank": 1470,
+          "rankOutOf": 1785,
+          "localRank": 34,
+          "localGroups": 36,
+          "selfExcludedScore": null
+        },
+        {
+          "id": "variety-wyckoff",
+          "name": "Variety · Wyckoff",
+          "brand": "Variety",
+          "geoid": "360470443002",
+          "tenureMinYears": 11.912633387406997,
+          "tenureMaxYears": 12.909231537950813,
+          "ageOrder": -1404259200000,
+          "score": 72.35461680724622,
+          "cafeCount": 21.5,
+          "cafeFit": 15.65320665083135,
+          "rank": 128,
+          "rankOutOf": 1785,
+          "localRank": 8,
+          "localGroups": 34,
+          "selfExcludedScore": null
+        },
+        {
+          "id": "kos-kaffe",
+          "name": "Kos Kaffe",
+          "brand": "Kos",
+          "geoid": "360470133003",
+          "tenureMinYears": 13.911305502508608,
+          "tenureMaxYears": 14.910641560059412,
+          "ageOrder": -1341144000000,
+          "score": 70.96494752883547,
+          "cafeCount": 88,
+          "cafeFit": 0.5225653206650804,
+          "rank": 168,
+          "rankOutOf": 1785,
+          "localRank": 16,
+          "localGroups": 43,
+          "selfExcludedScore": null
+        },
+        {
+          "id": "sey",
+          "name": "SEY",
+          "brand": "SEY",
+          "geoid": "360470453002",
+          "tenureMinYears": 9.289718474712007,
+          "tenureMaxYears": 9.328049172809845,
+          "ageOrder": -1502150400000,
+          "score": 53.52327897455794,
+          "cafeCount": 17.47,
+          "cafeFit": 20.023752969121134,
+          "rank": 807,
+          "rankOutOf": 1785,
+          "localRank": 18,
+          "localGroups": 25,
+          "selfExcludedScore": null
+        },
+        {
+          "id": "land-to-sea",
+          "name": "Land to Sea",
+          "brand": "Land to Sea",
+          "geoid": "360470497002",
+          "tenureMinYears": 5.078817497963682,
+          "tenureMaxYears": 5.160954708173337,
+          "ageOrder": -1634342400000,
+          "score": 68.53049877218703,
+          "cafeCount": 64.11,
+          "cafeFit": 2.1377672209026173,
+          "rank": 243,
+          "rankOutOf": 1785,
+          "localRank": 11,
+          "localGroups": 33,
+          "selfExcludedScore": null
+        },
+        {
+          "id": "villager",
+          "name": "Villager",
+          "brand": "Villager",
+          "geoid": "360470217002",
+          "tenureMinYears": 4.911805170537383,
+          "tenureMaxYears": 5.160954708173337,
+          "ageOrder": -1636977600000,
+          "score": 68.96236632048802,
+          "cafeCount": 33.37,
+          "cafeFit": 7.933491686460812,
+          "rank": null,
+          "rankOutOf": 1785,
+          "localRank": null,
+          "localGroups": 30,
+          "selfExcludedScore": null
+        },
+        {
+          "id": "high-beam-red-hook",
+          "name": "High Beam · Red Hook",
+          "brand": "High Beam",
+          "geoid": "360470053011",
+          "tenureMinYears": 0.9965981505438167,
+          "tenureMaxYears": 1.0759974537464836,
+          "ageOrder": -1763208000000,
+          "score": 39.467969413456345,
+          "cafeCount": 10.55,
+          "cafeFit": 26.793349168646074,
+          "rank": 1325,
+          "rankOutOf": 1785,
+          "localRank": 2,
+          "localGroups": 7,
+          "selfExcludedScore": null
+        }
+      ],
+      "summaries": {
+        "meanScore": 58.702664629378525,
+        "meanScoreTenPlus": 59.423755468849315,
+        "meanScoreUnderSix": 58.98694483537713,
+        "spearmanTenure": -0.1402439024390244,
+        "spearmanBrandMeans": 0.14285714285714285,
+        "spearmanWithoutKos": -0.14285714285714285,
+        "spearmanWithoutIndexedSey": -0.2184873949579832,
+        "spearmanWithoutSharedGroup": -0.11715583722580122,
+        "spearmanSelfExcluded": null
+      },
+      "leaveOneBrandOut": [
+        {
+          "excluded": "Grumpy",
+          "rho": 0.05988131309566295
+        },
+        {
+          "excluded": "Variety",
+          "rho": 0.03571428571428571
+        },
+        {
+          "excluded": "Kos",
+          "rho": -0.14285714285714285
+        },
+        {
+          "excluded": "SEY",
+          "rho": -0.2184873949579832
+        },
+        {
+          "excluded": "Land to Sea",
+          "rho": -0.11715583722580122
+        },
+        {
+          "excluded": "Villager",
+          "rho": -0.06722689075630252
+        },
+        {
+          "excluded": "High Beam",
+          "rho": -0.46218487394957986
+        }
+      ]
+    },
+    {
+      "name": "competition-corrected",
+      "weights": {
+        "traffic": 30,
+        "households": 15,
+        "jobs": 10,
+        "wealth": 10,
+        "destinations": 10,
+        "transit": 5,
+        "cafes": 10,
+        "trend": 0,
+        "rent": 0,
+        "retail": 10
+      },
+      "activityBudget": 55,
+      "observations": [
+        {
+          "id": "grumpy-greenpoint",
+          "name": "Cafe Grumpy · Greenpoint",
+          "brand": "Grumpy",
+          "geoid": "360470573001",
+          "tenureMinYears": 20.91213371937822,
+          "tenureMaxYears": 21.90873186992204,
+          "ageOrder": -1120262400000,
+          "score": 44.71492582072012,
+          "cafeCount": 2,
+          "cafeFit": 52.327790973871736,
+          "rank": 1144,
+          "rankOutOf": 1785,
+          "localRank": 27,
+          "localGroups": 35,
+          "selfExcludedScore": 46.33725361169399
+        },
+        {
+          "id": "grumpy-park-slope",
+          "name": "Cafe Grumpy · Park Slope",
+          "brand": "Grumpy",
+          "geoid": "360470151002",
+          "tenureMinYears": 16.91205158216801,
+          "tenureMaxYears": 17.90864973271183,
+          "ageOrder": -1246492800000,
+          "score": 66.90055497808322,
+          "cafeCount": 16,
+          "cafeFit": 2.8741092636579566,
+          "rank": 271,
+          "rankOutOf": 1785,
+          "localRank": 15,
+          "localGroups": 44,
+          "selfExcludedScore": 67.02644571442526
+        },
+        {
+          "id": "variety-graham",
+          "name": "Variety · Graham",
+          "brand": "Variety",
+          "geoid": "360470497002",
+          "tenureMinYears": 17.911387639718818,
+          "tenureMaxYears": 18.91072369726962,
+          "ageOrder": -1214913600000,
+          "score": 68.73002371280461,
+          "cafeCount": 15,
+          "cafeFit": 4.133016627078391,
+          "rank": 216,
+          "rankOutOf": 1785,
+          "localRank": 9,
+          "localGroups": 33,
+          "selfExcludedScore": 68.85828974605877
+        },
+        {
+          "id": "variety-driggs",
+          "name": "Variety · Driggs",
+          "brand": "Variety",
+          "geoid": "360470591004",
+          "tenureMinYears": 16.91205158216801,
+          "tenureMaxYears": 17.90864973271183,
+          "ageOrder": -1246492800000,
+          "score": 35.4617870057863,
+          "cafeCount": 8,
+          "cafeFit": 16.55581947743468,
+          "rank": 1497,
+          "rankOutOf": 1785,
+          "localRank": 34,
+          "localGroups": 36,
+          "selfExcludedScore": 35.75869911980055
+        },
+        {
+          "id": "variety-wyckoff",
+          "name": "Variety · Wyckoff",
+          "brand": "Variety",
+          "geoid": "360470443002",
+          "tenureMinYears": 11.912633387406997,
+          "tenureMaxYears": 12.909231537950813,
+          "ageOrder": -1404259200000,
+          "score": 71.83205148658114,
+          "cafeCount": 11,
+          "cafeFit": 10.427553444180518,
+          "rank": 119,
+          "rankOutOf": 1785,
+          "localRank": 6,
+          "localGroups": 34,
+          "selfExcludedScore": 71.99832227042911
+        },
+        {
+          "id": "kos-kaffe",
+          "name": "Kos Kaffe",
+          "brand": "Kos",
+          "geoid": "360470133003",
+          "tenureMinYears": 13.911305502508608,
+          "tenureMaxYears": 14.910641560059412,
+          "ageOrder": -1341144000000,
+          "score": 71.59440121054568,
+          "cafeCount": 13,
+          "cafeFit": 6.817102137767222,
+          "rank": 122,
+          "rankOutOf": 1785,
+          "localRank": 10,
+          "localGroups": 43,
+          "selfExcludedScore": 71.76779788513001
+        },
+        {
+          "id": "sey",
+          "name": "SEY",
+          "brand": "SEY",
+          "geoid": "360470453002",
+          "tenureMinYears": 9.289718474712007,
+          "tenureMaxYears": 9.328049172809845,
+          "ageOrder": -1502150400000,
+          "score": 52.06247137360782,
+          "cafeCount": 14,
+          "cafeFit": 5.415676959619958,
+          "rank": 859,
+          "rankOutOf": 1785,
+          "localRank": 15,
+          "localGroups": 25,
+          "selfExcludedScore": 52.202613891422544
+        },
+        {
+          "id": "land-to-sea",
+          "name": "Land to Sea",
+          "brand": "Land to Sea",
+          "geoid": "360470497002",
+          "tenureMinYears": 5.078817497963682,
+          "tenureMaxYears": 5.160954708173337,
+          "ageOrder": -1634342400000,
+          "score": 68.73002371280461,
+          "cafeCount": 15,
+          "cafeFit": 4.133016627078391,
+          "rank": 216,
+          "rankOutOf": 1785,
+          "localRank": 8,
+          "localGroups": 33,
+          "selfExcludedScore": 68.85828974605877
+        },
+        {
+          "id": "villager",
+          "name": "Villager",
+          "brand": "Villager",
+          "geoid": "360470217002",
+          "tenureMinYears": 4.911805170537383,
+          "tenureMaxYears": 5.160954708173337,
+          "ageOrder": -1636977600000,
+          "score": 68.85072736561865,
+          "cafeCount": 13,
+          "cafeFit": 6.817102137767222,
+          "rank": null,
+          "rankOutOf": 1785,
+          "localRank": null,
+          "localGroups": 30,
+          "selfExcludedScore": 69.02412404020298
+        },
+        {
+          "id": "high-beam-red-hook",
+          "name": "High Beam · Red Hook",
+          "brand": "High Beam",
+          "geoid": "360470053011",
+          "tenureMinYears": 0.9965981505438167,
+          "tenureMaxYears": 1.0759974537464836,
+          "ageOrder": -1763208000000,
+          "score": 39.53210243008343,
+          "cafeCount": 5,
+          "cafeFit": 27.434679334916865,
+          "rank": 1337,
+          "rankOutOf": 1785,
+          "localRank": 1,
+          "localGroups": 7,
+          "selfExcludedScore": 39.53210243008343
+        }
+      ],
+      "summaries": {
+        "meanScore": 58.840906909663566,
+        "meanScoreTenPlus": 59.87229070242018,
+        "meanScoreUnderSix": 59.03761783616889,
+        "spearmanTenure": -0.1402439024390244,
+        "spearmanBrandMeans": 0.14285714285714285,
+        "spearmanWithoutKos": -0.14285714285714285,
+        "spearmanWithoutIndexedSey": -0.2184873949579832,
+        "spearmanWithoutSharedGroup": -0.11715583722580122,
+        "spearmanSelfExcluded": -0.1402439024390244
+      },
+      "leaveOneBrandOut": [
+        {
+          "excluded": "Grumpy",
+          "rho": 0.05988131309566295
+        },
+        {
+          "excluded": "Variety",
+          "rho": 0.03571428571428571
+        },
+        {
+          "excluded": "Kos",
+          "rho": -0.14285714285714285
+        },
+        {
+          "excluded": "SEY",
+          "rho": -0.2184873949579832
+        },
+        {
+          "excluded": "Land to Sea",
+          "rho": -0.11715583722580122
+        },
+        {
+          "excluded": "Villager",
+          "rho": -0.06722689075630252
+        },
+        {
+          "excluded": "High Beam",
+          "rho": -0.46218487394957986
+        }
+      ]
+    },
+    {
+      "name": "activity-budget-35",
+      "weights": {
+        "traffic": 19.09090909090909,
+        "households": 21.666666666666668,
+        "jobs": 6.363636363636363,
+        "wealth": 14.444444444444445,
+        "destinations": 14.444444444444445,
+        "transit": 3.1818181818181817,
+        "cafes": 14.444444444444445,
+        "trend": 0,
+        "rent": 0,
+        "retail": 6.363636363636363
+      },
+      "activityBudget": 35,
+      "observations": [
+        {
+          "id": "grumpy-greenpoint",
+          "name": "Cafe Grumpy · Greenpoint",
+          "brand": "Grumpy",
+          "geoid": "360470573001",
+          "tenureMinYears": 20.91213371937822,
+          "tenureMaxYears": 21.90873186992204,
+          "ageOrder": -1120262400000,
+          "score": 44.967519301541756,
+          "cafeCount": 2,
+          "cafeFit": 52.327790973871736,
+          "rank": 1219,
+          "rankOutOf": 1785,
+          "localRank": 30,
+          "localGroups": 35,
+          "selfExcludedScore": 47.310881666281794
+        },
+        {
+          "id": "grumpy-park-slope",
+          "name": "Cafe Grumpy · Park Slope",
+          "brand": "Grumpy",
+          "geoid": "360470151002",
+          "tenureMinYears": 16.91205158216801,
+          "tenureMaxYears": 17.90864973271183,
+          "ageOrder": -1246492800000,
+          "score": 63.26649247819859,
+          "cafeCount": 16,
+          "cafeFit": 2.8741092636579566,
+          "rank": 243,
+          "rankOutOf": 1785,
+          "localRank": 13,
+          "localGroups": 44,
+          "selfExcludedScore": 63.44833465291488
+        },
+        {
+          "id": "variety-graham",
+          "name": "Variety · Graham",
+          "brand": "Variety",
+          "geoid": "360470497002",
+          "tenureMinYears": 17.911387639718818,
+          "tenureMaxYears": 18.91072369726962,
+          "ageOrder": -1214913600000,
+          "score": 63.952767805562296,
+          "cafeCount": 15,
+          "cafeFit": 4.133016627078391,
+          "rank": 209,
+          "rankOutOf": 1785,
+          "localRank": 10,
+          "localGroups": 33,
+          "selfExcludedScore": 64.13804096470719
+        },
+        {
+          "id": "variety-driggs",
+          "name": "Variety · Driggs",
+          "brand": "Variety",
+          "geoid": "360470591004",
+          "tenureMinYears": 16.91205158216801,
+          "tenureMaxYears": 17.90864973271183,
+          "ageOrder": -1246492800000,
+          "score": 36.54523815965929,
+          "cafeCount": 8,
+          "cafeFit": 16.55581947743468,
+          "rank": 1606,
+          "rankOutOf": 1785,
+          "localRank": 33,
+          "localGroups": 36,
+          "selfExcludedScore": 36.97411121323543
+        },
+        {
+          "id": "variety-wyckoff",
+          "name": "Variety · Wyckoff",
+          "brand": "Variety",
+          "geoid": "360470443002",
+          "tenureMinYears": 11.912633387406997,
+          "tenureMaxYears": 12.909231537950813,
+          "ageOrder": -1404259200000,
+          "score": 66.3183679394117,
+          "cafeCount": 11,
+          "cafeFit": 10.427553444180518,
+          "rank": 143,
+          "rankOutOf": 1785,
+          "localRank": 4,
+          "localGroups": 34,
+          "selfExcludedScore": 66.55853684941434
+        },
+        {
+          "id": "kos-kaffe",
+          "name": "Kos Kaffe",
+          "brand": "Kos",
+          "geoid": "360470133003",
+          "tenureMinYears": 13.911305502508608,
+          "tenureMaxYears": 14.910641560059412,
+          "ageOrder": -1341144000000,
+          "score": 68.12720098860295,
+          "cafeCount": 13,
+          "cafeFit": 6.817102137767222,
+          "rank": 96,
+          "rankOutOf": 1785,
+          "localRank": 7,
+          "localGroups": 43,
+          "selfExcludedScore": 68.37766285189142
+        },
+        {
+          "id": "sey",
+          "name": "SEY",
+          "brand": "SEY",
+          "geoid": "360470453002",
+          "tenureMinYears": 9.289718474712007,
+          "tenureMaxYears": 9.328049172809845,
+          "ageOrder": -1502150400000,
+          "score": 39.07090335457291,
+          "cafeCount": 14,
+          "cafeFit": 5.415676959619958,
+          "rank": 1489,
+          "rankOutOf": 1785,
+          "localRank": 23,
+          "localGroups": 25,
+          "selfExcludedScore": 39.273331435860854
+        },
+        {
+          "id": "land-to-sea",
+          "name": "Land to Sea",
+          "brand": "Land to Sea",
+          "geoid": "360470497002",
+          "tenureMinYears": 5.078817497963682,
+          "tenureMaxYears": 5.160954708173337,
+          "ageOrder": -1634342400000,
+          "score": 63.952767805562296,
+          "cafeCount": 15,
+          "cafeFit": 4.133016627078391,
+          "rank": 209,
+          "rankOutOf": 1785,
+          "localRank": 9,
+          "localGroups": 33,
+          "selfExcludedScore": 64.13804096470719
+        },
+        {
+          "id": "villager",
+          "name": "Villager",
+          "brand": "Villager",
+          "geoid": "360470217002",
+          "tenureMinYears": 4.911805170537383,
+          "tenureMaxYears": 5.160954708173337,
+          "ageOrder": -1636977600000,
+          "score": 64.5297710629099,
+          "cafeCount": 13,
+          "cafeFit": 6.817102137767222,
+          "rank": null,
+          "rankOutOf": 1785,
+          "localRank": null,
+          "localGroups": 30,
+          "selfExcludedScore": 64.78023292619837
+        },
+        {
+          "id": "high-beam-red-hook",
+          "name": "High Beam · Red Hook",
+          "brand": "High Beam",
+          "geoid": "360470053011",
+          "tenureMinYears": 0.9965981505438167,
+          "tenureMaxYears": 1.0759974537464836,
+          "ageOrder": -1763208000000,
+          "score": 41.613532875424944,
+          "cafeCount": 5,
+          "cafeFit": 27.434679334916865,
+          "rank": 1384,
+          "rankOutOf": 1785,
+          "localRank": 2,
+          "localGroups": 7,
+          "selfExcludedScore": 41.613532875424944
+        }
+      ],
+      "summaries": {
+        "meanScore": 55.23445617714467,
+        "meanScoreTenPlus": 57.1962644454961,
+        "meanScoreUnderSix": 56.69869058129905,
+        "spearmanTenure": -0.09146341463414634,
+        "spearmanBrandMeans": 0.03571428571428571,
+        "spearmanWithoutKos": -0.1092436974789916,
+        "spearmanWithoutIndexedSey": -0.20168067226890757,
+        "spearmanWithoutSharedGroup": -0.03347309635022892,
+        "spearmanSelfExcluded": -0.09146341463414634
+      },
+      "leaveOneBrandOut": [
+        {
+          "excluded": "Grumpy",
+          "rho": 0.01197626261913259
+        },
+        {
+          "excluded": "Variety",
+          "rho": 0.03571428571428571
+        },
+        {
+          "excluded": "Kos",
+          "rho": -0.1092436974789916
+        },
+        {
+          "excluded": "SEY",
+          "rho": -0.20168067226890757
+        },
+        {
+          "excluded": "Land to Sea",
+          "rho": -0.03347309635022892
+        },
+        {
+          "excluded": "Villager",
+          "rho": 0.01680672268907563
+        },
+        {
+          "excluded": "High Beam",
+          "rho": -0.3445378151260504
+        }
+      ]
+    },
+    {
+      "name": "activity-budget-40",
+      "weights": {
+        "traffic": 21.81818181818182,
+        "households": 20,
+        "jobs": 7.272727272727273,
+        "wealth": 13.333333333333332,
+        "destinations": 13.333333333333332,
+        "transit": 3.6363636363636367,
+        "cafes": 13.333333333333332,
+        "trend": 0,
+        "rent": 0,
+        "retail": 7.272727272727273
+      },
+      "activityBudget": 40.00000000000001,
+      "observations": [
+        {
+          "id": "grumpy-greenpoint",
+          "name": "Cafe Grumpy · Greenpoint",
+          "brand": "Grumpy",
+          "geoid": "360470573001",
+          "tenureMinYears": 20.91213371937822,
+          "tenureMaxYears": 21.90873186992204,
+          "ageOrder": -1120262400000,
+          "score": 44.904370931336345,
+          "cafeCount": 2,
+          "cafeFit": 52.327790973871736,
+          "rank": 1189,
+          "rankOutOf": 1785,
+          "localRank": 30,
+          "localGroups": 35,
+          "selfExcludedScore": 47.06747465263484
+        },
+        {
+          "id": "grumpy-park-slope",
+          "name": "Cafe Grumpy · Park Slope",
+          "brand": "Grumpy",
+          "geoid": "360470151002",
+          "tenureMinYears": 16.91205158216801,
+          "tenureMaxYears": 17.90864973271183,
+          "ageOrder": -1246492800000,
+          "score": 64.17500810316974,
+          "cafeCount": 16,
+          "cafeFit": 2.8741092636579566,
+          "rank": 244,
+          "rankOutOf": 1785,
+          "localRank": 15,
+          "localGroups": 44,
+          "selfExcludedScore": 64.34286241829247
+        },
+        {
+          "id": "variety-graham",
+          "name": "Variety · Graham",
+          "brand": "Variety",
+          "geoid": "360470497002",
+          "tenureMinYears": 17.911387639718818,
+          "tenureMaxYears": 18.91072369726962,
+          "ageOrder": -1214913600000,
+          "score": 65.14708178237288,
+          "cafeCount": 15,
+          "cafeFit": 4.133016627078391,
+          "rank": 207,
+          "rankOutOf": 1785,
+          "localRank": 10,
+          "localGroups": 33,
+          "selfExcludedScore": 65.31810316004508
+        },
+        {
+          "id": "variety-driggs",
+          "name": "Variety · Driggs",
+          "brand": "Variety",
+          "geoid": "360470591004",
+          "tenureMinYears": 16.91205158216801,
+          "tenureMaxYears": 17.90864973271183,
+          "ageOrder": -1246492800000,
+          "score": 36.27437537119105,
+          "cafeCount": 8,
+          "cafeFit": 16.55581947743468,
+          "rank": 1577,
+          "rankOutOf": 1785,
+          "localRank": 33,
+          "localGroups": 36,
+          "selfExcludedScore": 36.67025818987672
+        },
+        {
+          "id": "variety-wyckoff",
+          "name": "Variety · Wyckoff",
+          "brand": "Variety",
+          "geoid": "360470443002",
+          "tenureMinYears": 11.912633387406997,
+          "tenureMaxYears": 12.909231537950813,
+          "ageOrder": -1404259200000,
+          "score": 67.69678882620406,
+          "cafeCount": 11,
+          "cafeFit": 10.427553444180518,
+          "rank": 131,
+          "rankOutOf": 1785,
+          "localRank": 5,
+          "localGroups": 34,
+          "selfExcludedScore": 67.91848320466804
+        },
+        {
+          "id": "kos-kaffe",
+          "name": "Kos Kaffe",
+          "brand": "Kos",
+          "geoid": "360470133003",
+          "tenureMinYears": 13.911305502508608,
+          "tenureMaxYears": 14.910641560059412,
+          "ageOrder": -1341144000000,
+          "score": 68.99400104408863,
+          "cafeCount": 13,
+          "cafeFit": 6.817102137767222,
+          "rank": 99,
+          "rankOutOf": 1785,
+          "localRank": 7,
+          "localGroups": 43,
+          "selfExcludedScore": 69.22519661020107
+        },
+        {
+          "id": "sey",
+          "name": "SEY",
+          "brand": "SEY",
+          "geoid": "360470453002",
+          "tenureMinYears": 9.289718474712007,
+          "tenureMaxYears": 9.328049172809845,
+          "ageOrder": -1502150400000,
+          "score": 42.31879535933164,
+          "cafeCount": 14,
+          "cafeFit": 5.415676959619958,
+          "rank": 1319,
+          "rankOutOf": 1785,
+          "localRank": 23,
+          "localGroups": 25,
+          "selfExcludedScore": 42.505652049751276
+        },
+        {
+          "id": "land-to-sea",
+          "name": "Land to Sea",
+          "brand": "Land to Sea",
+          "geoid": "360470497002",
+          "tenureMinYears": 5.078817497963682,
+          "tenureMaxYears": 5.160954708173337,
+          "ageOrder": -1634342400000,
+          "score": 65.14708178237288,
+          "cafeCount": 15,
+          "cafeFit": 4.133016627078391,
+          "rank": 207,
+          "rankOutOf": 1785,
+          "localRank": 10,
+          "localGroups": 33,
+          "selfExcludedScore": 65.31810316004508
+        },
+        {
+          "id": "villager",
+          "name": "Villager",
+          "brand": "Villager",
+          "geoid": "360470217002",
+          "tenureMinYears": 4.911805170537383,
+          "tenureMaxYears": 5.160954708173337,
+          "ageOrder": -1636977600000,
+          "score": 65.61001013858709,
+          "cafeCount": 13,
+          "cafeFit": 6.817102137767222,
+          "rank": null,
+          "rankOutOf": 1785,
+          "localRank": null,
+          "localGroups": 30,
+          "selfExcludedScore": 65.84120570469952
+        },
+        {
+          "id": "high-beam-red-hook",
+          "name": "High Beam · Red Hook",
+          "brand": "High Beam",
+          "geoid": "360470053011",
+          "tenureMinYears": 0.9965981505438167,
+          "tenureMaxYears": 1.0759974537464836,
+          "ageOrder": -1763208000000,
+          "score": 41.09317526408956,
+          "cafeCount": 5,
+          "cafeFit": 27.434679334916865,
+          "rank": 1381,
+          "rankOutOf": 1785,
+          "localRank": 1,
+          "localGroups": 7,
+          "selfExcludedScore": 41.09317526408956
+        }
+      ],
+      "summaries": {
+        "meanScore": 56.13606886027439,
+        "meanScoreTenPlus": 57.86527100972712,
+        "meanScoreUnderSix": 57.28342239501651,
+        "spearmanTenure": -0.054878048780487805,
+        "spearmanBrandMeans": 0.14285714285714285,
+        "spearmanWithoutKos": -0.058823529411764705,
+        "spearmanWithoutIndexedSey": -0.20168067226890757,
+        "spearmanWithoutSharedGroup": 0,
+        "spearmanSelfExcluded": -0.054878048780487805
+      },
+      "leaveOneBrandOut": [
+        {
+          "excluded": "Grumpy",
+          "rho": 0.08383383833392813
+        },
+        {
+          "excluded": "Variety",
+          "rho": 0.14285714285714285
+        },
+        {
+          "excluded": "Kos",
+          "rho": -0.058823529411764705
+        },
+        {
+          "excluded": "SEY",
+          "rho": -0.20168067226890757
+        },
+        {
+          "excluded": "Land to Sea",
+          "rho": 0
+        },
+        {
+          "excluded": "Villager",
+          "rho": 0.05042016806722689
+        },
+        {
+          "excluded": "High Beam",
+          "rho": -0.3445378151260504
+        }
+      ]
+    },
+    {
+      "name": "activity-budget-45",
+      "weights": {
+        "traffic": 24.545454545454547,
+        "households": 18.333333333333336,
+        "jobs": 8.181818181818182,
+        "wealth": 12.222222222222223,
+        "destinations": 12.222222222222223,
+        "transit": 4.090909090909091,
+        "cafes": 12.222222222222223,
+        "trend": 0,
+        "rent": 0,
+        "retail": 8.181818181818182
+      },
+      "activityBudget": 45,
+      "observations": [
+        {
+          "id": "grumpy-greenpoint",
+          "name": "Cafe Grumpy · Greenpoint",
+          "brand": "Grumpy",
+          "geoid": "360470573001",
+          "tenureMinYears": 20.91213371937822,
+          "tenureMaxYears": 21.90873186992204,
+          "ageOrder": -1120262400000,
+          "score": 44.841222561130934,
+          "cafeCount": 2,
+          "cafeFit": 52.327790973871736,
+          "rank": 1172,
+          "rankOutOf": 1785,
+          "localRank": 28,
+          "localGroups": 35,
+          "selfExcludedScore": 46.82406763898789
+        },
+        {
+          "id": "grumpy-park-slope",
+          "name": "Cafe Grumpy · Park Slope",
+          "brand": "Grumpy",
+          "geoid": "360470151002",
+          "tenureMinYears": 16.91205158216801,
+          "tenureMaxYears": 17.90864973271183,
+          "ageOrder": -1246492800000,
+          "score": 65.0835237281409,
+          "cafeCount": 16,
+          "cafeFit": 2.8741092636579566,
+          "rank": 251,
+          "rankOutOf": 1785,
+          "localRank": 15,
+          "localGroups": 44,
+          "selfExcludedScore": 65.23739018367007
+        },
+        {
+          "id": "variety-graham",
+          "name": "Variety · Graham",
+          "brand": "Variety",
+          "geoid": "360470497002",
+          "tenureMinYears": 17.911387639718818,
+          "tenureMaxYears": 18.91072369726962,
+          "ageOrder": -1214913600000,
+          "score": 66.34139575918344,
+          "cafeCount": 15,
+          "cafeFit": 4.133016627078391,
+          "rank": 207,
+          "rankOutOf": 1785,
+          "localRank": 10,
+          "localGroups": 33,
+          "selfExcludedScore": 66.49816535538297
+        },
+        {
+          "id": "variety-driggs",
+          "name": "Variety · Driggs",
+          "brand": "Variety",
+          "geoid": "360470591004",
+          "tenureMinYears": 16.91205158216801,
+          "tenureMaxYears": 17.90864973271183,
+          "ageOrder": -1246492800000,
+          "score": 36.0035125827228,
+          "cafeCount": 8,
+          "cafeFit": 16.55581947743468,
+          "rank": 1559,
+          "rankOutOf": 1785,
+          "localRank": 34,
+          "localGroups": 36,
+          "selfExcludedScore": 36.36640516651799
+        },
+        {
+          "id": "variety-wyckoff",
+          "name": "Variety · Wyckoff",
+          "brand": "Variety",
+          "geoid": "360470443002",
+          "tenureMinYears": 11.912633387406997,
+          "tenureMaxYears": 12.909231537950813,
+          "ageOrder": -1404259200000,
+          "score": 69.07520971299643,
+          "cafeCount": 11,
+          "cafeFit": 10.427553444180518,
+          "rank": 117,
+          "rankOutOf": 1785,
+          "localRank": 5,
+          "localGroups": 34,
+          "selfExcludedScore": 69.27842955992173
+        },
+        {
+          "id": "kos-kaffe",
+          "name": "Kos Kaffe",
+          "brand": "Kos",
+          "geoid": "360470133003",
+          "tenureMinYears": 13.911305502508608,
+          "tenureMaxYears": 14.910641560059412,
+          "ageOrder": -1341144000000,
+          "score": 69.86080109957432,
+          "cafeCount": 13,
+          "cafeFit": 6.817102137767222,
+          "rank": 99,
+          "rankOutOf": 1785,
+          "localRank": 7,
+          "localGroups": 43,
+          "selfExcludedScore": 70.07273036851072
+        },
+        {
+          "id": "sey",
+          "name": "SEY",
+          "brand": "SEY",
+          "geoid": "360470453002",
+          "tenureMinYears": 9.289718474712007,
+          "tenureMaxYears": 9.328049172809845,
+          "ageOrder": -1502150400000,
+          "score": 45.56668736409036,
+          "cafeCount": 14,
+          "cafeFit": 5.415676959619958,
+          "rank": 1139,
+          "rankOutOf": 1785,
+          "localRank": 22,
+          "localGroups": 25,
+          "selfExcludedScore": 45.73797266364169
+        },
+        {
+          "id": "land-to-sea",
+          "name": "Land to Sea",
+          "brand": "Land to Sea",
+          "geoid": "360470497002",
+          "tenureMinYears": 5.078817497963682,
+          "tenureMaxYears": 5.160954708173337,
+          "ageOrder": -1634342400000,
+          "score": 66.34139575918344,
+          "cafeCount": 15,
+          "cafeFit": 4.133016627078391,
+          "rank": 207,
+          "rankOutOf": 1785,
+          "localRank": 9,
+          "localGroups": 33,
+          "selfExcludedScore": 66.49816535538297
+        },
+        {
+          "id": "villager",
+          "name": "Villager",
+          "brand": "Villager",
+          "geoid": "360470217002",
+          "tenureMinYears": 4.911805170537383,
+          "tenureMaxYears": 5.160954708173337,
+          "ageOrder": -1636977600000,
+          "score": 66.69024921426427,
+          "cafeCount": 13,
+          "cafeFit": 6.817102137767222,
+          "rank": null,
+          "rankOutOf": 1785,
+          "localRank": null,
+          "localGroups": 30,
+          "selfExcludedScore": 66.90217848320067
+        },
+        {
+          "id": "high-beam-red-hook",
+          "name": "High Beam · Red Hook",
+          "brand": "High Beam",
+          "geoid": "360470053011",
+          "tenureMinYears": 0.9965981505438167,
+          "tenureMaxYears": 1.0759974537464836,
+          "ageOrder": -1763208000000,
+          "score": 40.572817652754175,
+          "cafeCount": 5,
+          "cafeFit": 27.434679334916865,
+          "rank": 1368,
+          "rankOutOf": 1785,
+          "localRank": 1,
+          "localGroups": 7,
+          "selfExcludedScore": 40.572817652754175
+        }
+      ],
+      "summaries": {
+        "meanScore": 57.037681543404105,
+        "meanScoreTenPlus": 58.53427757395813,
+        "meanScoreUnderSix": 57.86815420873396,
+        "spearmanTenure": -0.12804878048780488,
+        "spearmanBrandMeans": 0.14285714285714285,
+        "spearmanWithoutKos": -0.14285714285714285,
+        "spearmanWithoutIndexedSey": -0.20168067226890757,
+        "spearmanWithoutSharedGroup": -0.10041928905068677,
+        "spearmanSelfExcluded": -0.054878048780487805
+      },
+      "leaveOneBrandOut": [
+        {
+          "excluded": "Grumpy",
+          "rho": 0.08383383833392813
+        },
+        {
+          "excluded": "Variety",
+          "rho": 0.03571428571428571
+        },
+        {
+          "excluded": "Kos",
+          "rho": -0.14285714285714285
+        },
+        {
+          "excluded": "SEY",
+          "rho": -0.20168067226890757
+        },
+        {
+          "excluded": "Land to Sea",
+          "rho": -0.10041928905068677
+        },
+        {
+          "excluded": "Villager",
+          "rho": -0.05042016806722689
+        },
+        {
+          "excluded": "High Beam",
+          "rho": -0.44537815126050423
+        }
+      ]
+    }
+  ],
+  "areas": [
+    {
+      "name": "Brooklyn",
+      "day": "weekday",
+      "direction": "fewer",
+      "groups": 1785,
+      "scenarios": [
+        {
+          "name": "original",
+          "winner": "360470129014",
+          "top10": [
+            "360470129014",
+            "360470037001",
+            "360470009001",
+            "360470009002",
+            "360470015021",
+            "360470035002",
+            "360470043002",
+            "360470159004",
+            "360470553001",
+            "360470039001"
+          ],
+          "keptFromOriginal": 10,
+          "keptFromCorrected": 8,
+          "scoreRange": [
+            12.11728398343282,
+            88.50986363950992
+          ]
+        },
+        {
+          "name": "competition-corrected",
+          "winner": "360470037001",
+          "top10": [
+            "360470037001",
+            "360470009001",
+            "360470015021",
+            "360470043002",
+            "360470009002",
+            "360470553001",
+            "360470005022",
+            "360470039001",
+            "360470129014",
+            "360470043004"
+          ],
+          "keptFromOriginal": 8,
+          "keptFromCorrected": 10,
+          "scoreRange": [
+            15.221797047565836,
+            86.88902802405407
+          ]
+        },
+        {
+          "name": "activity-budget-35",
+          "winner": "360470037001",
+          "top10": [
+            "360470037001",
+            "360470015021",
+            "360470009001",
+            "360470009002",
+            "360470043002",
+            "360470100004",
+            "360470553001",
+            "360470005022",
+            "360470039001",
+            "360470129014"
+          ],
+          "keptFromOriginal": 8,
+          "keptFromCorrected": 9,
+          "scoreRange": [
+            20.33533057583145,
+            81.63236682231657
+          ]
+        },
+        {
+          "name": "activity-budget-40",
+          "winner": "360470037001",
+          "top10": [
+            "360470037001",
+            "360470009001",
+            "360470015021",
+            "360470009002",
+            "360470043002",
+            "360470100004",
+            "360470553001",
+            "360470005022",
+            "360470039001",
+            "360470129014"
+          ],
+          "keptFromOriginal": 8,
+          "keptFromCorrected": 9,
+          "scoreRange": [
+            19.056947193765044,
+            82.94653212275095
+          ]
+        },
+        {
+          "name": "activity-budget-45",
+          "winner": "360470037001",
+          "top10": [
+            "360470037001",
+            "360470009001",
+            "360470015021",
+            "360470043002",
+            "360470009002",
+            "360470553001",
+            "360470005022",
+            "360470039001",
+            "360470129014",
+            "360470100004"
+          ],
+          "keptFromOriginal": 8,
+          "keptFromCorrected": 9,
+          "scoreRange": [
+            17.77856381169864,
+            84.26069742318532
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Brooklyn",
+      "day": "weekday",
+      "direction": "more",
+      "groups": 1785,
+      "scenarios": [
+        {
+          "name": "original",
+          "winner": "360470009001",
+          "top10": [
+            "360470009001",
+            "360470037001",
+            "360470043002",
+            "360470553001",
+            "360470015021",
+            "360470009002",
+            "360470005022",
+            "360470039001",
+            "360470069012",
+            "360470043004"
+          ],
+          "keptFromOriginal": 10,
+          "keptFromCorrected": 9,
+          "scoreRange": [
+            13.230926968161294,
+            96.22346232115838
+          ]
+        },
+        {
+          "name": "competition-corrected",
+          "winner": "360470009001",
+          "top10": [
+            "360470009001",
+            "360470037001",
+            "360470043002",
+            "360470009002",
+            "360470553001",
+            "360470015021",
+            "360470005022",
+            "360470039001",
+            "360470129014",
+            "360470043004"
+          ],
+          "keptFromOriginal": 9,
+          "keptFromCorrected": 10,
+          "scoreRange": [
+            12.865131243695737,
+            96.22108702424627
+          ]
+        },
+        {
+          "name": "activity-budget-35",
+          "winner": "360470009001",
+          "top10": [
+            "360470009001",
+            "360470037001",
+            "360470009002",
+            "360470043002",
+            "360470015021",
+            "360470553001",
+            "360470039001",
+            "360470005022",
+            "360470129014",
+            "360470159004"
+          ],
+          "keptFromOriginal": 8,
+          "keptFromCorrected": 9,
+          "scoreRange": [
+            16.248263149956,
+            95.05625012177762
+          ]
+        },
+        {
+          "name": "activity-budget-40",
+          "winner": "360470009001",
+          "top10": [
+            "360470009001",
+            "360470037001",
+            "360470043002",
+            "360470009002",
+            "360470015021",
+            "360470553001",
+            "360470039001",
+            "360470005022",
+            "360470129014",
+            "360470043004"
+          ],
+          "keptFromOriginal": 9,
+          "keptFromCorrected": 10,
+          "scoreRange": [
+            15.499135440504876,
+            95.34745934739479
+          ]
+        },
+        {
+          "name": "activity-budget-45",
+          "winner": "360470009001",
+          "top10": [
+            "360470009001",
+            "360470037001",
+            "360470043002",
+            "360470009002",
+            "360470553001",
+            "360470015021",
+            "360470005022",
+            "360470039001",
+            "360470129014",
+            "360470043004"
+          ],
+          "keptFromOriginal": 9,
+          "keptFromCorrected": 10,
+          "scoreRange": [
+            14.621134041568498,
+            95.63866857301194
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Brooklyn",
+      "day": "weekend",
+      "direction": "fewer",
+      "groups": 1785,
+      "scenarios": [
+        {
+          "name": "original",
+          "winner": "360470129014",
+          "top10": [
+            "360470129014",
+            "360470037001",
+            "360470035002",
+            "360470009002",
+            "360470009001",
+            "360470015021",
+            "360470043002",
+            "360470039001",
+            "360470553001",
+            "360470523001"
+          ],
+          "keptFromOriginal": 10,
+          "keptFromCorrected": 9,
+          "scoreRange": [
+            15.470441140629344,
+            88.2533315730016
+          ]
+        },
+        {
+          "name": "competition-corrected",
+          "winner": "360470037001",
+          "top10": [
+            "360470037001",
+            "360470009001",
+            "360470015021",
+            "360470043002",
+            "360470009002",
+            "360470553001",
+            "360470039001",
+            "360470129014",
+            "360470551003",
+            "360470035002"
+          ],
+          "keptFromOriginal": 9,
+          "keptFromCorrected": 10,
+          "scoreRange": [
+            16.4185754242183,
+            86.90327980552675
+          ]
+        },
+        {
+          "name": "activity-budget-35",
+          "winner": "360470037001",
+          "top10": [
+            "360470037001",
+            "360470009001",
+            "360470015021",
+            "360470009002",
+            "360470043002",
+            "360470551003",
+            "360470039001",
+            "360470553001",
+            "360470100004",
+            "360470129014"
+          ],
+          "keptFromOriginal": 8,
+          "keptFromCorrected": 9,
+          "scoreRange": [
+            21.56045978054035,
+            81.64143613779918
+          ]
+        },
+        {
+          "name": "activity-budget-40",
+          "winner": "360470037001",
+          "top10": [
+            "360470037001",
+            "360470009001",
+            "360470015021",
+            "360470009002",
+            "360470043002",
+            "360470551003",
+            "360470039001",
+            "360470553001",
+            "360470129014",
+            "360470035002"
+          ],
+          "keptFromOriginal": 9,
+          "keptFromCorrected": 10,
+          "scoreRange": [
+            20.332072891019525,
+            82.95689705473109
+          ]
+        },
+        {
+          "name": "activity-budget-45",
+          "winner": "360470037001",
+          "top10": [
+            "360470037001",
+            "360470009001",
+            "360470015021",
+            "360470009002",
+            "360470043002",
+            "360470551003",
+            "360470553001",
+            "360470039001",
+            "360470129014",
+            "360470035002"
+          ],
+          "keptFromOriginal": 9,
+          "keptFromCorrected": 10,
+          "scoreRange": [
+            19.027573735419114,
+            84.27235797166297
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Brooklyn",
+      "day": "weekend",
+      "direction": "more",
+      "groups": 1785,
+      "scenarios": [
+        {
+          "name": "original",
+          "winner": "360470009001",
+          "top10": [
+            "360470009001",
+            "360470037001",
+            "360470043002",
+            "360470553001",
+            "360470009002",
+            "360470015021",
+            "360470551003",
+            "360470043004",
+            "360470039001",
+            "360470555001"
+          ],
+          "keptFromOriginal": 10,
+          "keptFromCorrected": 9,
+          "scoreRange": [
+            13.07415737196177,
+            96.22346232115838
+          ]
+        },
+        {
+          "name": "competition-corrected",
+          "winner": "360470009001",
+          "top10": [
+            "360470009001",
+            "360470037001",
+            "360470043002",
+            "360470009002",
+            "360470015021",
+            "360470553001",
+            "360470551003",
+            "360470039001",
+            "360470129014",
+            "360470043004"
+          ],
+          "keptFromOriginal": 9,
+          "keptFromCorrected": 10,
+          "scoreRange": [
+            12.70836164749621,
+            96.22108702424627
+          ]
+        },
+        {
+          "name": "activity-budget-35",
+          "winner": "360470009001",
+          "top10": [
+            "360470009001",
+            "360470037001",
+            "360470009002",
+            "360470043002",
+            "360470551003",
+            "360470015021",
+            "360470553001",
+            "360470039001",
+            "360470555001",
+            "360470129014"
+          ],
+          "keptFromOriginal": 9,
+          "keptFromCorrected": 9,
+          "scoreRange": [
+            13.383226908326387,
+            95.05625012177762
+          ]
+        },
+        {
+          "name": "activity-budget-40",
+          "winner": "360470009001",
+          "top10": [
+            "360470009001",
+            "360470037001",
+            "360470009002",
+            "360470043002",
+            "360470551003",
+            "360470015021",
+            "360470553001",
+            "360470039001",
+            "360470555001",
+            "360470129014"
+          ],
+          "keptFromOriginal": 9,
+          "keptFromCorrected": 9,
+          "scoreRange": [
+            13.451348756188349,
+            95.34745934739479
+          ]
+        },
+        {
+          "name": "activity-budget-45",
+          "winner": "360470009001",
+          "top10": [
+            "360470009001",
+            "360470037001",
+            "360470043002",
+            "360470009002",
+            "360470015021",
+            "360470551003",
+            "360470553001",
+            "360470039001",
+            "360470129014",
+            "360470555001"
+          ],
+          "keptFromOriginal": 9,
+          "keptFromCorrected": 9,
+          "scoreRange": [
+            13.51947060405031,
+            95.63866857301194
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Downtown Brooklyn",
+      "day": "weekday",
+      "direction": "fewer",
+      "groups": 29,
+      "scenarios": [
+        {
+          "name": "original",
+          "winner": "360470037001",
+          "top10": [
+            "360470037001",
+            "360470009001",
+            "360470009002",
+            "360470015021",
+            "360470043002",
+            "360470039001",
+            "360470069021",
+            "360470005022",
+            "360470041001",
+            "360470043004"
+          ],
+          "keptFromOriginal": 10,
+          "keptFromCorrected": 9,
+          "scoreRange": [
+            48.19221305090362,
+            87.36408740647687
+          ]
+        },
+        {
+          "name": "competition-corrected",
+          "winner": "360470037001",
+          "top10": [
+            "360470037001",
+            "360470009001",
+            "360470015021",
+            "360470043002",
+            "360470009002",
+            "360470005022",
+            "360470039001",
+            "360470043004",
+            "360470069012",
+            "360470041001"
+          ],
+          "keptFromOriginal": 9,
+          "keptFromCorrected": 10,
+          "scoreRange": [
+            47.574635853753975,
+            86.88902802405407
+          ]
+        },
+        {
+          "name": "activity-budget-35",
+          "winner": "360470037001",
+          "top10": [
+            "360470037001",
+            "360470015021",
+            "360470009001",
+            "360470009002",
+            "360470043002",
+            "360470005022",
+            "360470039001",
+            "360470041001",
+            "360470043004",
+            "360470069021"
+          ],
+          "keptFromOriginal": 10,
+          "keptFromCorrected": 9,
+          "scoreRange": [
+            40.629224374227064,
+            81.63236682231657
+          ]
+        },
+        {
+          "name": "activity-budget-40",
+          "winner": "360470037001",
+          "top10": [
+            "360470037001",
+            "360470009001",
+            "360470015021",
+            "360470009002",
+            "360470043002",
+            "360470005022",
+            "360470039001",
+            "360470041001",
+            "360470043004",
+            "360470069012"
+          ],
+          "keptFromOriginal": 9,
+          "keptFromCorrected": 10,
+          "scoreRange": [
+            43.541569552146086,
+            82.94653212275095
+          ]
+        },
+        {
+          "name": "activity-budget-45",
+          "winner": "360470037001",
+          "top10": [
+            "360470037001",
+            "360470009001",
+            "360470015021",
+            "360470043002",
+            "360470009002",
+            "360470005022",
+            "360470039001",
+            "360470043004",
+            "360470041001",
+            "360470069012"
+          ],
+          "keptFromOriginal": 9,
+          "keptFromCorrected": 10,
+          "scoreRange": [
+            46.453914730065115,
+            84.26069742318532
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Downtown Brooklyn",
+      "day": "weekday",
+      "direction": "more",
+      "groups": 29,
+      "scenarios": [
+        {
+          "name": "original",
+          "winner": "360470009001",
+          "top10": [
+            "360470009001",
+            "360470037001",
+            "360470043002",
+            "360470015021",
+            "360470009002",
+            "360470005022",
+            "360470039001",
+            "360470069012",
+            "360470043004",
+            "360470033002"
+          ],
+          "keptFromOriginal": 10,
+          "keptFromCorrected": 10,
+          "scoreRange": [
+            50.92290647537614,
+            96.22346232115838
+          ]
+        },
+        {
+          "name": "competition-corrected",
+          "winner": "360470009001",
+          "top10": [
+            "360470009001",
+            "360470037001",
+            "360470043002",
+            "360470009002",
+            "360470015021",
+            "360470005022",
+            "360470039001",
+            "360470043004",
+            "360470069012",
+            "360470033002"
+          ],
+          "keptFromOriginal": 10,
+          "keptFromCorrected": 10,
+          "scoreRange": [
+            55.459723577513905,
+            96.22108702424627
+          ]
+        },
+        {
+          "name": "activity-budget-35",
+          "winner": "360470009001",
+          "top10": [
+            "360470009001",
+            "360470037001",
+            "360470009002",
+            "360470043002",
+            "360470015021",
+            "360470039001",
+            "360470005022",
+            "360470043004",
+            "360470041001",
+            "360470069012"
+          ],
+          "keptFromOriginal": 9,
+          "keptFromCorrected": 9,
+          "scoreRange": [
+            53.509139919225746,
+            95.05625012177762
+          ]
+        },
+        {
+          "name": "activity-budget-40",
+          "winner": "360470009001",
+          "top10": [
+            "360470009001",
+            "360470037001",
+            "360470043002",
+            "360470009002",
+            "360470015021",
+            "360470039001",
+            "360470005022",
+            "360470043004",
+            "360470069012",
+            "360470041001"
+          ],
+          "keptFromOriginal": 9,
+          "keptFromCorrected": 9,
+          "scoreRange": [
+            55.430722362914096,
+            95.34745934739479
+          ]
+        },
+        {
+          "name": "activity-budget-45",
+          "winner": "360470009001",
+          "top10": [
+            "360470009001",
+            "360470037001",
+            "360470043002",
+            "360470009002",
+            "360470015021",
+            "360470005022",
+            "360470039001",
+            "360470043004",
+            "360470069012",
+            "360470041001"
+          ],
+          "keptFromOriginal": 9,
+          "keptFromCorrected": 9,
+          "scoreRange": [
+            57.191984243204,
+            95.63866857301194
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Downtown Brooklyn",
+      "day": "weekend",
+      "direction": "fewer",
+      "groups": 29,
+      "scenarios": [
+        {
+          "name": "original",
+          "winner": "360470037001",
+          "top10": [
+            "360470037001",
+            "360470009002",
+            "360470009001",
+            "360470015021",
+            "360470043002",
+            "360470039001",
+            "360470041001",
+            "360470043004",
+            "360470069012",
+            "360470011001"
+          ],
+          "keptFromOriginal": 10,
+          "keptFromCorrected": 10,
+          "scoreRange": [
+            34.240600335309345,
+            87.37833918794955
+          ]
+        },
+        {
+          "name": "competition-corrected",
+          "winner": "360470037001",
+          "top10": [
+            "360470037001",
+            "360470009001",
+            "360470015021",
+            "360470043002",
+            "360470009002",
+            "360470039001",
+            "360470041001",
+            "360470043004",
+            "360470069012",
+            "360470011001"
+          ],
+          "keptFromOriginal": 10,
+          "keptFromCorrected": 10,
+          "scoreRange": [
+            28.292856867375853,
+            86.90327980552675
+          ]
+        },
+        {
+          "name": "activity-budget-35",
+          "winner": "360470037001",
+          "top10": [
+            "360470037001",
+            "360470009001",
+            "360470015021",
+            "360470009002",
+            "360470043002",
+            "360470039001",
+            "360470041001",
+            "360470043004",
+            "360470069012",
+            "360470005022"
+          ],
+          "keptFromOriginal": 9,
+          "keptFromCorrected": 9,
+          "scoreRange": [
+            25.365566416982404,
+            81.64143613779918
+          ]
+        },
+        {
+          "name": "activity-budget-40",
+          "winner": "360470037001",
+          "top10": [
+            "360470037001",
+            "360470009001",
+            "360470015021",
+            "360470009002",
+            "360470043002",
+            "360470039001",
+            "360470041001",
+            "360470043004",
+            "360470069012",
+            "360470005022"
+          ],
+          "keptFromOriginal": 9,
+          "keptFromCorrected": 9,
+          "scoreRange": [
+            26.097389029580768,
+            82.95689705473109
+          ]
+        },
+        {
+          "name": "activity-budget-45",
+          "winner": "360470037001",
+          "top10": [
+            "360470037001",
+            "360470009001",
+            "360470015021",
+            "360470009002",
+            "360470043002",
+            "360470039001",
+            "360470041001",
+            "360470043004",
+            "360470069012",
+            "360470011001"
+          ],
+          "keptFromOriginal": 10,
+          "keptFromCorrected": 10,
+          "scoreRange": [
+            26.829211642179125,
+            84.27235797166297
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Downtown Brooklyn",
+      "day": "weekend",
+      "direction": "more",
+      "groups": 29,
+      "scenarios": [
+        {
+          "name": "original",
+          "winner": "360470009001",
+          "top10": [
+            "360470009001",
+            "360470037001",
+            "360470043002",
+            "360470009002",
+            "360470015021",
+            "360470043004",
+            "360470039001",
+            "360470069012",
+            "360470041001",
+            "360470011001"
+          ],
+          "keptFromOriginal": 10,
+          "keptFromCorrected": 10,
+          "scoreRange": [
+            31.261978007518373,
+            96.22346232115838
+          ]
+        },
+        {
+          "name": "competition-corrected",
+          "winner": "360470009001",
+          "top10": [
+            "360470009001",
+            "360470037001",
+            "360470043002",
+            "360470009002",
+            "360470015021",
+            "360470039001",
+            "360470043004",
+            "360470041001",
+            "360470069012",
+            "360470011001"
+          ],
+          "keptFromOriginal": 10,
+          "keptFromCorrected": 10,
+          "scoreRange": [
+            37.209721475451865,
+            96.22108702424627
+          ]
+        },
+        {
+          "name": "activity-budget-35",
+          "winner": "360470009001",
+          "top10": [
+            "360470009001",
+            "360470037001",
+            "360470009002",
+            "360470043002",
+            "360470015021",
+            "360470039001",
+            "360470043004",
+            "360470041001",
+            "360470069012",
+            "360470005022"
+          ],
+          "keptFromOriginal": 9,
+          "keptFromCorrected": 9,
+          "scoreRange": [
+            38.245481961981085,
+            95.05625012177762
+          ]
+        },
+        {
+          "name": "activity-budget-40",
+          "winner": "360470009001",
+          "top10": [
+            "360470009001",
+            "360470037001",
+            "360470009002",
+            "360470043002",
+            "360470015021",
+            "360470039001",
+            "360470043004",
+            "360470041001",
+            "360470069012",
+            "360470005022"
+          ],
+          "keptFromOriginal": 9,
+          "keptFromCorrected": 9,
+          "scoreRange": [
+            37.98654184034878,
+            95.34745934739479
+          ]
+        },
+        {
+          "name": "activity-budget-45",
+          "winner": "360470009001",
+          "top10": [
+            "360470009001",
+            "360470037001",
+            "360470043002",
+            "360470009002",
+            "360470015021",
+            "360470039001",
+            "360470043004",
+            "360470041001",
+            "360470069012",
+            "360470005022"
+          ],
+          "keptFromOriginal": 9,
+          "keptFromCorrected": 9,
+          "scoreRange": [
+            37.727601718716464,
+            95.63866857301194
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Williamsburg",
+      "day": "weekday",
+      "direction": "fewer",
+      "groups": 26,
+      "scenarios": [
+        {
+          "name": "original",
+          "winner": "360470553001",
+          "top10": [
+            "360470553001",
+            "360470523003",
+            "360470553003",
+            "360470523001",
+            "360470519001",
+            "360470519002",
+            "360470555001",
+            "360470517002",
+            "360470557001",
+            "360470551003"
+          ],
+          "keptFromOriginal": 10,
+          "keptFromCorrected": 10,
+          "scoreRange": [
+            47.424232393617636,
+            84.49533283435629
+          ]
+        },
+        {
+          "name": "competition-corrected",
+          "winner": "360470553001",
+          "top10": [
+            "360470553001",
+            "360470553003",
+            "360470519001",
+            "360470519002",
+            "360470555001",
+            "360470523003",
+            "360470523001",
+            "360470517002",
+            "360470551003",
+            "360470557001"
+          ],
+          "keptFromOriginal": 10,
+          "keptFromCorrected": 10,
+          "scoreRange": [
+            42.59050317746562,
+            84.49533283435629
+          ]
+        },
+        {
+          "name": "activity-budget-35",
+          "winner": "360470553001",
+          "top10": [
+            "360470553001",
+            "360470519001",
+            "360470555001",
+            "360470551003",
+            "360470523003",
+            "360470553003",
+            "360470523001",
+            "360470519002",
+            "360470517002",
+            "360470523004"
+          ],
+          "keptFromOriginal": 9,
+          "keptFromCorrected": 9,
+          "scoreRange": [
+            43.41653816707191,
+            78.23454827434594
+          ]
+        },
+        {
+          "name": "activity-budget-40",
+          "winner": "360470553001",
+          "top10": [
+            "360470553001",
+            "360470519001",
+            "360470555001",
+            "360470553003",
+            "360470523003",
+            "360470551003",
+            "360470519002",
+            "360470523001",
+            "360470517002",
+            "360470523004"
+          ],
+          "keptFromOriginal": 9,
+          "keptFromCorrected": 9,
+          "scoreRange": [
+            45.301953563866086,
+            79.79974441434854
+          ]
+        },
+        {
+          "name": "activity-budget-45",
+          "winner": "360470553001",
+          "top10": [
+            "360470553001",
+            "360470519001",
+            "360470553003",
+            "360470555001",
+            "360470519002",
+            "360470523003",
+            "360470523001",
+            "360470551003",
+            "360470517002",
+            "360470557001"
+          ],
+          "keptFromOriginal": 10,
+          "keptFromCorrected": 10,
+          "scoreRange": [
+            45.075646376909674,
+            81.36494055435111
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Williamsburg",
+      "day": "weekday",
+      "direction": "more",
+      "groups": 26,
+      "scenarios": [
+        {
+          "name": "original",
+          "winner": "360470553001",
+          "top10": [
+            "360470553001",
+            "360470553003",
+            "360470519002",
+            "360470519001",
+            "360470555001",
+            "360470551003",
+            "360470557001",
+            "360470517002",
+            "360470519003",
+            "360470523004"
+          ],
+          "keptFromOriginal": 10,
+          "keptFromCorrected": 8,
+          "scoreRange": [
+            44.44561006582666,
+            94.48583164670784
+          ]
+        },
+        {
+          "name": "competition-corrected",
+          "winner": "360470553001",
+          "top10": [
+            "360470553001",
+            "360470553003",
+            "360470519001",
+            "360470519002",
+            "360470555001",
+            "360470523003",
+            "360470523001",
+            "360470517002",
+            "360470551003",
+            "360470557001"
+          ],
+          "keptFromOriginal": 8,
+          "keptFromCorrected": 10,
+          "scoreRange": [
+            49.279339281978686,
+            94.48583164670784
+          ]
+        },
+        {
+          "name": "activity-budget-35",
+          "winner": "360470553001",
+          "top10": [
+            "360470553001",
+            "360470519001",
+            "360470555001",
+            "360470551003",
+            "360470523003",
+            "360470553003",
+            "360470519002",
+            "360470523001",
+            "360470517002",
+            "360470523004"
+          ],
+          "keptFromOriginal": 8,
+          "keptFromCorrected": 9,
+          "scoreRange": [
+            55.89159754949472,
+            92.66526878107594
+          ]
+        },
+        {
+          "name": "activity-budget-40",
+          "winner": "360470553001",
+          "top10": [
+            "360470553001",
+            "360470519001",
+            "360470555001",
+            "360470553003",
+            "360470523003",
+            "360470551003",
+            "360470519002",
+            "360470523001",
+            "360470517002",
+            "360470523004"
+          ],
+          "keptFromOriginal": 8,
+          "keptFromCorrected": 9,
+          "scoreRange": [
+            55.23666611598247,
+            93.12040949748392
+          ]
+        },
+        {
+          "name": "activity-budget-45",
+          "winner": "360470553001",
+          "top10": [
+            "360470553001",
+            "360470519001",
+            "360470553003",
+            "360470555001",
+            "360470519002",
+            "360470523003",
+            "360470551003",
+            "360470523001",
+            "360470517002",
+            "360470557001"
+          ],
+          "keptFromOriginal": 8,
+          "keptFromCorrected": 10,
+          "scoreRange": [
+            53.25089050464786,
+            93.57555021389189
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Williamsburg",
+      "day": "weekend",
+      "direction": "fewer",
+      "groups": 26,
+      "scenarios": [
+        {
+          "name": "original",
+          "winner": "360470553001",
+          "top10": [
+            "360470553001",
+            "360470523001",
+            "360470551003",
+            "360470555001",
+            "360470553003",
+            "360470519003",
+            "360470553002",
+            "360470523004",
+            "360470551004",
+            "360470551002"
+          ],
+          "keptFromOriginal": 10,
+          "keptFromCorrected": 10,
+          "scoreRange": [
+            41.487854147328,
+            83.18416893886935
+          ]
+        },
+        {
+          "name": "competition-corrected",
+          "winner": "360470553001",
+          "top10": [
+            "360470553001",
+            "360470551003",
+            "360470555001",
+            "360470553003",
+            "360470523001",
+            "360470519003",
+            "360470553002",
+            "360470523004",
+            "360470551004",
+            "360470551002"
+          ],
+          "keptFromOriginal": 10,
+          "keptFromCorrected": 10,
+          "scoreRange": [
+            40.92490877915698,
+            83.18416893886935
+          ]
+        },
+        {
+          "name": "activity-budget-35",
+          "winner": "360470551003",
+          "top10": [
+            "360470551003",
+            "360470553001",
+            "360470555001",
+            "360470523001",
+            "360470553003",
+            "360470519003",
+            "360470523004",
+            "360470551004",
+            "360470519002",
+            "360470553002"
+          ],
+          "keptFromOriginal": 9,
+          "keptFromCorrected": 9,
+          "scoreRange": [
+            38.41934533614987,
+            79.07401549569562
+          ]
+        },
+        {
+          "name": "activity-budget-40",
+          "winner": "360470551003",
+          "top10": [
+            "360470551003",
+            "360470553001",
+            "360470555001",
+            "360470523001",
+            "360470553003",
+            "360470519003",
+            "360470523004",
+            "360470551004",
+            "360470553002",
+            "360470519002"
+          ],
+          "keptFromOriginal": 9,
+          "keptFromCorrected": 9,
+          "scoreRange": [
+            39.59087604281232,
+            79.85957586599208
+          ]
+        },
+        {
+          "name": "activity-budget-45",
+          "winner": "360470551003",
+          "top10": [
+            "360470551003",
+            "360470553001",
+            "360470555001",
+            "360470553003",
+            "360470523001",
+            "360470519003",
+            "360470523004",
+            "360470553002",
+            "360470551004",
+            "360470551002"
+          ],
+          "keptFromOriginal": 10,
+          "keptFromCorrected": 10,
+          "scoreRange": [
+            40.76240674947476,
+            80.64513623628855
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Williamsburg",
+      "day": "weekend",
+      "direction": "more",
+      "groups": 26,
+      "scenarios": [
+        {
+          "name": "original",
+          "winner": "360470553001",
+          "top10": [
+            "360470553001",
+            "360470551003",
+            "360470555001",
+            "360470553003",
+            "360470519003",
+            "360470553002",
+            "360470523004",
+            "360470551004",
+            "360470523001",
+            "360470551002"
+          ],
+          "keptFromOriginal": 10,
+          "keptFromCorrected": 10,
+          "scoreRange": [
+            44.27458868815446,
+            93.1746677512209
+          ]
+        },
+        {
+          "name": "competition-corrected",
+          "winner": "360470553001",
+          "top10": [
+            "360470553001",
+            "360470551003",
+            "360470555001",
+            "360470553003",
+            "360470523001",
+            "360470519003",
+            "360470553002",
+            "360470523004",
+            "360470551004",
+            "360470551002"
+          ],
+          "keptFromOriginal": 10,
+          "keptFromCorrected": 10,
+          "scoreRange": [
+            48.83939809032087,
+            93.1746677512209
+          ]
+        },
+        {
+          "name": "activity-budget-35",
+          "winner": "360470551003",
+          "top10": [
+            "360470551003",
+            "360470553001",
+            "360470555001",
+            "360470553003",
+            "360470523001",
+            "360470519003",
+            "360470523004",
+            "360470551004",
+            "360470519002",
+            "360470553002"
+          ],
+          "keptFromOriginal": 9,
+          "keptFromCorrected": 9,
+          "scoreRange": [
+            50.89440471857267,
+            93.40866843842458
+          ]
+        },
+        {
+          "name": "activity-budget-40",
+          "winner": "360470551003",
+          "top10": [
+            "360470551003",
+            "360470553001",
+            "360470555001",
+            "360470553003",
+            "360470523001",
+            "360470519003",
+            "360470523004",
+            "360470553002",
+            "360470551004",
+            "360470519002"
+          ],
+          "keptFromOriginal": 9,
+          "keptFromCorrected": 9,
+          "scoreRange": [
+            51.10631547274106,
+            93.09156319774189
+          ]
+        },
+        {
+          "name": "activity-budget-45",
+          "winner": "360470551003",
+          "top10": [
+            "360470551003",
+            "360470553001",
+            "360470555001",
+            "360470553003",
+            "360470523001",
+            "360470519003",
+            "360470523004",
+            "360470553002",
+            "360470551004",
+            "360470551002"
+          ],
+          "keptFromOriginal": 10,
+          "keptFromCorrected": 10,
+          "scoreRange": [
+            51.31822622690944,
+            92.77445795705918
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Park Slope",
+      "day": "weekday",
+      "direction": "fewer",
+      "groups": 46,
+      "scenarios": [
+        {
+          "name": "original",
+          "winner": "360470153003",
+          "top10": [
+            "360470153003",
+            "360470137003",
+            "360470137001",
+            "360470151001",
+            "360470135003",
+            "360470121001",
+            "360470139002",
+            "360470151004",
+            "360470139004",
+            "360470139003"
+          ],
+          "keptFromOriginal": 10,
+          "keptFromCorrected": 8,
+          "scoreRange": [
+            44.69231060368989,
+            79.38241785090797
+          ]
+        },
+        {
+          "name": "competition-corrected",
+          "winner": "360470153003",
+          "top10": [
+            "360470153003",
+            "360470137003",
+            "360470121001",
+            "360470151004",
+            "360470133003",
+            "360470139003",
+            "360470137001",
+            "360470137002",
+            "360470139004",
+            "360470151001"
+          ],
+          "keptFromOriginal": 8,
+          "keptFromCorrected": 10,
+          "scoreRange": [
+            42.20248331749497,
+            79.42517319532602
+          ]
+        },
+        {
+          "name": "activity-budget-35",
+          "winner": "360470153003",
+          "top10": [
+            "360470153003",
+            "360470167001",
+            "360470137003",
+            "360470121001",
+            "360470133003",
+            "360470165004",
+            "360470135003",
+            "360470155004",
+            "360470137002",
+            "360470137001"
+          ],
+          "keptFromOriginal": 5,
+          "keptFromCorrected": 6,
+          "scoreRange": [
+            45.82812105651372,
+            73.70597915318473
+          ]
+        },
+        {
+          "name": "activity-budget-40",
+          "winner": "360470153003",
+          "top10": [
+            "360470153003",
+            "360470137003",
+            "360470167001",
+            "360470121001",
+            "360470133003",
+            "360470135003",
+            "360470155004",
+            "360470165004",
+            "360470137002",
+            "360470137001"
+          ],
+          "keptFromOriginal": 5,
+          "keptFromCorrected": 6,
+          "scoreRange": [
+            46.33052029452147,
+            75.13577766372006
+          ]
+        },
+        {
+          "name": "activity-budget-45",
+          "winner": "360470153003",
+          "top10": [
+            "360470153003",
+            "360470137003",
+            "360470121001",
+            "360470167001",
+            "360470133003",
+            "360470135003",
+            "360470137001",
+            "360470155004",
+            "360470137002",
+            "360470139003"
+          ],
+          "keptFromOriginal": 6,
+          "keptFromCorrected": 7,
+          "scoreRange": [
+            44.95450796884598,
+            76.56557617425537
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Park Slope",
+      "day": "weekday",
+      "direction": "more",
+      "groups": 46,
+      "scenarios": [
+        {
+          "name": "original",
+          "winner": "360470153003",
+          "top10": [
+            "360470153003",
+            "360470137003",
+            "360470121001",
+            "360470151004",
+            "360470133003",
+            "360470139003",
+            "360470137002",
+            "360470155004",
+            "360470139004",
+            "360470153002"
+          ],
+          "keptFromOriginal": 10,
+          "keptFromCorrected": 8,
+          "scoreRange": [
+            41.71368827589892,
+            88.6413252143284
+          ]
+        },
+        {
+          "name": "competition-corrected",
+          "winner": "360470153003",
+          "top10": [
+            "360470153003",
+            "360470137003",
+            "360470121001",
+            "360470151004",
+            "360470139003",
+            "360470133003",
+            "360470139004",
+            "360470137001",
+            "360470151001",
+            "360470155004"
+          ],
+          "keptFromOriginal": 8,
+          "keptFromCorrected": 10,
+          "scoreRange": [
+            41.34789255143336,
+            88.59856986991035
+          ]
+        },
+        {
+          "name": "activity-budget-35",
+          "winner": "360470153003",
+          "top10": [
+            "360470153003",
+            "360470137003",
+            "360470155004",
+            "360470133003",
+            "360470121001",
+            "360470135003",
+            "360470139003",
+            "360470151003",
+            "360470151001",
+            "360470137001"
+          ],
+          "keptFromOriginal": 6,
+          "keptFromCorrected": 8,
+          "scoreRange": [
+            52.613888581514374,
+            86.95644101647319
+          ]
+        },
+        {
+          "name": "activity-budget-40",
+          "winner": "360470153003",
+          "top10": [
+            "360470153003",
+            "360470137003",
+            "360470133003",
+            "360470155004",
+            "360470121001",
+            "360470139003",
+            "360470151004",
+            "360470135003",
+            "360470151001",
+            "360470137001"
+          ],
+          "keptFromOriginal": 7,
+          "keptFromCorrected": 9,
+          "scoreRange": [
+            49.797389573994124,
+            87.36697322983248
+          ]
+        },
+        {
+          "name": "activity-budget-45",
+          "winner": "360470153003",
+          "top10": [
+            "360470153003",
+            "360470137003",
+            "360470121001",
+            "360470133003",
+            "360470155004",
+            "360470151004",
+            "360470139003",
+            "360470151001",
+            "360470137001",
+            "360470135003"
+          ],
+          "keptFromOriginal": 7,
+          "keptFromCorrected": 9,
+          "scoreRange": [
+            46.98089056647386,
+            87.77750544319176
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Park Slope",
+      "day": "weekend",
+      "direction": "fewer",
+      "groups": 46,
+      "scenarios": [
+        {
+          "name": "original",
+          "winner": "360470153003",
+          "top10": [
+            "360470153003",
+            "360470137003",
+            "360470135003",
+            "360470137001",
+            "360470139004",
+            "360470133003",
+            "360470151004",
+            "360470139002",
+            "360470151003",
+            "360470169002"
+          ],
+          "keptFromOriginal": 10,
+          "keptFromCorrected": 9,
+          "scoreRange": [
+            41.05698798710419,
+            79.28265538059918
+          ]
+        },
+        {
+          "name": "competition-corrected",
+          "winner": "360470153003",
+          "top10": [
+            "360470153003",
+            "360470137003",
+            "360470133003",
+            "360470135003",
+            "360470137001",
+            "360470139004",
+            "360470151004",
+            "360470151003",
+            "360470137002",
+            "360470169002"
+          ],
+          "keptFromOriginal": 9,
+          "keptFromCorrected": 10,
+          "scoreRange": [
+            39.80045592059588,
+            79.32541072501724
+          ]
+        },
+        {
+          "name": "activity-budget-35",
+          "winner": "360470153003",
+          "top10": [
+            "360470153003",
+            "360470137003",
+            "360470135003",
+            "360470133003",
+            "360470137001",
+            "360470151003",
+            "360470137002",
+            "360470169002",
+            "360470155001",
+            "360470155004"
+          ],
+          "keptFromOriginal": 7,
+          "keptFromCorrected": 8,
+          "scoreRange": [
+            41.69817190272138,
+            73.6424939448064
+          ]
+        },
+        {
+          "name": "activity-budget-40",
+          "winner": "360470153003",
+          "top10": [
+            "360470153003",
+            "360470137003",
+            "360470135003",
+            "360470133003",
+            "360470137001",
+            "360470151003",
+            "360470137002",
+            "360470169002",
+            "360470151004",
+            "360470155001"
+          ],
+          "keptFromOriginal": 8,
+          "keptFromCorrected": 9,
+          "scoreRange": [
+            42.92331134167668,
+            75.06322313985912
+          ]
+        },
+        {
+          "name": "activity-budget-45",
+          "winner": "360470153003",
+          "top10": [
+            "360470153003",
+            "360470137003",
+            "360470135003",
+            "360470133003",
+            "360470137001",
+            "360470151003",
+            "360470137002",
+            "360470151004",
+            "360470169002",
+            "360470139004"
+          ],
+          "keptFromOriginal": 9,
+          "keptFromCorrected": 10,
+          "scoreRange": [
+            44.14845078063197,
+            76.48395233491182
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Park Slope",
+      "day": "weekend",
+      "direction": "more",
+      "groups": 46,
+      "scenarios": [
+        {
+          "name": "original",
+          "winner": "360470153003",
+          "top10": [
+            "360470153003",
+            "360470137003",
+            "360470133003",
+            "360470151004",
+            "360470139004",
+            "360470151003",
+            "360470137002",
+            "360470169002",
+            "360470139003",
+            "360470153002"
+          ],
+          "keptFromOriginal": 10,
+          "keptFromCorrected": 8,
+          "scoreRange": [
+            38.07836565931322,
+            88.54156274401961
+          ]
+        },
+        {
+          "name": "competition-corrected",
+          "winner": "360470153003",
+          "top10": [
+            "360470153003",
+            "360470137003",
+            "360470133003",
+            "360470151004",
+            "360470139004",
+            "360470137001",
+            "360470135003",
+            "360470151003",
+            "360470169002",
+            "360470137002"
+          ],
+          "keptFromOriginal": 8,
+          "keptFromCorrected": 10,
+          "scoreRange": [
+            39.334897725821534,
+            88.49880739960156
+          ]
+        },
+        {
+          "name": "activity-budget-35",
+          "winner": "360470153003",
+          "top10": [
+            "360470153003",
+            "360470137003",
+            "360470133003",
+            "360470135003",
+            "360470151003",
+            "360470137001",
+            "360470169002",
+            "360470155004",
+            "360470151004",
+            "360470151002"
+          ],
+          "keptFromOriginal": 6,
+          "keptFromCorrected": 8,
+          "scoreRange": [
+            48.11468948191111,
+            86.89295580809487
+          ]
+        },
+        {
+          "name": "activity-budget-40",
+          "winner": "360470153003",
+          "top10": [
+            "360470153003",
+            "360470137003",
+            "360470133003",
+            "360470135003",
+            "360470151003",
+            "360470137001",
+            "360470169002",
+            "360470151004",
+            "360470139004",
+            "360470137002"
+          ],
+          "keptFromOriginal": 8,
+          "keptFromCorrected": 10,
+          "scoreRange": [
+            45.919741542888715,
+            87.29441870597154
+          ]
+        },
+        {
+          "name": "activity-budget-45",
+          "winner": "360470153003",
+          "top10": [
+            "360470153003",
+            "360470137003",
+            "360470133003",
+            "360470135003",
+            "360470151003",
+            "360470137001",
+            "360470151004",
+            "360470169002",
+            "360470139004",
+            "360470137002"
+          ],
+          "keptFromOriginal": 8,
+          "keptFromCorrected": 10,
+          "scoreRange": [
+            43.72479360386632,
+            87.6958816038482
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sunset Park",
+      "day": "weekday",
+      "direction": "fewer",
+      "groups": 51,
+      "scenarios": [
+        {
+          "name": "original",
+          "winner": "360470074003",
+          "top10": [
+            "360470074003",
+            "360470100004",
+            "360470076001",
+            "360470098004",
+            "360470078003",
+            "360470074004",
+            "360470080003",
+            "360470080001",
+            "360470078001",
+            "360470074001"
+          ],
+          "keptFromOriginal": 10,
+          "keptFromCorrected": 9,
+          "scoreRange": [
+            39.85185910803355,
+            79.79880547059419
+          ]
+        },
+        {
+          "name": "competition-corrected",
+          "winner": "360470074003",
+          "top10": [
+            "360470074003",
+            "360470100004",
+            "360470098004",
+            "360470076001",
+            "360470078003",
+            "360470080001",
+            "360470074004",
+            "360470078001",
+            "360470080003",
+            "360470104012"
+          ],
+          "keptFromOriginal": 9,
+          "keptFromCorrected": 10,
+          "scoreRange": [
+            38.59532704152524,
+            80.16460119505975
+          ]
+        },
+        {
+          "name": "activity-budget-35",
+          "winner": "360470100004",
+          "top10": [
+            "360470100004",
+            "360470074003",
+            "360470098004",
+            "360470076001",
+            "360470078003",
+            "360470078001",
+            "360470080001",
+            "360470122002",
+            "360470074004",
+            "360470080003"
+          ],
+          "keptFromOriginal": 9,
+          "keptFromCorrected": 9,
+          "scoreRange": [
+            40.69707307894545,
+            79.92198273008415
+          ]
+        },
+        {
+          "name": "activity-budget-40",
+          "winner": "360470100004",
+          "top10": [
+            "360470100004",
+            "360470074003",
+            "360470098004",
+            "360470076001",
+            "360470078003",
+            "360470080001",
+            "360470078001",
+            "360470074004",
+            "360470080003",
+            "360470122002"
+          ],
+          "keptFromOriginal": 9,
+          "keptFromCorrected": 9,
+          "scoreRange": [
+            41.87230369095995,
+            79.95841548284116
+          ]
+        },
+        {
+          "name": "activity-budget-45",
+          "winner": "360470100004",
+          "top10": [
+            "360470100004",
+            "360470074003",
+            "360470098004",
+            "360470076001",
+            "360470078003",
+            "360470080001",
+            "360470078001",
+            "360470074004",
+            "360470080003",
+            "360470122002"
+          ],
+          "keptFromOriginal": 9,
+          "keptFromCorrected": 9,
+          "scoreRange": [
+            41.590865009951024,
+            79.99484823559814
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sunset Park",
+      "day": "weekday",
+      "direction": "more",
+      "groups": 51,
+      "scenarios": [
+        {
+          "name": "original",
+          "winner": "360470080001",
+          "top10": [
+            "360470080001",
+            "360470104012",
+            "360470074003",
+            "360470100004",
+            "360470076001",
+            "360470122001",
+            "360470098004",
+            "360470078003",
+            "360470076002",
+            "360470074004"
+          ],
+          "keptFromOriginal": 10,
+          "keptFromCorrected": 8,
+          "scoreRange": [
+            36.87323678024258,
+            79.77560747457719
+          ]
+        },
+        {
+          "name": "competition-corrected",
+          "winner": "360470080001",
+          "top10": [
+            "360470080001",
+            "360470104012",
+            "360470074003",
+            "360470100004",
+            "360470076001",
+            "360470074004",
+            "360470078003",
+            "360470080003",
+            "360470074001",
+            "360470098004"
+          ],
+          "keptFromOriginal": 8,
+          "keptFromCorrected": 10,
+          "scoreRange": [
+            38.12976884675089,
+            77.43356471923278
+          ]
+        },
+        {
+          "name": "activity-budget-35",
+          "winner": "360470100004",
+          "top10": [
+            "360470100004",
+            "360470080001",
+            "360470074003",
+            "360470122002",
+            "360470104012",
+            "360470074004",
+            "360470080003",
+            "360470076001",
+            "360470078003",
+            "360470078001"
+          ],
+          "keptFromOriginal": 7,
+          "keptFromCorrected": 8,
+          "scoreRange": [
+            38.199952344192084,
+            74.56278505259668
+          ]
+        },
+        {
+          "name": "activity-budget-40",
+          "winner": "360470100004",
+          "top10": [
+            "360470100004",
+            "360470080001",
+            "360470074003",
+            "360470104012",
+            "360470076001",
+            "360470074004",
+            "360470080003",
+            "360470122002",
+            "360470078003",
+            "360470074002"
+          ],
+          "keptFromOriginal": 7,
+          "keptFromCorrected": 8,
+          "scoreRange": [
+            39.93880614776422,
+            75.01146378054504
+          ]
+        },
+        {
+          "name": "activity-budget-45",
+          "winner": "360470100004",
+          "top10": [
+            "360470100004",
+            "360470080001",
+            "360470074003",
+            "360470104012",
+            "360470076001",
+            "360470074004",
+            "360470080003",
+            "360470078003",
+            "360470122002",
+            "360470074001"
+          ],
+          "keptFromOriginal": 7,
+          "keptFromCorrected": 9,
+          "scoreRange": [
+            41.02184943856015,
+            75.46014250849336
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sunset Park",
+      "day": "weekend",
+      "direction": "fewer",
+      "groups": 51,
+      "scenarios": [
+        {
+          "name": "original",
+          "winner": "360470100004",
+          "top10": [
+            "360470100004",
+            "360470076001",
+            "360470074001",
+            "360470078003",
+            "360470098004",
+            "360470078001",
+            "360470104012",
+            "360470104011",
+            "360470100001",
+            "360470108021"
+          ],
+          "keptFromOriginal": 10,
+          "keptFromCorrected": 8,
+          "scoreRange": [
+            42.92322776052608,
+            75.57602728030456
+          ]
+        },
+        {
+          "name": "competition-corrected",
+          "winner": "360470100004",
+          "top10": [
+            "360470100004",
+            "360470076001",
+            "360470098004",
+            "360470104012",
+            "360470074001",
+            "360470076002",
+            "360470078003",
+            "360470078001",
+            "360470108011",
+            "360470100001"
+          ],
+          "keptFromOriginal": 8,
+          "keptFromCorrected": 10,
+          "scoreRange": [
+            41.66669569401777,
+            75.94182300477011
+          ]
+        },
+        {
+          "name": "activity-budget-35",
+          "winner": "360470100004",
+          "top10": [
+            "360470100004",
+            "360470098004",
+            "360470076001",
+            "360470078001",
+            "360470078003",
+            "360470100001",
+            "360470122002",
+            "360470096003",
+            "360470098002",
+            "360470076002"
+          ],
+          "keptFromOriginal": 6,
+          "keptFromCorrected": 7,
+          "scoreRange": [
+            37.308682944225296,
+            77.29641589786648
+          ]
+        },
+        {
+          "name": "activity-budget-40",
+          "winner": "360470100004",
+          "top10": [
+            "360470100004",
+            "360470076001",
+            "360470098004",
+            "360470078003",
+            "360470078001",
+            "360470100001",
+            "360470076002",
+            "360470122002",
+            "360470108021",
+            "360470108011"
+          ],
+          "keptFromOriginal": 7,
+          "keptFromCorrected": 8,
+          "scoreRange": [
+            39.656008245321786,
+            76.9577676745924
+          ]
+        },
+        {
+          "name": "activity-budget-45",
+          "winner": "360470100004",
+          "top10": [
+            "360470100004",
+            "360470076001",
+            "360470098004",
+            "360470078003",
+            "360470078001",
+            "360470076002",
+            "360470100001",
+            "360470108011",
+            "360470108021",
+            "360470074001"
+          ],
+          "keptFromOriginal": 8,
+          "keptFromCorrected": 9,
+          "scoreRange": [
+            42.00333354641826,
+            76.6191194513183
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sunset Park",
+      "day": "weekend",
+      "direction": "more",
+      "groups": 51,
+      "scenarios": [
+        {
+          "name": "original",
+          "winner": "360470104012",
+          "top10": [
+            "360470104012",
+            "360470076002",
+            "360470100004",
+            "360470108011",
+            "360470076001",
+            "360470122001",
+            "360470074001",
+            "360470078003",
+            "360470098004",
+            "360470078001"
+          ],
+          "keptFromOriginal": 10,
+          "keptFromCorrected": 6,
+          "scoreRange": [
+            39.94460543273511,
+            79.72903974796837
+          ]
+        },
+        {
+          "name": "competition-corrected",
+          "winner": "360470104012",
+          "top10": [
+            "360470104012",
+            "360470074001",
+            "360470100004",
+            "360470076001",
+            "360470104011",
+            "360470076002",
+            "360470074002",
+            "360470102001",
+            "360470078003",
+            "360470100002"
+          ],
+          "keptFromOriginal": 6,
+          "keptFromCorrected": 10,
+          "scoreRange": [
+            40.3327156647766,
+            77.09483547243393
+          ]
+        },
+        {
+          "name": "activity-budget-35",
+          "winner": "360470100004",
+          "top10": [
+            "360470100004",
+            "360470104012",
+            "360470122002",
+            "360470076001",
+            "360470074001",
+            "360470094022",
+            "360470078001",
+            "360470078003",
+            "360470074004",
+            "360470074002"
+          ],
+          "keptFromOriginal": 6,
+          "keptFromCorrected": 6,
+          "scoreRange": [
+            38.55365564801415,
+            71.93721822037902
+          ]
+        },
+        {
+          "name": "activity-budget-40",
+          "winner": "360470100004",
+          "top10": [
+            "360470100004",
+            "360470104012",
+            "360470074001",
+            "360470076001",
+            "360470122002",
+            "360470074002",
+            "360470078003",
+            "360470078001",
+            "360470094022",
+            "360470074004"
+          ],
+          "keptFromOriginal": 6,
+          "keptFromCorrected": 6,
+          "scoreRange": [
+            39.954312197385434,
+            72.01081597229629
+          ]
+        },
+        {
+          "name": "activity-budget-45",
+          "winner": "360470104012",
+          "top10": [
+            "360470104012",
+            "360470100004",
+            "360470074001",
+            "360470076001",
+            "360470122002",
+            "360470074002",
+            "360470078003",
+            "360470078001",
+            "360470104011",
+            "360470122001"
+          ],
+          "keptFromOriginal": 7,
+          "keptFromCorrected": 7,
+          "scoreRange": [
+            40.08044668651581,
+            72.5972676660755
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Bay Ridge",
+      "day": "weekday",
+      "direction": "fewer",
+      "groups": 29,
+      "scenarios": [
+        {
+          "name": "original",
+          "winner": "360470136003",
+          "top10": [
+            "360470136003",
+            "360470138003",
+            "360470160004",
+            "360470058001",
+            "360470136004",
+            "360470062001",
+            "360470060001",
+            "360470062002",
+            "360470058002",
+            "360470138002"
+          ],
+          "keptFromOriginal": 10,
+          "keptFromCorrected": 9,
+          "scoreRange": [
+            24.051002310865172,
+            74.05407247716371
+          ]
+        },
+        {
+          "name": "competition-corrected",
+          "winner": "360470138003",
+          "top10": [
+            "360470138003",
+            "360470160004",
+            "360470136004",
+            "360470136003",
+            "360470062001",
+            "360470062002",
+            "360470060001",
+            "360470058001",
+            "360470058002",
+            "360470136002"
+          ],
+          "keptFromOriginal": 9,
+          "keptFromCorrected": 10,
+          "scoreRange": [
+            26.497558130342604,
+            73.69694930308562
+          ]
+        },
+        {
+          "name": "activity-budget-35",
+          "winner": "360470136003",
+          "top10": [
+            "360470136003",
+            "360470138003",
+            "360470136002",
+            "360470062001",
+            "360470062002",
+            "360470160004",
+            "360470136004",
+            "360470160002",
+            "360470142002",
+            "360470060001"
+          ],
+          "keptFromOriginal": 7,
+          "keptFromCorrected": 8,
+          "scoreRange": [
+            32.76484966755178,
+            67.4880659767985
+          ]
+        },
+        {
+          "name": "activity-budget-40",
+          "winner": "360470136003",
+          "top10": [
+            "360470136003",
+            "360470138003",
+            "360470062001",
+            "360470160004",
+            "360470062002",
+            "360470136002",
+            "360470136004",
+            "360470060001",
+            "360470160002",
+            "360470142002"
+          ],
+          "keptFromOriginal": 7,
+          "keptFromCorrected": 8,
+          "scoreRange": [
+            31.198026783249475,
+            68.3528455116285
+          ]
+        },
+        {
+          "name": "activity-budget-45",
+          "winner": "360470136003",
+          "top10": [
+            "360470136003",
+            "360470138003",
+            "360470160004",
+            "360470062001",
+            "360470136004",
+            "360470062002",
+            "360470136002",
+            "360470060001",
+            "360470160002",
+            "360470142002"
+          ],
+          "keptFromOriginal": 7,
+          "keptFromCorrected": 8,
+          "scoreRange": [
+            29.63120389894719,
+            69.21762504645854
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Bay Ridge",
+      "day": "weekday",
+      "direction": "more",
+      "groups": 29,
+      "scenarios": [
+        {
+          "name": "original",
+          "winner": "360470138003",
+          "top10": [
+            "360470138003",
+            "360470136004",
+            "360470060001",
+            "360470062002",
+            "360470160004",
+            "360470062001",
+            "360470142002",
+            "360470058002",
+            "360470136003",
+            "360470160002"
+          ],
+          "keptFromOriginal": 10,
+          "keptFromCorrected": 9,
+          "scoreRange": [
+            21.072379983074196,
+            80.73020345985522
+          ]
+        },
+        {
+          "name": "competition-corrected",
+          "winner": "360470138003",
+          "top10": [
+            "360470138003",
+            "360470160004",
+            "360470136004",
+            "360470062001",
+            "360470060001",
+            "360470062002",
+            "360470136003",
+            "360470058001",
+            "360470058002",
+            "360470142002"
+          ],
+          "keptFromOriginal": 9,
+          "keptFromCorrected": 10,
+          "scoreRange": [
+            18.62582416359676,
+            80.38578540759869
+          ]
+        },
+        {
+          "name": "activity-budget-35",
+          "winner": "360470062001",
+          "top10": [
+            "360470062001",
+            "360470138003",
+            "360470136003",
+            "360470160004",
+            "360470060001",
+            "360470062002",
+            "360470136004",
+            "360470142002",
+            "360470160002",
+            "360470058002"
+          ],
+          "keptFromOriginal": 10,
+          "keptFromCorrected": 9,
+          "scoreRange": [
+            21.39456727114112,
+            74.84977525078757
+          ]
+        },
+        {
+          "name": "activity-budget-40",
+          "winner": "360470138003",
+          "top10": [
+            "360470138003",
+            "360470062001",
+            "360470160004",
+            "360470136003",
+            "360470060001",
+            "360470136004",
+            "360470062002",
+            "360470142002",
+            "360470160002",
+            "360470058001"
+          ],
+          "keptFromOriginal": 9,
+          "keptFromCorrected": 9,
+          "scoreRange": [
+            20.70238149425502,
+            75.53833047434267
+          ]
+        },
+        {
+          "name": "activity-budget-45",
+          "winner": "360470138003",
+          "top10": [
+            "360470138003",
+            "360470062001",
+            "360470160004",
+            "360470060001",
+            "360470136004",
+            "360470136003",
+            "360470062002",
+            "360470142002",
+            "360470058001",
+            "360470160002"
+          ],
+          "keptFromOriginal": 9,
+          "keptFromCorrected": 9,
+          "scoreRange": [
+            20.010195717368937,
+            77.154148785428
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Bay Ridge",
+      "day": "weekend",
+      "direction": "fewer",
+      "groups": 29,
+      "scenarios": [
+        {
+          "name": "original",
+          "winner": "360470138003",
+          "top10": [
+            "360470138003",
+            "360470058001",
+            "360470160004",
+            "360470136002",
+            "360470060001",
+            "360470142002",
+            "360470062002",
+            "360470136003",
+            "360470062003",
+            "360470138002"
+          ],
+          "keptFromOriginal": 10,
+          "keptFromCorrected": 8,
+          "scoreRange": [
+            28.98899503814926,
+            73.9796096356272
+          ]
+        },
+        {
+          "name": "competition-corrected",
+          "winner": "360470138003",
+          "top10": [
+            "360470138003",
+            "360470160004",
+            "360470136002",
+            "360470142002",
+            "360470060001",
+            "360470058001",
+            "360470062002",
+            "360470136003",
+            "360470062001",
+            "360470136004"
+          ],
+          "keptFromOriginal": 8,
+          "keptFromCorrected": 10,
+          "scoreRange": [
+            29.35479076261482,
+            74.32402768788373
+          ]
+        },
+        {
+          "name": "activity-budget-35",
+          "winner": "360470136002",
+          "top10": [
+            "360470136002",
+            "360470138003",
+            "360470142002",
+            "360470160004",
+            "360470136003",
+            "360470062002",
+            "360470060001",
+            "360470062001",
+            "360470058001",
+            "360470064003"
+          ],
+          "keptFromOriginal": 8,
+          "keptFromCorrected": 9,
+          "scoreRange": [
+            33.42524131002644,
+            66.20836120339357
+          ]
+        },
+        {
+          "name": "activity-budget-40",
+          "winner": "360470138003",
+          "top10": [
+            "360470138003",
+            "360470136002",
+            "360470142002",
+            "360470160004",
+            "360470062002",
+            "360470060001",
+            "360470136003",
+            "360470058001",
+            "360470062001",
+            "360470064003"
+          ],
+          "keptFromOriginal": 8,
+          "keptFromCorrected": 9,
+          "scoreRange": [
+            32.407628673173534,
+            67.0759393421178
+          ]
+        },
+        {
+          "name": "activity-budget-45",
+          "winner": "360470138003",
+          "top10": [
+            "360470138003",
+            "360470136002",
+            "360470160004",
+            "360470142002",
+            "360470060001",
+            "360470062002",
+            "360470058001",
+            "360470136003",
+            "360470062001",
+            "360470136004"
+          ],
+          "keptFromOriginal": 8,
+          "keptFromCorrected": 10,
+          "scoreRange": [
+            31.39001603632062,
+            69.49196879070645
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Bay Ridge",
+      "day": "weekend",
+      "direction": "more",
+      "groups": 29,
+      "scenarios": [
+        {
+          "name": "original",
+          "winner": "360470138003",
+          "top10": [
+            "360470138003",
+            "360470060001",
+            "360470142002",
+            "360470160004",
+            "360470062002",
+            "360470058001",
+            "360470136002",
+            "360470062001",
+            "360470136004",
+            "360470058002"
+          ],
+          "keptFromOriginal": 10,
+          "keptFromCorrected": 9,
+          "scoreRange": [
+            26.010372710358286,
+            81.35728184465331
+          ]
+        },
+        {
+          "name": "competition-corrected",
+          "winner": "360470138003",
+          "top10": [
+            "360470138003",
+            "360470060001",
+            "360470160004",
+            "360470142002",
+            "360470058001",
+            "360470062002",
+            "360470136002",
+            "360470062001",
+            "360470136003",
+            "360470136004"
+          ],
+          "keptFromOriginal": 9,
+          "keptFromCorrected": 10,
+          "scoreRange": [
+            25.644576985892726,
+            81.01286379239679
+          ]
+        },
+        {
+          "name": "activity-budget-35",
+          "winner": "360470138003",
+          "top10": [
+            "360470138003",
+            "360470142002",
+            "360470060001",
+            "360470160004",
+            "360470062002",
+            "360470062001",
+            "360470136003",
+            "360470058001",
+            "360470136002",
+            "360470064003"
+          ],
+          "keptFromOriginal": 8,
+          "keptFromCorrected": 9,
+          "scoreRange": [
+            28.066043632538978,
+            74.3215620444925
+          ]
+        },
+        {
+          "name": "activity-budget-40",
+          "winner": "360470138003",
+          "top10": [
+            "360470138003",
+            "360470142002",
+            "360470060001",
+            "360470160004",
+            "360470062002",
+            "360470058001",
+            "360470062001",
+            "360470136003",
+            "360470136002",
+            "360470136004"
+          ],
+          "keptFromOriginal": 9,
+          "keptFromCorrected": 10,
+          "scoreRange": [
+            27.46067697087741,
+            75.99438748146856
+          ]
+        },
+        {
+          "name": "activity-budget-45",
+          "winner": "360470138003",
+          "top10": [
+            "360470138003",
+            "360470060001",
+            "360470160004",
+            "360470142002",
+            "360470062002",
+            "360470058001",
+            "360470062001",
+            "360470136003",
+            "360470136002",
+            "360470136004"
+          ],
+          "keptFromOriginal": 9,
+          "keptFromCorrected": 10,
+          "scoreRange": [
+            26.855310309215845,
+            77.66721291844463
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Flatbush",
+      "day": "weekday",
+      "direction": "fewer",
+      "groups": 23,
+      "scenarios": [
+        {
+          "name": "original",
+          "winner": "360470824004",
+          "top10": [
+            "360470824004",
+            "360470510022",
+            "360470508012",
+            "360470820003",
+            "360470508031",
+            "360470506002",
+            "360470824003",
+            "360470796022",
+            "360470822004",
+            "360470826004"
+          ],
+          "keptFromOriginal": 10,
+          "keptFromCorrected": 9,
+          "scoreRange": [
+            32.56208605791182,
+            76.15916587830404
+          ]
+        },
+        {
+          "name": "competition-corrected",
+          "winner": "360470824004",
+          "top10": [
+            "360470824004",
+            "360470508012",
+            "360470510022",
+            "360470820003",
+            "360470508031",
+            "360470796022",
+            "360470506002",
+            "360470514004",
+            "360470824003",
+            "360470826004"
+          ],
+          "keptFromOriginal": 9,
+          "keptFromCorrected": 10,
+          "scoreRange": [
+            34.36968700803059,
+            76.62947466690261
+          ]
+        },
+        {
+          "name": "activity-budget-35",
+          "winner": "360470824004",
+          "top10": [
+            "360470824004",
+            "360470508012",
+            "360470510022",
+            "360470796022",
+            "360470514004",
+            "360470506002",
+            "360470508031",
+            "360470820003",
+            "360470516022",
+            "360470516021"
+          ],
+          "keptFromOriginal": 7,
+          "keptFromCorrected": 8,
+          "scoreRange": [
+            37.99895759201077,
+            69.8741226178713
+          ]
+        },
+        {
+          "name": "activity-budget-40",
+          "winner": "360470824004",
+          "top10": [
+            "360470824004",
+            "360470508012",
+            "360470510022",
+            "360470796022",
+            "360470514004",
+            "360470506002",
+            "360470820003",
+            "360470508031",
+            "360470516022",
+            "360470826004"
+          ],
+          "keptFromOriginal": 8,
+          "keptFromCorrected": 9,
+          "scoreRange": [
+            37.09163994601572,
+            71.56296063012914
+          ]
+        },
+        {
+          "name": "activity-budget-45",
+          "winner": "360470824004",
+          "top10": [
+            "360470824004",
+            "360470508012",
+            "360470510022",
+            "360470820003",
+            "360470796022",
+            "360470508031",
+            "360470506002",
+            "360470514004",
+            "360470516022",
+            "360470826004"
+          ],
+          "keptFromOriginal": 8,
+          "keptFromCorrected": 9,
+          "scoreRange": [
+            36.184322300020675,
+            73.25179864238694
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Flatbush",
+      "day": "weekday",
+      "direction": "more",
+      "groups": 23,
+      "scenarios": [
+        {
+          "name": "original",
+          "winner": "360470824004",
+          "top10": [
+            "360470824004",
+            "360470508012",
+            "360470820003",
+            "360470508031",
+            "360470510022",
+            "360470796022",
+            "360470796011",
+            "360470794001",
+            "360470506002",
+            "360470824003"
+          ],
+          "keptFromOriginal": 10,
+          "keptFromCorrected": 9,
+          "scoreRange": [
+            37.773487483089966,
+            83.19479533198574
+          ]
+        },
+        {
+          "name": "competition-corrected",
+          "winner": "360470824004",
+          "top10": [
+            "360470824004",
+            "360470508012",
+            "360470820003",
+            "360470510022",
+            "360470508031",
+            "360470796022",
+            "360470824003",
+            "360470796011",
+            "360470822004",
+            "360470506002"
+          ],
+          "keptFromOriginal": 9,
+          "keptFromCorrected": 10,
+          "scoreRange": [
+            35.965886532971204,
+            82.72448654338717
+          ]
+        },
+        {
+          "name": "activity-budget-35",
+          "winner": "360470824004",
+          "top10": [
+            "360470824004",
+            "360470796022",
+            "360470508012",
+            "360470510022",
+            "360470508031",
+            "360470820003",
+            "360470796011",
+            "360470824003",
+            "360470506002",
+            "360470822004"
+          ],
+          "keptFromOriginal": 9,
+          "keptFromCorrected": 10,
+          "scoreRange": [
+            40.3045791280361,
+            78.67802866168232
+          ]
+        },
+        {
+          "name": "activity-budget-40",
+          "winner": "360470824004",
+          "top10": [
+            "360470824004",
+            "360470508012",
+            "360470796022",
+            "360470510022",
+            "360470508031",
+            "360470820003",
+            "360470796011",
+            "360470824003",
+            "360470506002",
+            "360470822004"
+          ],
+          "keptFromOriginal": 9,
+          "keptFromCorrected": 10,
+          "scoreRange": [
+            39.219905979269875,
+            79.68964313210854
+          ]
+        },
+        {
+          "name": "activity-budget-45",
+          "winner": "360470824004",
+          "top10": [
+            "360470824004",
+            "360470508012",
+            "360470510022",
+            "360470508031",
+            "360470820003",
+            "360470796022",
+            "360470796011",
+            "360470824003",
+            "360470506002",
+            "360470822004"
+          ],
+          "keptFromOriginal": 9,
+          "keptFromCorrected": 10,
+          "scoreRange": [
+            38.135232830503654,
+            80.70125760253474
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Flatbush",
+      "day": "weekend",
+      "direction": "fewer",
+      "groups": 23,
+      "scenarios": [
+        {
+          "name": "original",
+          "winner": "360470824004",
+          "top10": [
+            "360470824004",
+            "360470508012",
+            "360470508031",
+            "360470824003",
+            "360470820003",
+            "360470510012",
+            "360470792011",
+            "360470516021",
+            "360470826004",
+            "360470796022"
+          ],
+          "keptFromOriginal": 10,
+          "keptFromCorrected": 9,
+          "scoreRange": [
+            31.31262721919806,
+            76.33018725597624
+          ]
+        },
+        {
+          "name": "competition-corrected",
+          "winner": "360470824004",
+          "top10": [
+            "360470824004",
+            "360470508012",
+            "360470510012",
+            "360470508031",
+            "360470820003",
+            "360470824003",
+            "360470792011",
+            "360470516021",
+            "360470796022",
+            "360470796011"
+          ],
+          "keptFromOriginal": 9,
+          "keptFromCorrected": 10,
+          "scoreRange": [
+            33.83044194603892,
+            76.80049604457481
+          ]
+        },
+        {
+          "name": "activity-budget-35",
+          "winner": "360470824004",
+          "top10": [
+            "360470824004",
+            "360470508012",
+            "360470510012",
+            "360470508031",
+            "360470796022",
+            "360470516021",
+            "360470820003",
+            "360470514004",
+            "360470826004",
+            "360470824003"
+          ],
+          "keptFromOriginal": 9,
+          "keptFromCorrected": 8,
+          "scoreRange": [
+            36.616735521055226,
+            69.9829544036627
+          ]
+        },
+        {
+          "name": "activity-budget-40",
+          "winner": "360470824004",
+          "top10": [
+            "360470824004",
+            "360470508012",
+            "360470510012",
+            "360470508031",
+            "360470796022",
+            "360470820003",
+            "360470516021",
+            "360470824003",
+            "360470514004",
+            "360470826004"
+          ],
+          "keptFromOriginal": 9,
+          "keptFromCorrected": 8,
+          "scoreRange": [
+            35.92016212730114,
+            71.68733981389074
+          ]
+        },
+        {
+          "name": "activity-budget-45",
+          "winner": "360470824004",
+          "top10": [
+            "360470824004",
+            "360470508012",
+            "360470510012",
+            "360470508031",
+            "360470820003",
+            "360470796022",
+            "360470516021",
+            "360470824003",
+            "360470792011",
+            "360470826004"
+          ],
+          "keptFromOriginal": 10,
+          "keptFromCorrected": 9,
+          "scoreRange": [
+            35.223588733547075,
+            73.39172522411876
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Flatbush",
+      "day": "weekend",
+      "direction": "more",
+      "groups": 23,
+      "scenarios": [
+        {
+          "name": "original",
+          "winner": "360470824004",
+          "top10": [
+            "360470824004",
+            "360470508012",
+            "360470508031",
+            "360470820003",
+            "360470510012",
+            "360470796022",
+            "360470796011",
+            "360470824003",
+            "360470794001",
+            "360470792011"
+          ],
+          "keptFromOriginal": 10,
+          "keptFromCorrected": 9,
+          "scoreRange": [
+            39.58341106717906,
+            83.36581670965795
+          ]
+        },
+        {
+          "name": "competition-corrected",
+          "winner": "360470824004",
+          "top10": [
+            "360470824004",
+            "360470508031",
+            "360470508012",
+            "360470820003",
+            "360470824003",
+            "360470796011",
+            "360470796022",
+            "360470510012",
+            "360470792011",
+            "360470516021"
+          ],
+          "keptFromOriginal": 9,
+          "keptFromCorrected": 10,
+          "scoreRange": [
+            37.0655963403382,
+            82.89550792105938
+          ]
+        },
+        {
+          "name": "activity-budget-35",
+          "winner": "360470824004",
+          "top10": [
+            "360470824004",
+            "360470508031",
+            "360470508012",
+            "360470796022",
+            "360470820003",
+            "360470796011",
+            "360470824003",
+            "360470516021",
+            "360470510012",
+            "360470826004"
+          ],
+          "keptFromOriginal": 8,
+          "keptFromCorrected": 9,
+          "scoreRange": [
+            41.289736312820864,
+            78.78686044747373
+          ]
+        },
+        {
+          "name": "activity-budget-40",
+          "winner": "360470824004",
+          "top10": [
+            "360470824004",
+            "360470508031",
+            "360470508012",
+            "360470796022",
+            "360470820003",
+            "360470796011",
+            "360470824003",
+            "360470510012",
+            "360470516021",
+            "360470826004"
+          ],
+          "keptFromOriginal": 8,
+          "keptFromCorrected": 9,
+          "scoreRange": [
+            40.23370131970019,
+            79.81402231587016
+          ]
+        },
+        {
+          "name": "activity-budget-45",
+          "winner": "360470824004",
+          "top10": [
+            "360470824004",
+            "360470508031",
+            "360470508012",
+            "360470820003",
+            "360470796022",
+            "360470796011",
+            "360470824003",
+            "360470510012",
+            "360470516021",
+            "360470826004"
+          ],
+          "keptFromOriginal": 8,
+          "keptFromCorrected": 9,
+          "scoreRange": [
+            39.17766632657953,
+            80.84118418426655
+          ]
+        }
+      ]
+    }
+  ]
+}
