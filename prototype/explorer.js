@@ -227,7 +227,7 @@ const areaExplorer = (() => {
   function resetControls(){
     const limited=['minTraffic','minIncome','maxRent','minArea','maxArea'].some(name=>settings[name]!=='')||
       !settings.includeUnknownRent||!settings.includeUnknownArea||settings.evidence!=='any'||settings.interestsOnly||radiusSearch.requireCommercial;
-    const defaultPriorities=Object.keys(defaultCompositeWeights).every(name=>Math.abs(radiusSearch.weights[name]-defaultCompositeWeights[name])<.000001)&&radiusSearch.cafePreference==='more';
+    const defaultPriorities=Object.keys(defaultCompositeWeights).every(name=>Math.abs(radiusSearch.weights[name]-defaultCompositeWeights[name])<.000001);
     return '<details class="search-reset"><summary>Reset</summary><div class="search-reset-menu" aria-label="Search reset options">'+
       '<button type="button" class="reset-entire-search" data-reset-search="all" aria-label="Reset all" aria-describedby="reset-all-help"><strong>Reset all</strong><small id="reset-all-help">Brooklyn with default filters and priorities.</small></button>'+
       '<button type="button" data-reset-search="filters" aria-label="Clear filters" aria-describedby="reset-filters-help" '+(!limited?'disabled':'')+'><strong>Clear filters</strong><small id="reset-filters-help">Remove requirements; keep area and priorities.</small></button>'+

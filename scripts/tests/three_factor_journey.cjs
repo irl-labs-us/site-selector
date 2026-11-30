@@ -15,22 +15,22 @@ const base=process.env.EXPLORER_URL||'http://127.0.0.1:8991';
   async function state(){return page.evaluate(()=>areaExplorer.snapshot());}
   await page.goto(base);await ready();
   let current=await state();
-  assert.equal(current.radius.weights.traffic,60);assert.equal(current.radius.weights.wealth,20);assert.equal(current.radius.weights.cafes,20);
+  assert.equal(current.radius.weights.traffic,60);assert.equal(current.radius.weights.wealth,20);assert.equal(current.radius.weights.retail,20);
   assert.equal(current.radius.cafePreference,'more');assert.equal(current.radius.requireCommercial,false);
   const ranking=await page.evaluate(()=>rankRadiusBlocks([-73.95,40.65],10).recommendations.map(r=>[r.geoid,r.score]));
   assert.equal(ranking.length,1971);assert.equal(ranking[0][0],'360470553001');assert.equal(ranking[1][0],'360470009001');
-  assert(Math.abs(ranking[1][1]-98.73263406659655)<1e-9);
+  assert(Math.abs(ranking[1][1]-98.25757468417373)<1e-9);
   await filters();
   assert.equal(await page.locator('#filter-fields [data-weight]').count(),3);
   assert.equal(await page.locator('#require-commercial').count(),0);
-  assert.equal(await page.locator('[name="cafes"][value="more"]').isChecked(),true);
+  assert.equal(await page.locator('[name="cafes"]').count(),0);
+  await page.locator('#filter-fields [data-component-info="retail"]').click();
+  assert(await page.locator('#component-info-dialog').isVisible());
+  await page.getByRole('button',{name:'Close component information',exact:true}).click();
   await page.locator('#weight-traffic').fill('50');await page.locator('#weight-traffic').dispatchEvent('input');
   await button('Show blocks').click();
-  current=await state();assert.equal(current.radius.weights.traffic,50);assert.equal(current.radius.weights.cafes,25);
+  current=await state();assert.equal(current.radius.weights.traffic,50);assert.equal(current.radius.weights.retail,25);
   await page.reload();await ready();assert.equal((await state()).radius.weights.traffic,50);
-  // Explicit new-profile direction choices remain editable and persist.
-  await filters();await page.locator('[name="cafes"][value="fewer"]').check();await button('Show blocks').click();
-  await page.reload();await ready();assert.equal((await state()).radius.cafePreference,'fewer');
   // Legacy reload preserves search scope, retires old priorities, and explains the reset.
   await page.evaluate(()=>{
     const storageKey=key+'-exploration-v1',saved=JSON.parse(localStorage.getItem(storageKey));
@@ -50,16 +50,16 @@ const base=process.env.EXPLORER_URL||'http://127.0.0.1:8991';
   assert.equal(current.radius.day,'weekday');assert.equal(current.radius.weights.traffic,60);
   const map=await page.evaluate(()=>({controls:document.querySelectorAll('[data-map-weight]').length,html:componentSwitches()}));
   assert.equal(map.controls,3);assert(!map.html.includes('data-component="rent"'));assert(!map.html.includes('data-component="transit"'));
-  // Compare shows only three scored factors plus two explicitly unscored context rows.
+  // Compare shows only three scored factors plus three explicitly unscored context rows.
   await page.evaluate(()=>{
     blockComparison.selections=radiusSearch.result.recommendations.slice(0,2).map(r=>({id:r.id,geoid:r.geoid,label:r.name,pin:r.pin}));
     showBlockComparison();
   });
-  assert.equal(await page.locator('#block-comparison-dialog tbody tr').count(),6);
-  assert.equal(await page.locator('#block-comparison-dialog').getByText('Context only',{exact:true}).count(),2);
+  assert.equal(await page.locator('#block-comparison-dialog tbody tr').count(),7);
+  assert.equal(await page.locator('#block-comparison-dialog').getByText('Context only',{exact:true}).count(),3);
   await page.getByRole('button',{name:'Close block comparison',exact:true}).click();
   await filters();
-  for(const key of ['traffic','wealth','cafes'])await page.locator('[data-filter-component="'+key+'"]').uncheck();
+  for(const key of ['traffic','wealth','retail'])await page.locator('[data-filter-component="'+key+'"]').uncheck();
   await button('Show blocks').click();await page.reload();await ready();
   assert.equal(Object.values((await state()).radius.weights).reduce((a,b)=>a+b,0),0);
   assert(await page.evaluate(()=>radiusSearch.result.recommendations.every(r=>r.score===null)));
@@ -74,7 +74,7 @@ const base=process.env.EXPLORER_URL||'http://127.0.0.1:8991';
   current=await state();assert.equal(current.radius.weights.traffic,60);assert.equal(current.radius.weights.rent,0);
   assert.equal(current.radius.cafePreference,'more');assert.equal(current.radius.requireCommercial,false);
   assert.deepEqual(errors,[]);assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-  console.log('PASS',name,'defaults/ranks, three controls, custom reload, legacy reload/history, reset and subway/rent context');
+  console.log('PASS',name,'defaults/ranks, three controls, custom reload, legacy reload/history, reset and subway/rent/café context');
   await context.close();
  }}finally{await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});

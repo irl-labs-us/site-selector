@@ -100,7 +100,12 @@ fs.mkdirSync(output,{recursive:true});
         assert.equal((await page.evaluate(()=>areaExplorer.snapshot().settings)).mapBounds,null);
         await page.evaluate(()=>setAreaCenter({label:'Outside Brooklyn',pin:[0,0]}));
         await leads();if(width<=650)await button('Show results').click();
-        assert.equal(await page.locator('.explorer-listing').count(),0);
+        assert.equal(await page.evaluate(()=>areaExplorer.matchingListings().length),0);
+        // Optional research mode keeps unplaced leads in a separately labeled section;
+        // none may be presented as a geographic match outside Brooklyn.
+        const unplaced=page.locator('.unplaced-research-queue .explorer-listing');
+        assert.equal(await page.locator('.explorer-listing').count(),await unplaced.count());
+        assert.equal(await unplaced.locator('.research-queue-tag').count(),await unplaced.count());
         await button('Find more listings here').click();assert((await page.locator('#status').innerText()).includes('Brooklyn'));
       });
       await test('Merged reset controls include new listing filters and map bounds',async()=>{

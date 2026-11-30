@@ -1,3 +1,9 @@
+# Current implementation: retail replaces café preference
+
+Angela's November30 instruction supersedes the café-cluster choice below. The current profile is **60% modeled traffic,20% household income,20% nearby retail properties**. Cafés, subway access and rent are context only; the retail eligibility filter remains removed. See the [retail comparison](RETAIL_SUBSTITUTION.md) for the measured ranking effect and source limits. The remainder records the earlier café proposal and implementation history.
+
+---
+
 # Approved implementation: 60/20/20 with café clusters
 
 Angela approved this profile for implementation: modeled traffic60%, household income20%, nearby cafés20%, café clusters favored by default. Subway access and commercial rent are context only; all other components are excluded from scoring and the retail eligibility filter is removed. The three remaining weights and café direction stay owner-adjustable. The implementation records and verification are in the [mission](../coordination/missions/THREE_FACTOR_COMPOSITE.md). The following sections preserve the recommendation and analytical evidence as history; their earlier “no runtime changes” status describes those analytical stages, not the current implementation phase.

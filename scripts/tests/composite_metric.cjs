@@ -14,10 +14,10 @@ vm.runInContext(`
  assert.equal(Object.values(defaultCompositeWeights).reduce((s,w)=>s+w,0),100);
  assert.equal(compositeDemandShare(defaultCompositeWeights),60);
  assert.equal(defaultCompositeWeights.wealth,20);
- assert.equal(defaultCompositeWeights.cafes,20);
+ assert.equal(defaultCompositeWeights.retail,20);
  assert.equal(defaultCompositeWeights.traffic,60);
- assert.deepEqual(compositeScoringKeys,['traffic','wealth','cafes']);
- for(const key of ['households','jobs','destinations','transit','retail','rent','trend']){
+ assert.deepEqual(compositeScoringKeys,['traffic','wealth','retail']);
+ for(const key of ['households','jobs','destinations','transit','cafes','rent','trend']){
    assert.equal(defaultCompositeWeights[key],0);
    assert.equal(normalizedCompositeWeights({[key]:100})[key],0);
    assert.equal(toggleCompositeComponent(defaultCompositeWeights,key,true)[key],0);
@@ -27,10 +27,10 @@ vm.runInContext(`
  const oldProfile=restoredCompositeSettings({weights:{traffic:1,rent:99},cafePreference:'fewer',requireCommercial:true});
  assert.deepEqual(oldProfile.weights,defaultCompositeWeights);
  assert.equal(oldProfile.cafePreference,'more');assert.equal(oldProfile.requireCommercial,false);assert(oldProfile.compositeUpdated);
- const customProfile=restoredCompositeSettings({compositeProfileVersion,weights:{traffic:30,wealth:20,cafes:50,rent:900},rememberedWeights:{cafes:23,rent:25},cafePreference:'fewer',requireCommercial:true});
- assert.equal(customProfile.weights.traffic,30);assert.equal(customProfile.weights.cafes,50);
+ const customProfile=restoredCompositeSettings({compositeProfileVersion,weights:{traffic:30,wealth:20,retail:50,cafes:900,rent:900},rememberedWeights:{retail:23,cafes:25,rent:25},cafePreference:'fewer',requireCommercial:true});
+ assert.equal(customProfile.weights.traffic,30);assert.equal(customProfile.weights.retail,50);
  assert.equal(customProfile.weights.rent,0);assert.equal(customProfile.requireCommercial,false);assert(!customProfile.compositeUpdated);
- assert.deepEqual(customProfile.rememberedWeights,{cafes:23});assert.equal(customProfile.cafePreference,'fewer');
+ assert.deepEqual(customProfile.rememberedWeights,{retail:23});assert.equal(customProfile.cafePreference,'more');
  assert.equal(Object.values(restoredCompositeSettings({compositeProfileVersion,weights:{}}).weights).reduce((a,b)=>a+b,0),0);
  const history=censusHeatmap.features.map(f=>f.properties);
  assert(history.filter(p=>Number.isFinite(p.incomeTrend)).length===1468);
@@ -86,11 +86,12 @@ vm.runInContext(`
  for(const block of original.blocks)assert.equal(block.score,result.byId.get(block.geoid)?.score??null);
  const off=computeComposite('weekday',{},'fewer');
  assert([...off.byId.values()].every(r=>r.score===null));
- const lower=computeComposite('weekday',{cafes:1},'fewer');
- const higher=computeComposite('weekday',{cafes:1},'more');
- for(const [id,row] of lower.byId){
-   if(row.score!==null)assert(Math.abs(row.score+higher.byId.get(id).score-100)<1e-9);
- }
+ const lower=computeComposite('weekday',weights,'fewer');
+ const higher=computeComposite('weekday',{...weights,cafes:999999},'more');
+ for(const [id,row] of lower.byId)assert.equal(row.score,higher.byId.get(id).score);
+ const retailOnly=computeComposite('weekday',{retail:1},'more');
+ const retailRows=[...retailOnly.byId.values()].sort((a,b)=>a.values.retail-b.values.retail);
+ assert(retailRows[0].score<retailRows.at(-1).score);
  const weekend=computeComposite('weekend',weights,'fewer');
  assert([...weekend.byId].some(([id,row])=>row.score!==result.byId.get(id).score));
  const before=computeComposite('weekday',{traffic:1},'fewer');
@@ -121,14 +122,14 @@ vm.runInContext(`
  console.log('PASS composite sums, score bounds, missingness, shared recommendation score, day selection, café direction, disabled component invariance.');
 `,context);
 // Preserve the complete reviewed ranking, not only a hand-picked winning street.
-const ledger=JSON.parse(fs.readFileSync('docs/coordination/evidence/three-factor-composite.json','utf8'));
+const ledger=JSON.parse(fs.readFileSync('docs/coordination/evidence/retail-substitution.json','utf8'));
 for(const day of ['weekday','weekend'])for(const preference of ['fewer','more']){
- const expected=ledger.areas.find(a=>a.name==='Brooklyn'&&a.day===day&&a.preference===preference);
+ const expected=ledger.areas.find(a=>a.name==='Brooklyn'&&a.day===day);
  const actual=vm.runInContext(`rankRadiusBlocks([-73.95,40.65],10,'${day}',defaultCompositeWeights,'${preference}').recommendations`,context);
  assert.equal(actual.length,expected.ranks.length);
  actual.forEach((row,i)=>{
-  assert.equal(row.geoid,expected.ranks[i][0]);
-  assert(Math.abs(row.score-expected.ranks[i][4])<1e-9);
+  assert.equal(row.geoid,expected.ranks[i].geoid);
+  assert(Math.abs(row.score-expected.ranks[i].score)<1e-9);
  });
 }
 console.log('PASS three-factor arithmetic, excluded-factor invariance, profile migration and full Brooklyn ranks for both days/directions.');

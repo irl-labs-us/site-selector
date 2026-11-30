@@ -81,7 +81,7 @@ function radiusCards(result) {
     active.sort((a,c)=>(b.percentiles[c]-50)*radiusSearch.weights[c]-(b.percentiles[a]-50)*radiusSearch.weights[a]);
     const strongest=active[0];
     const reason=b.score===null?'Listed by distance.':strongest && b.percentiles[strongest]>50?
-      'Leading area signal · '+(strongest==='cafes'&&radiusSearch.cafePreference==='fewer'?'fewer nearby cafés':radiusLabels[strongest])+'.':'No active signal is above the Brooklyn block-group midpoint for your preferences.';
+      'Leading area signal · '+radiusLabels[strongest]+'.':'No active signal is above the Brooklyn block-group midpoint for your preferences.';
     return '<article class="radius-card" tabindex="0" data-block-id="'+esc(b.id)+'" data-group-id="'+esc(b.geoid)+'"><small>'+ (b.score===null?'Unranked':'Rank '+(i+1)+' · '+num(b.score,1)+'/100')+(radiusSearch.center?' · '+num(b.distanceMiles,2)+' mi from '+esc(radiusSearch.center.label):'')+'</small><h4><button class="block-title" data-open-block="'+esc(b.id)+'">'+esc(corridorLabel(b))+'</button></h4><p>'+reason+'</p>'+commercialSiteSummary(b)+'<details><summary>Why this block?</summary>'+radiusEvidence(b,result)+'</details>'+blockActions(b)+'</article>';
   }).join('');
 }
@@ -118,9 +118,8 @@ function filterFields(){
   return '<label for="area-radius">Search radius <output id="radius-value">'+num(a.miles,2)+' miles</output></label><input id="area-radius" type="range" min=".1" max="5" step=".1" value="'+a.miles+'"><div class="range-ends"><span>0.1 mi</span><span>5 mi</span></div>'+
     '<fieldset><legend>Morning traffic · 8–9 a.m.</legend><div class="segmented">'+['weekday','weekend'].map(day=>'<label><input type="radio" name="day" value="'+day+'" '+(a.day===day?'checked':'')+'>'+day[0].toUpperCase()+day.slice(1)+'</label>').join('')+'</div></fieldset>'+
     '<fieldset><legend>What matters for your business?</legend><p class="meta">Weights total 100%; adjusting one redistributes the rest.</p><p class="meta" data-demand-budget>'+compositeBudgetSummary(weights)+'</p>'+Object.entries(radiusLabels).map(([k,label])=>'<div class="priority-slider"><div class="priority-heading"><label for="weight-'+k+'"><input type="checkbox" data-filter-component="'+k+'" '+(weights[k]>0?'checked':'')+' aria-label="Enable '+label+'"> '+componentControlName(k)+'<output id="weight-value-'+k+'">'+(weights[k]===0?'Off':num(weights[k],1)+'%')+'</output></label><button type="button" class="component-info" data-component-info="'+k+'" aria-label="About '+label+'">i</button></div><input id="weight-'+k+'" data-weight="'+k+'" type="range" min="0" max="100" step=".1" '+(weightControlsLocked(weights,k)?'disabled ':'')+'value="'+weights[k]+'"><div class="range-ends"><span>0%</span><span>100%</span></div></div>').join('')+'</fieldset>'+
-    '<fieldset class="explorer-priorities"><legend>Café preference</legend><div class="segmented">'+[['fewer','Fewer competitors'],['more','Café clusters']].map(([v,label])=>'<label><input type="radio" name="cafes" value="'+v+'" '+(a.cafePreference===v?'checked':'')+'>'+label+'</label>').join('')+'</div></fieldset>'+
     '<label class="places-toggle"><input id="show-places" type="checkbox" '+(a.showPlaces?'checked':'')+'> Show cafés and destinations on the map</label>'+
-    '<details><summary>Sources and comparison method</summary><p>Weights are shares of a 100% budget. Adjusting one redistributes the rest proportionally. One percentage-point movement changes a score by at most one point when another component is enabled; near ties may still reorder. Disabled components stay off. A sole component holds 100% until another is enabled. Missing evidence uses the observed Brooklyn median and is labeled.</p><p>Household income is the ACS 2020–24 median in 2024 dollars. Foot traffic is modeled using homes, jobs, transit and amenities, including 2020 Census homes and 2019 business inputs; it was calibrated against 2018–19 pedestrian counts. Only modeled traffic is scored for demand; its inputs do not receive separate weights. Nearby café counts use candidate-centered 400 m straight-line areas, summarized by the lower median in each group; individual streets may differ. Walk to subway uses MTA 2024 entry-enabled entrances and the Census 2025 street network at 80 meters/minute, summarized across candidate midpoints. Buses, service frequency and live closures are excluded.</p><p>Subway access and the 2024 existing-lease rent benchmark are context only and never contribute points. Nearby café clusters are favored by default; café counts do not establish shop success. Overture Places '+esc(brooklynPlaces.release)+' records have confidence above 0.70. <a href="licenses/NOTICE.txt">Sources and licenses</a></p></details>';
+    '<details><summary>Sources and comparison method</summary><p>Weights are shares of a 100% budget. Adjusting one redistributes the rest proportionally. One percentage-point movement changes a score by at most one point when another component is enabled; near ties may still reorder. Disabled components stay off. A sole component holds 100% until another is enabled. Missing evidence uses the observed Brooklyn median and is labeled.</p><p>Household income is the ACS 2020–24 median in 2024 dollars. Foot traffic is modeled using homes, jobs, transit and amenities, including 2020 Census homes and 2019 business inputs; it was calibrated against 2018–19 pedestrian counts. Households, jobs and transit do not receive separate score weights. Retail properties add commercial-capacity context and overlap with inputs in the traffic model. Nearby café counts use candidate-centered 400 m straight-line areas, summarized by the lower median in each group; individual streets may differ. Walk to subway uses MTA 2024 entry-enabled entrances and the Census 2025 street network at 80 meters/minute, summarized across candidate midpoints. Buses, service frequency and live closures are excluded.</p><p>Subway access and the 2024 existing-lease rent benchmark are context only and never contribute points. Nearby retail properties describe commercial capacity, not active shops or available units. Café counts are context only. Overture Places '+esc(brooklynPlaces.release)+' records have confidence above 0.70. <a href="licenses/NOTICE.txt">Sources and licenses</a></p></details>';
 
 }
 function refreshRadius(){
@@ -190,10 +189,9 @@ function bindRadiusSearch(){
   $('open-filters').onclick=()=>{filterWeightDraft={...a.weights};filterRememberedWeights={...a.rememberedWeights};$('filter-fields').innerHTML=filterFields();$('filter-dialog').showModal();};
   $('filter-fields').onclick=e=>{
     const button=e.target.closest('[data-component-info]');
-    if(button)showComponentInfo(button.dataset.componentInfo,$('filter-fields').querySelector('[name="cafes"]:checked').value);
+    if(button)showComponentInfo(button.dataset.componentInfo);
   };
   $('filter-fields').oninput=e=>{
-    if(e.target.name==='cafes'){const arrow=$('filter-fields').querySelector('[data-direction="cafes"]');arrow.textContent=componentDirection('cafes',e.target.value).slice(0,1);arrow.setAttribute('aria-label',componentDirection('cafes',e.target.value));}
     if(e.target.id==='area-radius')$('radius-value').textContent=num(Number(e.target.value),2)+' miles';
     if(e.target.dataset.weight){
       const key=e.target.dataset.weight;
@@ -220,7 +218,7 @@ function bindRadiusSearch(){
     e.preventDefault();
     a.miles=Number($('area-radius').value);
     a.day=document.querySelector('[name="day"]:checked').value;
-    a.cafePreference=document.querySelector('[name="cafes"]:checked').value;
+    a.cafePreference='more';
     a.weights={...filterWeightDraft};a.rememberedWeights={...filterRememberedWeights};
     a.requireCommercial=false;
     a.showPlaces=$('show-places').checked;a.limit=5;

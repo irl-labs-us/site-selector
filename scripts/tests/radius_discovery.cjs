@@ -24,7 +24,8 @@ vm.runInContext(`
   assert(sparse.count>0 && sparse.count<5);
   assert.equal(sparse.blocks[0].score,computeComposite('weekday',{traffic:1},'fewer').byId.get(sparse.blocks[0].geoid).score);
   const fewer = rank({cafes:1}), more = rank({cafes:1},0.5,'more');
-  assert(fewer.blocks[0].values.cafes<more.blocks[0].values.cafes);
+  assert.deepEqual(fewer.blocks.map(b=>b.score),more.blocks.map(b=>b.score));
+  assert(fewer.blocks.every(b=>b.score===null));
   assert.equal(fewer.stats.cafes.median,more.stats.cafes.median);
   assert.equal(rankRadiusBlocks([0,0],0.5,'weekday',{jobs:1}).count,0);
   assert(brooklynLocationSearch.resolve('5205 Fifth Avenue').length);

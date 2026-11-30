@@ -1,25 +1,26 @@
 // Owner-approved area-fit profile; not a survival-fitted model.
-const compositeScoringKeys=['traffic','wealth','cafes'];
-const compositeContextKeys=['transit','rent'];
-const compositeProfileVersion=2;
+const compositeScoringKeys=['traffic','wealth','retail'];
+const compositeContextKeys=['transit','rent','cafes'];
+const compositeProfileVersion=3;
 const compositeDemandKeys=['traffic'];
-const defaultCompositeWeights={traffic:60,households:0,jobs:0,wealth:20,destinations:0,transit:0,cafes:20,trend:0,rent:0,retail:0};
+const defaultCompositeWeights={traffic:60,households:0,jobs:0,wealth:20,destinations:0,transit:0,cafes:0,trend:0,rent:0,retail:20};
 function compositeDemandShare(weights){
   const normalized=normalizedCompositeWeights(weights);
   return compositeDemandKeys.reduce((sum,key)=>sum+normalized[key],0);
 }
 function compositeBudgetSummary(weights){
-  return 'Modeled traffic: '+num(compositeDemandShare(weights),1)+'% of the score. Subway access and rent are context only.';
+  return 'Modeled traffic: '+num(compositeDemandShare(weights),1)+'% of the score. Subway access, rent and café counts are context only.';
 }
 function restoredCompositeSettings(saved={}){
   const updated=saved.compositeProfileVersion!==compositeProfileVersion;
   return {compositeProfileVersion,compositeUpdated:updated,
     weights:updated?{...defaultCompositeWeights}:normalizedCompositeWeights(saved.weights||defaultCompositeWeights),
     rememberedWeights:updated?{}:Object.fromEntries(compositeScoringKeys.filter(k=>Number.isFinite(saved.rememberedWeights?.[k])&&saved.rememberedWeights[k]>0).map(k=>[k,saved.rememberedWeights[k]])),
-    cafePreference:!updated&&saved.cafePreference==='fewer'?'fewer':'more',requireCommercial:false};
+    // Legacy navigation field only; café direction cannot affect the score.
+    cafePreference:'more',requireCommercial:false};
 }
 function compositeProfileNotice(){
-  return radiusSearch.compositeUpdated?'<p class="meta" role="status">Your previous scoring settings were replaced with the new 60% traffic, 20% income, 20% café-cluster profile. The retail-site requirement was removed.</p>':'';
+  return radiusSearch.compositeUpdated?'<p class="meta" role="status">Your previous scoring settings were replaced with the new 60% traffic, 20% income, 20% retail-property profile. Café counts no longer affect the score; the retail-site requirement is off.</p>':'';
 }
 // UI weights share a fixed 100% budget. Scoring also accepts other positive weights.
 function normalizedCompositeWeights(weights){
