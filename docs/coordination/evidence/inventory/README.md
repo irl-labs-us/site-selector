@@ -71,3 +71,10 @@ Verification:
 - One fresh screenshot critic pass scored hierarchy8/10, clarity7/10, state visibility8/10 and mobile8/10. Addressed findings: matched/unplaced counts first with source breakdown disclosed; action label Zoom to research locations; failed saves identify target/action with a real Retry control. Subtraction pass removed the long top count paragraph; Angela retains copy/design/phone acceptance.
 
 An initial attempted baseline/regression launch used occupied port8987; those outputs are not used as current-checkout evidence. Owned previews18986 and18988 supplied the ordinary/current and archived baseline comparisons. The baseline archive setup was corrected for the host Python tar API before comparison. No other process or worktree was changed. Feature scope is frozen; only bounded fixes/verification and independent review remain. Scoring chat holds explorer.js until this exact-head review handoff, as recorded in the mission. No scoring weights/eligibility changes are included.
+
+
+### Saved-card atomic removal correction
+
+Fresh reviewer `/root/queue_saved_exact_review` returned needs-work on `fc7467aeaa62875f9c0f89aec29532a3e7411b45` for a P2: existing Saved places cards use legacy data-save controls, which could mutate the bookmark before storage succeeds. The actual finding was published before correction. Existing controls now delegate through the atomic handler via the authorized journeys scope; notes/legacy card layouts are preserved. Successful Retry clears the stale retry action before Saved places rerenders, and legacy controls update their saved state without discarding input fields.
+
+The dedicated phone/desktop regression now also reveals the catalog, saves a listing, injects failure on legacy removal, verifies the bookmark/card/note stay intact, restores storage, successfully retries removal, verifies no stale Retry, reloads, and saves again through the legacy control with correct button state. This is one bounded correction round for the actual finding; the full prior27-case listing evidence and dedicated queue/map suites remain separately inspectable. No index.html or governance changes were required.

@@ -69,13 +69,36 @@ const output=process.env.QUEUE_OUTPUT||'/private/tmp/ss-research-queue';fs.mkdir
    await page.locator('[data-retry-block="'+block+'"]').click();
    assert(await page.evaluate(id=>(s.watchedBlocks||[]).includes(id),block));
    await page.evaluate(()=>areaExplorer.showListingLeads());
+   // Existing Saved places cards keep notes but must use the same atomic removal path.
+   await page.evaluate(id=>{s.reveal=true;s.notes[id]='Synthetic note preserved';persist();navigate('Shortlist');},regular);
+   assert(await page.locator('[data-save="'+regular+'"]').isVisible());
+   await page.evaluate(()=>{
+    const original=Storage.prototype.setItem;window.restoreLegacySave=()=>{Storage.prototype.setItem=original;};
+    Storage.prototype.setItem=function(name,value){if(name===key)throw new DOMException('Synthetic removal quota','QuotaExceededError');return original.call(this,name,value);};
+   });
+   await page.locator('[data-save="'+regular+'"]').click();
+   assert(await page.evaluate(id=>s.saved.includes(id),regular));
+   assert.equal(await page.locator('[data-note="'+regular+'"]').inputValue(),'Synthetic note preserved');
+   assert((await page.locator('#status').innerText()).includes('Could not remove'));
+   await page.evaluate(()=>restoreLegacySave());
+   await page.locator('#status [data-save-listing="'+regular+'"]').click();
+   assert.equal(await page.evaluate(id=>s.saved.includes(id),regular),false);
+   assert.equal(await page.locator('#status [data-save-listing]').count(),0,'Successful Retry must clear the stale retry action');
+   assert.equal(await page.evaluate(id=>s.notes[id],regular),'Synthetic note preserved');
+   await page.reload();await page.evaluate(()=>localResearch.ready);
+   assert.equal(await page.evaluate(id=>s.saved.includes(id),regular),false);
+   await page.evaluate(()=>navigate('Storefronts'));
+   await page.locator('[data-save="'+regular+'"]').click();
+   assert.equal(await page.locator('[data-save="'+regular+'"]').getAttribute('aria-pressed'),'true');
+   assert.equal(await page.locator('[data-save="'+regular+'"]').innerText(),'Remove from shortlist');
+   await page.evaluate(()=>{navigate('Discovery');areaExplorer.showListingLeads();});
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
    assert.deepEqual(errors,[]);
    await page.locator('#listing-leads-title').evaluate(element=>element.scrollIntoView({block:'start'}));
    await page.screenshot({path:output+'/'+device+'-queue.png'});
    await page.getByRole('button',{name:'Saved places',exact:true}).click();
    await page.screenshot({path:output+'/'+device+'-saved.png',fullPage:true});
-   results.push({device,result:'passed',checks:'14 tagged research leads,5 unplaced; persistent show/hide; save/remove listing,research and block; saved places survive reload/hidden filter; unknown financial inputs and original dates; failed save recovery; no duplicates, overflow or runtime errors'});
+   results.push({device,result:'passed',checks:'14 tagged research leads,5 unplaced; persistent show/hide; save/remove listing,research and block; saved places survive reload/hidden filter; unknown financial inputs and original dates; failed save and legacy removal/Retry recovery, preserved notes and legacy button state; no duplicates, overflow or runtime errors'});
    await context.close();
   }
   fs.writeFileSync(output+'/results.json',JSON.stringify(results,null,2));console.log(JSON.stringify(results,null,2));

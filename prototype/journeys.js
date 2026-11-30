@@ -98,6 +98,10 @@ function layoutJourney(){
 }
 function handleJourney(e){
   const t=e.target.closest('button');if(!t)return false;
+  if(t.hasAttribute('data-save') && window.areaExplorer?.toggleSaved){
+    const lead=[...all(),...catalog,...scoutBlocks].find(lead=>lead.id===t.dataset.save);
+    areaExplorer.toggleSaved(t.dataset.save,lead?.name||'this place');return true;
+  }
   if(t.dataset.investigateBlock){
     const block=lookupBrooklynBlock(t.dataset.investigateBlock,journeyOptions());
     if(block)investigateBlock(block);

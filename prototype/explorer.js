@@ -154,13 +154,17 @@ const areaExplorer = (() => {
     try{window.storeRentDraft?.();localStorage.setItem(key,JSON.stringify(deviceWorkspace(next)));}
     catch{const action=s.saved.includes(id)?'remove':'save';$('status').innerHTML='Could not '+action+' '+esc(name)+'. Your previous saved places are unchanged. <button data-save-listing="'+esc(id)+'" data-save-name="'+esc(name)+'">Retry</button>';return;}
     s=next;
+    $('status').textContent=saved.includes(id)?'Place saved. Find it under Saved places.':'Place removed from Saved places.';
     if(view==='Shortlist'){render();return;}
     document.querySelectorAll('[data-save-listing]').forEach(button=>{
       const active=s.saved.includes(button.dataset.saveListing);
       button.textContent=active?'★ Saved':'☆ Save';button.setAttribute('aria-pressed',String(active));
       button.setAttribute('aria-label',(active?'Remove ':'Save ')+button.dataset.saveName+(active?' from saved places':' to saved places'));
     });
-    $('status').textContent=saved.includes(id)?'Place saved. Find it under Saved places.':'Place removed from Saved places.';
+    document.querySelectorAll('[data-save]').forEach(button=>{
+      const active=s.saved.includes(button.dataset.save);
+      button.textContent=active?'Remove from shortlist':'Save to shortlist';button.setAttribute('aria-pressed',String(active));
+    });
   }
   function unplacedResearch(){
     if(!settings.showResearch || !settings.includeUnknownRent || !settings.includeUnknownArea || !['any','research'].includes(settings.evidence))return [];
@@ -757,7 +761,7 @@ const areaExplorer = (() => {
     if(saved)restoreNavigation(saved);else {render();saveNavigation(false);}
   }
   return {init,afterRender,filterRanking,matchesBlock,resetArea,bindFilters,blockButtons,save,
-    saveButton,focusBlock,refreshMapKey,showListingLeads,captureViewport,searchMapArea,listingQuery,matchingListings,
+    saveButton,toggleSaved,focusBlock,refreshMapKey,showListingLeads,captureViewport,searchMapArea,listingQuery,matchingListings,
     openCalculator:()=>{calculator=true;document.body.classList.add('calculator-open');},
     showGroup:id=>!isScoutView()||matchingGroups.has(id),
     saveNavigation,snapshot,renderListingDetail,refresh,openListing};
