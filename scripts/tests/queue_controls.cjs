@@ -22,7 +22,18 @@ const row={id:'synthetic-research',address:'199 Atlantic Avenue',unit:'Synthetic
     await controls.locator('#show-local-research').uncheck();assert.equal(await page.locator('.local-research-pin').count(),0);
     await controls.locator('#show-local-research').check();assert((await page.locator('.local-research-pin').count())>0);
     await controls.locator('[data-zoom-research]').click();
+    assert(await page.locator('#browse-map').isVisible(),'Zoom reveals map on phone');
+    if(await show.isVisible())await show.click();
     await controls.locator('summary').click();assert.equal(await controls.locator('[data-open-research]').count(),2);
+    await controls.locator('[data-open-research=synthetic-research]').click();
+    assert(await page.locator('.local-research-preview').isVisible(),'Unit details must be visible');
+    await page.locator('[data-close-research]').click();
+    if(await show.isVisible())await show.click();
+    await controls.locator('summary').click();
+    await controls.locator('[data-open-research=synthetic-unplaced]').click();
+    assert(await page.locator('.local-research-preview').isVisible(),'Unplaced unit details must be visible');
+    await page.locator('[data-close-research]').click();
+    if(await show.isVisible())await show.click();
     await page.evaluate(()=>render());assert.equal(await page.locator('.explorer-listings #local-research-controls').count(),1);
    }
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));

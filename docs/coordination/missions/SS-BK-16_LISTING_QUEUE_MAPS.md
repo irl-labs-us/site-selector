@@ -42,3 +42,9 @@
 - Existing live `google_maps.cjs` passed at 390×844 and 1280×900 against this checkout's routed application files and real Google APIs. Native map/Census overlays/rankings/selection/comparison, Places prediction/selection, two exterior images and listing/option synchronization passed. Separately simulated delayed/stale responses, ambiguous matches, ZERO_RESULTS and image 404 retained recovery.
 - Visually inspected phone queue controls and completed Prospect Avenue exterior screenshot. Approximation and imagery date remain visible; no current vacancy or exact entrance verification is claimed. Artifacts: `/private/tmp/ss-queue-controls-390.png`, `/private/tmp/ss-listing-streetview-390.png` (local, not uploaded).
 - The first queue test encountered the existing phone map/results switch; corrected the rehearsal to activate Show results before interacting with queue controls. No hidden-element force click used. Syntax/whitespace checks pass.
+
+### Independent review correction
+- Review of 0b0ce9e returned needs-work (P2): phone queue actions opened details or zoomed inside the hidden map. The actual finding was published in PR #49 before revision.
+- Selection and zoom now reveal the map through the existing map/results toggle before acting. Zoom scrolls to the map; unit selection retains the established map-adjacent preview, including unplaced units.
+- Strengthened synthetic phone/desktop checks actually select mapped and unplaced units, assert visible previews and verify that zoom reveals the map. These pass. Existing full local-research journey passes for phone/desktop and endpoint-unavailable recovery, with map/results transitions made explicit. Existing composite scoring and research data-boundary suites pass.
+- Full local research rehearsal used an ignored local-only register copy; Git ignore and Railway/Docker allowlists exclude it. No register data enters the feature diff or hosted inventory.
