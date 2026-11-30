@@ -1,0 +1,65 @@
+{
+  "baseline_sha": "10c501d52c56c06c683aeebe8453c036b0aaacd9",
+  "counts": {
+    "exact_or_reversed_coordinate_geometry_clusters": 5,
+    "exact_repeated_rows_beyond_first": 0,
+    "multiple_row_source_ids": 26,
+    "polygon_overlap_pairs": 0,
+    "polygons": 2156,
+    "positive_length_overlap_pairs": 37,
+    "rows": 85431,
+    "same_source_id_positive_length_overlap_pairs": 0,
+    "self_retracing_rows": 3,
+    "shared_boundary_network_pairs": 0,
+    "topologically_equal_pairs": 7,
+    "unique_source_ids": 85404
+  },
+  "coverage": {
+    "cross_group_excess_meters": 5.960464477539063e-08,
+    "groups_containing_positive_length_candidate_pair_overlap": 30,
+    "groups_with_shared_boundary_network": 0,
+    "overlap_candidate_row_coverage_meters": 3104.156535202091,
+    "sum_group_network_meters": 5455085.951630516,
+    "sum_row_lengths_inside_polygon_union_meters": 5455085.951630456
+  },
+  "lengths": {
+    "geometric_union_meters": 5455313.700279362,
+    "summed_minus_union_meters": 109.65643867477775,
+    "summed_row_meters": 5455423.356718036
+  },
+  "limitations": [
+    "Geometric overlap alone cannot distinguish duplicate observations from legitimate coincident facilities, directions or sides.",
+    "No near-overlap snapping or proximity deduplication performed.",
+    "No product aggregation rule, source data or displayed estimate changed.",
+    "Original source NYCWalks facility/direction semantics and unclipped source records not independently verified."
+  ],
+  "runtime": {
+    "geos": "3.11.4",
+    "python": "3.9.9",
+    "shapely": "2.0.7"
+  },
+  "scope": {
+    "no_coordinate_snapping": true,
+    "polygon_basis": "Fresh official TIGER2024 polygons, same vintage; not attested byte-identical to historical build input",
+    "polygon_invalid_repaired_for_audit": [],
+    "positive_length_overlap_does_not_establish_duplicate_facility": true
+  },
+  "sources": {
+    "audit_script": {
+      "path": "/private/tmp/segment-overlap-data/audit_fast.py",
+      "sha256": "3a846659a543e3d464f38e86d10ae0b79d2f2be1e4acf4e44d29309001433794"
+    },
+    "census_snapshot": {
+      "path": "/Users/angelaorthmeyer/.codex/worktrees/segment-overlap-audit/site-selector/prototype/census-data.js",
+      "sha256": "fc7e2e0e5c2c50fa23edeb2ae374fb23c7f9ed8f2081747c853c0916e29cdd3d"
+    },
+    "network": {
+      "path": "/Users/angelaorthmeyer/.codex/worktrees/segment-overlap-audit/site-selector/prototype/brooklyn-morning.js",
+      "sha256": "cf4405df0812974fc73eed1770bd908fa9cf6237a7a74bf37f04dae7ffef6177"
+    },
+    "original_blockgroups": {
+      "path": "/private/tmp/segment-overlap-data/kings-tiger2024.geojson",
+      "sha256": "78390829d9f50bf95fa8734e7efe89337c7586b33b5217573e5d6ce73d371110"
+    }
+  }
+}

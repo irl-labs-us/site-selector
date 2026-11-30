@@ -1,0 +1,437 @@
+[
+  {
+    "device": "phone",
+    "name": "Multi-neighborhood search and reload",
+    "outcome": "passed"
+  },
+  {
+    "device": "phone",
+    "name": "Typed neighborhood search survives reload and listing history",
+    "outcome": "passed"
+  },
+  {
+    "device": "phone",
+    "name": "History restores distinct searches and applied ranking configuration",
+    "outcome": "passed"
+  },
+  {
+    "device": "phone",
+    "name": "Listing shortcut retains selected block and exposes filtered search alternatives",
+    "outcome": "passed"
+  },
+  {
+    "device": "phone",
+    "name": "Synthetic Ari: multiple neighborhoods, selected block, listing Back Forward and reload",
+    "outcome": "passed"
+  },
+  {
+    "device": "phone",
+    "name": "Synthetic Bea: multi-area filters and weights survive listing and Blocks navigation",
+    "outcome": "passed"
+  },
+  {
+    "device": "phone",
+    "name": "Synthetic Chen: honest empty area and investigation Back preserve listing context",
+    "outcome": "passed"
+  },
+  {
+    "device": "phone",
+    "name": "Scoped resets clear only the requested search state and Back restores it",
+    "outcome": "passed"
+  },
+  {
+    "device": "phone",
+    "name": "Hard traffic filter with composite priorities",
+    "outcome": "passed"
+  },
+  {
+    "device": "phone",
+    "name": "Cancel and reset preserve or clear applied limits",
+    "outcome": "passed"
+  },
+  {
+    "device": "phone",
+    "name": "Real listing details and browser Back/Forward",
+    "outcome": "passed"
+  },
+  {
+    "device": "phone",
+    "name": "Save block, filter interests, and reload",
+    "outcome": "passed"
+  },
+  {
+    "device": "phone",
+    "name": "Capture lease sign, full assessment and saved lead",
+    "outcome": "passed"
+  },
+  {
+    "device": "phone",
+    "name": "Calculator, independent site costs and apply rent filter",
+    "outcome": "passed"
+  },
+  {
+    "device": "phone",
+    "name": "Map pin preview and phone results navigation",
+    "outcome": "passed"
+  },
+  {
+    "device": "phone",
+    "name": "Field count and private backup recovery",
+    "outcome": "passed"
+  },
+  {
+    "device": "phone",
+    "name": "City-record lookup failure preserves listing evidence",
+    "outcome": "passed"
+  },
+  {
+    "device": "phone",
+    "name": "Advertised lead retains pin, count and comparison tools",
+    "outcome": "passed"
+  },
+  {
+    "device": "phone",
+    "name": "Conservative sales response survives reload",
+    "outcome": "passed"
+  },
+  {
+    "device": "phone",
+    "name": "Filtered map polygons match reloaded search and interests",
+    "outcome": "passed"
+  },
+  {
+    "device": "phone",
+    "name": "Locations clears exploration pins and previews",
+    "outcome": "passed"
+  },
+  {
+    "device": "phone",
+    "name": "Locations panel lookup, listing review and responsive hierarchy",
+    "outcome": "passed"
+  },
+  {
+    "device": "phone",
+    "name": "Locations panel map pin stays available on phone and cancels cleanly",
+    "outcome": "passed"
+  },
+  {
+    "device": "phone",
+    "name": "Listing tab map previews clear when returning to Blocks",
+    "outcome": "passed"
+  },
+  {
+    "device": "phone",
+    "name": "Opening estimate survives saved-block rerender",
+    "outcome": "passed"
+  },
+  {
+    "device": "phone",
+    "name": "Shared inventory expires while listing details stay open",
+    "outcome": "passed"
+  },
+  {
+    "device": "phone",
+    "name": "Block overview precedes map and listing criteria remain grouped",
+    "outcome": "passed"
+  },
+  {
+    "device": "phone",
+    "name": "Compact hierarchy, contextual listing pins and visible legend",
+    "outcome": "passed"
+  },
+  {
+    "device": "phone",
+    "name": "Map action clears legend and detail disclosures are explicit",
+    "outcome": "passed"
+  },
+  {
+    "device": "ipad",
+    "name": "Multi-neighborhood search and reload",
+    "outcome": "passed"
+  },
+  {
+    "device": "ipad",
+    "name": "Typed neighborhood search survives reload and listing history",
+    "outcome": "passed"
+  },
+  {
+    "device": "ipad",
+    "name": "History restores distinct searches and applied ranking configuration",
+    "outcome": "passed"
+  },
+  {
+    "device": "ipad",
+    "name": "Listing shortcut retains selected block and exposes filtered search alternatives",
+    "outcome": "passed"
+  },
+  {
+    "device": "ipad",
+    "name": "Synthetic Ari: multiple neighborhoods, selected block, listing Back Forward and reload",
+    "outcome": "passed"
+  },
+  {
+    "device": "ipad",
+    "name": "Synthetic Bea: multi-area filters and weights survive listing and Blocks navigation",
+    "outcome": "passed"
+  },
+  {
+    "device": "ipad",
+    "name": "Synthetic Chen: honest empty area and investigation Back preserve listing context",
+    "outcome": "passed"
+  },
+  {
+    "device": "ipad",
+    "name": "Scoped resets clear only the requested search state and Back restores it",
+    "outcome": "passed"
+  },
+  {
+    "device": "ipad",
+    "name": "Hard traffic filter with composite priorities",
+    "outcome": "passed"
+  },
+  {
+    "device": "ipad",
+    "name": "Cancel and reset preserve or clear applied limits",
+    "outcome": "passed"
+  },
+  {
+    "device": "ipad",
+    "name": "Real listing details and browser Back/Forward",
+    "outcome": "passed"
+  },
+  {
+    "device": "ipad",
+    "name": "Save block, filter interests, and reload",
+    "outcome": "passed"
+  },
+  {
+    "device": "ipad",
+    "name": "Capture lease sign, full assessment and saved lead",
+    "outcome": "passed"
+  },
+  {
+    "device": "ipad",
+    "name": "Calculator, independent site costs and apply rent filter",
+    "outcome": "passed"
+  },
+  {
+    "device": "ipad",
+    "name": "Map pin preview and phone results navigation",
+    "outcome": "passed"
+  },
+  {
+    "device": "ipad",
+    "name": "Field count and private backup recovery",
+    "outcome": "passed"
+  },
+  {
+    "device": "ipad",
+    "name": "City-record lookup failure preserves listing evidence",
+    "outcome": "passed"
+  },
+  {
+    "device": "ipad",
+    "name": "Advertised lead retains pin, count and comparison tools",
+    "outcome": "passed"
+  },
+  {
+    "device": "ipad",
+    "name": "Conservative sales response survives reload",
+    "outcome": "passed"
+  },
+  {
+    "device": "ipad",
+    "name": "Filtered map polygons match reloaded search and interests",
+    "outcome": "passed"
+  },
+  {
+    "device": "ipad",
+    "name": "Locations clears exploration pins and previews",
+    "outcome": "passed"
+  },
+  {
+    "device": "ipad",
+    "name": "Locations panel lookup, listing review and responsive hierarchy",
+    "outcome": "passed"
+  },
+  {
+    "device": "ipad",
+    "name": "Locations panel map pin stays available on phone and cancels cleanly",
+    "outcome": "passed"
+  },
+  {
+    "device": "ipad",
+    "name": "Listing tab map previews clear when returning to Blocks",
+    "outcome": "passed"
+  },
+  {
+    "device": "ipad",
+    "name": "Opening estimate survives saved-block rerender",
+    "outcome": "passed"
+  },
+  {
+    "device": "ipad",
+    "name": "Shared inventory expires while listing details stay open",
+    "outcome": "passed"
+  },
+  {
+    "device": "ipad",
+    "name": "Block overview precedes map and listing criteria remain grouped",
+    "outcome": "passed"
+  },
+  {
+    "device": "ipad",
+    "name": "Compact hierarchy, contextual listing pins and visible legend",
+    "outcome": "passed"
+  },
+  {
+    "device": "ipad",
+    "name": "Map action clears legend and detail disclosures are explicit",
+    "outcome": "passed"
+  },
+  {
+    "device": "laptop",
+    "name": "Multi-neighborhood search and reload",
+    "outcome": "passed"
+  },
+  {
+    "device": "laptop",
+    "name": "Typed neighborhood search survives reload and listing history",
+    "outcome": "passed"
+  },
+  {
+    "device": "laptop",
+    "name": "History restores distinct searches and applied ranking configuration",
+    "outcome": "passed"
+  },
+  {
+    "device": "laptop",
+    "name": "Listing shortcut retains selected block and exposes filtered search alternatives",
+    "outcome": "passed"
+  },
+  {
+    "device": "laptop",
+    "name": "Synthetic Ari: multiple neighborhoods, selected block, listing Back Forward and reload",
+    "outcome": "passed"
+  },
+  {
+    "device": "laptop",
+    "name": "Synthetic Bea: multi-area filters and weights survive listing and Blocks navigation",
+    "outcome": "passed"
+  },
+  {
+    "device": "laptop",
+    "name": "Synthetic Chen: honest empty area and investigation Back preserve listing context",
+    "outcome": "passed"
+  },
+  {
+    "device": "laptop",
+    "name": "Scoped resets clear only the requested search state and Back restores it",
+    "outcome": "passed"
+  },
+  {
+    "device": "laptop",
+    "name": "Hard traffic filter with composite priorities",
+    "outcome": "passed"
+  },
+  {
+    "device": "laptop",
+    "name": "Cancel and reset preserve or clear applied limits",
+    "outcome": "passed"
+  },
+  {
+    "device": "laptop",
+    "name": "Real listing details and browser Back/Forward",
+    "outcome": "passed"
+  },
+  {
+    "device": "laptop",
+    "name": "Save block, filter interests, and reload",
+    "outcome": "passed"
+  },
+  {
+    "device": "laptop",
+    "name": "Capture lease sign, full assessment and saved lead",
+    "outcome": "passed"
+  },
+  {
+    "device": "laptop",
+    "name": "Calculator, independent site costs and apply rent filter",
+    "outcome": "passed"
+  },
+  {
+    "device": "laptop",
+    "name": "Map pin preview and phone results navigation",
+    "outcome": "passed"
+  },
+  {
+    "device": "laptop",
+    "name": "Field count and private backup recovery",
+    "outcome": "passed"
+  },
+  {
+    "device": "laptop",
+    "name": "City-record lookup failure preserves listing evidence",
+    "outcome": "passed"
+  },
+  {
+    "device": "laptop",
+    "name": "Advertised lead retains pin, count and comparison tools",
+    "outcome": "passed"
+  },
+  {
+    "device": "laptop",
+    "name": "Conservative sales response survives reload",
+    "outcome": "passed"
+  },
+  {
+    "device": "laptop",
+    "name": "Filtered map polygons match reloaded search and interests",
+    "outcome": "passed"
+  },
+  {
+    "device": "laptop",
+    "name": "Locations clears exploration pins and previews",
+    "outcome": "passed"
+  },
+  {
+    "device": "laptop",
+    "name": "Locations panel lookup, listing review and responsive hierarchy",
+    "outcome": "passed"
+  },
+  {
+    "device": "laptop",
+    "name": "Locations panel map pin stays available on phone and cancels cleanly",
+    "outcome": "passed"
+  },
+  {
+    "device": "laptop",
+    "name": "Listing tab map previews clear when returning to Blocks",
+    "outcome": "passed"
+  },
+  {
+    "device": "laptop",
+    "name": "Opening estimate survives saved-block rerender",
+    "outcome": "passed"
+  },
+  {
+    "device": "laptop",
+    "name": "Shared inventory expires while listing details stay open",
+    "outcome": "passed"
+  },
+  {
+    "device": "laptop",
+    "name": "Block overview precedes map and listing criteria remain grouped",
+    "outcome": "passed"
+  },
+  {
+    "device": "laptop",
+    "name": "Compact hierarchy, contextual listing pins and visible legend",
+    "outcome": "passed"
+  },
+  {
+    "device": "laptop",
+    "name": "Map action clears legend and detail disclosures are explicit",
+    "outcome": "passed"
+  }
+]

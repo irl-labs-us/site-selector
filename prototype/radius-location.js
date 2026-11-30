@@ -62,7 +62,7 @@ const brooklynLocationSearch = (() => {
         if (otherNodes.has(node)) hits.set(node, pin);
       }
     }
-    return [...hits.values()].map(pin=>({label:first[0][0]+' & '+second[0][0],pin}));
+    return [...hits.values()].map(pin=>({label:first[0][0]+' & '+second[0][0],pin,streets:[first[0][0],second[0][0]]}));
   }
   function pointAlong(coords,fraction) {
     const scale = Math.cos(coords[0][1]*Math.PI/180);
@@ -88,7 +88,7 @@ const brooklynLocationSearch = (() => {
         if (number<Math.min(from,to) || number>Math.max(from,to)) continue;
         if (from%2===to%2 && number%2!==from%2) continue;
         const fraction = from===to ? 0.5 : (number-from)/(to-from);
-        hits.push({label:number+' '+edge[0]+' · approximate street position',pin:pointAlong(edge[7],fraction)});
+        hits.push({label:number+' '+edge[0]+' · approximate street position',pin:pointAlong(edge[7],fraction),streets:[edge[0]]});
         break;
       }
     }

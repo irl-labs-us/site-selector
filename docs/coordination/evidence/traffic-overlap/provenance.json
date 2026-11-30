@@ -1,0 +1,17 @@
+{
+  "audit_script_sha256": "3a846659a543e3d464f38e86d10ae0b79d2f2be1e4acf4e44d29309001433794",
+  "boundary_url": "https://www2.census.gov/geo/tiger/TIGER2024/BG/tl_2024_36_bg.zip",
+  "conversion_library": "pyshp 2.3.1",
+  "group_count": 2156,
+  "historical_exact_byte_input_available": false,
+  "kings_geojson_sha256": "78390829d9f50bf95fa8734e7efe89337c7586b33b5217573e5d6ce73d371110",
+  "nycwalks_primary_source": "https://cityform.mit.edu/projects/nycwalks",
+  "nycwalks_source_crs": "EPSG:6538",
+  "nycwalks_source_semantics_status": "Primary lab page confirms network segment peak estimates; facility/direction equivalence for overlap records remains unverified.",
+  "nycwalks_source_sha256": "7502e07f5c4f172c98e30a6d9fffbd9a9811ae477294aa1c4e8f49ada1eb9c0b",
+  "same_vintage_fresh_source": true,
+  "selection": "COUNTYFP == 047",
+  "source_audit_script_sha256": "06b9e4b3af558d73767fa45b14a56e90419c4013d68b4d559fe8c19ee7c10ecf",
+  "source_identity_caveat": "42/74 rows exactly match transformed quantized coordinates and both AM values; 32 differ by at most1millionth degree.17/37pairs have exact correspondence for both rows;20 remain qualified.",
+  "zip_sha256": "08af4b7453a5ef175b03b0f8fbe6b45d3f12c371e641813f582635cb84ad40c8"
+}

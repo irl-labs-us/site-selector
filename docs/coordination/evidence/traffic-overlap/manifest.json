@@ -1,0 +1,54 @@
+{
+  "docs/coordination/evidence/traffic-overlap/INDEPENDENT_REVIEW.md": {
+    "bytes": 2354,
+    "sha256": "3b4bd591c7f3f9cbf9edbb8df080931bc02164af284a0628efbaf1e4102773e8"
+  },
+  "docs/coordination/evidence/traffic-overlap/SHOP_VALIDATION.md": {
+    "bytes": 2397,
+    "sha256": "e7462c67c6bd1dd0ee4c41cd40374b5609a5f8bac511c62c673690057ba380c8"
+  },
+  "docs/coordination/evidence/traffic-overlap/arithmetic-check.txt": {
+    "bytes": 992,
+    "sha256": "89921353796ad9e0be52c48645964026c43fd4526b1f2a77a9e877322f81e900"
+  },
+  "docs/coordination/evidence/traffic-overlap/audit.json": {
+    "bytes": 2671522,
+    "sha256": "8ee18e90bc2f47dd8caf040f3c4116d6f0584159469edc713c811bc4f90ea111"
+  },
+  "docs/coordination/evidence/traffic-overlap/desktop-shop.png": {
+    "bytes": 95547,
+    "sha256": "95ed5467ddd88663d2dda8f131e499db53d7528db5ab4b0cdcb157a8fb0277fe"
+  },
+  "docs/coordination/evidence/traffic-overlap/explorer-results.json": {
+    "bytes": 11249,
+    "sha256": "a3f350d1e37e2c9842498dd61c7704b93d56b2b42ba0f3cb6b3facabcba99696"
+  },
+  "docs/coordination/evidence/traffic-overlap/feedback.jsonl": {
+    "bytes": 4189,
+    "sha256": "3506912feea1ebd32324b1e3023721cae61db4849dedc3cb2a62ec48e919a001"
+  },
+  "docs/coordination/evidence/traffic-overlap/phone-shop.png": {
+    "bytes": 70066,
+    "sha256": "425b085bf3ad45ceeaa26ebce7cb39f48e442d657e6c920c14129c01b5b18960"
+  },
+  "docs/coordination/evidence/traffic-overlap/provenance.json": {
+    "bytes": 1242,
+    "sha256": "a3e93aa961c022ddd57191806f561aff5bd97f007562bfdf6c7470712b28b65f"
+  },
+  "docs/coordination/evidence/traffic-overlap/source-audit.json": {
+    "bytes": 229893,
+    "sha256": "50e81d2d5a71b6e1f0d677fb0b365540542ee5c4822bc271b527b723e6a04c06"
+  },
+  "docs/coordination/evidence/traffic-overlap/summary.json": {
+    "bytes": 2731,
+    "sha256": "c373bf64536ffe691053cef611ad4e605cc1ea2d91ca40a8cb006b1471b1fa8c"
+  },
+  "scripts/audit_traffic_overlaps.py": {
+    "bytes": 10568,
+    "sha256": "3a846659a543e3d464f38e86d10ae0b79d2f2be1e4acf4e44d29309001433794"
+  },
+  "scripts/audit_traffic_source_precision.py": {
+    "bytes": 6922,
+    "sha256": "06b9e4b3af558d73767fa45b14a56e90419c4013d68b4d559fe8c19ee7c10ecf"
+  }
+}
