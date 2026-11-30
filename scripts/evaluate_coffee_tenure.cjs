@@ -3,12 +3,13 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const {execFileSync}=require('node:child_process');
 const base='10c501d52c56c06c683aeebe8453c036b0aaacd9';
+const correctedCommit='579ed6e19c446607cc9d67fa7d4198f1d53cf2a8';
 const cases=JSON.parse(fs.readFileSync('docs/research/data/coffee-tenure-cases.json')).cases;
 function model(historical){
  const ctx=vm.createContext({});
  for(const name of ['component-definitions','discovery-data','land-eligibility','commercial-sites','census-data','composite-model','radius-model','radius-streets','radius-location']){
   const path='prototype/'+name+'.js';
-  vm.runInContext(historical?execFileSync('git',['show',base+':'+path],{encoding:'utf8',maxBuffer:20e6}):fs.readFileSync(path,'utf8'),ctx);
+  vm.runInContext(execFileSync('git',['show',(historical?base:correctedCommit)+':'+path],{encoding:'utf8',maxBuffer:20e6}),ctx);
  }
  return {ctx,run:code=>vm.runInContext(code,ctx)};
 }

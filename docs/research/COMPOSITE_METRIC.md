@@ -1,3 +1,7 @@
+## Current default revision — shared demand budget (v5)
+
+The six overlapping demand signals now share 60% of the default score (formerly 80%); income and café preference each receive 20%. The percentile weighted mean, owner-editable 100% controls and saved custom weights retain their meaning. This is a default policy hypothesis, not a hard cap or outcome-calibrated model. [Full before/after ranks and sensitivity](SHARED_DEMAND_BUDGET.md). Earlier sections below describe their stated historical versions.
+
 # Area opportunity composite v4
 
 Competition revision (November 29, 2026): cafe scoring and its map layer now use the lower median count within 400 straight-line meters of eligible candidate midpoints, crossing Census boundaries. Groups without candidates use a masked-land representative point. Build with `python3 scripts/build_cafe_catchments.py` after other census enrichments. All group candidates retain one shared score; a particular entrance can differ. Historical inside-polygon cafe counts remain in source data. Defaults are unchanged. The controlled shared-budget comparison and address-specific tenure evidence do not establish survival prediction or justify a new default. See [competition and tenure validation](COFFEE_TENURE_VALIDATION.md).

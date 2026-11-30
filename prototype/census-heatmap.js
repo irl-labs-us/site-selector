@@ -132,6 +132,7 @@ function updateCensusOverlay(){
 }
 let weightFrame=null;
 function scheduleLiveWeights(){
+  document.querySelectorAll('#component-switches [data-demand-budget]').forEach(el=>{el.textContent=compositeBudgetSummary(radiusSearch.weights);});
   radiusSearch.heatmap='compositeScore';$('heatmap-layer').value='compositeScore';
   document.querySelectorAll('[data-map-weight]').forEach(slider=>{
     const key=slider.dataset.mapWeight,weight=radiusSearch.weights[key];
@@ -177,7 +178,7 @@ function bindCensusControls(){
   };
 }
 function componentSwitches(){
-  return '<details class="map-weight-accordion"><summary>Component weights <small>Adjust importance</small></summary><fieldset id="component-switches" class="component-switches"><legend class="sr">Component weights</legend><p class="component-weight-hint">Weights total 100%; adjusting one redistributes the rest.</p>'+
+  return '<details class="map-weight-accordion"><summary>Component weights <small>Adjust importance</small></summary><fieldset id="component-switches" class="component-switches"><legend class="sr">Component weights</legend><p class="component-weight-hint">Weights total 100%; adjusting one redistributes the rest.</p><p class="component-weight-hint" data-demand-budget>'+compositeBudgetSummary(radiusSearch.weights)+'</p>'+
     Object.keys(compositeLabels).map(key=>{
       const weight=radiusSearch.weights[key];
       return '<div class="map-weight-control"><label><input type="checkbox" data-component="'+key+'" aria-label="'+compositeLabels[key]+'" '+(weight>0?'checked':'')+'>'+componentControlName(key)+'<output id="component-weight-'+key+'">'+(weight>0?num(weight,1)+'%':'Off')+'</output></label><button type="button" class="component-info" data-component-info="'+key+'" aria-label="About '+compositeLabels[key]+'">i</button><input type="range" min="0" max="100" step=".1" '+(weightControlsLocked(radiusSearch.weights,key)?'disabled ':'')+'value="'+weight+'" data-map-weight="'+key+'" aria-label="'+compositeLabels[key]+' weight"></div>';
