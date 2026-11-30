@@ -529,7 +529,7 @@ function calc(){
 function sync(){for(const e of $('worksheet').elements)e.value=s.worksheet[e.id]??'';calc();render()}
 $('worksheet').oninput=e=>{s.worksheet[e.target.id]=e.target.value;persist();calc()};$('worksheet').onsubmit=e=>e.preventDefault();
 $('crumbs').onclick=handleJourney;
-$('home-panel').onclick=handleJourney;
+$('home-panel').onclick=event=>{handleJourney(event);};
 document.addEventListener('site-property-located',e=>{
   const lead=getActiveLead();
   if(view==='Assessment' && lead?.id===e.detail?.id && $('lead-block-context'))$('lead-block-context').innerHTML=blockContext(lead);

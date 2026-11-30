@@ -95,6 +95,30 @@ fs.mkdirSync(output,{recursive:true});
         assert.equal(await page.locator('.explorer-listing').count(),0);
         await button('Find more listings here').click();assert((await page.locator('#status').innerText()).includes('Brooklyn'));
       });
+      await test('Merged reset controls include new listing filters and map bounds',async()=>{
+        await leads();
+        await page.evaluate(()=>browseMap.setView([40.685,-73.98],16,{animate:false}));
+        await page.locator('#search-map-area').click();
+        const bounds=await page.evaluate(()=>areaExplorer.listingQuery().geometry);
+        await button('Filters & priorities').click();
+        await page.locator('[data-explorer-filter=maxArea]').fill('1200');
+        await page.locator('[data-listing-unknown=rent]').uncheck();
+        await page.locator('[data-listing-unknown=area]').uncheck();
+        await page.locator('#listing-evidence').selectOption('confirmed');
+        await button('Show blocks').click();
+        const filtered=await page.evaluate(()=>areaExplorer.listingQuery());
+        async function reset(name){await page.locator('.search-reset>summary').click();await button(name).click();}
+        await reset('Clear filters');
+        let query=await page.evaluate(()=>areaExplorer.listingQuery());
+        assert.deepEqual(query.geometry,bounds);assert.equal(query.filters.maxArea,null);
+        assert.equal(query.filters.includeUnknownRent,true);assert.equal(query.filters.includeUnknownArea,true);assert.equal(query.filters.evidence,'any');
+        await page.goBack();assert.deepEqual(await page.evaluate(()=>areaExplorer.listingQuery()),filtered);
+        await reset('Clear area');query=await page.evaluate(()=>areaExplorer.listingQuery());
+        assert.deepEqual(query.geometry,{type:'bounds',west:-74.06,south:40.54,east:-73.83,north:40.75});
+        assert.deepEqual(query.filters,filtered.filters);
+        await reset('Reset all');query=await page.evaluate(()=>areaExplorer.listingQuery());
+        assert.equal(query.filters.maxArea,null);assert.equal(query.filters.evidence,'any');assert.equal(query.filters.includeUnknownRent,true);
+      });
       await test('Request download preserves submitted geometry and excludes private data',async()=>{
         await leads();if(width<=650)await button('Show results').click();
         await button('Find more listings here').click();
