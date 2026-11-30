@@ -47,6 +47,16 @@ class GovernanceError(RuntimeError):
     """A pull request violates the Git operations covenant."""
 
 
+class ReviewPending(GovernanceError):
+    """The PR is well formed but no review is recorded for its current head."""
+
+
+# Exit status for a structurally valid PR that is waiting for review. The hosted
+# workflow turns it into a pending "Independent review" status rather than a
+# failed check, so waiting for review is not reported as a defect.
+EXIT_REVIEW_PENDING = 78
+
+
 PLACEHOLDER_VALUES = {
     "",
     "tbd",
@@ -206,6 +216,32 @@ def validate_review_evidence(
 ) -> None:
     heading = "Risk and review evidence"
     fields = _field_lines(body, heading)
+    # A review is bound to one exact head. When none is recorded for this head
+    # (no SHA yet, a placeholder, or an earlier commit), the review is pending:
+    # report that separately from real defects. Any decision recorded for an
+    # earlier head says nothing about this one, so it is deliberately ignored.
+    reviewed_values = fields.get("reviewed head sha", [])
+    if len(reviewed_values) <= 1:
+        recorded = reviewed_values[0] if reviewed_values else ""
+        if recorded != head_sha:
+            declared_risk = (fields.get("risk class") or [""])[0].casefold()
+            if len(fields.get("risk class", [])) == 1 and _meaningful(declared_risk):
+                if declared_risk not in RISK_CLASSES:
+                    raise GovernanceError("Risk class must be ordinary or high")
+                if high_risk and declared_risk != "high":
+                    raise GovernanceError("actual high-risk scope requires Risk class: high")
+            if _meaningful(recorded):
+                raise ReviewPending(
+                    f"review evidence is bound to {recorded}, not current head {head_sha}. "
+                    "Review is pending for the new head; this is not a code or test failure. "
+                    f"A qualified reviewer must review exact head {head_sha} and the PR's "
+                    "'Risk and review evidence' section must be updated."
+                )
+            raise ReviewPending(
+                f"no independent review is recorded yet for head {head_sha}. "
+                "This is not a code or test failure. A qualified reviewer must review "
+                "that exact head and the PR's 'Risk and review evidence' section must be updated."
+            )
     risk_class = _one(fields, "Risk class", heading=heading).casefold()
     reviewer = _one(fields, "Reviewer", heading=heading)
     independence = _one(fields, "Reviewer independence", heading=heading).casefold()
@@ -226,9 +262,7 @@ def validate_review_evidence(
         raise GovernanceError("Reviewer independence must be independent or not-required")
     if decision not in REVIEW_DECISIONS:
         raise GovernanceError("Decision must be approve, block, or needs-work")
-    # Check the binding first: a decision recorded for an earlier head says
-    # nothing about this one, so report review as pending rather than echoing
-    # the stale decision as if it applied to the current head.
+    # Defensive: the pending check above already handled any other head.
     if reviewed_head != head_sha:
         raise GovernanceError(
             f"review evidence is bound to {reviewed_head}, not current head {head_sha}. "
@@ -534,6 +568,10 @@ def main() -> None:
         config = _config_for(args)
         solo = _solo_mode(args, config)
         files, lines, high_risk = validate(args)
+    except ReviewPending as exc:
+        print("PASS: structure and scope checks passed", file=sys.stderr)
+        print(f"PENDING: {exc}", file=sys.stderr)
+        raise SystemExit(EXIT_REVIEW_PENDING) from exc
     except (GovernanceError, FrameworkConfigError, OSError) as exc:
         print(f"FAIL: {exc}", file=sys.stderr)
         raise SystemExit(1) from exc
