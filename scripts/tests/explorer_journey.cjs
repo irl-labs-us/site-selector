@@ -349,7 +349,10 @@ const results=[];
         await estimateFirstBlock();
         await button('Set up my shop').click();
         const candidate=await page.locator('[name=candidate]').inputValue();
-        await page.locator('[name=origin]').selectOption(candidate);
+        const streetLabel=await page.locator('[name=candidate] option:checked').innerText();
+        await page.locator('#origin-search').fill(streetLabel);
+        await button('Confirm location').click();
+        assert.equal(await page.locator('[name=origin]').inputValue(),candidate);
         for(const [name,value] of Object.entries({ticket:'8',transactions:'2500',labor:'10500',costs:'4500'}))
           await page.locator('[name="'+name+'"]').fill(value);
         await button('Save in this tab and return').click();
@@ -480,7 +483,17 @@ const results=[];
         await button('Choose a pin on the map').click();
         assert(await page.locator('#browse-map').isVisible());
         assert(await page.locator('#spot-pin-hint').isVisible());
-        await page.locator('#browse-map').click({position:{x:120,y:150}});
+        // Pick map background, not a recommendation button which intentionally ignores pin mode.
+        const pinPoint=await page.locator('#browse-map').evaluate(map=>{
+          const box=map.getBoundingClientRect();
+          for(let y=90;y<box.height-40;y+=40)for(let x=40;x<box.width-40;x+=40){
+            const target=document.elementFromPoint(box.left+x,box.top+y);
+            if(target && map.contains(target) && !target.closest('.leaflet-control,.gm-control-active,.gmnoprint,button,a,[role="button"]'))return {x,y};
+          }
+          return null;
+        });
+        assert(pinPoint,'No available map background point');
+        await page.locator('#browse-map').click({position:pinPoint});
         assert((await page.locator('#location-selection').innerText()).includes('Selected map pin'));
         assert.equal(await button('Choose a pin on the map').getAttribute('aria-pressed'),'false');
         assert(await page.locator('#spot-pin-hint').isHidden());

@@ -49,13 +49,14 @@ const rentScenario = (() => {
     street.search = brooklynLocationSearch.normalize(street.label);
     street.road = brooklynLocationSearch.normalize(street.label.split(' · ')[0]);
   }
-  function matches(query) {
+  function matches(query, preferNamedStreet=false) {
     if (!query) return [];
     const hits = brooklynLocationSearch.resolve(query);
     if (hits.length && !hits.every(hit=>hit.label.includes(' to '))) {
-      const distances = streets.map(street=>({street,meters:Math.min(...hits.map(({pin:[x,y]})=>
+      const named=new Set(hits.flatMap(hit=>hit.streets || []).map(brooklynLocationSearch.normalize));
+      const distances = streets.map(street=>({street,preferred:preferNamedStreet && named.has(street.road),meters:Math.min(...hits.map(({pin:[x,y]})=>
         Math.hypot((x-street.x)*84500,(y-street.y)*111100)))}));
-      return distances.filter(row=>row.meters<=400).sort((a,b)=>a.meters-b.meters).slice(0,12).map(row=>row.street);
+      return distances.filter(row=>row.meters<=400).sort((a,b)=>Number(b.preferred)-Number(a.preferred)||a.meters-b.meters).slice(0,12).map(row=>row.street);
     }
     const normalized=brooklynLocationSearch.normalize(query.replace(/,?\s+Brooklyn(?:,?\s+(?:NY|New York))?(?:\s+112\d{2})?$/i,''));
     const terms=normalized.split(/\s+/);
@@ -71,6 +72,65 @@ const rentScenario = (() => {
     select.replaceChildren(choices);
     select.value=selected;
   }
+  // A search is a draft; only Confirm changes the origin used by calculations.
+  let originPending=false, originRows=[], originChoice='';
+  const originSelect=$('origin-choice');
+  function renderOrigin() {
+    const street=byId.get(originPending?originChoice:fields.origin.value);
+    $('origin-match').hidden=!street && !originPending;
+    $('origin-match-kind').textContent=originPending?'Suggested stretch':'Selected shop location';
+    $('origin-suggestion').textContent=street?street.label+' · Brooklyn':'No matching stretch';
+    $('origin-confirm').hidden=!originPending || !street;
+    $('origin-cancel').hidden=!originPending;
+    if(!originPending) $('origin-status').textContent='';
+  }
+  function resetOriginSearch() {
+    originPending=false;originRows=[];originChoice='';
+    $('origin-search').value='';
+    $('origin-alternatives').hidden=true;
+    $('origin-change').setAttribute('aria-expanded','false');
+    renderOrigin();
+  }
+  function originAlternatives(rows,selected) {
+    originSelect.replaceChildren(new Option('Choose the stretch by your entrance',''),
+      ...rows.map(street=>new Option(street.label,street.id)));
+    originSelect.value=selected || '';
+  }
+  function canSaveShop() {
+    if(!originPending)return true;
+    $('origin-status').textContent='Confirm a location or cancel the search before saving.';
+    $('origin-search').focus();
+    return false;
+  }
+  $('origin-search').oninput=event=>{
+    const query=event.target.value.trim();
+    if(!query){resetOriginSearch();render();return;}
+    originPending=true;originRows=matches(query,true);originChoice=originRows[0]?.id || '';
+    originAlternatives(originRows,originChoice);
+    $('origin-status').textContent=(originRows.length?'Review the suggested stretch before confirming.':'No matching stretch. Try a street or intersection, or choose from the catalog.')+
+      (fields.origin.value?' Still using '+byId.get(fields.origin.value).label+' until you confirm.':'');
+    renderOrigin();render();
+  };
+  $('origin-change').onclick=()=>{
+    if(!originPending){originPending=true;originRows=catalog;originChoice=fields.origin.value;}
+    originAlternatives(originRows.length?originRows:catalog,originChoice);
+    $('origin-alternatives').hidden=false;
+    $('origin-change').setAttribute('aria-expanded','true');
+    renderOrigin();originSelect.focus();
+  };
+  originSelect.onchange=()=>{originChoice=originSelect.value;renderOrigin();};
+  $('origin-confirm').onclick=()=>{
+    if(!byId.has(originChoice))return;
+    fields.origin.value=originChoice;
+    resetOriginSearch();refreshRecommendations();render();
+    // Profile saves must observe confirmation as an edit, just like typing.
+    fields.origin.dispatchEvent(new Event('input',{bubbles:true}));
+    $('origin-change').focus();
+  };
+  $('origin-cancel').onclick=()=>{resetOriginSearch();render();$('origin-search').focus();};
+  $('origin-search').onkeydown=event=>{
+    if(event.key==='Enter'){event.preventDefault();if(!$('origin-confirm').hidden)$('origin-confirm').focus();}
+  };
   const recommendations=$('rent-recommendations');
   let activeSite='';
   function leadSite() {return activeSite.startsWith('lead:');}
@@ -148,6 +208,9 @@ const rentScenario = (() => {
       count(value)+' modeled pedestrians/hr per segment · block group '+street.group.geoid:
       'No MIT traffic estimate for this block group.'):searching && fields[name].options.length===1?
         'No matching stretch. Try a Brooklyn street or nearby intersection.':searching?'Choose the stretch that contains the storefront.':'';
+    if(name==='origin' && originPending && street) {
+      $('origin-traffic').textContent='Still using '+street.label+' · '+$('origin-traffic').textContent;
+    }
     return Number.isFinite(value)?value:null;
   }
   function render() {
@@ -156,6 +219,7 @@ const rentScenario = (() => {
       try {sessionStorage.setItem(responseKey,responseInput.value);} catch {}
     }
     window.storeRentDraft?.();
+    renderOrigin();
     const origin=traffic('origin'), candidate=traffic('candidate');
     const ticket=number('ticket'), sales=number('transactions'), rent=number('rent'), labor=number('labor'), costs=number('costs');
     const revenue=ticket!==null && sales!==null?ticket*sales:null;
@@ -194,15 +258,11 @@ const rentScenario = (() => {
       }
     }
   }
-  for (const name of places) {
-    $(name+'-search').oninput=event=>{
-      const query=event.target.value.trim();
-      options(name,name==='origin' && !query ? catalog : matches(query));
-      if(name==='origin')refreshRecommendations();
-      if(name==='candidate'){editStreet('');recommendations.value='';}
-      render();
-    };
-  }
+  $('candidate-search').oninput=event=>{
+    options('candidate',matches(event.target.value.trim()));
+    editStreet('');recommendations.value='';
+    render();
+  };
   function readFields(names) {
     return Object.fromEntries(names.filter(name=>fields[name].value!=='').map(name=>
       [name,fields[name].type==='number'?fields[name].valueAsNumber:fields[name].value]));
@@ -212,6 +272,7 @@ const rentScenario = (() => {
     $('origin-search').value='';
     options('origin',catalog,data.origin || '');
     for (const name of shopNames) if(name!=='origin') fields[name].value=data[name] ?? '';
+    resetOriginSearch();
   }
   $('edit-shop').onclick=()=>{
     beforeSetup=shopValues();
@@ -222,8 +283,10 @@ const rentScenario = (() => {
   };
   function closeSetup(commit) {
     if (!setup.open) return;
+    if (commit && !canSaveShop()) return false;
     if (!commit) applyShop(beforeSetup);
     beforeSetup=null;
+    resetOriginSearch();
     setup.close();
     refreshRecommendations();
     render();
@@ -242,6 +305,7 @@ const rentScenario = (() => {
     form.reset();
     responseInput.value=response;
     shopForm.reset();
+    resetOriginSearch();
     for (const name of places) {
       const street=byId.get(data?.[name]);
       $(name+'-search').value=name==='origin'?'':street?.label??'';
@@ -281,6 +345,6 @@ const rentScenario = (() => {
   }
   refreshRecommendations();
   return {chooseCandidate,values,restore,restoreSaved,refreshRecommendations,openMapBlock,groupStreet,
-    shopValues,legacySite,closeSetup,activeSite:()=>activeSite,siteDrafts:()=>Object.fromEntries(siteDrafts),
+    shopValues,legacySite,closeSetup,canSaveShop,activeSite:()=>activeSite,siteDrafts:()=>Object.fromEntries(siteDrafts),
     recalculate:render,ceiling:()=>currentCeiling,hasFigures:()=>Object.keys(values()).some(name=>name!=='day')};
 })();

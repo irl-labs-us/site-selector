@@ -70,7 +70,7 @@
     const signIn=$('profile-signin');
     if(signIn)signIn.onclick=event=>{
       if ($('shop-setup').open) {
-        if (!$('shop-form').reportValidity()) {event.preventDefault();return;}
+        if (!$('shop-form').reportValidity() || !rentScenario.canSaveShop()) {event.preventDefault();return;}
         rentScenario.closeSetup(true);
       }
       try{sessionStorage.setItem(draftKey,JSON.stringify({scope,...snapshot(),carry:true}));}catch{}
@@ -113,15 +113,15 @@
         remember();
         message('Saved profile figures opened.');
       }else if(figures.scenario && $('shop-setup').open && editStart===editRevision){
-        rentScenario.closeSetup(true);
-        message('Figures saved to your profile.');
+        if(rentScenario.closeSetup(true)===false) message('Previous figures saved. Confirm or cancel your latest location search.');
+        else message('Figures saved to your profile.');
       }else message(revision===start?'Figures saved to your profile.':'Figures saved. Your latest edits are still in this tab.');
     }catch(error){if(!ended)message(error instanceof TypeError?'Connection unavailable. Your session figures are still here.':error.message);}
     finally{busy=false;$('save-figures').disabled=$('load-figures').disabled=false;}
   }
   $('save-figures').onclick=()=>{
     const home=isScoutView();
-    if(!(home?$('shop-form'):form).reportValidity())return;
+    if(!(home?$('shop-form'):form).reportValidity() || (home && !rentScenario.canSaveShop()))return;
     if(home?!Object.keys(rentScenario.shopValues()).length:inputs.every(el=>!el.value))return message('Enter at least one figure to save.');
     request('PUT',home?{scenario:rentScenario.shopValues()}:Object.fromEntries(inputs.map(el=>[el.id,el.value===''?null:el.valueAsNumber])));
   };
