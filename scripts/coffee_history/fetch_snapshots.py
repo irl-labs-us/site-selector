@@ -22,6 +22,7 @@ def fetch(label, timestamp, destination):
     # Store the complete public response temporarily for a reproducible hash;
     # only the minimized projection is retained in the repository.
     temporary = Path('/private/tmp/coffee-history-raw') / (timestamp+'.csv')
+    temporary.parent.mkdir(parents=True, exist_ok=True)
     hasher = hashlib.sha256()
     with urllib.request.urlopen(url, timeout=60) as source, temporary.open('wb') as target:
         final_url = source.url

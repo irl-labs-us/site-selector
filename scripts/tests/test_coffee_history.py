@@ -2,6 +2,7 @@
 import importlib.util
 import pathlib
 import unittest
+from unittest import mock
 import tempfile
 import gzip
 import json
@@ -66,6 +67,21 @@ class HistoricalMatching(unittest.TestCase):
         self.assertEqual(result['records'][0]['last_inspection'],'2020-01-01')
         self.assertNotIn('PHONE',result['records'][0]['identities'][0])
         self.assertNotIn('synthetic-contact',json.dumps(result))
+
+    def test_regeneration_without_a_temporary_cache(self):
+        raw=b'CAMIS,DBA,BORO,INSPECTION DATE,RECORD DATE\n123,Example Cafe,Brooklyn,01/01/2020,11/05/2020\n'
+        response=io.BytesIO(raw)
+        response.url='https://example.invalid/original-snapshot.csv'
+        with tempfile.TemporaryDirectory() as directory:
+            cache=pathlib.Path(directory)/'missing'/'cache'
+            target=pathlib.Path(directory)/'projection.json.gz'
+            def replace_cache(value):
+                return cache if value=='/private/tmp/coffee-history-raw' else pathlib.Path(value)
+            with mock.patch.object(fetch,'Path',side_effect=replace_cache), mock.patch.object(fetch.urllib.request,'urlopen',return_value=response):
+                fetch.fetch('cold-cache','20201106020601',target)
+            self.assertTrue((cache/'20201106020601.csv').is_file())
+            projection=json.loads(gzip.decompress(target.read_bytes()))
+            self.assertEqual(projection['records'][0]['camis'],'123')
 
 
 if __name__=='__main__':unittest.main()
