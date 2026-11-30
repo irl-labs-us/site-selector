@@ -31,6 +31,19 @@ const leaseReviewPanel = (() => {
       (type==='number'?'min="0" step="any"':key==='source'?'maxlength="2048"':'maxlength="400"')+
       ' value="'+esc(value)+'"></label>';
   }
+  function historicalEvidence(lead) {
+    const record=lead.kind==='Storefronts' && lead.inventoryEvidence;
+    if(!record)return '';
+    const labels={monthly:'Rent',sf:'Area',terms:'Additional terms',cafeUse:'Café use'};
+    const facts=Object.entries(record.factEvidence||{}).filter(([,proof])=>proof && typeof proof==='object').map(([name,proof])=>
+      '<li>'+esc(labels[name]||name)+' · checked '+esc(proof.checkedOn)+
+      (proof.confirmedOn?' · confirmed '+esc(proof.confirmedOn):' · direct confirmation not recorded')+
+      ' · recheck '+esc(proof.recheckOn)+'</li>').join('');
+    return '<details><summary>Original shared evidence snapshot</summary><p>Historical source evidence saved with this private copy. Private edits are not independently verified; recheck before relying on terms.</p>'+
+      '<p>Availability evidence checked '+esc(record.checkedOn)+
+      (record.confirmedOn?' · confirmed '+esc(record.confirmedOn):' · direct confirmation not recorded')+
+      ' · recheck '+esc(record.recheckOn)+'</p><ul>'+facts+'</ul></details>';
+  }
   function panel(lead) {
     subjects.set(lead.id, lead);
     const data=details(lead);
@@ -44,7 +57,7 @@ const leaseReviewPanel = (() => {
        ['Availability evidence',esc(data.availability)||'Unknown'],['Café use',esc(data.cafeUse)||'Unknown'],
        ['Source',data.source?'<a href="'+esc(data.source)+'" target="_blank" rel="noreferrer">Open lease evidence</a>':'Unknown'],
        ['Evidence date',esc(data.date)||'Unknown']].map(row).join('')+
-      '</dl><p>Before touring, check the unit, current asking terms and permitted café use.</p>'+
+      '</dl>'+historicalEvidence(lead)+'<p>Before touring, check the unit, current asking terms and permitted café use.</p>'+
       '<details><summary>Edit and save privately</summary><form data-lease-edit="'+esc(lead.id)+'">'+
       '<div class="lease-fields">'+['unit','monthly','sf','basis','terms','availability','cafeUse','source','date'].map(key=>control(key,data[key])).join('')+'</div>'+
       '<p>Save these details to your private storefront comparison on this device.</p>'+
@@ -70,6 +83,8 @@ const leaseReviewPanel = (() => {
     const address=lead.address || lead.capture?.address || '';
     const copy=existing ? {...existing} : {id:'user-'+crypto.randomUUID(),kind:'Storefronts',area:lead.area||'Brooklyn'};
     Object.assign(copy,{address,leaseDetails,leaseOriginId:origin});
+    if (!copy.inventoryEvidence && lead.inventoryEvidence)
+      copy.inventoryEvidence=JSON.parse(JSON.stringify(lead.inventoryEvidence));
     copy.name=address ? [address,leaseDetails.unit].filter(Boolean).join(' · ') : lead.name;
     if (lead.curatedId) copy.curatedId=lead.curatedId;
     if (lead.evidence) copy.evidence=lead.evidence;

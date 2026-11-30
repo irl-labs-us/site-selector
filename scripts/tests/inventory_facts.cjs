@@ -1,0 +1,40 @@
+// Synthetic unit/claim fixtures. No researched listings or grants are shipped.
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
+const root=path.resolve(__dirname,'../..');
+const api=vm.runInNewContext(fs.readFileSync(path.join(root,'prototype/curated-storefronts.js'),'utf8')+'\ncuratedStorefronts',{URL});
+const grant={status:'granted',scope:'shared-pilot',reference:'synthetic-only'};
+const proof={sourceUrl:'https://example.test/synthetic',evidenceType:'advertised',observedOn:'2026-11-29',checkedOn:'2026-11-29'};
+const row={id:'fixture-a',address:'Synthetic test frontage',unit:'A',areaId:'360470009002',pin:[-73.98,40.685],precision:'address',status:'active',permission:grant,...proof};
+const fact=(value,changes={})=>({...proof,value,permission:grant,...changes});
+const current=new Date('2026-12-10T12:00:00Z');
+const project=(changes={},when=current)=>api.active([{...row,...changes}],when)[0];
+let result=project({facts:{monthly:fact(4000,{quoted:'$4,000/month'}),sf:fact(900,{scope:'Ground floor'})}});
+assert.equal(result.monthly,4000);assert.equal(result.sf,900);
+assert.equal(result.factEvidence.monthly.quoted,'$4,000/month');
+result=project({checkedOn:'2026-12-10',facts:{monthly:fact(4000,{checkedOn:'2026-11-20',observedOn:'2026-11-20'}),sf:fact(900)}});
+assert.equal(result.monthly,null,'Availability recheck must not refresh rent');
+assert.equal(result.sf,900);assert.equal(result.factEvidence.monthly.freshness,'needs-recheck');
+assert.equal(project({monthly:4000,sf:900}).monthly,null,'Unscoped legacy terms cannot bypass fact permission');
+for(const permission of [null,{...grant,status:'pending'},{...grant,status:'revoked'},{...grant,scope:'availability-only'}]){
+  result=project({facts:{monthly:fact(4000,{permission})}});
+  assert.equal(result.monthly,null);assert.equal(result.factEvidence.monthly,undefined);
+}
+assert.equal(project({facts:{sf:fact(900,{sourceUrl:'javascript:alert(1)'})}}).sf,null);
+assert.equal(project({facts:{monthly:fact(4000,{checkedOn:'2026-12-11'})}}).monthly,null);
+assert.equal(project({facts:{monthly:fact(4000,{checkedOn:'2026-11-31'})}}).monthly,null);
+result=project({checkedOn:'2026-12-10',facts:{monthly:fact(4000,{evidenceType:'confirmed',confirmedOn:'2026-11-20',observedOn:'2026-11-20',checkedOn:'2026-12-10'})}});
+assert.equal(result.monthly,null,'A page recheck cannot renew a confirmed rent');
+const failed={...row,lastAttempt:{on:'2026-12-10',outcome:'source-unavailable'},facts:{monthly:fact(4000)}};
+assert.equal(api.active([failed],current).length,0);
+result=api.reviewed([failed],current)[0];
+assert.equal(result.checkedOn,'2026-11-29');assert.equal(result.freshness,'needs-recheck');
+assert.equal(result.sourceUnavailable,true);assert.equal(result.monthly,null);
+assert.equal(api.reviewed([{...failed,status:'withdrawn'}],current).length,0);
+assert.equal(api.reviewed([{...failed,permission:{...grant,status:'revoked'}}],current).length,0);
+assert.equal(project({evidenceType:'confirmed',confirmedOn:'2026-11-29',checkedOn:'2026-12-10'},new Date('2026-12-13T05:00:00Z')),undefined);
+assert.equal(project({facts:{monthly:fact(4000)}},new Date('2026-12-13T04:59:59Z')).monthly,4000);
+assert.equal(api.active([row,{...row,id:'fixture-b',unit:'B'}],current).length,2);
+assert.equal(api.active([row,{...row,id:'fixture-duplicate'}],current).length,0,'Conflicting copies of one unit must be held');
+assert.equal(api.active([row],current)[0].permission,undefined,'Private grants stay out of public projections');
+assert.equal(api.active(undefined,current).length,0,'Research candidates must not enter shared inventory');
+console.log('PASS independent claim dates/grants, stale financial inputs, failed sources, duplicate units and NY expiry.');

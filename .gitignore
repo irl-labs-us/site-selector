@@ -4,3 +4,6 @@ __pycache__/
 .agentic-org-state/
 docs/operations/review-state.json*
 /supabase/.temp/
+
+# Local curator research, grants and rendered review pages are never published.
+/.inventory-local/

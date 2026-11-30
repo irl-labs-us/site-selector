@@ -46,9 +46,16 @@ fs.mkdirSync(output,{recursive:true});
         await button('Show blocks').click();
         assert.deepEqual(await page.evaluate(()=>areaExplorer.matchingListings().map(item=>item.id)),['shared-synthetic-a']);
         const after=await page.evaluate(()=>({center:[browseMap.getCenter().lng,browseMap.getCenter().lat],zoom:browseMap.getZoom(),geometry:areaExplorer.listingQuery().geometry}));
-        assert.deepEqual(after,before);assert.equal(await page.locator('.listing-pin button').count(),1);
+        assert.equal(after.zoom,before.zoom);assert.deepEqual(after.geometry,before.geometry);
+        const centerShift=await page.evaluate(({before,after})=>{
+          const a=browseMap.latLngToContainerPoint([before[1],before[0]]),b=browseMap.latLngToContainerPoint([after[1],after[0]]);
+          return Math.hypot(a.x-b.x,a.y-b.y);
+        },{before:before.center,after:after.center});
+        assert(centerShift<=1,'Filter layout moved the viewport by more than one CSS pixel');
+        assert.equal(await page.locator('.listing-pin button').count(),1);
         if(width<=650)await button('Show results').click();
         assert.equal(await page.locator('.explorer-listing').count(),1);
+        if(await page.locator('.queue-source-summary').count())await page.locator('.queue-source-summary summary').click();
         assert((await page.locator('.explorer-listings').innerText()).includes('1 shared offers'));
         await page.reload();assert.deepEqual(await page.evaluate(()=>areaExplorer.listingQuery().geometry),before.geometry);
       });
@@ -65,6 +72,7 @@ fs.mkdirSync(output,{recursive:true});
       });
       await test('Coverage and example identity stay honest with no shared offers',async()=>{
         await leads();if(width<=650)await button('Show results').click();
+        if(await page.locator('.queue-source-summary').count())await page.locator('.queue-source-summary summary').click();
         const text=await page.locator('.explorer-listings').innerText();
         assert(text.includes('0 shared offers'));assert(text.includes('Prototype research example'));
         await page.locator('.listing-coverage>summary').click();

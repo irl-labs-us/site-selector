@@ -16,3 +16,14 @@ Angela approved the [follow-up mission](../coordination/missions/SS-BK-02_REVIEW
 ## SS-BK-09 dynamic listing search
 
 Angela approved the [dynamic listing mission](../coordination/missions/SS-BK-09_DYNAMIC_LISTINGS.md), team and 20–32 person-hour allocation on November 29, 2026. Researcher-assisted requests, top 10–20 area seed, existing accepted explorer design, rent/area/evidence filters and iPhone 17 Pro Chrome/Firefox are accepted. Implementation and local verification are recorded in the mission on `codex/dynamic-listing-search` from staging `10c501d52c56c06c683aeebe8453c036b0aaacd9`. Source admission remains empty; [operator and enablement gates](../research/DYNAMIC_LISTING_OPERATIONS.md) distinguish the implemented queue from a deployed, staffed service. Angela retains physical-device, evidence, wording, merge and release acceptance.
+
+
+## Weekly storefront inventory · approved November 29
+
+Angela approved [SS-BK-INVENTORY](../coordination/missions/SS-BK-INVENTORY.md): 10–15 researched candidates in Park Slope/South Slope/Windsor Terrace, weekly checks for a two-week trial, 14-day freshness, six aggregate agent-hours within two working days and zero paid services. Codex leads integration; inventory_source_planner owns initial research; independent QA reviews; Angela retains acceptance and merge. No outreach/deployment or unattended recurring task is authorized. [Curator instructions](INVENTORY_CURATION.md) describe the ignored local register and queue. Fourteen researched candidates are local only; zero shared-display grants or direct confirmations established. Current record-level inventory remains empty. Human acceptance and physical phone rehearsal remain pending.
+
+
+Angela's November29 follow-up approves research-only map display. A separately labeled local Scout Map overlay uses eight approximate PLUTO parcel points for nine of fourteen research records; five remain unplaced, with address directions and property review. The local register stays ignored and outside hosted assets, dates and permissions remain unchanged, and shared inventory remains empty. See SS-BK-INVENTORY follow-up and INVENTORY_CURATION.md. Independent exact-head review and human phone/visual acceptance remain separate gates.
+
+
+Angela also requested tagged research leads in the listing queue, persistent show/hide at its top, and save/remove across listings, blocks and research leads. Implementation keeps five unplaced records separate from area counts, numeric research terms unknown and shared inventory empty; bookmarks remain accessible when research is hidden. Existing device workspace and block save contract retained. The scoring chat is holding explorer.js until this queue review handoff, then may make narrow migration/reset/history edits on its isolated branch. See mission and evidence for accepted scope and writer order.

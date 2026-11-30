@@ -1,7 +1,7 @@
 // Search and navigation state is browser-local. Financial drafts retain their existing tab/profile contract.
 const areaExplorer = (() => {
   const storageKey = key + '-exploration-v1';
-  const defaults = {areas:[],minTraffic:'',minIncome:'',maxRent:'',minArea:'',maxArea:'',includeUnknownRent:true,includeUnknownArea:true,evidence:'any',mapBounds:null,mapView:null,interestsOnly:false,block:null,mode:'map'};
+  const defaults = {areas:[],minTraffic:'',minIncome:'',maxRent:'',minArea:'',maxArea:'',includeUnknownRent:true,includeUnknownArea:true,showResearch:true,evidence:'any',mapBounds:null,mapView:null,interestsOnly:false,block:null,mode:'map'};
   let settings = {...defaults}, selection = null, restoring = false, calculator = false;
   let filtersTab = 'filters', mapLayer = null, listingMap = null;
   let matchingGroups = new Set(), searchBlocks = [];
@@ -26,6 +26,7 @@ const areaExplorer = (() => {
       settings.maxArea=validNumber(config.maxArea)?config.maxArea:'';
       settings.includeUnknownRent=config.includeUnknownRent!==false;
       settings.includeUnknownArea=config.includeUnknownArea!==false;
+      settings.showResearch=config.showResearch!==false;
       settings.evidence=listingSearch.evidenceValues.includes(config.evidence)?config.evidence:'any';
       settings.mapBounds=restoredBounds;
       if(!validMapView(settings.mapView))settings.mapView=null;
@@ -90,8 +91,8 @@ const areaExplorer = (() => {
     matchingGroups=new Set(blocks.map(block=>block.geoid));
     return {...result,blocks,count:blocks.length,recommendations:blocks.filter(b=>!seen.has(b.geoid)&&seen.add(b.geoid))};
   }
-  function inventory() {
-    const source=settings.evidence==='needs-recheck'?curatedStorefronts.reviewed():curatedStorefronts.active();
+  function inventory({includeStale=false}={}) {
+    const source=includeStale||settings.evidence==='needs-recheck'?curatedStorefronts.reviewed():curatedStorefronts.active();
     const offers=source.map(record=>({
       id:'shared-'+record.id,name:curatedTitle(record),monthly:record.monthly,sf:record.sf,
       pin:record.pin,group:record.areaId,record,origin:'shared',
@@ -102,7 +103,7 @@ const areaExplorer = (() => {
     const privateLeads=(s.leads||[]).filter(l=>l.kind==='Storefronts'&&l.id!=='mex');
     const privateIds=new Set(privateLeads.map(l=>l.id));
     const examples=catalog.filter(l=>l.kind==='Storefronts'&&l.id!=='mex'&&!privateIds.has(l.id));
-    return [...offers,...[...privateLeads,...examples].map(lead=>({
+    return [...offers,...(window.localResearch?.queueItems()||[]),...[...privateLeads,...examples].map(lead=>({
       id:lead.id,name:lead.name,monthly:base(lead),sf:lead.sf,pin:frontagePin(lead).coords||propertyEvidencePin(lead),
       lead,origin:privateIds.has(lead.id)?'private':'example',evidenceStatus:privateIds.has(lead.id)?'private':'example',
       evidence:privateIds.has(lead.id)?'Your lead · availability unconfirmed':
@@ -114,6 +115,7 @@ const areaExplorer = (() => {
     let candidates;
     try{candidates=listingSearch.query(inventory(),listingQuery());}catch{return [];}
     const items=candidates.filter(item=>{
+      if(item.origin==='research'&&!settings.showResearch)return false;
       if(!constrained)return true;
       return blocks.some(b=>item.record?item.group===b.geoid:item.lead.capture?.corridor===corridorLabel(b) ||
         item.pin && distance(item.pin,b.pin)<=250);
@@ -141,25 +143,71 @@ const areaExplorer = (() => {
       '<p class="meta">Ask for research in this area. Download a request for Angela, or send it from your personal profile when the pilot queue is available.</p>'+
       '<button data-research-history>Track sent requests</button></section>';
   }
+  function saveButton(id,name){
+    const saved=s.saved.includes(id);
+    return '<button type="button" class="save-place" data-save-listing="'+esc(id)+'" data-save-name="'+esc(name)+'" aria-pressed="'+saved+'" aria-label="'+esc((saved?'Remove ':'Save ')+name+(saved?' from saved places':' to saved places'))+'">'+(saved?'★ Saved':'☆ Save')+'</button>';
+  }
+  function toggleSaved(id,name='this place'){
+    if(typeof id!=='string'||(!id&&!s.saved.includes(id)))return;
+    const saved=s.saved.includes(id)?s.saved.filter(value=>value!==id):[...s.saved,id];
+    const next={...s,saved};
+    try{window.storeRentDraft?.();localStorage.setItem(key,JSON.stringify(deviceWorkspace(next)));}
+    catch{const action=s.saved.includes(id)?'remove':'save';$('status').innerHTML='Could not '+action+' '+esc(name)+'. Your previous saved places are unchanged. <button data-save-listing="'+esc(id)+'" data-save-name="'+esc(name)+'">Retry</button>';return;}
+    s=next;
+    $('status').textContent=saved.includes(id)?'Place saved. Find it under Saved places.':'Place removed from Saved places.';
+    if(view==='Shortlist'){render();return;}
+    document.querySelectorAll('[data-save-listing]').forEach(button=>{
+      const active=s.saved.includes(button.dataset.saveListing);
+      button.textContent=active?'★ Saved':'☆ Save';button.setAttribute('aria-pressed',String(active));
+      button.setAttribute('aria-label',(active?'Remove ':'Save ')+button.dataset.saveName+(active?' from saved places':' to saved places'));
+    });
+    document.querySelectorAll('[data-save]').forEach(button=>{
+      const active=s.saved.includes(button.dataset.save);
+      button.textContent=active?'Remove from shortlist':'Save to shortlist';button.setAttribute('aria-pressed',String(active));
+    });
+  }
+  function unplacedResearch(){
+    if(!settings.showResearch || !settings.includeUnknownRent || !settings.includeUnknownArea || !['any','research'].includes(settings.evidence))return [];
+    return inventory().filter(item=>item.origin==='research'&&!item.pin);
+  }
+  function renderSavedExtras(){
+    const already=new Set(all().filter(lead=>s.saved.includes(lead.id)).map(lead=>lead.id));
+    const items=inventory({includeStale:true});
+    const extra=s.saved.filter(id=>!already.has(id)).map(id=>{
+      const item=items.find(item=>item.id===id);if(item)return listingCard(item);
+      const legacy=[...catalog,...s.leads,...scoutBlocks].find(lead=>lead.id===id);
+      return '<article class="card"><h3>'+esc(legacy?.name||'Saved place currently unavailable')+'</h3><p>'+
+        (id.startsWith('research-')?'The research inventory is not loaded or this lead has been removed.':'This item is not in the current inventory. Its bookmark remains saved.')+
+        '</p>'+saveButton(id,legacy?.name||'unavailable place')+'</article>';
+    }).join('');
+    if(extra){
+      $('cards').querySelector('.empty')?.remove();
+      $('cards').insertAdjacentHTML('beforeend','<section class="saved-listing-places"><h3>Saved listings and research leads</h3>'+extra+'</section>');
+    }
+  }
   function listingCard(item) {
-    return '<article class="card explorer-listing"><small>'+esc(item.evidence)+'</small><h3>'+
+    return '<article class="card explorer-listing" data-listing-id="'+esc(item.id)+'">'+(item.origin==='research'?'<span class="research-queue-tag">Lead to research</span>':'')+'<small>'+esc(item.evidence)+'</small><h3>'+
       esc(item.name)+'</h3><p><strong>'+(item.monthly==null?'Rent unknown':money(item.monthly)+'/month base')+
       '</strong> · '+(item.sf==null?'Area unknown':num(item.sf)+' sq ft')+'</p><p class="meta">'+
-      (item.record?(item.record.precision==='entrance'?'Entrance pin recorded.':'Approximate address pin. Confirm the specific entrance.'):'Confirm the unit and pin before a visit.')+
-      '</p><button class="primary" data-explorer-listing="'+esc(item.id)+'">View listing</button></article>';
+      (item.origin==='research'?(item.pin?'Approximate parcel point; entrance unverified.':'Location not mapped. Confirm this address before comparing blocks.'):item.record?(item.record.precision==='entrance'?'Entrance pin recorded.':'Approximate address pin. Confirm the specific entrance.'):'Confirm the unit and pin before a visit.')+
+      '</p><div class="actions"><button class="primary" data-explorer-listing="'+esc(item.id)+'">View listing</button>'+saveButton(item.id,item.name)+'</div></article>';
   }
   function listingsHTML() {
+    const unplaced=unplacedResearch();
     const listings=matchingListings(),selectedIds=new Set(listings.map(item=>item.id));
     const selectedBlock=settings.block&&lookupBrooklynBlock(settings.block,journeyOptions());
     const others=settings.block?matchingListings(searchBlocks,{blockScope:true}).filter(item=>!selectedIds.has(item.id)):[];
     return '<section class="explorer-listings" aria-labelledby="listing-leads-title"><h3 id="listing-leads-title" tabindex="-1">'+
       (settings.block?'Listing leads near this block':'Listing leads in your search')+'</h3>'+
-      (selectedBlock?'<p class="meta">Selected · '+esc(corridorLabel(selectedBlock))+'</p>':'')+'<p class="meta">'+
+      '<label class="research-queue-filter"><input type="checkbox" data-show-research'+(settings.showResearch?' checked':'')+'> Show leads to research</label>'+
+      '<p class="queue-counts"><strong>'+listings.length+' matching'+(unplaced.length?' · '+unplaced.length+' need location matching':'')+'</strong></p>'+
+      (selectedBlock?'<p class="meta">Selected · '+esc(corridorLabel(selectedBlock))+'</p>':'')+'<details class="queue-source-summary"><summary>Sources and filters</summary><p class="meta">'+
       listings.length+' matching leads · '+listings.filter(item=>item.origin==='shared').length+' shared offers · '+
-      listings.filter(item=>item.origin==='private').length+' personal leads · '+listings.filter(item=>item.origin==='example').length+' research examples. '+
-      (settings.includeUnknownRent?'Unknown rents included.':'Unknown rents excluded.')+'</p>'+
+      listings.filter(item=>item.origin==='private').length+' personal leads · '+listings.filter(item=>item.origin==='example').length+' research examples · '+listings.filter(item=>item.origin==='research').length+' leads to research. '+
+      (settings.includeUnknownRent?'Unknown rents included.':'Unknown rents excluded.')+(unplaced.length?' '+unplaced.length+' additional research leads need a location match.':'')+'</p></details>'+
       (listings.length?listings.map(listingCard).join(''):
         '<p>No recorded listing leads match '+(settings.block?'this block':'these search criteria')+'. This does not confirm that no spaces are available.</p>')+
+      (unplaced.length?'<section class="unplaced-research-queue"><h3>Location not mapped</h3><p>These research leads have no reliable pin and are not included in area-matched counts. Confirm the address before comparing blocks.</p>'+unplaced.map(listingCard).join('')+'</section>':'')+
       coverageHTML()+researchHTML()+
       (settings.block?'<section class="other-search-listings"><h3>Other listing leads in your search</h3><p class="meta">'+
         others.length+' leads outside the selected block, using the same area and listing filters.</p>'+
@@ -176,7 +224,7 @@ const areaExplorer = (() => {
   function blockButtons(block) {
     const watched=(s.watchedBlocks||[]).includes(block.id),count=matchingListings([block],{blockScope:true}).length;
     return '<div class="workspace-actions"><button class="primary" data-listings-block="'+esc(block.id)+'">View listing leads ('+count+')</button>'+
-      '<button class="secondary-save" data-watch="'+esc(block.id)+'">'+(watched?'Remove from saved blocks':'Save this block')+'</button></div>';
+      '<button class="secondary-save" aria-pressed="'+watched+'" data-watch="'+esc(block.id)+'">'+(watched?'Remove from saved blocks':'Save this block')+'</button></div>';
   }
   function resetControls(){
     const limited=['minTraffic','minIncome','maxRent','minArea','maxArea'].some(name=>settings[name]!=='')||
@@ -193,7 +241,7 @@ const areaExplorer = (() => {
     saveNavigation(false);
     if(part==='filters'||part==='all'){
       for(const name of ['minTraffic','minIncome','maxRent','minArea','maxArea'])settings[name]='';
-      settings.includeUnknownRent=true;settings.includeUnknownArea=true;settings.evidence='any';
+      settings.includeUnknownRent=true;settings.includeUnknownArea=true;settings.evidence='any';settings.showResearch=true;
       settings.interestsOnly=false;radiusSearch.requireCommercial=part==='all';
     }
     if(part==='priorities'||part==='all'){
@@ -230,10 +278,11 @@ const areaExplorer = (() => {
     document.body.dataset.explorerMode=settings.mode;
     document.body.classList.toggle('calculator-open',calculator);
     if(view==='Listing detail')renderListingDetail();
-    if(!scout){if($('explorer-toolbar'))$('explorer-toolbar').hidden=true;return;}
+    if(view==='Shortlist')renderSavedExtras();
+    if(!scout){if($('explorer-toolbar'))$('explorer-toolbar').hidden=true;window.localResearch?.render();return;}
     $('open-filters').textContent='Filters & priorities';
     const leadsTab=document.querySelector('.scout-tabs [data-show-listing-leads]');
-    if(leadsTab)leadsTab.textContent='Listing leads ('+matchingListings().length+')';
+    if(leadsTab)leadsTab.textContent='Listing leads ('+(matchingListings().length+unplacedResearch().length)+')';
     const interests=document.querySelector('.app-tools [data-explorer-interests]');
     if(interests){interests.textContent='Blocks of interest ('+(s.watchedBlocks||[]).length+')';interests.setAttribute('aria-pressed',String(settings.interestsOnly));}
     if(settings.mapBounds)$('choose-area').querySelector('strong').textContent='Selected map area';
@@ -281,6 +330,7 @@ const areaExplorer = (() => {
     }
   }
   function refreshMapKey(){
+    window.localResearch?.render();
     if(!isListingExploreView()||!$('browse-map'))return;
     let key=document.querySelector('.explorer-map-key');
     if(!key){key=document.createElement('div');key.className='explorer-map-key';$('browse-map').append(key);}
@@ -326,6 +376,7 @@ const areaExplorer = (() => {
     if(!settings.block&&view!=='Listing leads')return;
     const groups=[];
     for(const item of matchingListings()){
+      if(item.origin==='research')continue;
       if(!item.pin)continue;
       const point=browseMap.latLngToContainerPoint([item.pin[1],item.pin[0]]);
       const group=groups.find(group=>Math.abs(group.point.x-point.x)<105&&Math.abs(group.point.y-point.y)<48);
@@ -351,14 +402,14 @@ const areaExplorer = (() => {
     else {view='Listing detail';render();}
   }
   function renderListingDetail() {
-    const item=inventory().find(l=>l.id===selection);
+    const item=inventory({includeStale:s.saved.includes(selection)}).find(l=>l.id===selection);
     if(!item){
       $('cards').innerHTML='<section class="listing-detail"><button data-explorer-back>← Back to map and results</button>'+
         '<p>This listing is no longer available in the recorded inventory. Return to exploration to review current leads.</p></section>';return;
     }
     const lead=item.record?{
       id:item.id,curatedId:item.record.id,name:item.name,address:item.record.address,source:item.record.sourceUrl,
-      monthly:item.monthly,sf:item.sf,evidence:item.evidence,
+      monthly:item.monthly,sf:item.sf,evidence:item.evidence,inventoryEvidence:item.record,
       leaseDetails:{unit:item.record.unit,source:item.record.sourceUrl,date:item.record.observedOn,
         availability:curatedLabel(item.record),terms:item.record.terms,cafeUse:item.record.cafeUse}
     }:item.lead;
@@ -370,20 +421,23 @@ const areaExplorer = (() => {
     }catch{}
     const unit=lead.leaseDetails?.unit||lead.unit||'';
     $('cards').innerHTML='<section class="listing-detail"><button data-explorer-back>← Back to map and results</button>'+
-      '<section class="card"><h2 tabindex="-1" id="listing-title">'+esc(item.name)+'</h2><p>'+esc(item.evidence)+'</p><p>'+
+      '<section class="card"><h2 tabindex="-1" id="listing-title">'+esc(item.name)+'</h2>'+saveButton(item.id,item.name)+(item.origin==='research'?'<p class="research-queue-tag">Lead to research</p>':'')+'<p>'+esc(item.evidence)+'</p><p>'+
       (unit?esc(unit)+' · ':'')+
       (item.monthly==null?'Rent unknown':money(item.monthly)+'/month base')+' · '+
       (item.sf==null?'Area unknown':num(item.sf)+' sq ft')+'</p><p>Confirm the unit, current availability, café use and additional charges before a tour.</p>'+
       (source?'<a class="listing-source-action" href="'+esc(source)+'" target="_blank" rel="noreferrer">View listing source</a>':
         '<p class="meta">Use your saved sign or contact to confirm these details.</p>')+'</section>'+
+      (item.record?curatedEvidenceDetails(item.record):'')+
+      (item.research?window.localResearch.details(item.research):'')+
       '<div class="listing-detail-snapshot"></div>'+
       '<details class="card listing-lease-terms"><summary>Additional lease terms and private edits</summary>'+
       leaseReviewPanel(lead)+'</details><details class="card listing-property"><summary>Contact and property records</summary>'+
       propertyEvidencePanel(lead)+'</details>'+
       (block?'<section class="card"><h3>Block context</h3><p>'+esc(corridorLabel(block))+'</p>'+
         '<button data-listings-block="'+esc(block.id)+'">Explore block and listings</button></section>':'')+
-      '<section class="card listing-tools"><h3>Financial and field checks</h3><button data-listing-estimate="'+esc(item.id)+'">Estimate rent for this location</button>'+
-      (item.lead?'<button data-assess="'+esc(item.id)+'">Full assessment and field counts</button>':'')+'</section></section>';
+      (item.origin==='research'?'<section class="card"><h3>Next research step</h3><p>Confirm availability, asking rent, usable area and the entrance before a financial comparison.</p></section>':
+        '<section class="card listing-tools"><h3>Financial and field checks</h3><button data-listing-estimate="'+esc(item.id)+'">Estimate rent for this location</button>'+
+        (item.lead?'<button data-assess="'+esc(item.id)+'">Full assessment and field counts</button>':'')+'</section>')+'</section>';
     window.googleLocationTools?.addSnapshot($('cards').querySelector('.listing-detail-snapshot'),item.pin,lead,{autoLoad:true});
   }
   function estimateListing(id) {
@@ -451,7 +505,7 @@ const areaExplorer = (() => {
         '<label>'+label+'<input type="number" min="0" step="any" data-explorer-filter="'+name+'" value="'+esc(settings[name])+'"></label>').join('')+
       '<label class="places-toggle"><input type="checkbox" data-listing-unknown="rent" '+(settings.includeUnknownRent?'checked':'')+'> Include undisclosed rent</label>'+
       '<label class="places-toggle"><input type="checkbox" data-listing-unknown="area" '+(settings.includeUnknownArea?'checked':'')+'> Include unknown floor area</label>'+
-      '<label>Evidence status<select id="listing-evidence">'+radiusOptions([['any','All current evidence and personal/example leads'],['advertised','Advertised for lease'],['sign','Sign observed'],['firsthand','First-hand report'],['confirmed','Availability confirmed'],['needs-recheck','Needs recheck'],['private','My personal leads'],['example','Prototype research examples']],settings.evidence)+'</select></label>'+
+      '<label>Evidence status<select id="listing-evidence">'+radiusOptions([['any','All current evidence and personal/example leads'],['advertised','Advertised for lease'],['sign','Sign observed'],['firsthand','First-hand report'],['confirmed','Availability confirmed'],['needs-recheck','Needs recheck'],['private','My personal leads'],['example','Prototype research examples'],['research','Leads to research']],settings.evidence)+'</select></label>'+
       '<p class="meta">Unknown terms do not establish affordability or fit. Area rent benchmarks affect ordering separately.</p><p id="listing-filter-error" role="alert"></p>'+
       '<button type="button" class="filter-rent-helper" data-filter-calculator>Apply filters and estimate rent</button></fieldset>';
     const scope=extra.querySelector('#filter-geography');
@@ -605,6 +659,11 @@ const areaExplorer = (() => {
     const menu=document.querySelector('.search-reset[open]');
     if(event.key==='Escape'&&menu){menu.open=false;menu.querySelector('summary').focus();event.preventDefault();}
   });
+  document.addEventListener('change',event=>{
+    if(!event.target.matches('[data-show-research]'))return;
+    settings.showResearch=event.target.checked;save();render();saveNavigation(false);
+    document.querySelector('[data-show-research]')?.focus({preventScroll:true});
+  });
   document.addEventListener('click',event=>{
     const target=event.target.closest('button');
     const tools=document.querySelector('.app-tools');
@@ -612,6 +671,8 @@ const areaExplorer = (() => {
     const resetMenu=document.querySelector('.search-reset');
     if(resetMenu&&(!event.target.closest('.search-reset')||target))resetMenu.open=false;
     if(!target)return;
+    if(target.hasAttribute('data-save-listing')){toggleSaved(target.dataset.saveListing,target.dataset.saveName);return;}
+    if(target.dataset.retryBlock){const retry=document.createElement('button');retry.dataset.watch=target.dataset.retryBlock;handleJourney({target:retry});return;}
     if(target.hasAttribute('data-research-prepare')){prepareResearch();return;}
     if(target.hasAttribute('data-research-history')){showResearchHistory();return;}
     if(target.hasAttribute('data-research-download')){downloadResearch();return;}
@@ -700,7 +761,7 @@ const areaExplorer = (() => {
     if(saved)restoreNavigation(saved);else {render();saveNavigation(false);}
   }
   return {init,afterRender,filterRanking,matchesBlock,resetArea,bindFilters,blockButtons,save,
-    focusBlock,refreshMapKey,showListingLeads,captureViewport,searchMapArea,listingQuery,matchingListings,
+    saveButton,toggleSaved,focusBlock,refreshMapKey,showListingLeads,captureViewport,searchMapArea,listingQuery,matchingListings,
     openCalculator:()=>{calculator=true;document.body.classList.add('calculator-open');},
     showGroup:id=>!isScoutView()||matchingGroups.has(id),
     saveNavigation,snapshot,renderListingDetail,refresh,openListing};
