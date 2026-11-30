@@ -48,7 +48,9 @@
     const active=typeof view!=='undefined' && ['Discovery','Listing leads'].includes(view) && typeof browseMap!=='undefined' && browseMap;
     if(!active){if(controls)controls.hidden=true;document.querySelector('.local-research-preview')?.remove();document.querySelector('.local-research-map-key')?.remove();return;}
     if(!controls){controls=document.createElement('section');controls.id='local-research-controls';controls.className='local-research-controls';}
-    document.getElementById('explorer-toolbar').after(controls);controls.hidden=false;
+    const queue=document.querySelector('.explorer-listings');
+    if(!queue){if(controls)controls.hidden=true;return;}
+    queue.querySelector('.research-queue-filter').after(controls);controls.hidden=false;
     const mapped=rows.filter(row=>row.location.pin),unmapped=rows.filter(row=>!row.location.pin);
     controls.innerHTML='<label><input type="checkbox" id="show-local-research"'+(enabled?' checked':'')+'> Research-only location overlay</label>'+
       '<p class="meta" role="status">'+(loading?'Loading local research…':error?escape(error):mapped.length+' mapped unit leads · '+unmapped.length+' unplaced. R pins are approximate; availability is unconfirmed. This overlay is independent of listing rent/area filters.')+'</p>'+

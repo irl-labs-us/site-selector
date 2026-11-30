@@ -258,7 +258,7 @@ const areaExplorer = (() => {
   }
   function summary() {
     const active=Object.entries(radiusSearch.weights).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]);
-    return '<div class="explorer-summary">'+compositeProfileNotice()+'<span>'+
+    return '<div class="explorer-summary"><span>'+
       (settings.minTraffic?num(+settings.minTraffic)+'+ pedestrians/hr':'Any traffic')+' · '+
       (settings.minIncome?money(+settings.minIncome)+'+ income':'Any income')+
       (settings.maxRent?' · Base rent ≤ '+money(+settings.maxRent):'')+'</span><details><summary><strong>Composite priorities</strong> · '+
