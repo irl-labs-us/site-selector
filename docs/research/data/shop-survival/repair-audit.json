@@ -1,0 +1,825 @@
+{
+  "phase": "ten_case_documentary_repair",
+  "cutoff": "2026-11-29",
+  "retrieved_at_utc": "2026-11-30T02:24:56.089071+00:00",
+  "original_audit_unchanged": true,
+  "accepted_outcomes_remain_null": true,
+  "limits": "No new locations, no model/score change, no outreach or owner financial data; only selected10unknowncases.",
+  "cases": [
+    {
+      "id": "03",
+      "name": "Uptown Roasters",
+      "original_address": "355 Seventh Ave",
+      "selected_gap": "temporary versus permanent interruption",
+      "before_outcome": "unknown",
+      "proposed_outcome": "unknown",
+      "accepted_outcome": null,
+      "adjudication": "Parked candidate-domain archive is not a cafe page; old indefinite interruption remains insufficient to date a permanent exit. No outcome change.",
+      "new_source_paths": [
+        {
+          "path": "Address-specific property/document discovery",
+          "result": "Rejected same-number Manhattan address hits; no original-unit outcome document."
+        },
+        {
+          "path": "Candidate operator-domain archive",
+          "result": "API horizon query returned2019-08-01capture; retrieved body is a parked-domain iframe, not trading evidence."
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://web.archive.org/web/20190801014937id_/http://www.uptownroasters.com/",
+          "assertion": "Retrieved parked-domain iframe; business attribution unconfirmed.",
+          "reference_date": "2019-08-01",
+          "publication_date": null,
+          "kind": "archive_not_business_evidence",
+          "capture_timestamp": "20190801014937"
+        },
+        {
+          "url": "https://www.dnainfo.com/new-york/20170209/park-slope/new-park-slope-cafe-welcomes-baby-groups-with-open-arms/",
+          "assertion": "Existing report describes second outlet, prior Harlem cafe, roasting and meeting room.",
+          "reference_date": "2017-02-08",
+          "publication_date": "2017-02-09",
+          "kind": "documentary",
+          "reused": true
+        }
+      ],
+      "operator_format": {
+        "prior_experience": {
+          "value": "Second outlet, prior cafe and roasting operation",
+          "temporality": "postopening_report",
+          "source_indexes": [
+            1
+          ],
+          "newly_recovered_in_repair": false,
+          "opening_time_public_availability": "not_established"
+        },
+        "format": {
+          "value": "Cafe/pastries with separate meeting room",
+          "temporality": "postopening_report",
+          "source_indexes": [
+            1
+          ],
+          "newly_recovered_in_repair": false,
+          "opening_time_public_availability": "not_established"
+        },
+        "hours": {
+          "value": null,
+          "temporality": "unknown",
+          "source_indexes": [],
+          "newly_recovered_in_repair": true,
+          "opening_time_public_availability": "not_established"
+        },
+        "venue_dependence": {
+          "value": null,
+          "temporality": "unknown",
+          "source_indexes": [],
+          "newly_recovered_in_repair": true,
+          "opening_time_public_availability": "not_established"
+        }
+      },
+      "review_status": "pending_independent_and_human_acceptance"
+    },
+    {
+      "id": "04",
+      "name": "East One Coffee Roasters",
+      "original_address": "384 Court St",
+      "selected_gap": "continuity evidence and pre-opening operator/format publicity",
+      "before_outcome": "unknown",
+      "proposed_outcome": "unknown",
+      "accepted_outcome": null,
+      "adjudication": "Primary2016license minutes repair planned-format evidence, not actual trading or2020continuity. Original document publication timing unverified.",
+      "new_source_paths": [
+        {
+          "path": "Primary licensing minutes",
+          "result": "Cached text recovered; original HTTP metadata request403."
+        },
+        {
+          "path": "Archival publication proof",
+          "result": "Browsing-tool availability request inaccessible; no pre-opening capture accepted."
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://brooklyncb6.cityofnewyork.us/wp-content/uploads/meeting-minutes/2016-minutes/permits/2016-09-26_Minutes_PL.pdf",
+          "assertion": "Public meeting records TRW Coffee LLC/East One coffee/light fare with closing-time stipulations.",
+          "reference_date": "2016-09-26",
+          "publication_date": null,
+          "kind": "documentary",
+          "page": 1
+        }
+      ],
+      "operator_format": {
+        "prior_experience": {
+          "value": null,
+          "temporality": "unknown",
+          "source_indexes": [],
+          "newly_recovered_in_repair": true,
+          "opening_time_public_availability": "not_established"
+        },
+        "format": {
+          "value": "Planned coffee/light American fare with full liquor application",
+          "temporality": "preopening_event_publication_unverified",
+          "source_indexes": [
+            0
+          ],
+          "newly_recovered_in_repair": true,
+          "opening_time_public_availability": "not_established"
+        },
+        "hours": {
+          "value": "Stipulated close10pm,11pmFriday/Saturday; planned not observed",
+          "temporality": "preopening_event_publication_unverified",
+          "source_indexes": [
+            0
+          ],
+          "newly_recovered_in_repair": true,
+          "opening_time_public_availability": "not_established"
+        },
+        "venue_dependence": {
+          "value": null,
+          "temporality": "unknown",
+          "source_indexes": [],
+          "newly_recovered_in_repair": true,
+          "opening_time_public_availability": "not_established"
+        }
+      },
+      "review_status": "pending_independent_and_human_acceptance"
+    },
+    {
+      "id": "07",
+      "name": "Devocion",
+      "original_address": "33 Bond St",
+      "selected_gap": "alternate address versus relocation or unit change",
+      "before_outcome": "unknown",
+      "proposed_outcome": "unknown",
+      "accepted_outcome": null,
+      "adjudication": "Architectural report explicitly places276Livingston inside33Bond development, resolving apparent address discrepancy without proving36-month continuity.",
+      "new_source_paths": [
+        {
+          "path": "Architectural/project documentation",
+          "result": "Dwell explicitly reconciles building/address; contractor portfolio corroborates project."
+        },
+        {
+          "path": "Dated tenant/leasing documentation",
+          "result": "2017leasing report indexed; full browser retrieval failed, so inspection depth limited."
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://www.dwell.com/article/this-new-brooklyn-cafe-is-brewing-up-more-than-tasty-artisanal-coffee-174abaa8",
+          "assertion": "Cafe at276Livingston occupies33Bond development; identifies earlier Bogota/Williamsburg locations.",
+          "reference_date": "2018-04-26",
+          "publication_date": "2018-04-26",
+          "kind": "documentary",
+          "updated_date": "2018-05-02"
+        },
+        {
+          "url": "https://rew-online.com/colombian-coffee-joint-devocion-opening-at-300-livingston-in-boerum-hill/",
+          "assertion": "Indexed2017leasing report describes planned second Brooklyn cafe at Livingston/Bond.",
+          "reference_date": "2017-06-30",
+          "publication_date": "2017-06-30",
+          "kind": "documentary",
+          "inspection": "indexed_text_only"
+        },
+        {
+          "url": "https://plantwalldesign.com/portfolio/devocion-coffee-downtown-brooklyn-plant-space/",
+          "assertion": "Contractor identifies downtown project at276Livingston.",
+          "reference_date": null,
+          "publication_date": null,
+          "kind": "documentary"
+        }
+      ],
+      "operator_format": {
+        "prior_experience": {
+          "value": "Planned second Brooklyn outlet; later report identifies Bogota/Williamsburg outlets",
+          "temporality": "mixed_preopening_plan_and_later_description",
+          "source_indexes": [
+            0,
+            1
+          ],
+          "newly_recovered_in_repair": true,
+          "opening_time_public_availability": "not_established"
+        },
+        "format": {
+          "value": "Planned40-seat cafe; architectural report shows lounge/counter",
+          "temporality": "mixed_preopening_plan_and_later_description",
+          "source_indexes": [
+            0,
+            1
+          ],
+          "newly_recovered_in_repair": true,
+          "opening_time_public_availability": "not_established"
+        },
+        "hours": {
+          "value": null,
+          "temporality": "unknown",
+          "source_indexes": [],
+          "newly_recovered_in_repair": true,
+          "opening_time_public_availability": "not_established"
+        },
+        "venue_dependence": {
+          "value": "Retail within residential development; dependence on another trading business unproven",
+          "temporality": "postopening_report",
+          "source_indexes": [
+            0
+          ],
+          "newly_recovered_in_repair": true,
+          "opening_time_public_availability": "not_established"
+        }
+      },
+      "review_status": "pending_independent_and_human_acceptance",
+      "identity_repair": "33Bond and276Livingston refer to the same cafe premises; no relocation inferred"
+    },
+    {
+      "id": "09",
+      "name": "Alice's Teacup To-Go",
+      "original_address": "43 Hicks St",
+      "selected_gap": "counter identity, ownership change and format eligibility",
+      "before_outcome": "unknown",
+      "proposed_outcome": "unknown",
+      "accepted_outcome": null,
+      "adjudication": "May2022operator page is a dated historical listing before latest horizon, with stale grand-opening text; no accepted endpoint continuity proof. Closest opening-period capture is after opening upper bound.",
+      "new_source_paths": [
+        {
+          "path": "Primary operator documents/announcement discovery",
+          "result": "No uniquely dated closure/continuity statement recovered."
+        },
+        {
+          "path": "Wayback operator-page archive",
+          "result": "May2022HTML retrieved; July23,2019closest capture is after July2opening bound and its body was not fetched."
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://web.archive.org/web/20220524095938id_/https://www.alicesteacup.com/location/alices-to-go/",
+          "assertion": "Operator page identifies43Hicks bakery/cafe,coffee/pastries/sandwiches and weekday8–16hours.",
+          "reference_date": "2022-05-24",
+          "publication_date": null,
+          "kind": "historical_operator_listing",
+          "capture_timestamp": "20220524095938",
+          "retrieved_bytes": 55770
+        },
+        {
+          "url": "https://web.archive.org/web/20190723161204/https://www.alicesteacup.com/location/alices-to-go/",
+          "assertion": "Availability response lists capture after opening upper bound; body not retrieved.",
+          "reference_date": "2019-07-23",
+          "publication_date": null,
+          "kind": "availability_only",
+          "capture_timestamp": "20190723161204"
+        }
+      ],
+      "operator_format": {
+        "prior_experience": {
+          "value": null,
+          "temporality": "unknown",
+          "source_indexes": [],
+          "newly_recovered_in_repair": true,
+          "opening_time_public_availability": "not_established"
+        },
+        "format": {
+          "value": "Operator-advertised quick-service bakery/cafe with coffee and tea",
+          "temporality": "historical_listing_after_opening",
+          "source_indexes": [
+            0
+          ],
+          "newly_recovered_in_repair": true,
+          "opening_time_public_availability": "not_established"
+        },
+        "hours": {
+          "value": "Advertised Monday–Friday08–16; weekends closed as of2022capture",
+          "temporality": "historical_listing_after_opening",
+          "source_indexes": [
+            0
+          ],
+          "newly_recovered_in_repair": true,
+          "opening_time_public_availability": "not_established"
+        },
+        "venue_dependence": {
+          "value": null,
+          "temporality": "unknown",
+          "source_indexes": [],
+          "newly_recovered_in_repair": true,
+          "opening_time_public_availability": "not_established"
+        }
+      },
+      "review_status": "pending_independent_and_human_acceptance"
+    },
+    {
+      "id": "11",
+      "name": "Win Son Bakery",
+      "original_address": "164 Graham Ave",
+      "selected_gap": "bakery/cafe eligibility and original-unit history",
+      "before_outcome": "unknown",
+      "proposed_outcome": "unknown",
+      "accepted_outcome": null,
+      "adjudication": "Dated visits bracket latestSeptember2022horizon at original address, improving affirmative-operation evidence. They do not explicitly establish continuous2019–22history; remain unknown under unchanged adjudication standard.",
+      "new_source_paths": [
+        {
+          "path": "Official licensing questionnaire discovery",
+          "result": "2024scanned25-page PDF has no extractable web text; direct HTTP403. Questionnaire contents not accepted. Dated visit accounts were incidental discovery results and inspected."
+        },
+        {
+          "path": "Archived operator-page availability",
+          "result": "Browsing-tool request inaccessible; no accepted historical operator capture."
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://www.nyc.gov/assets/manhattancb3/downloads/sla/2024/02/questionnaires/04-23-2nd-Avenue-Questionnaire.pdf",
+          "assertion": "Official scanned questionnaire retrieved as metadata only; contents not accepted.",
+          "reference_date": "2024-02",
+          "publication_date": null,
+          "kind": "unreadable_document"
+        },
+        {
+          "url": "https://wanderlogue.co/2022/12/nyc-guide-win-son-bakery",
+          "assertion": "Firsthand guide states last visitOctober2022 at164Graham, cafe/counter format and hours.",
+          "reference_date": "2022-10",
+          "publication_date": null,
+          "kind": "documentary",
+          "updated_date": "2023-05",
+          "inspection": "body inspected; URLmonth not accepted as original publication date"
+        },
+        {
+          "url": "https://www.theinfatuation.com/new-york/reviews/win-son-bakery",
+          "assertion": "Review displaysAugust21,2022at164Graham with observed counter-service meals/cafe use.",
+          "reference_date": "2022-08-21",
+          "publication_date": "2022-08-21",
+          "kind": "documentary",
+          "limitation": "Mutable current page; historical publication not independently authenticated"
+        }
+      ],
+      "operator_format": {
+        "prior_experience": {
+          "value": "Offshoot of related Win Son restaurant across street",
+          "temporality": "later_observation",
+          "source_indexes": [
+            1,
+            2
+          ],
+          "newly_recovered_in_repair": true,
+          "opening_time_public_availability": "not_established"
+        },
+        "format": {
+          "value": "Counter-service bakery/cafe with substantial meals and indoor/outdoor seating",
+          "temporality": "later_observation",
+          "source_indexes": [
+            1,
+            2
+          ],
+          "newly_recovered_in_repair": true,
+          "opening_time_public_availability": "not_established"
+        },
+        "hours": {
+          "value": "Reported09–21/22,closedMondays; breakfast through dinner",
+          "temporality": "later_observation",
+          "source_indexes": [
+            1
+          ],
+          "newly_recovered_in_repair": true,
+          "opening_time_public_availability": "not_established"
+        },
+        "venue_dependence": {
+          "value": "Related restaurant across street; operational dependence not established",
+          "temporality": "later_observation",
+          "source_indexes": [
+            1,
+            2
+          ],
+          "newly_recovered_in_repair": true,
+          "opening_time_public_availability": "not_established"
+        }
+      },
+      "review_status": "pending_independent_and_human_acceptance"
+    },
+    {
+      "id": "12",
+      "name": "Daymoves",
+      "original_address": "295 Grand St",
+      "selected_gap": "daytime versus nighttime business identity",
+      "before_outcome": "unknown",
+      "proposed_outcome": "unknown",
+      "accepted_outcome": null,
+      "adjudication": "Original operator site and late2022capture are near-empty branded builder pages, not dated evidence of trading. Nightclub at same premises does not establish daytime-cafe continuity or permanent exit.",
+      "new_source_paths": [
+        {
+          "path": "Original operator/related-venue documentary pages",
+          "result": "Original domain content near-empty; related Nightmoves page identifies bar/club at295Grand only. Incidental newly retrieved pre-opening preview supplies planned format."
+        },
+        {
+          "path": "Wayback horizon availability and capture",
+          "result": "Closest capture2022-12-04is after requested2022-09-19; retrieved body contains no295Grand/trading assertion."
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://daymovesbk.com/",
+          "assertion": "Current original-domain page retains brand but no reliable hours/trading assertion.",
+          "reference_date": null,
+          "publication_date": null,
+          "kind": "near_empty_operator_page"
+        },
+        {
+          "url": "https://nightmoves.events/",
+          "assertion": "Related venue describes tiny bar/club at295Grand; not proof daytime cafe survives.",
+          "reference_date": null,
+          "publication_date": null,
+          "kind": "current_related_venue"
+        },
+        {
+          "url": "https://web.archive.org/web/20221204163008id_/https://daymovesbk.com/",
+          "assertion": "Retrieved builder-page capture after requested horizon; no original-address or trading statement.",
+          "reference_date": "2022-12-04",
+          "publication_date": null,
+          "kind": "archive_not_trading_evidence",
+          "capture_timestamp": "20221204163008",
+          "response_sha256": "948f1a0092df1a5bd6564a02d1499d370cded7f92be28f597ca9fca8aed43afa"
+        },
+        {
+          "url": "https://shop.brooklynvegan.com/blogs/venues/james-murphys-new-williamsburg-cafe-daymoves-opens-this-week",
+          "assertion": "Preview displaysSeptember17,2019,plannedSeptember19opening,restaurant-team relationship and deliberate lingering/no-street-sign format.",
+          "reference_date": "2019-09-19",
+          "publication_date": "2019-09-17",
+          "kind": "documentary",
+          "limitation": "Current mirrored/reposted page; original availability not authenticated"
+        },
+        {
+          "url": "https://dancingastronaut.com/2019/09/james-murphy-opens-daymoves-a-coffee-lovers-cafe-in-williamsburg/",
+          "assertion": "Newly retrieved launch account states actualSeptember19,2019opening at295Grand.",
+          "reference_date": "2019-09-19",
+          "publication_date": "2019-09-25",
+          "kind": "actual_opening"
+        }
+      ],
+      "operator_format": {
+        "prior_experience": {
+          "value": "Same team as prior Four Horsemen restaurant",
+          "temporality": "reported_preopening_publication_unverified",
+          "source_indexes": [
+            3
+          ],
+          "newly_recovered_in_repair": true,
+          "opening_time_public_availability": "not_established"
+        },
+        "format": {
+          "value": "Intentional cafe for lingering; shared daytime/nighttime concept",
+          "temporality": "reported_preopening_publication_unverified",
+          "source_indexes": [
+            3
+          ],
+          "newly_recovered_in_repair": true,
+          "opening_time_public_availability": "not_established"
+        },
+        "hours": {
+          "value": "Daytime cafe, evening club planned; exact hours not established",
+          "temporality": "reported_preopening_publication_unverified",
+          "source_indexes": [
+            3
+          ],
+          "newly_recovered_in_repair": true,
+          "opening_time_public_availability": "not_established"
+        },
+        "venue_dependence": {
+          "value": "Same premises planned for Daymoves/Nightmoves; restaurant team next door",
+          "temporality": "reported_preopening_publication_unverified",
+          "source_indexes": [
+            3
+          ],
+          "newly_recovered_in_repair": true,
+          "opening_time_public_availability": "not_established"
+        }
+      },
+      "review_status": "pending_independent_and_human_acceptance",
+      "opening_patch": {
+        "earliest": "2019-09-19",
+        "latest": "2019-09-19"
+      }
+    },
+    {
+      "id": "18",
+      "name": "Land to Sea",
+      "original_address": "402 Graham Ave",
+      "selected_gap": "conflicting trading opening dates",
+      "before_outcome": "unknown",
+      "proposed_outcome": "verified_36_month_continuity",
+      "accepted_outcome": null,
+      "adjudication": "First-party fifth-anniversary catalogue explicitly describes five years this cafe has been open; official history and2024archive tie the cafe to original402Graham. Supports36-month original-location history as a retrospective proposal. ExactOctober7/9opening-day conflict is not forced.",
+      "new_source_paths": [
+        {
+          "path": "Primary operator history and public event/anniversary catalogue",
+          "result": "Currentabout page saysOctober2021opening; officialproduct catalogue contains dated fifth-anniversary item and cafe-open-for-five-years assertion."
+        },
+        {
+          "path": "Wayback archive discovery/retrieval",
+          "result": "Availability endpoint timed out; CDX recovered2024captures; March1HTML at original402Graham retrieved."
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://landtoseanyc.com/pages/about-us",
+          "assertion": "Operator states officialOctober2021opening and cafe/creative venue at402Graham.",
+          "reference_date": "2021-10",
+          "publication_date": null,
+          "kind": "retrospective_operator_history"
+        },
+        {
+          "url": "https://landtoseanyc.com/products.json?limit=250",
+          "assertion": "Selected fifth-anniversary item explicitly links five years of cafe operation to the home/team.",
+          "reference_date": "2026-10-09",
+          "publication_date": "2026-10-09",
+          "kind": "explicit_relative_continuity",
+          "item_handle": "lts-fifth-anniversary-hoodie",
+          "publication_basis": "operator catalog published_at; not independently archived",
+          "response_sha256": "33ac5794bf5aa0b6617675dff0f4def6859c8f50abb55a8e33b92a2b79b174cf"
+        },
+        {
+          "url": "https://web.archive.org/web/20240301062642id_/https://landtoseanyc.com/",
+          "assertion": "Retrieved original operator homepage at402Graham before latest36-month horizon; continuity corroboration, not sole proof.",
+          "reference_date": "2024-03-01",
+          "publication_date": null,
+          "kind": "historical_operator_listing",
+          "capture_timestamp": "20240301062642",
+          "response_sha256": "addc837fa29bdad41b04ad8ab581e815b540b1a6c653a31e8ed3b04dc4908593"
+        }
+      ],
+      "operator_format": {
+        "prior_experience": {
+          "value": null,
+          "temporality": "unknown",
+          "source_indexes": [],
+          "newly_recovered_in_repair": true,
+          "opening_time_public_availability": "not_established"
+        },
+        "format": {
+          "value": "Coffee/Chinese pastries plus creative events",
+          "temporality": "retrospective_operator_history",
+          "source_indexes": [
+            0
+          ],
+          "newly_recovered_in_repair": true,
+          "opening_time_public_availability": "not_established"
+        },
+        "hours": {
+          "value": "Current advertised daily08–18; not opening-time hours",
+          "temporality": "current_description",
+          "source_indexes": [
+            0
+          ],
+          "newly_recovered_in_repair": true,
+          "opening_time_public_availability": "not_established"
+        },
+        "venue_dependence": {
+          "value": null,
+          "temporality": "unknown",
+          "source_indexes": [],
+          "newly_recovered_in_repair": true,
+          "opening_time_public_availability": "not_established"
+        }
+      },
+      "review_status": "pending_independent_and_human_acceptance",
+      "opening_patch": {
+        "earliest": "2021-10-01",
+        "latest": "2021-10-31"
+      },
+      "date_conflict": "October month retained; priorOctober7open-by claim andOctober9anniversary do not establish exact actual day"
+    },
+    {
+      "id": "19",
+      "name": "Alex Coffee Roasters",
+      "original_address": "168 Wythe Ave",
+      "selected_gap": "shared premises and ambiguous closure attribution",
+      "before_outcome": "unknown",
+      "proposed_outcome": "unknown",
+      "accepted_outcome": null,
+      "adjudication": "Official records identify older Rosarito at168–170Wythe, not laterAlexunit. No uniquely attributed Alex closure announcement recovered; January2024claim remains ambiguous.",
+      "new_source_paths": [
+        {
+          "path": "Primary social/operator closure-announcement discovery",
+          "result": "No uniquely dated Alex-unit closure announcement recovered."
+        },
+        {
+          "path": "Official licensing/board documentation",
+          "result": "2015/2017records identify predecessorRosarito only; not Alex exit evidence."
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://www.nyc.gov/html/bkncb1/downloads/pdf/Combined_Public_Hearing_Board_Meeting_4-14-15.pdf",
+          "assertion": "Record identifies Rosarito at168–170Wythe, predating Alex.",
+          "reference_date": "2015-04-14",
+          "publication_date": null,
+          "kind": "documentary",
+          "inspection": "indexed record; no Alex identity established"
+        },
+        {
+          "url": "https://www.nyc.gov/html/bkncb1/downloads/pdf/meeting-reminders/sla-review-dca-committee-meeting-4-24-17.pdf",
+          "assertion": "Renewal agenda identifies Rosarito at shared address, predating Alex.",
+          "reference_date": "2017-04-24",
+          "publication_date": null,
+          "kind": "documentary",
+          "inspection": "indexed record"
+        },
+        {
+          "url": "https://dailycoffeenews.com/2021/11/30/argentinas-alex-coffee-roasters-feels-right-at-home-in-brooklyn-and-miami/",
+          "assertion": "Existing report identifies earlier BuenosAires/Miami operations; postdates Brooklyn opening.",
+          "reference_date": "2021-11-30",
+          "publication_date": "2021-11-30",
+          "kind": "documentary",
+          "reused": true
+        }
+      ],
+      "operator_format": {
+        "prior_experience": {
+          "value": "PriorBuenosAires/Miamioperations,reportedafterBrooklynopening",
+          "temporality": "postopening_report",
+          "source_indexes": [
+            2
+          ],
+          "newly_recovered_in_repair": false,
+          "opening_time_public_availability": "not_established"
+        },
+        "format": {
+          "value": null,
+          "temporality": "unknown",
+          "source_indexes": [],
+          "newly_recovered_in_repair": true,
+          "opening_time_public_availability": "not_established"
+        },
+        "hours": {
+          "value": null,
+          "temporality": "unknown",
+          "source_indexes": [],
+          "newly_recovered_in_repair": true,
+          "opening_time_public_availability": "not_established"
+        },
+        "venue_dependence": {
+          "value": null,
+          "temporality": "unknown",
+          "source_indexes": [],
+          "newly_recovered_in_repair": true,
+          "opening_time_public_availability": "not_established"
+        }
+      },
+      "review_status": "pending_independent_and_human_acceptance"
+    },
+    {
+      "id": "23",
+      "name": "Rita & Maria",
+      "original_address": "558 Halsey St",
+      "selected_gap": "dated planned-format document versus observed operation",
+      "before_outcome": "unknown",
+      "proposed_outcome": "unknown",
+      "accepted_outcome": null,
+      "adjudication": "March2022minutes repair plannedformat; submittedMarch18date is not public-release proof. June23,2025conditionaldiningapproval is administrative and before latestJune30horizon; no outcome change.",
+      "new_source_paths": [
+        {
+          "path": "Official licensing/minutes and dining approvals",
+          "result": "Full cached minutes inspected; directPDFmetadata403. Lateradministrativeapproval inspected."
+        },
+        {
+          "path": "Archival publication proof",
+          "result": "Browsing-tool availability query inaccessible; no accepted pre-opening capture."
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://www.nyc.gov/assets/brooklyncb3/downloads/pdf/minutes/2022/Minutes-for-March-7-2022-Meeting.pdf",
+          "assertion": "Minutes describe planneddaycoffee/eveningbeerwine,smallpremises,outdoorfrontage and varyinghours; submittedMarch18.",
+          "reference_date": "2022-03-07",
+          "publication_date": null,
+          "kind": "documentary",
+          "document_submitted": "2022-03-18",
+          "pages": "3–5",
+          "privacy": "No incidental personal residential address retained"
+        },
+        {
+          "url": "https://www.diningoutnyc.info/sites/default/files/2025-06/outdoor-dining-conditional-approvals-sidewalk-cafes.pdf",
+          "assertion": "Original558Halsey premises receiveJune23conditionalapproval; not operating proof.",
+          "reference_date": "2025-06-23",
+          "publication_date": null,
+          "kind": "administrative_presence"
+        }
+      ],
+      "operator_format": {
+        "prior_experience": {
+          "value": null,
+          "temporality": "unknown",
+          "source_indexes": [],
+          "newly_recovered_in_repair": true,
+          "opening_time_public_availability": "not_established"
+        },
+        "format": {
+          "value": "Planneddaycoffee/eveningbeerwine,600sqft,no-stools,outdoordining,lunch/baking",
+          "temporality": "preopening_event_publication_unverified",
+          "source_indexes": [
+            0
+          ],
+          "newly_recovered_in_repair": true,
+          "opening_time_public_availability": "not_established"
+        },
+        "hours": {
+          "value": "Earlydayservice plusThu–Suneveningsafter17; differing schedule statements retained",
+          "temporality": "preopening_event_publication_unverified",
+          "source_indexes": [
+            0
+          ],
+          "newly_recovered_in_repair": true,
+          "opening_time_public_availability": "not_established"
+        },
+        "venue_dependence": {
+          "value": null,
+          "temporality": "unknown",
+          "source_indexes": [],
+          "newly_recovered_in_repair": true,
+          "opening_time_public_availability": "not_established"
+        }
+      },
+      "review_status": "pending_independent_and_human_acceptance"
+    },
+    {
+      "id": "27",
+      "name": "Rhythm Zero",
+      "original_address": "32 Kent St",
+      "selected_gap": "undated anniversary and original-location continuity",
+      "before_outcome": "unknown",
+      "proposed_outcome": "verified_36_month_continuity",
+      "accepted_outcome": null,
+      "adjudication": "Newfirst-partyIssue20 connects2022firstcustomer,three-yearlaterartinstallation andtheoriginalGreenpointroom; issuearchive dates it2026-11-18. Combinedwithoriginal32Kentidentity supportsrelative36-month original-location history,withouttreatingCMSdatesasoriginalpublicationproof.",
+      "new_source_paths": [
+        {
+          "path": "Primary newsletter/issue metadata and original-location retrospective",
+          "result": "LegacyIssue12HTTP404; oldindexMay2026andnewindexAugust2026conflict. NewIssue20explicitlytiesfirstcustomerthroughthree-yearhistorytotheoriginalGreenpointcafe."
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://www.rhythmzeronyc.com/newsletter",
+          "assertion": "Legacyindex datesIssue12May29,2026; same-dateclusterssuggestmigration risk.",
+          "reference_date": "2026-05-29",
+          "publication_date": null,
+          "kind": "displayed_index_date_not_original_publication"
+        },
+        {
+          "url": "https://www.rhythmzero.nyc/issues",
+          "assertion": "Newarchive datesIssue12August14andIssue20November18,2026; keepCMSdate differences visible.",
+          "reference_date": "2026-11-18",
+          "publication_date": null,
+          "kind": "displayed_index_date_not_original_publication"
+        },
+        {
+          "url": "https://www.rhythmzero.nyc/issue/issue-20",
+          "assertion": "Firstcustomer2022,three-yearlaterinstallation andartistlivingabovetheoriginalGreenpointcafetiethesameplacehistory.",
+          "reference_date": "2022–2026",
+          "publication_date": null,
+          "kind": "explicit_relative_original_location_history",
+          "response_sha256": "f6c88f0fdcb3325538b046f4649ffe5e7e1f2797cc96e8f0bca7a49d26ab9473"
+        },
+        {
+          "url": "https://www.rhythmzero.nyc/issue/issue-12",
+          "assertion": "Ownerthree-yearbrandanniversaryrecoveredonnewsite; not originalpublicationtimestamp proof.",
+          "reference_date": null,
+          "publication_date": null,
+          "kind": "retrospective_brand_history"
+        }
+      ],
+      "operator_format": {
+        "prior_experience": {
+          "value": null,
+          "temporality": "unknown",
+          "source_indexes": [],
+          "newly_recovered_in_repair": true,
+          "opening_time_public_availability": "not_established"
+        },
+        "format": {
+          "value": "OriginalGreenpointcoffee/artcafewithrotatinginstallation",
+          "temporality": "retrospective_operator_history",
+          "source_indexes": [
+            2
+          ],
+          "newly_recovered_in_repair": true,
+          "opening_time_public_availability": "not_established"
+        },
+        "hours": {
+          "value": null,
+          "temporality": "unknown",
+          "source_indexes": [],
+          "newly_recovered_in_repair": true,
+          "opening_time_public_availability": "not_established"
+        },
+        "venue_dependence": {
+          "value": null,
+          "temporality": "unknown",
+          "source_indexes": [],
+          "newly_recovered_in_repair": true,
+          "opening_time_public_availability": "not_established"
+        }
+      },
+      "review_status": "pending_independent_and_human_acceptance",
+      "opening_patch": {
+        "earliest": "2022-01-01",
+        "latest": "2022-11-17"
+      },
+      "metadata_limit": "Do not infer founding/publication dates from legacy/newCMSindexdates; proposal rests onexplicitrelativeoriginal-locationhistory"
+    }
+  ],
+  "feature_flag_definition": "newly_recovered_in_repair marks new source support or historical context coded in this pass, not necessarily a previously unknown fact or an independent predictor."
+}

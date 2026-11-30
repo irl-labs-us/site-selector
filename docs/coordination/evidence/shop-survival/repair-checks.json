@@ -1,0 +1,16 @@
+{
+  "revisited": 10,
+  "upgraded_proposals": [
+    "18",
+    "27"
+  ],
+  "remaining_unknown_in_repair": 8,
+  "effective_proposal_counts_all_27": {
+    "verified_exit_by_36_months": 3,
+    "unknown": 20,
+    "verified_36_month_continuity": 4
+  },
+  "human_accepted_outcomes": 0,
+  "confirmed_opening_time_feature_fields": 0,
+  "note": "Counts describe audit recoverability, not survival prevalence or predictive accuracy. Structural/date checks do not authenticate sources."
+}

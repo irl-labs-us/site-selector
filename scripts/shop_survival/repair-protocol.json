@@ -1,0 +1,70 @@
+{
+  "phase": "approved_ten_case_evidence_repair_no_fitting",
+  "authority": "Angela: Okay, go ahead, in response to the proposed ten-unknown-case verification pass with incidental operator/format coding.",
+  "frozen_at_utc": "2026-11-30T02:17:27.670414+00:00",
+  "base_commit": "8bcd6704087a753a8ffc83e7f46d50d39fa32362",
+  "original_audit_sha256": "51ce7b0527ce50d6f56c281e4130edec11d33bcedf95db9d6939a7f63aa78de6",
+  "original_frame_sha256": "654606fad4e4cc7e0fc2eb8a9ed41c51644c533825b8376337b35c504ad68e3d",
+  "selection_rule": "Purposive coverage of distinct unresolved evidence gaps, fixed before new queries; no expected success/closure targeting. Six2017\u201319 cases and four2021\u201322 cases; not a population sample.",
+  "selected": [
+    {
+      "id": "03",
+      "gap": "temporary versus permanent interruption"
+    },
+    {
+      "id": "04",
+      "gap": "continuity evidence and pre-opening operator/format publicity"
+    },
+    {
+      "id": "07",
+      "gap": "alternate address versus relocation or unit change"
+    },
+    {
+      "id": "09",
+      "gap": "counter identity, ownership change and format eligibility"
+    },
+    {
+      "id": "11",
+      "gap": "bakery/cafe eligibility and original-unit history"
+    },
+    {
+      "id": "12",
+      "gap": "daytime versus nighttime business identity"
+    },
+    {
+      "id": "18",
+      "gap": "conflicting trading opening dates"
+    },
+    {
+      "id": "19",
+      "gap": "shared premises and ambiguous closure attribution"
+    },
+    {
+      "id": "23",
+      "gap": "dated planned-format document versus observed operation"
+    },
+    {
+      "id": "27",
+      "gap": "undated anniversary and original-location continuity"
+    }
+  ],
+  "limits": {
+    "locations": 10,
+    "new_source_paths_per_case_blocker": 2,
+    "case_replacement": false,
+    "cohort_expansion": false,
+    "outreach": false,
+    "paid_sources": false,
+    "owner_data": false,
+    "fitting": false,
+    "product_changes": false
+  },
+  "source_policy": "New archival/documentary paths only; reuse prior evidence without treating repeated searches as new information. Log capture timestamp and source publication versus reference dates. Retrospective histories can adjudicate outcomes but do not become opening-time predictors.",
+  "fields": [
+    "prior operator locations/experience known before opening",
+    "standalone/counter/bakery/hybrid and service/seating format",
+    "planned versus observed trading hours/dayparts",
+    "dependence on other venue/shared premises"
+  ],
+  "decision_rule": "Original36-month outcome definitions unchanged; current presence alone never promotes continuity. Unknowns and contradictory evidence retained. All new outcomes remain proposals pending independent and human acceptance."
+}
