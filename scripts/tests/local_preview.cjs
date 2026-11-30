@@ -13,12 +13,15 @@ async function withServer(extra,check){
   try{
     await new Promise((resolve,reject)=>{
       const timer=setTimeout(()=>reject(Error('Local preview did not start')),5000);
+      child.once('error',error=>{clearTimeout(timer);reject(error);});
       child.once('exit',code=>{clearTimeout(timer);reject(Error('Local preview exited '+code));});
       child.stdout.once('data',()=>{clearTimeout(timer);resolve();});
     });
     await check();
   }finally{
-    const closed=new Promise(resolve=>child.once('exit',resolve));child.kill();await closed;
+    if(child.pid&&child.exitCode===null&&child.signalCode===null){
+      const closed=new Promise(resolve=>child.once('exit',resolve));child.kill();await closed;
+    }
   }
 }
 (async()=>{
@@ -43,6 +46,7 @@ async function withServer(extra,check){
   });
   const fixture=await fs.mkdtemp(path.join(os.tmpdir(),'local-preview-'));
   try{
+    await assert.rejects(withServer({PROTOTYPE_ROOT:path.join(fixture,'missing')},()=>{throw Error('Unexpected startup success');}),/Local preview exited/);
     await fs.mkdir(path.join(fixture,'public'));
     await fs.writeFile(path.join(fixture,'private.js'),'private-file');
     await fs.symlink(path.join(fixture,'private.js'),path.join(fixture,'public','escape.js'));
@@ -50,5 +54,5 @@ async function withServer(extra,check){
       assert.equal((await fetch(base+'/escape.js')).status,404);
     });
   }finally{await fs.rm(fixture,{recursive:true,force:true});}
-  console.log('PASS local Google script order, browser-key separation, disable, asset serving, request methods, traversal and symlink boundaries.');
+  console.log('PASS startup-failure rejection, local Google script order, browser-key separation, disable, asset serving, request methods, traversal and symlink boundaries.');
 })().catch(error=>{console.error(error);process.exitCode=1;});
