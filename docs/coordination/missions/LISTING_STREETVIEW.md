@@ -22,6 +22,9 @@ Draft PR, meaningful browser checks and phone/desktop screenshots to Angela. Rev
 
 ## Verification and limits
 - 27/27 dynamic-listing scenarios pass across phone/tablet/desktop at the candidate.
-- Eight controlled browser cases pass at402px and1280px: first automatic image, replacement on listing switch, unavailable/retry, and late-response isolation. Synthetic provider image responses remain test-only.
+- Ten controlled browser cases pass at402px and1280px: first automatic image, replacement on listing switch, returning to the map parent, unavailable/retry, and late-response isolation. Synthetic provider image responses remain test-only.
 - Live suite tried intercepted and normal local pages; both timed out before DOMContentLoaded. Under the repository two-attempt rule Angela approved one additional Chrome verification attempt. Native Chrome opened the real local candidate and651Fourth Avenue automatically loaded September2026 exterior imagery directly after its summary. The local Maps canvas rejected the temporary test origin; no provider restriction or credentials were changed. Thus full live-suite and hosted-candidate verification remain pending, not claimed as passing.
 - JavaScript syntax and whitespace checks pass. Feedback normalized through customer_feedback_harness.py. New customer copy was unnecessary; existing date, uncertainty and retry wording retained. Physical iPhone/human visual acceptance remains with Angela.
+
+## Review follow-up
+Exact head9eea4d8 received needs-work for a test-only history sequence: two direct detail pushes followed by one Back could leave the test in details. The second direct switch now preserves the first map parent; both live and controlled tests explicitly await Discovery and its attached result cards (which are intentionally hidden in phone map mode). All10 controlled cases pass after this correction. Runtime code is unchanged by the review fix. The original finding remains published on PR39; fresh exact-head review is required.

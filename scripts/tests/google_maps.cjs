@@ -55,7 +55,7 @@ const base=process.env.GOOGLE_TEST_URL||'http://127.0.0.1:8977/';
       const listingIds=await page.evaluate(()=>['651 Fourth','1240 Prospect'].map(address=>areaExplorer.matchingListings().find(item=>item.name.includes(address))?.id));
       assert(listingIds.every(Boolean),'Recorded examples available for listing-detail rehearsal');
       for(const id of listingIds){
-        await page.evaluate(id=>areaExplorer.openListing(id),id);
+        await page.evaluate(({id,history})=>areaExplorer.openListing(id,history),{id,history:id===listingIds[0]});
         const snapshot=page.locator('.listing-detail-snapshot .google-streetview');
         await page.waitForFunction(()=>{const img=document.querySelector('.listing-detail-snapshot img');return img?.complete&&img.naturalWidth>0;},null,{timeout:25000});
         assert.equal(await page.locator('.google-streetview').count(),1,'Switching listings replaces the previous image');
@@ -68,6 +68,7 @@ const base=process.env.GOOGLE_TEST_URL||'http://127.0.0.1:8977/';
       }
       await page.locator('.listing-detail').screenshot({path:'/private/tmp/ss-listing-streetview-'+width+'.png'});
       await page.getByRole('button',{name:'← Back to map and results',exact:true}).click();
+      await page.waitForFunction(()=>view==='Discovery'&&document.querySelector('.radius-card'));
       results.push(width+': first listing and next listing auto-load their own exterior image directly below the summary');
 
       assert((await page.locator('.radius-card').count())>0,'Ranked block cards remain available');
