@@ -20,9 +20,25 @@ function curatedTitle(record){
   return record.address+' · '+record.unit;
 }
 function curatedLabel(record){
-  if(record.evidenceType==='confirmed')return 'Availability confirmed · '+record.confirmedOn;
+  if(record.evidenceType==='confirmed')return 'Availability confirmed · Confirmed '+record.confirmedOn;
   if(record.evidenceType==='firsthand')return 'Reported for rent · first-hand report '+record.observedOn;
   return record.evidenceType==='sign'?'Sign observed '+record.observedOn:'Advertised for lease';
+}
+function curatedEvidenceDetails(record){
+  const labels={monthly:'Rent',sf:'Area',terms:'Additional terms',cafeUse:'Café use'};
+  const rows=Object.entries(record.factEvidence||{}).map(([name,proof])=>
+    '<li><strong>'+esc(labels[name]||name)+'</strong> · Source checked '+esc(proof.checkedOn)+'<br>'+
+    (proof.freshness==='current'?'Current source evidence':'Needs recheck; excluded from calculations')+
+    (proof.confirmedOn?' · Confirmed '+esc(proof.confirmedOn):' · Direct confirmation not recorded')+
+    (proof.quoted?'<br>Quoted: '+esc(proof.quoted):'')+(proof.scope?'<br>'+esc(proof.scope):'')+
+    '<br><a href="'+esc(proof.sourceUrl)+'" target="_blank" rel="noreferrer">Fact source</a></li>');
+  return '<details class="location-source"><summary>Evidence and dates</summary><div class="source-body">'+
+    '<p>'+esc(curatedLabel(record))+'. Source checked '+esc(record.checkedOn)+
+    '. Recheck '+esc(record.recheckOn)+'.</p>'+
+    (record.confirmedOn?'':'<p>Direct availability confirmation not recorded.</p>')+
+    (record.sourceUnavailable?'<p>Source unavailable on '+esc(record.lastAttempt.on)+'. This does not establish that the unit was leased.</p>':'')+
+    (rows.length?'<ul>'+rows.join('')+'</ul>':'<p>No separately cleared rent, area or use evidence recorded.</p>')+
+    '<p>Saved private copies retain their original evidence dates. Recheck before relying on their terms.</p></div></details>';
 }
 function curatedRow(record){
   return '<article class="location-row"><button data-curated-id="'+esc(record.id)+'">'+esc(curatedTitle(record))+'</button><small>'+esc(curatedLabel(record))+' · Recheck '+esc(record.recheckOn)+'</small></article>';
@@ -47,7 +63,7 @@ function showCuratedOffer(record){
   const title=curatedTitle(record);
   const lead={
     id:'shared-'+record.id,curatedId:record.id,name:title,address:record.address,source:record.sourceUrl,
-    monthly:record.monthly,sf:record.sf,
+    monthly:record.monthly,sf:record.sf,inventoryEvidence:record,
     evidence:curatedLabel(record)+' · recheck '+record.recheckOn,
     leaseDetails:{
       unit:record.unit,source:record.sourceUrl,terms:record.terms,cafeUse:record.cafeUse,
@@ -58,7 +74,8 @@ function showCuratedOffer(record){
   const sourceTypes={
     firsthand:['Reported for rent','First-hand report','A contributor reported that this unit was for rent.'],
     sign:['For-rent sign observed','Dated sign observation','A contributor observed a rental sign at this storefront.'],
-    advertised:['Advertised for lease','Listing advertisement','The linked listing advertised this unit for lease.']
+    advertised:['Advertised for lease','Listing advertisement','The linked listing advertised this unit for lease.'],
+    confirmed:['Availability confirmed','Direct confirmation','An authorized contact confirmed availability for this unit on the recorded date.']
   };
   const [status,sourceType,description]=sourceTypes[record.evidenceType];
   const dateFormat=new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
@@ -73,7 +90,7 @@ function showCuratedOffer(record){
           <div><dt>Source checked</dt><dd>${date(record.checkedOn)}</dd></div></dl>
         <a href="${esc(record.sourceUrl)}" target="_blank" rel="noreferrer">Open original source (new tab)</a>
       </div>
-    </details></section>`;
+    </details>${curatedEvidenceDetails(record)}</section>`;
   showLocationReview(lead,heading);
 }
 

@@ -33,42 +33,73 @@ const curatedStorefronts = (() => {
     }
   }
 
-  function review(entry, today, includeStale = false) {
-    if (!entry || entry.status !== 'active' || entry.permission?.status !== 'granted' ||
-        entry.permission.scope !== 'shared-pilot' || !text(entry.permission.reference)) return null;
-    const { id, address, unit, areaId, pin, precision, evidenceType, sourceUrl, observedOn, checkedOn } = entry;
-    if (![id, address, unit].every(text) || !/^36047\d{7}$/.test(areaId) ||
-        !Array.isArray(pin) || pin.length !== 2 || !pin.every(Number.isFinite) ||
-        pin[0] < -74.06 || pin[0] > -73.83 || pin[1] < 40.54 || pin[1] > 40.75 ||
-        !['address', 'entrance'].includes(precision) || !['advertised','sign','firsthand','confirmed'].includes(evidenceType) ||
-        !sourceLink(sourceUrl)) return null;
-    const observed = dayNumber(observedOn), checked = dayNumber(checkedOn);
-    if (!(observed <= checked && checked <= today)) return null;
-    // Checking a web link cannot renew a sign sighting. A sign requires a new observation.
-    const confirmed = dayNumber(entry.confirmedOn);
-    if(evidenceType==='confirmed' && !(observed<=confirmed && confirmed<=checked))return null;
-    const due = (evidenceType === 'advertised' ? checked : evidenceType==='confirmed'?confirmed:observed) + 14;
-    if (today >= due && !includeStale) return null;
-    const recheckOn = new Date(due * dayMs).toISOString().slice(0, 10);
-    // Explicitly project only the unit terms cleared for pilot display.
-    const amount=value=>Number.isFinite(value) && value>=0 ? value : null;
-    return { id, address, unit, areaId, pin: pin.slice(), precision, evidenceType, sourceUrl,
-      observedOn, checkedOn, confirmedOn:evidenceType==='confirmed'?entry.confirmedOn:null, recheckOn, freshness:today >= due ? 'needs-recheck' : 'current', monthly:amount(entry.monthly), sf:Number.isFinite(entry.sf)&&entry.sf>0?entry.sf:null,
-      terms:text(entry.terms)?entry.terms:'', cafeUse:text(entry.cafeUse)?entry.cafeUse:'' };
+  function permission(value) {
+    return value?.status === 'granted' && value.scope === 'shared-pilot' && text(value.reference);
   }
 
+  function evidence(value, today) {
+    if (!value || !sourceLink(value.sourceUrl) ||
+        !['advertised','sign','firsthand','confirmed'].includes(value.evidenceType)) return null;
+    const observed = dayNumber(value.observedOn), checked = dayNumber(value.checkedOn);
+    if (!(observed <= checked && checked <= today)) return null;
+    const confirmed = dayNumber(value.confirmedOn);
+    if (value.evidenceType === 'confirmed' && !(observed <= confirmed && confirmed <= checked)) return null;
+    const due = (value.evidenceType === 'advertised' ? checked : value.evidenceType === 'confirmed' ? confirmed : observed) + 14;
+    const attempt = value.lastAttempt;
+    // A failed request is not a successful check or evidence of withdrawal.
+    const unavailable = attempt?.outcome === 'source-unavailable' &&
+      dayNumber(attempt.on) >= checked && dayNumber(attempt.on) <= today;
+    return {sourceUrl:value.sourceUrl,evidenceType:value.evidenceType,observedOn:value.observedOn,
+      checkedOn:value.checkedOn,confirmedOn:value.evidenceType === 'confirmed' ? value.confirmedOn : null,
+      recheckOn:new Date(due * dayMs).toISOString().slice(0,10),
+      freshness:unavailable || today >= due ? 'needs-recheck' : 'current',
+      sourceUnavailable:unavailable,
+      lastAttempt:unavailable ? {on:attempt.on,outcome:'source-unavailable'} : null};
+  }
+
+  function review(entry, today, includeStale = false) {
+    if (!entry || entry.status !== 'active' || !permission(entry.permission)) return null;
+    const {id,address,unit,areaId,pin,precision} = entry;
+    if (![id,address,unit].every(text) || !/^36047\d{7}$/.test(areaId) ||
+        !Array.isArray(pin) || pin.length !== 2 || !pin.every(Number.isFinite) ||
+        pin[0] < -74.06 || pin[0] > -73.83 || pin[1] < 40.54 || pin[1] > 40.75 ||
+        !['address','entrance'].includes(precision)) return null;
+    const availability = evidence(entry,today);
+    if (!availability || (availability.freshness !== 'current' && !includeStale)) return null;
+    const factEvidence = {};
+    function fact(name, valid, fallback) {
+      const raw = entry.facts?.[name];
+      // Record-level permission covers identity/availability only. Each term needs its own grant and dates.
+      if (!raw || !permission(raw.permission) || !valid(raw.value)) return fallback;
+      const proof = evidence(raw,today);
+      if (!proof) return fallback;
+      factEvidence[name] = {...proof};
+      if (text(raw.quoted)) factEvidence[name].quoted = raw.quoted;
+      if (text(raw.scope)) factEvidence[name].scope = raw.scope;
+      return availability.freshness === 'current' && proof.freshness === 'current' ? raw.value : fallback;
+    }
+    return {id,address,unit,areaId,pin:pin.slice(),precision,...availability,
+      monthly:fact('monthly',v=>Number.isFinite(v) && v>=0,null),
+      sf:fact('sf',v=>Number.isFinite(v) && v>0,null),
+      terms:fact('terms',text,''),cafeUse:fact('cafeUse',text,''),factEvidence};
+  }
+
+  function unique(inventory) {
+    const ids = new Map(), units = new Map();
+    const identity = entry => [entry?.address,entry?.unit].map(v=>typeof v==='string'?v.toLowerCase().replace(/[^a-z0-9]/g,''):'').join('|');
+    for (const entry of inventory) {
+      ids.set(entry?.id,(ids.get(entry?.id)||0)+1);
+      units.set(identity(entry),(units.get(identity(entry))||0)+1);
+    }
+    return inventory.filter(entry=>ids.get(entry?.id)===1 && units.get(identity(entry))===1);
+  }
   function active(inventory = records, now = new Date()) {
     const today = todayNumber(now);
-    const counts = new Map();
-    for (const entry of inventory) counts.set(entry?.id, (counts.get(entry?.id) || 0) + 1);
-    return inventory.filter(entry => counts.get(entry?.id) === 1)
-      .map(entry => review(entry, today)).filter(Boolean);
+    return unique(inventory).map(entry=>review(entry,today)).filter(Boolean);
   }
   function reviewed(inventory = records, now = new Date()) {
-    const counts = new Map();
-    for (const entry of inventory) counts.set(entry?.id, (counts.get(entry?.id) || 0) + 1);
-    return inventory.filter(entry => counts.get(entry?.id) === 1)
-      .map(entry => review(entry, todayNumber(now), true)).filter(Boolean);
+    const today = todayNumber(now);
+    return unique(inventory).map(entry=>review(entry,today,true)).filter(Boolean);
   }
   return { active, reviewed };
 })();

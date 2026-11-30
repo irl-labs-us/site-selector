@@ -113,3 +113,6 @@
 .source-body p {margin:.35rem 0}
 .source-body dl {display:flex;flex-wrap:wrap;gap:.5rem 1.5rem;margin:.85rem 0}
 .source-body dt {font-size:.85rem;color:var(--muted)}
+
+/* Keep independently dated facts distinct on narrow detail screens. */
+.location-source .source-body li { margin-block: 12px; }

@@ -1,0 +1,56 @@
+# SS-BK-INVENTORY · Weekly storefront inventory
+
+**Status: active; implementation approved by Angela November 29, 2026.** Assignment follows the lightweight mission template. This supersedes the inventory implementation proposal in this chat, carrying forward Brooklyn strategy v1.0 and the 14-day freshness decision. Lifecycle: Build / verification; customer stage: discover, assess and compare a storefront.
+
+## Outcome and non-goals
+
+Test whether 10–15 researched leads, maintained weekly, provide useful next checks for the Brooklyn coffee-shop pilot. Deliver a local curator register and review queue plus claim-specific evidence dates in the existing Locations and listing-detail journeys. The named decision is which space deserves a follow-up or visit. A manual workflow is sufficient for this scale; build only the missing evidence handling and repeatable queue, then measure maintenance effort before expanding.
+
+Scope: Park Slope, South Slope and Windsor Terrace; first-party public advertisements, permissioned observations when available, and NYC records as parcel context. No paid service, automatic scraping, external outreach, ranking changes, production deployment or merge. Research candidates need not all become shared listings. A source checked today can still contain an old advertisement; direct confirmation remains separate.
+
+## Human authority and decisions
+
+Angela is accountable for acceptance, ambiguous permission decisions, copy, owner participation and merge. Prior approval of the existing Magic Patterns project and accepted design carries forward. This work extends the existing prototype without a new visual direction or design tool.
+
+| Decision | Source | Status | Evidence |
+|---|---|---|---|
+| 10–15 researched leads; weekly checks; two-week pilot | Agent recommendation, then Angela | Accepted | Chat proposal and “Yes, I approve it.” on November 29 |
+| Distinct source-checked, observed and directly confirmed dates | Same | Accepted | Same approval; original source discussion |
+| Recheck before day 14 in New York; exclude expired offers | Angela, prior mission | Accepted, carried forward | SS-BK-06_STOREFRONT_DISCOVERY.md feasibility decision |
+| Existing design and local prototype; outreach/deployment excluded | Angela | Accepted | Approved proposal |
+| Research stays local because the GitHub repo is public | Host constraint and agent implementation decision | Delegated within approved separation | `gh repo view --json isPrivate` returned false |
+| Public advertisements alone do not supply a shared-display grant | Existing governance and source evidence | Carried forward | STOREFRONT_FEASIBILITY.md and local source notes |
+| Keep earlier 705 Fifth report out of this publication | Agent recommendation | Applied conservatively | Current staging inventory is empty; current shared-display evidence not established |
+
+## Team and writer assignments
+
+| Owner | Assignment | Scope and handoff |
+|---|---|---|
+| Codex parent | Mission/integration lead and sole repository writer | Inventory model, existing detail views, curator tool, tests and operational records; hand evidence and preview to Angela |
+| inventory_source_planner | Source and Curation lead | Read-only public-source research; write only temporary handoff files; parent imports into ignored local register |
+| inventory_plan_reviewer | Independent QA role | Read-only baseline and final verification; no implementation writes. Fresh exact-head reviewer is dispatched after publication |
+| Angela | Acceptance and merge owner | Resolve permission uncertainty, review copy/phone experience and decide pilot acceptance |
+
+The source lead prepares the initial weekly queue. Angela is the accountable manual pilot curator; this does not activate an unattended agent, calendar event or reminder. Long-term maintenance ownership returns to Angela after the two-week trial. No external messages are authorized.
+
+## Budget and stop limits
+
+Funded phase: implementation and local verification. Maximum: six aggregate agent-hours across all agents, within two working days, zero incremental paid services; at most four concurrent agents including parent. Hours are an elapsed active-session proxy, not a claim of measured tokens or billing. Weekly manual review is proposed at at most 60 minutes for each of two trial weeks, and does not fund unattended execution. Report at 50%, freeze scope at 75%, stop substantive work at 90% except one explicitly preauthorized bounded verification, terminate at 100%. Two materially distinct attempts per blocker. Stop expansion if maintaining this sample exceeds the review limit or evidence cannot establish a safe shared claim; preserve local research and report the shortfall.
+
+## Evidence and acceptance
+
+Current baseline: freshly fetched staging `9013f952294f5f515b9c49a0ddaf40c555957321`; shared records empty. Existing inventory supports record-level expiry but did not separate dates/grants for individual terms. A confirmed record could also fail in the older Locations detail rendering.
+
+Required checks: (1) availability check cannot refresh old rent/area; (2) a page recheck cannot renew direct confirmation; (3) failed source does not advance successful-check date or imply leased; (4) pending/revoked claims do not reach filters/calculators; (5) two suites remain separate and ambiguous duplicates are held; (6) day-14 exclusion at New York midnight; (7) both detail paths render confirmed evidence without failure; (8) empty shared inventory remains honest and distinct from research coverage. Browser fixtures are labeled synthetic and never shipped as records. Phone-width checks do not replace a physical-device rehearsal or Angela's acceptance.
+
+## Risk and gates
+
+Medium product risk under the manual-pilot governance charter: stale terms or wrong-unit claims can affect a tour decision. Git covenant risk class ordinary (no policy or governance configuration changes). Do not use parcel records to establish unit availability or café readiness. Keep private grants, confirmations and research-only data outside the public repository and prototype assets. Scoped grants are required for terms as well as identity/availability. Remove revoked/withdrawn content from distributed files; a UI filter alone is insufficient.
+
+Allowed paths for this approved implementation: `.gitignore`, `prototype/curated-storefronts.js`, `prototype/scout-locations.js`, `prototype/lease-review.js`, `prototype/scout.css`, `prototype/explorer.js`, `scripts/inventory_review.py`, `scripts/tests/inventory_facts.cjs`, `scripts/tests/inventory_journey.cjs`, `scripts/tests/test_inventory_review.py`, `docs/coordination/missions/SS-BK-INVENTORY.md`, `docs/coordination/evidence/inventory/README.md`, `docs/operations/INVENTORY_CURATION.md`, `docs/operations/CURRENT_CONTEXT.md`, `docs/customer-feedback/storefront-inventory.jsonl`. Local research and generated review artifacts live only in ignored `.inventory-local/` and temporary QA output. No other worktree is edited.
+
+Follow fresh-target readiness, draft-at-first-commit and trusted-base review publication. Keep draft status and Angela's merge authority. Independent review and technical checks do not constitute human acceptance. A safe rollback reverts the focused implementation; research remains local and cleared shared data stays empty until admissible evidence is available.
+
+## Handoff or stop condition
+
+Hand Angela a local curator page, source/register instructions, dated verification and draft PR. Done for this phase means the tooling, researched sample, independent technical review and reviewable local preview are delivered with limitations. Owner acceptance, field confirmation, shared-display grants, real phone rehearsal and actual two-week usage remain open. Record progress and final verification in `docs/coordination/evidence/inventory/README.md`.
