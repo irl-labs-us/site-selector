@@ -12,6 +12,15 @@ vm.runInContext(`
  assert.equal(componentComparison(3,0,'cafes'),'3.0 above a median of zero');
  assert.equal(defaultCompositeWeights.trend,0);
  assert.equal(Object.values(defaultCompositeWeights).reduce((s,w)=>s+w,0),100);
+ assert.equal(compositeDemandShare(defaultCompositeWeights),60);
+ assert.equal(defaultCompositeWeights.wealth,20);
+ assert.equal(defaultCompositeWeights.cafes,20);
+ // Each overlapping input preserves its relative share within the smaller default budget.
+ const prior={traffic:30,households:15,jobs:10,destinations:10,transit:5,retail:10};
+ for(const key of compositeDemandKeys)assert.equal(defaultCompositeWeights[key],prior[key]*.75);
+ // Owner choices remain literal score shares; no hidden cap or migration of saved weights.
+ assert.equal(compositeDemandShare(prior),100);
+ assert.equal(normalizedCompositeWeights(prior).traffic,37.5);
  const history=censusHeatmap.features.map(f=>f.properties);
  assert(history.filter(p=>Number.isFinite(p.incomeTrend)).length===1468);
  for(const p of history){

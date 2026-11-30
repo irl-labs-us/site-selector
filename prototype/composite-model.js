@@ -1,5 +1,14 @@
-// Agent-selected pilot weights, adjustable in Filters. These are hypotheses for field review.
-const defaultCompositeWeights={traffic:30,households:15,jobs:10,wealth:10,destinations:10,transit:5,cafes:10,trend:0,rent:0,retail:10};
+// Shared default budget: overlapping demand proxies together receive 60%, not 80%.
+// This is a field-review hypothesis, not a survival-fitted model or a hard cap on owner edits.
+const compositeDemandKeys=['traffic','households','jobs','destinations','transit','retail'];
+const defaultCompositeWeights={traffic:22.5,households:11.25,jobs:7.5,wealth:20,destinations:7.5,transit:3.75,cafes:20,trend:0,rent:0,retail:7.5};
+function compositeDemandShare(weights){
+  const normalized=normalizedCompositeWeights(weights);
+  return compositeDemandKeys.reduce((sum,key)=>sum+normalized[key],0);
+}
+function compositeBudgetSummary(weights){
+  return 'Overlapping demand signals: '+num(compositeDemandShare(weights),1)+'% combined. Default: 60%; your edits can change this.';
+}
 // UI weights share a fixed 100% budget. Scoring also accepts other positive weights.
 function normalizedCompositeWeights(weights){
   const clean=Object.fromEntries(Object.keys(defaultCompositeWeights).map(k=>[k,Number.isFinite(weights[k])?Math.max(0,weights[k]):0]));
