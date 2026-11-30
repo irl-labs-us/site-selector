@@ -123,7 +123,10 @@ function handleJourney(e){
       return true;
     }
     if(current.has(t.dataset.watch))current.delete(t.dataset.watch);else current.add(t.dataset.watch);
-    s.watchedBlocks=[...current];persist();render();window.areaExplorer?.saveNavigation(false);return true;
+    const next={...s,watchedBlocks:[...current]};
+    try{window.storeRentDraft?.();localStorage.setItem(key,JSON.stringify(deviceWorkspace(next)));}
+    catch{const block=lookupBrooklynBlock(t.dataset.watch,journeyOptions());const action=(s.watchedBlocks||[]).includes(t.dataset.watch)?'remove':'save';$('status').innerHTML='Could not '+action+' '+esc(block?corridorLabel(block):'this block')+'. Your previous saved places are unchanged. <button data-retry-block="'+esc(t.dataset.watch)+'">Retry</button>';return true;}
+    s=next;render();$('status').textContent=current.has(t.dataset.watch)?'Block saved. Find it under Saved places.':'Block removed from Saved places.';window.areaExplorer?.saveNavigation(false);return true;
   }
   if(t.hasAttribute('data-capture-block')){
     const b=lookupBrooklynBlock(activeBlockId,journeyOptions());

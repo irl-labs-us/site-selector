@@ -21,7 +21,7 @@ const output=process.env.RESEARCH_OUTPUT||'/private/tmp/ss-research-map';fs.mkdi
    assert((await page.locator('.local-research-pin').count())>0);
    assert((await page.locator('.local-research-pin').count())<=8);
    assert.equal(await page.evaluate(()=>curatedStorefronts.active().length),0);
-   assert.equal(await page.evaluate(()=>areaExplorer.matchingListings().filter(item=>item.id.startsWith('research-')).length),0);
+   assert.equal(await page.evaluate(()=>areaExplorer.matchingListings().filter(item=>item.id.startsWith('research-')).length),9);
    await page.screenshot({path:output+'/'+device+'-research-map.png',fullPage:true});
    await page.locator('.local-research-pin button').first().click();
    assert((await page.locator('.local-research-preview .local-research-unit').count())>=1);

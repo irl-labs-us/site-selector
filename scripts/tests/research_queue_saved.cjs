@@ -1,0 +1,83 @@
+const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const assert=require('node:assert/strict'),fs=require('node:fs');
+const base=process.env.EXPLORER_URL||'http://127.0.0.1:8986';
+const output=process.env.QUEUE_OUTPUT||'/private/tmp/ss-research-queue';fs.mkdirSync(output,{recursive:true});
+(async()=>{
+ const browser=await chromium.launch({channel:'chrome'}),results=[];
+ try{
+  for(const [device,width,height] of [['phone',402,874],['desktop',1280,900]]){
+   const context=await browser.newContext({viewport:{width,height}});await context.route(/^https:/,route=>route.abort());
+   const page=await context.newPage(),errors=[];page.on('pageerror',error=>errors.push(error.message));
+   await page.goto(base);await page.evaluate(()=>localResearch.ready);await page.evaluate(()=>areaExplorer.showListingLeads());
+   const queue=page.locator('.explorer-listings');
+   assert.equal(await queue.locator('.research-queue-tag').count(),14);
+   assert.equal(await queue.locator('.unplaced-research-queue .explorer-listing').count(),5);
+   assert.equal(await page.evaluate(()=>curatedStorefronts.active().length),0);
+   const filter=page.locator('[data-show-research]');
+   await filter.uncheck();assert.equal(await queue.locator('.research-queue-tag').count(),0);
+   assert((await queue.locator('.explorer-listing').count())>0,'Ordinary listings must remain');
+   await page.reload();await page.evaluate(()=>localResearch.ready);assert.equal(await page.locator('[data-show-research]').isChecked(),false);
+   await page.locator('[data-show-research]').check();assert.equal(await queue.locator('.research-queue-tag').count(),14);
+   const researchId='research-231-5th-b',unplacedId='research-651-4th-c';
+   await queue.locator('[data-save-listing="'+researchId+'"]').click();
+   await queue.locator('[data-save-listing="'+unplacedId+'"]').click();
+   const regular=await queue.locator('.explorer-listing').filter({hasNot:page.locator('.research-queue-tag')}).first().getAttribute('data-listing-id');
+   await queue.locator('[data-save-listing="'+regular+'"]').click();
+   assert.equal(await page.evaluate(id=>s.saved.filter(value=>value===id).length,researchId),1);
+   await page.locator('[data-show-research]').uncheck();
+   await page.getByRole('button',{name:'Saved places',exact:true}).click();
+   assert(await page.locator('[data-listing-id="'+researchId+'"]').isVisible());
+   assert(await page.locator('[data-listing-id="'+unplacedId+'"]').isVisible());
+   assert(await page.locator('[data-listing-id="'+regular+'"]').isVisible());
+   await page.reload();await page.evaluate(()=>localResearch.ready);
+   assert.equal(await page.locator('[data-save-listing="'+researchId+'"]').getAttribute('aria-pressed'),'true');
+   await page.locator('[data-listing-id="'+researchId+'"] [data-explorer-listing]').click();
+   assert((await page.locator('.listing-detail').innerText()).includes('Lead to research'));
+   assert.equal(await page.locator('.listing-detail input[name=monthly]').inputValue(),'');
+   assert.equal(await page.locator('.listing-detail input[name=sf]').inputValue(),'');
+   assert.equal(await page.locator('[data-listing-estimate]').count(),0,'Research terms must not enter calculator');
+   assert((await page.locator('.listing-detail').innerText()).includes('2026-11-29'));
+   await page.evaluate(()=>navigate('Discovery'));
+   if(await page.getByRole('button',{name:'Show results',exact:true}).isVisible())await page.getByRole('button',{name:'Show results',exact:true}).click();
+   const block=await page.locator('.radius-card [data-watch]').first().getAttribute('data-watch');
+   await page.locator('.radius-card [data-watch="'+block+'"]').click();
+   assert(await page.evaluate(id=>s.watchedBlocks.includes(id),block));
+   await page.getByRole('button',{name:'Saved places',exact:true}).click();
+   assert(await page.locator('[data-watch="'+block+'"]').isVisible());
+   await page.locator('[data-save-listing="'+researchId+'"]').click();
+   assert.equal(await page.evaluate(id=>s.saved.includes(id),researchId),false);
+   assert(await page.evaluate(id=>s.saved.includes(id),unplacedId));
+   await page.locator('[data-watch="'+block+'"]').click();assert.equal(await page.evaluate(id=>s.watchedBlocks.includes(id),block),false);
+   // A failed write must not pretend the bookmark was saved.
+   await page.evaluate(()=>{navigate('Discovery');areaExplorer.showListingLeads();});
+   await page.locator('[data-show-research]').check();
+   await page.evaluate(()=>{
+    const original=Storage.prototype.setItem;
+    window.restoreQueueStorage=()=>{Storage.prototype.setItem=original;};
+    Storage.prototype.setItem=function(name,value){if(name===key)throw new DOMException('Synthetic quota failure','QuotaExceededError');return original.call(this,name,value);};
+   });
+   await queue.locator('[data-save-listing="'+researchId+'"]').click();
+   assert.equal(await page.evaluate(id=>s.saved.includes(id),researchId),false);
+   assert((await page.locator('#status').innerText()).includes('Could not save'));
+   await page.evaluate(()=>navigate('Discovery'));
+   if(await page.getByRole('button',{name:'Show results',exact:true}).isVisible())await page.getByRole('button',{name:'Show results',exact:true}).click();
+   await page.locator('.radius-card [data-watch="'+block+'"]').click();
+   assert.equal(await page.evaluate(id=>(s.watchedBlocks||[]).includes(id),block),false);
+   assert((await page.locator('#status').innerText()).includes('Could not save'));
+   assert(await page.locator('[data-retry-block="'+block+'"]').isVisible());
+   await page.evaluate(()=>restoreQueueStorage());
+   await page.locator('[data-retry-block="'+block+'"]').click();
+   assert(await page.evaluate(id=>(s.watchedBlocks||[]).includes(id),block));
+   await page.evaluate(()=>areaExplorer.showListingLeads());
+   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+   assert.deepEqual(errors,[]);
+   await page.locator('#listing-leads-title').evaluate(element=>element.scrollIntoView({block:'start'}));
+   await page.screenshot({path:output+'/'+device+'-queue.png'});
+   await page.getByRole('button',{name:'Saved places',exact:true}).click();
+   await page.screenshot({path:output+'/'+device+'-saved.png',fullPage:true});
+   results.push({device,result:'passed',checks:'14 tagged research leads,5 unplaced; persistent show/hide; save/remove listing,research and block; saved places survive reload/hidden filter; unknown financial inputs and original dates; failed save recovery; no duplicates, overflow or runtime errors'});
+   await context.close();
+  }
+  fs.writeFileSync(output+'/results.json',JSON.stringify(results,null,2));console.log(JSON.stringify(results,null,2));
+ }finally{await browser.close();}
+})().catch(error=>{console.error(error);process.exitCode=1;});

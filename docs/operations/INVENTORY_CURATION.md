@@ -67,3 +67,12 @@ python3 scripts/inventory_review.py --output .inventory-local/review.html --map-
 ```
 
 The map URL works while the local server is running. Address directions in the static curator file work independently. The local prototype's research checkbox and units are not a deployed or shared broker inventory.
+
+
+## Listing queue and saved places
+
+Research leads now appear in Listing leads with a **Lead to research** tag. Use **Show leads to research** at the queue top to include/hide them; the preference survives reload. Mapped leads follow the queue's area and unknown-value/evidence filters. Unplaced leads are grouped under **Location not mapped**, outside matched-area counts. The R map overlay remains independently controlled; **Zoom to research locations** changes its viewport, not its visibility.
+
+Use **☆ Save / ★ Saved** on listing and research cards/details, or **Save this block** on a block. Saved places retains these alongside existing bookmarks and notes. Queue visibility does not remove saved items. Listing/research bookmarks store only IDs in this browser workspace; they do not publish records, grant reuse rights, advance dates or copy advertising terms into finance. They survive browser reload and workspace export/import under the existing device contract; source details require the research inventory to be loaded. A removed/unavailable record is labeled honestly and can still be un-saved. Existing authenticated block synchronization remains unchanged; no new listing cloud sync was added.
+
+If a local save fails, previous bookmarks remain intact and the message identifies the item/action with a Retry button. Retry after restoring browser storage. Private lease edits remain a separate explicit action and retain their original evidence snapshot behavior.

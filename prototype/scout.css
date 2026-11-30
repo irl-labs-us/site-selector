@@ -117,6 +117,12 @@
 /* Keep independently dated facts distinct on narrow detail screens. */
 .location-source .source-body li { margin-block: 12px; }
 .local-research-controls { border: 1px dashed var(--green); border-radius: 10px; padding: 12px 16px; margin: 12px 0; background: white; }
+.research-queue-tag { display: inline-block; padding: 3px 8px; margin-bottom: 8px; border-radius: 5px; background: #fff0c9; color: #61400c; font-size: 14px; font-weight: 600; }
+.research-queue-filter { display: flex; align-items: center; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: white; margin: 12px 0; }
+.research-queue-filter input { width: auto; }
+.explorer-listing>small { display: block; }
+.save-place[aria-pressed="true"] { background: #edf2e7; border-color: var(--green); }
+.unplaced-research-queue { border-top: 1px solid var(--line); padding-top: 16px; margin-top: 20px; }
 .local-research-controls label { display: flex; align-items: center; gap: 10px; font-weight: 600; }
 .local-research-controls input { width: auto; }
 .local-research-controls p { margin: 6px 0; }

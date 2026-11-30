@@ -108,7 +108,7 @@ const curatedStorefronts = (() => {
 // Pure unit-query contract shared by the browser, request API and regression tests.
 const listingSearch = (() => {
   const brooklyn = {type:'bounds',west:-74.06,south:40.54,east:-73.83,north:40.75};
-  const evidenceValues = ['any','advertised','sign','firsthand','confirmed','needs-recheck','private','example'];
+  const evidenceValues = ['any','advertised','sign','firsthand','confirmed','needs-recheck','private','example','research'];
   function geometry(value) {
     if(value?.type==='bounds'){
       const {west,south,east,north}=value;

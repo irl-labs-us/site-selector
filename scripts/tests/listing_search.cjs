@@ -12,6 +12,10 @@ assert.equal(api.query([{...unit,monthly:null,sf:null}],{geometry,filters:{maxRe
 assert.equal(api.query([{...unit,evidenceStatus:'needs-recheck'}],{geometry}).length,0);
 assert.equal(api.query([{...unit,evidenceStatus:'needs-recheck'}],{geometry,filters:{evidence:'needs-recheck'}}).length,1);
 assert.equal(api.query([unit],{geometry:{type:'radius',centers:[unit.pin],miles:.1}}).length,1);
+const research={...unit,id:'research-fixture',monthly:null,sf:null,evidenceStatus:'research'};
+assert.equal(api.query([research],{geometry,filters:{evidence:'research'}}).length,1);
+assert.equal(api.query([research],{geometry,filters:{evidence:'confirmed'}}).length,0);
+assert.equal(api.query([research],{geometry,filters:{includeUnknownRent:false}}).length,0);
 assert.throws(()=>api.normalize({geometry,filters:{minArea:900,maxArea:800}}));
 assert.throws(()=>api.geometry({type:'bounds',west:0,east:1,south:40,north:41}));
 assert.throws(()=>api.filters({maxRent:Infinity}));

@@ -24,3 +24,6 @@ Angela approved [SS-BK-INVENTORY](../coordination/missions/SS-BK-INVENTORY.md): 
 
 
 Angela's November29 follow-up approves research-only map display. A separately labeled local Scout Map overlay uses eight approximate PLUTO parcel points for nine of fourteen research records; five remain unplaced, with address directions and property review. The local register stays ignored and outside hosted assets, dates and permissions remain unchanged, and shared inventory remains empty. See SS-BK-INVENTORY follow-up and INVENTORY_CURATION.md. Independent exact-head review and human phone/visual acceptance remain separate gates.
+
+
+Angela also requested tagged research leads in the listing queue, persistent show/hide at its top, and save/remove across listings, blocks and research leads. Implementation keeps five unplaced records separate from area counts, numeric research terms unknown and shared inventory empty; bookmarks remain accessible when research is hidden. Existing device workspace and block save contract retained. The scoring chat is holding explorer.js until this queue review handoff, then may make narrow migration/reset/history edits on its isolated branch. See mission and evidence for accepted scope and writer order.
