@@ -1,4 +1,5 @@
 import http from 'node:http';
+import {researchRequest} from './listing-research.mjs';
 import { googleMapsScripts } from './google-maps.mjs';
 import { worksheetRequest } from './worksheet.mjs';
 import { readFile, stat } from 'node:fs/promises';
@@ -120,6 +121,9 @@ async function handle(req, res) {
   }
   if(path.startsWith('/api/') && req.headers['x-preview-scope']!==session.scope)
     return reply(res,401,'Your session changed. Reload this page.');
+  if (path === '/api/listing-research') {
+    return researchRequest({req,res,body,reply,session});
+  }
   if (path === '/api/worksheet') {
     if(!session.personal)return reply(res,403);
     return worksheetRequest({req,res,body,reply,endpoint,apiKey,ids,token:session.token});

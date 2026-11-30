@@ -20,6 +20,7 @@ function curatedTitle(record){
   return record.address+' · '+record.unit;
 }
 function curatedLabel(record){
+  if(record.evidenceType==='confirmed')return 'Availability confirmed · '+record.confirmedOn;
   if(record.evidenceType==='firsthand')return 'Reported for rent · first-hand report '+record.observedOn;
   return record.evidenceType==='sign'?'Sign observed '+record.observedOn:'Advertised for lease';
 }
@@ -218,7 +219,10 @@ function renderScoutLocations(cards){
   };
   const choosePin=event=>{
     if(pinButton.getAttribute('aria-pressed')!=='true')return;
-    if(event.target.closest('.leaflet-control, .gm-control-active, .gmnoprint, button, a, [role="button"]'))return;
+    if(event.target.closest('.leaflet-control, .gm-control-active, .gmnoprint, .explorer-map-key'))return;
+    // In explicit pin mode, a marker is also a map location; keep map controls clickable.
+    if(event.target.closest('button, a, [role="button"]') &&
+      !event.target.closest('.leaflet-marker-icon, .block-pin, .storefront-pin, .listing-pin'))return;
     setPinMode(false);
     event.preventDefault();
     event.stopImmediatePropagation();

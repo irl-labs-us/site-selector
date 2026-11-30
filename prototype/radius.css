@@ -165,3 +165,18 @@ body:has(.area-search) main{padding:0 14px 20px}
 .map-notes summary{font-size:14px}
 .map-layer-notes small{display:block;font-size:12px;line-height:1.4;margin-top:4px}
 .map-notes .map-legend{padding:8px 0 0}
+
+/* Assisted listing search extends the accepted explorer controls. */
+.listing-coverage,.listing-research{margin:14px 0;padding:12px;border:1px solid #d7e2dd;border-radius:10px;background:#fff}
+.listing-coverage summary{cursor:pointer;font-weight:600}
+.listing-coverage ul{padding-left:20px}
+.listing-research p{margin:8px 0}
+#listing-research-dialog{width:min(560px,calc(100vw - 32px));max-height:85dvh;overflow:auto;padding:20px;border:1px solid #d7e2dd;border-radius:12px}
+#listing-research-dialog::backdrop{background:#17392d66}
+#listing-research-dialog .workspace-actions{display:flex;flex-wrap:wrap;gap:8px}
+#listing-research-dialog button{min-height:44px}
+#listing-filter-error{color:#8f2a22}
+
+.explorer-listings>h3{margin-top:12px}
+#listing-research-dialog details{margin:10px 0}
+#listing-research-dialog details p{overflow-wrap:anywhere}
