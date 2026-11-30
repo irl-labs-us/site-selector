@@ -12,7 +12,7 @@ const googleAssets = new Set(['/google-map-adapter.js','/google-locations.js']);
 const port = Number(process.env.PORT || 8977);
 const researchEnabled=process.env.LOCAL_RESEARCH_ENABLED==='true' && root===integrationRoot;
 const researchPath=fileURLToPath(new URL('../.inventory-local/storefront-inventory.json',import.meta.url));
-const types = {'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.png':'image/png','.svg':'image/svg+xml','.ico':'image/x-icon','.txt':'text/plain','.md':'text/plain','.wasm':'application/wasm','.gz':'application/gzip'};
+const types = {'.ttf':'font/ttf','.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.png':'image/png','.svg':'image/svg+xml','.ico':'image/x-icon','.txt':'text/plain','.md':'text/plain','.wasm':'application/wasm','.gz':'application/gzip'};
 const server = http.createServer(async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
@@ -47,4 +47,4 @@ const server = http.createServer(async (req, res) => {
     res.end(req.method === 'HEAD' ? undefined : body);
   } catch { res.writeHead(404); res.end('Not found'); }
 });
-server.listen(port, '127.0.0.1', () => console.log('Site Selector local prototype: http://127.0.0.1:' + port + ' · ' + (googleMapsScripts() ? 'Google Maps enabled' : 'Google key not configured; local map fallback')));
+server.listen(port, '127.0.0.1', () => console.log('Next Block local prototype: http://127.0.0.1:' + port + ' · ' + (googleMapsScripts() ? 'Google Maps enabled' : 'Google key not configured; local map fallback')));

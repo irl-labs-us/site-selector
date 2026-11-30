@@ -1,0 +1,54 @@
+@font-face {
+  font-family: "Source Sans 3";
+  src: url("fonts/source-sans-3.ttf") format("truetype");
+  font-weight: 200 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: Newsreader;
+  src: url("fonts/newsreader.ttf") format("truetype");
+  font-weight: 200 800;
+  font-display: swap;
+}
+:root {
+  --paper: #f7f5ef;
+  --ink: #163d35;
+  --muted: #52625b;
+  --green: #225849;
+  --ui: "Source Sans 3", Arial, sans-serif;
+  --heading: Newsreader, Georgia, serif;
+}
+body, input, button, select, textarea, .locations-panel .location-row button, #rent-scenario fieldset h3 { font-family: var(--ui); }
+body .brand { display: inline-flex; align-items: center; gap: .55rem; font: 600 27px/1 var(--heading); }
+body :is(h1,h2,h3,h4), .explorer-home .scout-title h1, .explorer-home .radius-card h4,
+.explorer-home .list-heading h3, .block-overview h3, .listing-detail h2, #rent-scenario legend { font-family: var(--heading); }
+input[type=number], .metric, .rent-summary, .lease-metrics { font-variant-numeric: tabular-nums; }
+.storefront-entry { display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin:6px 0; }
+.storefront-entry button { min-height:44px; font-size:15px; }
+.storefront-entry #edit { background:transparent; border-color:transparent; text-decoration:underline; }
+@media(min-width:651px){
+  .explorer-home .storefront-entry { grid-column:1/-1; grid-row:3; }
+  .explorer-home .grid.home>section>#cards { grid-row:4; }
+}
+@media(max-width:420px){
+  .storefront-entry { gap:2px; }
+  .storefront-entry button { padding-inline:7px; }
+}
+
+.storefront-entry button { display: inline-flex; align-items: center; gap: .4rem; }
+.storefront-entry svg { flex-shrink: 0; }
+@media(max-width:650px){
+  .storefront-entry { margin: 4px 0; }
+  .storefront-entry #edit { margin-left: auto; }
+}
+
+@media(max-width:650px){
+  .explorer-home .grid.home>section { display:grid; grid-template-columns:minmax(0,1fr) auto; align-content:start; }
+  .explorer-home #home-panel { display:contents; }
+  .explorer-home #block-search-toolbar,.explorer-home .storefront-entry,.explorer-home #cards { grid-column:1/-1; }
+  .explorer-home .scout-tabs { grid-column:1; align-self:end; gap:0; margin:0; }
+  .explorer-home #explorer-toolbar { grid-column:2; padding:0; margin:0; align-self:end; }
+  .explorer-home .scout-tabs button { padding:6px; }
+  .explorer-home .storefront-entry { margin-bottom:5px; }
+  .explorer-home #cards { min-width:0; }
+}

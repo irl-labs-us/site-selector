@@ -15,10 +15,51 @@ const rentScenario = (() => {
   document.body.append(setup);
   const shopForm = $('shop-form');
   shopForm.querySelector('.workspace-actions').before(shopFields);
+  $('shop-return-block').insertAdjacentHTML('beforebegin','<p>Use for this session. Your figures stay in this tab unless you explicitly save a private profile copy where available.</p>');
   const summary = document.createElement('section');
   summary.className = 'shop-figures-summary';
   summary.innerHTML = '<h3>My shop figures</h3><p id="shop-summary"></p><button type="button" id="edit-shop">Set up my shop</button>';
-  form.prepend(summary);
+  const choice=document.createElement('section');
+  choice.innerHTML = `<label>Start your estimate<select id="estimate-source">
+    <option value="shop">Use my current shop</option><option value="projection">Enter projections</option>
+    <option value="example">Try an example</option></select></label>
+    <p>Use for this session. Your figures stay in this tab.</p>`;
+  const source=choice.querySelector('select');
+  const assumptions=document.createElement('fieldset');
+  assumptions.hidden=true;
+  assumptions.innerHTML='<legend>Projected month</legend><p id="projection-context"></p>';
+  const projectionFields=[['orders','Transactions per month'],['ticket','Average sale ($)'],['labor','Monthly labor ($)'],['costs','Other monthly costs, excluding rent ($)'],['profit','Target monthly profit ($)']];
+  const example={orders:2000,ticket:8,labor:7000,costs:4500,profit:2000};
+  let projections={};
+  for(const [key,label] of projectionFields){
+    const row=document.createElement('label');
+    row.textContent=label;
+    const input=document.createElement('input');
+    input.type='number';input.min=key==='ticket'?'0.01':'0';input.step=key==='orders'?'1':'0.01';
+    input.dataset.projection=key;row.append(input);assumptions.append(row);
+    input.oninput=()=>{projectionDraft()[key]=input.value;};
+  }
+  const candidateFields=form.querySelector('fieldset');
+  const method=$('rent-scenario').querySelector('.rent-estimate > details');
+  $('scenario-heading').nextElementSibling.textContent='Explore a monthly rent budget using shop figures, your projections, or an example.';
+  function projectionDraft(){
+    const key=JSON.stringify([activeSite,source.value]);
+    return projections[key] ||= source.value==='example'?{...example}:{};
+  }
+  function displaySource(){
+    const projecting=source.value!=='shop';
+    candidateFields.hidden=projecting;candidateFields.disabled=projecting;
+    summary.hidden=projecting;assumptions.hidden=!projecting;
+    if(method)method.hidden=projecting;
+    if(projecting){
+      const draft=projectionDraft();
+      for(const input of assumptions.querySelectorAll('input'))input.value=draft[input.dataset.projection]??'';
+      $('projection-context').textContent=(source.value==='example'?'Fictional example · edits stay in this example. ':'Your projections. ')+
+        (byId.get(fields.candidate.value)?.label || 'Estimate without a shop address')+'. Use a typical month at the proposed location.';
+    }
+  }
+  source.onchange=()=>{displaySource();render();};
+  form.prepend(choice,summary,assumptions);
   const fields = Object.fromEntries([...shopForm.elements,...form.elements]
     .filter(field=>field.name).map(field=>[field.name,field]));
   const shopNames = ['origin','ticket','transactions','labor','costs','rent'];
@@ -28,7 +69,7 @@ const rentScenario = (() => {
   const responseKey='site-selector-sales-response-'+(document.documentElement.dataset.scope||'offline');
   const responseLabel=document.createElement('label');
   responseLabel.innerHTML='Sales response to traffic change (%)<input id="traffic-response" type="number" min="0" max="100" step="any" value="100"><small>100% assumes sales change in proportion to modeled traffic. Lower this for sales less dependent on passersby.</small>';
-  form.querySelector('fieldset').append(responseLabel);
+  candidateFields.append(responseLabel);
   const responseInput=responseLabel.querySelector('input');
   try {
     const saved=sessionStorage.getItem(responseKey);
@@ -185,7 +226,7 @@ const rentScenario = (() => {
     if(window.areaExplorer)areaExplorer.openCalculator();
     else document.body.classList.add('calculator-open');
     $('rent-panel').scrollIntoView({block:'start'});
-    if (fields.origin.value) $('scenario-heading').focus();
+    if (source.value!=='shop' || fields.origin.value) $('scenario-heading').focus();
     else $('edit-shop').focus();
   }
   function groupStreet(geoid) {
@@ -220,6 +261,19 @@ const rentScenario = (() => {
     }
     window.storeRentDraft?.();
     renderOrigin();
+    displaySource();
+    if(source.value!=='shop'){
+      const out=$('scenario-results');
+      const inputs=Array.from(assumptions.querySelectorAll('input'));
+      if(inputs.some(input=>!input.value||!input.validity.valid)){out.textContent='Enter the five monthly assumptions. Use 0 for a cost or profit target when appropriate.';return;}
+      const [orders,ticket,labor,costs,profit]=inputs.map(input=>input.valueAsNumber);
+      const ceiling=Math.round((orders*ticket-labor-costs-profit)*100)/100;
+      if(!Number.isFinite(ceiling)){out.textContent='Enter figures within a usable range.';return;}
+      currentCeiling=ceiling;
+      out.textContent=(source.value==='example'?'Example · ':'Projection · ')+(ceiling<0?'No affordable rent. Shortfall before rent: '+cash(-ceiling):cash(ceiling)+'/month')+
+        '. '+count(orders)+' transactions × '+cash(ticket)+' − '+cash(labor)+' labor − '+cash(costs)+' costs − '+cash(profit)+' profit. Assumes the sales you entered.';
+      return;
+    }
     const origin=traffic('origin'), candidate=traffic('candidate');
     const ticket=number('ticket'), sales=number('transactions'), rent=number('rent'), labor=number('labor'), costs=number('costs');
     const revenue=ticket!==null && sales!==null?ticket*sales:null;
@@ -250,7 +304,8 @@ const rentScenario = (() => {
     else {
       result.textContent=cash(ceiling)+'/month';
       const apply=document.createElement('button');apply.type='button';apply.dataset.applyRentFilter='';
-      apply.textContent='Use as maximum rent filter';out.append(apply);
+      apply.textContent='Use as maximum rent filter';
+      if(document.documentElement.dataset.profileFigures==='enabled')out.append(apply);
       if(area!==null){
         const annualRate=document.createElement('p');
         annualRate.textContent=cash(ceiling*12/area)+'/sq ft/year';
@@ -298,11 +353,14 @@ const rentScenario = (() => {
   setup.oncancel=event=>{event.preventDefault();closeSetup(false);};
   form.oninput=render;
   form.onsubmit=event=>event.preventDefault();
-  function restore(data={},savedSites={},savedSite='') {
+  function restore(data={},savedSites={},savedSite='',savedProjection={}) {
+    projections=savedProjection.drafts||{};
+    const mode=['projection','example'].includes(savedProjection.mode)?savedProjection.mode:'shop';
     siteDrafts=new Map(Object.entries(savedSites || {}).filter(([id])=>byId.has(id)||id.startsWith('lead:')));
     activeSite=savedSite.startsWith('lead:')?savedSite:(byId.has(data?.candidate)?data.candidate:'');
     const response=responseInput.value;
     form.reset();
+    source.value=mode;
     responseInput.value=response;
     shopForm.reset();
     resetOriginSearch();
@@ -345,6 +403,6 @@ const rentScenario = (() => {
   }
   refreshRecommendations();
   return {chooseCandidate,values,restore,restoreSaved,refreshRecommendations,openMapBlock,groupStreet,
-    shopValues,legacySite,closeSetup,canSaveShop,activeSite:()=>activeSite,siteDrafts:()=>Object.fromEntries(siteDrafts),
+    projectionState:()=>({mode:source.value,drafts:projections}),shopValues,legacySite,closeSetup,canSaveShop,activeSite:()=>activeSite,siteDrafts:()=>Object.fromEntries(siteDrafts),
     recalculate:render,ceiling:()=>currentCeiling,hasFigures:()=>Object.keys(values()).some(name=>name!=='day')};
 })();

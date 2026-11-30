@@ -24,6 +24,11 @@ const results=[];
         if(!(await menu.getAttribute('open')) && !await button(name).isVisible())await menu.locator('summary').click();
         await button(name).click();
       }
+      async function filterSavedBlocks(){
+        await button('Filters & priorities').click();
+        await page.locator('#filter-saved-blocks').check();
+        await button('Show blocks').click();
+      }
       async function estimateFirstBlock(){
         await page.locator('.radius-card .block-title').first().click();
         await button('Estimate rent here').click();
@@ -58,7 +63,7 @@ const results=[];
         fs.writeFileSync(output+'/results.json',JSON.stringify(results,null,2));
       }
       await test('Multi-neighborhood search and reload',async()=>{
-        await button('Where would you open? Explore Brooklyn').click();
+        await button('Explore an area Explore Brooklyn').click();
         await page.locator('#neighborhood-choices input[value="Park Slope"]').check();
         await page.locator('#neighborhood-choices input[value="Windsor Terrace"]').check();
         await button('Explore selected areas').click();
@@ -69,7 +74,7 @@ const results=[];
         assert((await page.locator('#choose-area').innerText()).includes('Park Slope + Windsor Terrace'));
       });
       await test('Typed neighborhood search survives reload and listing history',async()=>{
-        await button('Where would you open? Explore Brooklyn').click();
+        await button('Explore an area Explore Brooklyn').click();
         await page.locator('#area-query').fill('Park Slope');
         await page.locator('#location-search').evaluate(form=>form.requestSubmit());
         await page.locator('#location-dialog').waitFor({state:'hidden'});
@@ -101,7 +106,7 @@ const results=[];
         await button('Show blocks').click();
         const original=await page.evaluate(()=>areaExplorer.snapshot().radius);
         const originalMap=await page.evaluate(()=>({center:browseMap.getCenter(),zoom:browseMap.getZoom()}));
-        await tool('Investigate a location');
+        await button('Check an address').click();
         await search('Windsor Terrace');
         await button('Filters & priorities').click();
         if(width<=650)await button('Priorities').click();
@@ -123,7 +128,7 @@ const results=[];
         assert((await page.locator('#choose-area').innerText()).includes('Windsor Terrace'));
       });
       await test('Listing shortcut retains selected block and exposes filtered search alternatives',async()=>{
-        await button('Where would you open? Explore Brooklyn').click();
+        await button('Explore an area Explore Brooklyn').click();
         assert(await page.getByRole('heading',{name:'Recommended Areas to Explore',exact:true}).isVisible());
         assert(await page.getByRole('heading',{name:'Select Multiple Neighborhoods',exact:true}).isVisible());
         await page.keyboard.press('Escape');
@@ -219,7 +224,7 @@ const results=[];
         await button('Blocks').click();await list();
         await page.locator('.radius-card [data-listings-block]').first().click();
         const selected=await page.evaluate(()=>areaExplorer.snapshot().settings);
-        await tool('Investigate a location');
+        await button('Check an address').click();
         assert(await page.locator('#spot-address').isVisible());
         await page.locator('#spot-address').fill('199 Atlantic Avenue');await button('Review location').click();
         assert((await page.locator('#location-selection').innerText()).includes('199 Atlantic Avenue'));
@@ -233,10 +238,10 @@ const results=[];
         await chooseSyntheticAreas(['Park Slope','Sunset Park']);await list();
         await page.locator('.radius-card [data-watch]').first().click();
         const saved=await page.evaluate(()=>[...s.watchedBlocks]);
-        await tool('Calculate my rent range');await button('Set up my shop').click();
+        await tool('Estimate rent budget');await page.locator('#edit-shop').click();
         for(const [name,value] of Object.entries({ticket:'8',transactions:'2500',labor:'10500',costs:'4500',rent:'2000'}))await page.locator('[name="'+name+'"]').fill(value);
         await button('Save in this tab and return').click();
-        await tool('Blocks of interest (1)');
+        await filterSavedBlocks();
         await button('Filters & priorities').click();
         await page.locator('[data-explorer-filter=minTraffic]').fill('100');
         await page.locator('[data-explorer-filter=minIncome]').fill('80000');
@@ -321,14 +326,14 @@ const results=[];
       await test('Save block, filter interests, and reload',async()=>{
         await list();
         await page.locator('.radius-card [data-watch]').first().click();
-        await tool('Blocks of interest (1)');
+        await filterSavedBlocks();
         assert.equal(await page.locator('.radius-card').count(),1);
         await page.reload();await list();
         assert.equal(await page.locator('.radius-card').count(),1);
         assert.equal(await page.locator('.radius-card [data-watch]').innerText(),'Remove from saved blocks');
       });
       await test('Capture lease sign, full assessment and saved lead',async()=>{
-        await tool('Add a listing');
+        await button('Add a storefront').click();
         await page.locator('#lead-description').fill('Synthetic browser rehearsal');
         await page.locator('#lead-coordinate-fields summary').click();
         await page.locator('#lead-lat').fill('40.659');
@@ -344,10 +349,10 @@ const results=[];
         await button('See saved entrance counts').click();
         assert(await page.locator('#morning-worksheet').isVisible());
       });
-      await test('Calculator, independent site costs and apply rent filter',async()=>{
+      await test('Calculator, independent site costs and session-only pilot estimates',async()=>{
         await list();
         await estimateFirstBlock();
-        await button('Set up my shop').click();
+        await page.locator('#edit-shop').click();
         const candidate=await page.locator('[name=candidate]').inputValue();
         const streetLabel=await page.locator('[name=candidate] option:checked').innerText();
         await page.locator('#origin-search').fill(streetLabel);
@@ -362,10 +367,8 @@ const results=[];
         await page.locator('[name=newCosts]').evaluate(el=>el.closest('details').open=true);
         await page.locator('[name=newCosts]').fill('5000');
         assert((await page.locator('#scenario-results').innerText()).includes('$2,500.00/month'));
-        await button('Use as maximum rent filter').click();
-        assert((await page.locator('.explorer-summary').innerText()).includes('$2,500.00'));
-        await button('Filters & priorities').click();
-        assert.equal(await page.locator('[data-explorer-filter=maxRent]').inputValue(),'2500');
+        assert.equal(await button('Use as maximum rent filter').isVisible(),false);
+        assert.equal(await page.evaluate(()=>areaExplorer.snapshot().settings.maxRent),'');
       });
       await test('Map pin preview and phone results navigation',async()=>{
         await listingMap();
@@ -382,7 +385,7 @@ const results=[];
         }
       });
       await test('Field count and private backup recovery',async()=>{
-        await tool('Add a listing');
+        await button('Add a storefront').click();
         await page.locator('#lead-description').fill('Synthetic entrance count');
         await page.locator('#lead-coordinate-fields summary').click();
         await page.locator('#lead-lat').fill('40.659');
@@ -395,9 +398,7 @@ const results=[];
         await page.locator('#entrance-lng').fill('-73.991');
         await page.locator('#dlg .primary').click();
         assert(await page.locator('#count-history').isVisible());
-        const download=page.waitForEvent('download');
-        await button('Export backup').click();
-        const file=await download;await file.saveAs(output+'/backup-'+device+'.json');
+        const [file]=await Promise.all([page.waitForEvent('download'),tool('Export backup')]);await file.saveAs(output+'/backup-'+device+'.json');
         const backup=JSON.parse(fs.readFileSync(output+'/backup-'+device+'.json','utf8'));
         assert.equal(backup.entranceCounts[0].crossings,1);
         assert.deepEqual(backup.worksheet,{});
@@ -431,14 +432,14 @@ const results=[];
         assert((await page.locator('#cards').innerText()).includes('1240 Prospect Avenue'));
       });
       await test('Conservative sales response survives reload',async()=>{
-        await tool('Calculate my rent range');
+        await tool('Estimate rent budget');
         await page.locator('#traffic-response').fill('50');
-        await page.reload();await tool('Calculate my rent range');
+        await page.reload();await tool('Estimate rent budget');
         assert.equal(await page.locator('#traffic-response').inputValue(),'50');
       });
       await test('Filtered map polygons match reloaded search and interests',async()=>{
         await list();await page.locator('.radius-card [data-watch]').first().click();
-        await tool('Blocks of interest (1)');
+        await filterSavedBlocks();
         await page.locator('.radius-card [data-watch]').click();
         assert.equal(await page.evaluate(()=>censusOverlay.getLayers().length),0);
         await page.reload();await list();
@@ -449,13 +450,13 @@ const results=[];
         await listingMap();
         await page.locator('.listing-pin button').first().click();
         await page.locator('.listing-preview').waitFor();
-        await tool('Investigate a location');
+        await button('Check an address').click();
         await page.evaluate(()=>{browseMap.setZoom(browseMap.getZoom()+1,{animate:false});});
         assert.equal(await page.locator('.listing-pin').count(),0);
         assert.equal(await page.locator('.listing-preview').count(),0);
       });
       await test('Locations panel lookup, listing review and responsive hierarchy',async()=>{
-        await tool('Investigate a location');
+        await button('Check an address').click();
         assert(await page.locator('#spot-address').isVisible());
         assert((await page.locator('#spot-address').boundingBox()).y<height,'Lookup should appear on the first screen');
         assert(await page.locator('.location-collection').first().isVisible());
@@ -474,12 +475,12 @@ const results=[];
         assert(await page.locator('#dlg').isVisible());
         await page.keyboard.press('Escape');
         await button('Scout map').click();
-        await tool('Investigate a location');
+        await button('Check an address').click();
         await button('Manage and compare leads').click();
         assert.equal(await page.evaluate(()=>view),'Storefronts');
       });
       await test('Locations panel map pin stays available on phone and cancels cleanly',async()=>{
-        await tool('Investigate a location');
+        await button('Check an address').click();
         await button('Choose a pin on the map').click();
         assert(await page.locator('#browse-map').isVisible());
         assert(await page.locator('#spot-pin-hint').isVisible());

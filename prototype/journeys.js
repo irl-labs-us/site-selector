@@ -69,9 +69,9 @@ function assessmentPage(l){
     (l.capture?'<button data-edit-capture="'+esc(l.id)+'">Edit lead details</button>':'')+
     '<p>'+esc(assess(l))+'</p><p>'+esc(l.sizeLabel||(l.sf!=null?num(l.sf)+' sq ft':'Indoor area unknown'))+' · '+(base(l)!=null?money(base(l))+'/month base':'Rent unknown')+(l.rate?' · '+money(l.rate)+'/sq ft/year':'')+'</p><p>'+esc(l.check||'Confirm the unit, current asking rent, usable indoor area and remaining café fixtures before touring.')+'</p>'+
     ''+'</section>'+
-    leaseReviewPanel(l)+records+'<section class="card"><h3>Neighborhood and foot traffic</h3><div id="lead-block-context">'+blockContext(l)+'</div><div class="workspace-actions"><button data-model-pin="'+esc(l.id)+'">Set entrance pin</button>'+countButton(l)+'</div></section>'+
+    window.visitPlanner.detail({id:l.id,name:l.name,lead:l},[])+leaseReviewPanel(l)+records+'<section class="card"><h3>Neighborhood and foot traffic</h3><div id="lead-block-context">'+blockContext(l)+'</div><div class="workspace-actions"><button data-model-pin="'+esc(l.id)+'">Set entrance pin</button>'+countButton(l)+'</div></section>'+
     '<section class="card"><h3>Does this space work financially?</h3><p>'+ (base(l)==null?'Asking rent is unknown. Confirm the base rent and additional charges.':'Monthly base rent '+money(base(l))+'. Confirm the terms before touring.')+'</p>'+
-    '<div class="workspace-actions">'+'<button data-compare-from="'+esc(l.id)+'">Compare with another storefront</button>'+routeButton('See saved entrance counts','Field counts')+'</div><label>Your next step<input data-note="'+esc(l.id)+'" value="'+esc(s.notes[l.id])+'" placeholder="What would you check before a tour?"></label></section>';
+    '<div class="workspace-actions">'+'<button data-compare-from="'+esc(l.id)+'">Compare with another storefront</button>'+routeButton('See saved entrance counts','Field counts')+'</div></section>';
 }
 function afterStorefrontLeadSaved(lead){activeLeadId=lead.id;navigate('Assessment')}
 function layoutJourney(){
