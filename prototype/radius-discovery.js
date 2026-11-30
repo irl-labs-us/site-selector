@@ -125,6 +125,7 @@ function filterFields(){
 }
 function refreshRadius(){
   if(!isScoutView()||!$('area-results'))return;
+  window.areaExplorer?.captureViewport();
   disposeBrowseMap();
   $('area-results').innerHTML=radiusResults();
   initBrowseMap();

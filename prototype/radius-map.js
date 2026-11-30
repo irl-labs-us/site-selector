@@ -114,11 +114,12 @@ function initBrowseMap(focusBlock=null){
   map.on('dragend zoomend',()=>{if(!focusBlock&&action?.isConnected)action.hidden=false;});
   map.on('zoomend',updateRecommendationMarkers);
   action.onclick=()=>{
+    if(window.areaExplorer)return window.areaExplorer.searchMapArea(map.getBounds());
     const c=map.getCenter();
     setAreaCenter({label:'Selected map area',pin:[c.lng,c.lat]});
   };
   updateBlockComparison();
-  requestAnimationFrame(()=>{if(browseMap===map)map.invalidateSize();});
+  requestAnimationFrame(()=>{if(browseMap===map)map.invalidateSize({pan:false});});
 }
 function selectMapBlock(block,index){
   selectRecommendationFromMap(block);

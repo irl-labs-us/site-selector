@@ -109,3 +109,47 @@ At the session, tell the owners when their note will be deleted. Keep it out of 
 Angela confirmed the session sequence on November 28, 2026. Ask the owners what they would do first, walk through the former Mexicue storefront and then the Windsor Terrace area, and ask whether either exercise changed their next step and why. Owner testing is pending.
 
 Angela approved the [facilitator guide](../pilot/Facilitator%20guide.docx) and [owner handout](../pilot/Owner%20handout.docx). Keep page two out of view until the owners have named the blocks and storefronts they already know. After the two exercises, reveal the discovery leads and ask which were new and whether any changed their next step.
+
+
+## Dynamic listing search and assisted research
+
+```yaml
+path_id: HP-002
+version: 1
+status: confirmed
+confirmation: confirmed
+confirmed_decisions: ["Angela approved SS-BK-09 scope/team/allocation in chat", "Researcher-assisted discovery", "Top 10–20 area seed", "Existing accepted explorer design", "Rent, floor area, evidence status and undisclosed-rent filters"]
+actor: Brooklyn coffee shop owner searching for expansion space
+entry_conditions: ["Owner opens the existing explorer"]
+customer_outcome: Find matching recorded units in a chosen area, understand evidence gaps, and save a lead or prepare additional research
+required_steps:
+  - step_id: S1
+    outcome: Owner selects a location radius or searches the visible map area.
+  - step_id: S2
+    outcome: Listing filters update matching list, count and pins without losing map position.
+  - step_id: S3
+    outcome: Owner sees source/evidence/freshness and partial coverage, then chooses a next action.
+optional_steps:
+  - step_id: O1
+    outcome: Owner saves a specific lead using the existing private save flow.
+  - step_id: O2
+    outcome: Owner downloads a minimal research request for handoff.
+  - step_id: O3
+    outcome: An authenticated personal-profile owner sends and tracks a request if private receiving is enabled.
+branches:
+  - branch_id: B1
+    condition: No matching units or incomplete coverage.
+    rejoins_at: S3
+completion_evidence: ["Synthetic query and phone-size journey checks", "Physical iPhone 17 Pro Chrome/Firefox and Angela acceptance pending"]
+recovery_paths:
+  - trigger: Receiving unavailable, session changed, or delivery uncertain.
+    expected_recovery: Known listings remain usable; owner can download for handoff, check request history or retry with pending-request deduplication.
+  - trigger: Missing rent/area, stale offer or failed source.
+    expected_recovery: Unknown values and incomplete coverage are explicit; stale offers require an explicit recheck filter and a targeted follow-up.
+feedback_ids: []
+synthetic_coverage: ["listing_search.cjs", "listing_research.mjs", "dynamic_listings_journey.cjs"]
+owner: Angela Orthmeyer
+open_questions: ["Permissioned real inventory admission", "Queue hosting/retention/operator enablement", "Physical-phone rehearsal"]
+```
+
+This is a requested new capability rather than a captured customer failure. HP-001's existing storefront, block, saved-lead, financial and field-count paths remain regression requirements. Research request completion does not satisfy real-world listing availability or pilot outcome acceptance.
