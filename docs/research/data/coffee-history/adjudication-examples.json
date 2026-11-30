@@ -1,0 +1,50 @@
+{
+  "selection": "Purposive edge-case audit; not a random estimate of label accuracy. No automatic conversion to operating-survival labels.",
+  "cases": [
+    {
+      "camis": "40997858",
+      "business": "Gimme Coffee, 495 Lorimer Street",
+      "finding": "Baseline registry includes the permit after a documented permanent closure before baseline. Physical operating-cohort membership is invalid for this case.",
+      "eventDate": "2020-04-07",
+      "source": "https://ny.eater.com/2020/4/7/21212502/gimme-coffee-nyc-closing-coronavirus",
+      "sourceAccess": "full article read",
+      "modelTreatment": "Retained in administrative-only analysis; not represented as an operating-shop survival observation."
+    },
+    {
+      "camis": "41568894",
+      "business": "Upright Coffee, 860 Manhattan Avenue",
+      "finding": "Contemporaneous report specifies June19,2025 as last service, within the follow-up window. This corroborates a real cessation case, not the meaning of all registry absences.",
+      "eventDate": "2025-06-19",
+      "source": "https://greenpointers.com/2025/06/06/greenpoints-upright-coffee-closing-this-month/",
+      "sourceAccess": "search index read; full article fetch403",
+      "modelTreatment": "Administrative non-retention; case provides external face check only."
+    },
+    {
+      "camis": "41003435",
+      "business": "Cafe Regular, 318 versus318A Eleventh Street",
+      "finding": "Operator website lists318A while endpoint registry has a different DBA at318. Same unit, operator continuity and timing are unresolved; do not adjudicate a physical closure from this join.",
+      "eventDate": null,
+      "source": "https://www.caferegular.com/",
+      "sourceAccess": "operator site read",
+      "modelTreatment": "Administrative non-retention only; physical outcome unknown."
+    },
+    {
+      "camis": "41333910",
+      "business": "Variety, 368 Graham Avenue",
+      "finding": "Same permit/address, name expands fromVariety toVariety Coffee Roasters. Generic-descriptor normalization avoids a false identity change.",
+      "eventDate": null,
+      "source": "https://varietycoffeeroasters.com/pages/locations",
+      "sourceAccess": "operator site read during prior tenure study; original snapshot records provide exact name/address comparison",
+      "modelTreatment": "Retained under normalized same-permit/address/name rule."
+    },
+    {
+      "camis": "41645430",
+      "business": "Little Zelda, 728 Franklin Avenue",
+      "finding": "Same-name address appears under another permit. Administrative identifier loss cannot establish physical closure.",
+      "eventDate": null,
+      "source": "https://data.cityofnewyork.us/Health/DOHMH-New-York-City-Restaurant-Inspection-Results/43nn-pn8j/about_data",
+      "sourceAccess": "two archived original snapshots compared",
+      "modelTreatment": "Possible permit continuation; excluded in identity-unambiguous sensitivity."
+    }
+  ]
+}

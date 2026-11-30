@@ -1,0 +1,64 @@
+{
+  "registered_before_outcome_analysis": true,
+  "baseline_snapshot": "2020-11-06",
+  "followup_snapshot": "2025-09-13",
+  "population": "Brooklyn permits classified Caf\u00e9/Coffee/Tea (historical label) or Coffee/Tea in the original baseline export, with valid coordinates and evidence of an inspection by baseline; report national chains separately",
+  "primary_outcome": "Same permit, normalized address and sufficiently similar business name retained in follow-up active registry. This is administrative business-location persistence, not confirmed trading, profitability, or startup survival.",
+  "negative_outcome": "Not retained under that definition; preserve absence, changed name, moved permit and possible new-permit continuation separately",
+  "feature_cutoff": "2020-11-06",
+  "eligible_feature_families": [
+    "baseline nearby cafe count excluding own permit",
+    "baseline all-food-business count excluding own permit",
+    "baseline cuisine diversity",
+    "baseline multi-location brand size",
+    "national-chain flag",
+    "minimum documented permit age from pre-baseline archive membership"
+  ],
+  "blocked_features": {
+    "ACS2018": "Census Reporter returned403; official Census API redirected to missing-key page. No third acquisition attempt; income/household effects remain unvalidated.",
+    "current_composite": "Current ACS2020-24, jobs2023, retail2026, rent2024 and cafes2026 postdate baseline. NYCWalks published2026, with inputs including2020 Census homes, cannot be a baseline-available predictor."
+  },
+  "models": [
+    "intercept",
+    "nearby_activity",
+    "activity_plus_permit_history",
+    "activity_plus_business_context",
+    "full_available"
+  ],
+  "radii_m": [
+    200,
+    400,
+    800
+  ],
+  "primary_radius_m": 400,
+  "validation": "Five held-out baseline NTA neighborhood folds (1km coordinate-cell fallback for missing NTA); remove shared multi-location brands from each training fold. Secondary brand holdout. Fixed regularized logistic regression C1, no hyperparameter or threshold selection on outcome.",
+  "metrics": [
+    "out-of-fold ROC AUC",
+    "Brier score",
+    "log loss",
+    "cluster-bootstrap paired Brier differences",
+    "retention rates by baseline feature strata"
+  ],
+  "unknown_outcome_checks": [
+    "exclude possible same-brand same-address permit successors",
+    "exclude changed-name same-permit cases",
+    "confirmed address replacement subset",
+    "exclude national chains",
+    "report no-evidence absences separately"
+  ],
+  "non_goals": [
+    "fit production weights",
+    "claim causal effects",
+    "call missing permit a confirmed closure",
+    "use simulated opening/closing dates",
+    "deploy scoring changes"
+  ],
+  "sensitivity_checks_before_fitting": [
+    "baseline inspection within prior24months",
+    "exclude national chains",
+    "exclude ambiguous name/permit changes",
+    "200m versus400m versus800m context",
+    "brand-held-out validation"
+  ],
+  "important_interpretation": "COVID-era registry cohort of existing permits; does not measure survival of newly opened coffee shops. Administrative cleanup and lag may differ by permit age."
+}
