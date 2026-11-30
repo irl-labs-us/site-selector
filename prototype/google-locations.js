@@ -40,7 +40,7 @@
     const lat=target[1]*Math.PI/180,cameraLat=camera[1]*Math.PI/180,delta=(target[0]-camera[0])*Math.PI/180;
     return (Math.atan2(Math.sin(delta)*Math.cos(lat),Math.cos(cameraLat)*Math.sin(lat)-Math.sin(cameraLat)*Math.cos(lat)*Math.cos(delta))*180/Math.PI+360)%360;
   }
-  function addSnapshot(target,point,listing={}){
+  function addSnapshot(target,point,listing={}, {autoLoad=false}={}){
     clearSnapshot();
     if(!target||!window.siteGoogleMapsEnabled)return;
     const version=selectionVersion,owned=!!listing.id;
@@ -102,7 +102,7 @@
         img.src='https://maps.googleapis.com/maps/api/streetview?'+params;panel.append(img);
       }catch{unavailable();}
     };
-    if(owned&&snapshotsEnabled)button.click();
+    if(owned&&(autoLoad||snapshotsEnabled))button.click();
   }
 
   let controlMap=null,controlObserver=null;

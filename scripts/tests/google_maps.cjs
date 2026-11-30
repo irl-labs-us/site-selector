@@ -52,6 +52,24 @@ const base=process.env.GOOGLE_TEST_URL||'http://127.0.0.1:8977/';
       assert(placesLayout.below,'Google Places search must follow the map so exploration comes first');
       assert(placesLayout.labelSize<=14&&placesLayout.fits,'Secondary Places search remains compact and fits the viewport');
 
+      const listingIds=await page.evaluate(()=>['651 Fourth','1240 Prospect'].map(address=>areaExplorer.matchingListings().find(item=>item.name.includes(address))?.id));
+      assert(listingIds.every(Boolean),'Recorded examples available for listing-detail rehearsal');
+      for(const id of listingIds){
+        await page.evaluate(({id,history})=>areaExplorer.openListing(id,history),{id,history:id===listingIds[0]});
+        const snapshot=page.locator('.listing-detail-snapshot .google-streetview');
+        await page.waitForFunction(()=>{const img=document.querySelector('.listing-detail-snapshot img');return img?.complete&&img.naturalWidth>0;},null,{timeout:25000});
+        assert.equal(await page.locator('.google-streetview').count(),1,'Switching listings replaces the previous image');
+        assert.equal(await snapshot.getAttribute('data-listing-id'),id);
+        assert(await snapshot.locator('button').getAttribute('hidden')!==null,'Image loads without pressing the load button');
+        assert(await snapshot.evaluate(panel=>{
+          const host=panel.parentElement,summary=host.previousElementSibling,next=host.nextElementSibling;
+          return !!summary.querySelector('#listing-title')&&next.classList.contains('listing-lease-terms');
+        }),'Street View follows the summary before lease details and field checks');
+      }
+      await page.locator('.listing-detail').screenshot({path:'/private/tmp/ss-listing-streetview-'+width+'.png'});
+      await page.getByRole('button',{name:'← Back to map and results',exact:true}).click();
+      await page.waitForFunction(()=>view==='Discovery'&&document.querySelector('.radius-card'));
+      results.push(width+': first listing and next listing auto-load their own exterior image directly below the summary');
 
       assert((await page.locator('.radius-card').count())>0,'Ranked block cards remain available');
       await page.evaluate(()=>{const block=radiusSearch.result.recommendations[0];browseMap.setView([block.pin[1],block.pin[0]],18);});
@@ -114,7 +132,6 @@ const base=process.env.GOOGLE_TEST_URL||'http://127.0.0.1:8977/';
       assert.equal(await owned.count(),1);assert((await owned.getAttribute('data-listing-id')).startsWith('review-atlantic-'));
       assert((await page.locator('#location-selection h3').first().innerText()).includes('199 Atlantic Avenue'));
       assert((await owned.locator('h3').innerText()).includes('199 Atlantic Avenue'));
-      await owned.getByRole('button',{name:'Load Street View snapshot',exact:true}).click();
       await page.waitForFunction(()=>{const p=document.querySelector('.listing-snapshot-host');return p.querySelector('button').hidden||!p.querySelector('button').disabled;},null,{timeout:25000});
       assert(await owned.locator('img').evaluateAll(images=>images.length===1&&images[0].complete&&images[0].naturalWidth>0),JSON.stringify(await page.evaluate(()=>({status:document.querySelector('.listing-snapshot-host [role=status]').textContent,evidence:window.addressLookupEvidence}))));
       await owned.screenshot({path:'/private/tmp/ss-bk-08-sync-atlantic-'+width+'.png'});

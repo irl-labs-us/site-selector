@@ -376,6 +376,7 @@ const areaExplorer = (() => {
       (item.sf==null?'Area unknown':num(item.sf)+' sq ft')+'</p><p>Confirm the unit, current availability, café use and additional charges before a tour.</p>'+
       (source?'<a class="listing-source-action" href="'+esc(source)+'" target="_blank" rel="noreferrer">View listing source</a>':
         '<p class="meta">Use your saved sign or contact to confirm these details.</p>')+'</section>'+
+      '<div class="listing-detail-snapshot"></div>'+
       '<details class="card listing-lease-terms"><summary>Additional lease terms and private edits</summary>'+
       leaseReviewPanel(lead)+'</details><details class="card listing-property"><summary>Contact and property records</summary>'+
       propertyEvidencePanel(lead)+'</details>'+
@@ -383,7 +384,7 @@ const areaExplorer = (() => {
         '<button data-listings-block="'+esc(block.id)+'">Explore block and listings</button></section>':'')+
       '<section class="card listing-tools"><h3>Financial and field checks</h3><button data-listing-estimate="'+esc(item.id)+'">Estimate rent for this location</button>'+
       (item.lead?'<button data-assess="'+esc(item.id)+'">Full assessment and field counts</button>':'')+'</section></section>';
-    window.googleLocationTools?.addSnapshot($('cards').querySelector('.listing-detail'),item.pin,lead);
+    window.googleLocationTools?.addSnapshot($('cards').querySelector('.listing-detail-snapshot'),item.pin,lead,{autoLoad:true});
   }
   function estimateListing(id) {
     const item=inventory().find(l=>l.id===id);
