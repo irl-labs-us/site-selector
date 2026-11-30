@@ -46,3 +46,24 @@ For a synthetic schema example, see `scripts/tests/inventory_facts.cjs`. It is t
 Stale or unavailable availability removes the offer from active inventory. Expired/revoked/uncleared terms become unknown in filters and calculations, even when availability is fresh. Historical dates can be inspected separately. Top-level legacy `monthly`/`sf`/terms without per-fact clearance are intentionally ignored. Private saved copies retain their old evidence: they do not refresh automatically. Review before relying on those copies.
 
 Withdrawal/revocation: remove content from distributed source files and rebuild/review. Do not rely on changing a status flag to hide sensitive or revoked content, because public assets can still be downloaded. Previously downloaded private copies cannot be remotely erased by this local pilot; disclose that limit and request deletion when appropriate. Human review governs permissions and evidence quality.
+
+
+## Research-only map
+
+Angela approved local research display on the existing map November 29. Start the loopback preview with:
+
+```sh
+LOCAL_RESEARCH_ENABLED=true PORT=8986 node preview/local.mjs
+```
+
+Open `http://127.0.0.1:8986/?research=1`. The R layer has eight approximate parcel pins covering nine research units. The other five units remain accessible in “All research units” with directions by address. Source availability, rent, café suitability, entrance and suite location remain unconfirmed. The layer is independent of listing rent/area filters and is excluded from shared listing totals. Turn the checkbox off to hide its pins. Inspect property opens the existing on-demand lookup with blank rent/area fields. Directions use the address rather than an inferred entrance.
+
+The local register now has location fields derived by exact normalized address match to the existing PLUTO26v3 subset, updated November23. Matching did not renew any listing check/confirmation date. Full local lookup provenance is in `.inventory-local/location-evidence.json`. The live city address endpoint was unavailable; no fuzzy or invented replacements were used. Ordinary local previews and the hosted server do not load the register. The endpoint is explicitly enabled only for this loopback preview, rejects foreign Origin/Host and cross-site requests, and projects only research-display fields. Never copy the ignored register into prototype assets.
+
+To add the map link and directions to the curator page:
+
+```sh
+python3 scripts/inventory_review.py --output .inventory-local/review.html --map-url 'http://127.0.0.1:8986/?research=1'
+```
+
+The map URL works while the local server is running. Address directions in the static curator file work independently. The local prototype's research checkbox and units are not a deployed or shared broker inventory.

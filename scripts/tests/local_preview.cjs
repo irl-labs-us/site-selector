@@ -37,6 +37,8 @@ async function withServer(extra,check){
     assert.equal((await fetch(base+'/google-locations.js')).status,200);
     assert.equal((await fetch(base,{method:'POST'})).status,405);
     assert.equal((await fetch(base+'/%2e%2e%2fpreview/server.mjs')).status,404);
+    assert.equal((await fetch(base+'/api/local-research')).status,404);
+    assert(!html.includes('<script src="local-research.js"></script>'));
   });
   await withServer({GOOGLE_API_KEY:'server-private-value'},async()=>{
     assert(!(await (await fetch(base)).text()).includes('maps.googleapis.com/maps/api/js'));

@@ -230,7 +230,7 @@ const areaExplorer = (() => {
     document.body.dataset.explorerMode=settings.mode;
     document.body.classList.toggle('calculator-open',calculator);
     if(view==='Listing detail')renderListingDetail();
-    if(!scout){if($('explorer-toolbar'))$('explorer-toolbar').hidden=true;return;}
+    if(!scout){if($('explorer-toolbar'))$('explorer-toolbar').hidden=true;window.localResearch?.render();return;}
     $('open-filters').textContent='Filters & priorities';
     const leadsTab=document.querySelector('.scout-tabs [data-show-listing-leads]');
     if(leadsTab)leadsTab.textContent='Listing leads ('+matchingListings().length+')';
@@ -281,6 +281,7 @@ const areaExplorer = (() => {
     }
   }
   function refreshMapKey(){
+    window.localResearch?.render();
     if(!isListingExploreView()||!$('browse-map'))return;
     let key=document.querySelector('.explorer-map-key');
     if(!key){key=document.createElement('div');key.className='explorer-map-key';$('browse-map').append(key);}
