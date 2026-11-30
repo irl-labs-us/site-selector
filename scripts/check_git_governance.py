@@ -223,13 +223,21 @@ def validate_review_evidence(
     reviewed_values = fields.get("reviewed head sha", [])
     if len(reviewed_values) <= 1:
         recorded = reviewed_values[0] if reviewed_values else ""
+        if _meaningful(recorded) and not re.fullmatch(r"[0-9a-f]{40}", recorded):
+            raise GovernanceError(
+                "Reviewed head SHA must be the full 40-character lowercase commit SHA, "
+                f"without backticks; got {recorded!r}"
+            )
         if recorded != head_sha:
-            declared_risk = (fields.get("risk class") or [""])[0].casefold()
-            if len(fields.get("risk class", [])) == 1 and _meaningful(declared_risk):
-                if declared_risk not in RISK_CLASSES:
-                    raise GovernanceError("Risk class must be ordinary or high")
-                if high_risk and declared_risk != "high":
-                    raise GovernanceError("actual high-risk scope requires Risk class: high")
+            # The author declares the risk class before review, so check it now.
+            risk_values = fields.get("risk class", [])
+            if len(risk_values) > 1:
+                raise GovernanceError("Risk and review evidence permits exactly one Risk class")
+            declared_risk = risk_values[0].casefold() if risk_values else ""
+            if _meaningful(declared_risk) and declared_risk not in RISK_CLASSES:
+                raise GovernanceError("Risk class must be ordinary or high")
+            if high_risk and declared_risk != "high":
+                raise GovernanceError("actual high-risk scope requires Risk class: high")
             if _meaningful(recorded):
                 raise ReviewPending(
                     f"review evidence is bound to {recorded}, not current head {head_sha}. "

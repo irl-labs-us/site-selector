@@ -132,8 +132,8 @@ def settle_governance(repo, approved, live, before_edit, *, timeout=600, pause=t
         # "Independent review" status says whether this head is approved.
         review = [check.get("state") for check in snapshot["statusCheckRollup"]
                   if check.get("context") == "Independent review"]
-        if not failures and review and review[-1] != "SUCCESS":
-            if review[-1] in {"FAILURE", "ERROR"}:
+        if not failures and (not review or review[-1] != "SUCCESS"):
+            if review and review[-1] in {"FAILURE", "ERROR"}:
                 raise ValueError(f"Independent review status is {review[-1]}; inspect the covenant run")
             pause(4)
             continue

@@ -148,17 +148,21 @@ def test_wrong_risk_class_fails_while_review_is_pending(repo, tmp_path):
     assert "requires Risk class: high" in result.stderr
 
 
-@pytest.mark.parametrize("rc,state,fails", [
-    (0, "success", False),
-    (78, "pending", False),
-    (1, "failure", True),
+@pytest.mark.parametrize("rc,state,gh_rc,fails", [
+    (0, "success", 0, False),
+    (78, "pending", 0, False),
+    (1, "failure", 0, True),
+    # Without the pending status an unreviewed PR would look green: fail closed.
+    (78, "pending", 1, True),
+    (0, "success", 1, False),
+    (1, "failure", 1, True),
 ])
-def test_workflow_publishes_review_status(tmp_path, rc, state, fails):
+def test_workflow_publishes_review_status(tmp_path, rc, state, gh_rc, fails):
     step = WORKFLOW.read_text().split("      - name: Enforce covenant", 1)[1]
     shell = dedent(step.split("        run: |\n", 1)[1])
     mocks = f"""
         python() {{ return {rc}; }}
-        gh() {{ printf '%s\\n' "$@" > gh-args; }}
+        gh() {{ printf '%s\\n' "$@" > gh-args; return {gh_rc}; }}
     """
     env = dict(os.environ, HEAD_SHA="a" * 40, GITHUB_REPOSITORY="test/example",
                GITHUB_SERVER_URL="https://github.com", GITHUB_RUN_ID="9",
@@ -172,3 +176,69 @@ def test_workflow_publishes_review_status(tmp_path, rc, state, fails):
     assert f"repos/test/example/statuses/{'a' * 40}" in args
     assert f"state={state}" in args
     assert "context=Independent review" in args
+
+
+@pytest.mark.parametrize("recorded", ["`HEAD`", "SHORT", "UPPER"])
+def test_malformed_reviewed_sha_fails(repo, tmp_path, recorded):
+    repo, base = repo
+    head = commit(repo, "docs/note.md")
+    value = {"`HEAD`": f"`{head}`", "SHORT": head[:7], "UPPER": head.upper()}[recorded]
+    text = body("docs/note.md", reviewer="R", decision="approve", reviewed=value)
+    result = check(repo, base, head, text, tmp_path)
+    assert result.returncode == 1
+    assert "full 40-character lowercase commit SHA" in result.stderr
+
+
+@pytest.mark.parametrize("risk", ["pending", "tbd"])
+def test_high_risk_scope_needs_declared_risk_class_while_pending(repo, tmp_path, risk):
+    repo, base = repo
+    head = commit(repo, "AGENTS.md")
+    result = check(repo, base, head, body("AGENTS.md", risk=risk), tmp_path)
+    assert result.returncode == 1
+    assert "requires Risk class: high" in result.stderr
+
+
+def test_ordinary_scope_may_leave_risk_class_pending(repo, tmp_path):
+    repo, base = repo
+    head = commit(repo, "docs/note.md")
+    result = check(repo, base, head, body("docs/note.md", risk="pending"), tmp_path)
+    assert result.returncode == 78, result.stderr
+
+
+def test_high_risk_scope_with_high_risk_class_is_pending(repo, tmp_path):
+    repo, base = repo
+    head = commit(repo, "AGENTS.md")
+    result = check(repo, base, head, body("AGENTS.md", risk="high"), tmp_path)
+    assert result.returncode == 78, result.stderr
+
+
+import refresh_pr_review  # noqa: E402
+
+
+def settle(monkeypatch, review_states):
+    """Run settle_governance against snapshots whose review status changes over time."""
+    approved = {"state": "OPEN", "body": "b", "headRefOid": "h", "baseRefOid": "x", "number": 1}
+    snapshots = []
+    for state in review_states:
+        rollup = [{"workflowName": "Git governance", "name": "Git operations covenant",
+                   "detailsUrl": "https://github.com/o/r/actions/runs/5/job/6",
+                   "status": "COMPLETED", "conclusion": "SUCCESS"}]
+        if state:
+            rollup.append({"__typename": "StatusContext", "context": "Independent review",
+                           "state": state})
+        snapshots.append(dict(approved, statusCheckRollup=rollup))
+    calls = iter(snapshots)
+    monkeypatch.setattr(refresh_pr_review, "belongs_to_review", lambda *a: True)
+    pauses = []
+    refresh_pr_review.settle_governance(
+        "o/r", approved, lambda: next(calls), None, timeout=60, pause=pauses.append)
+    return len(pauses)
+
+
+def test_publisher_waits_for_independent_review_success(monkeypatch):
+    assert settle(monkeypatch, [None, "PENDING", "SUCCESS"]) == 2
+
+
+def test_publisher_rejects_failed_independent_review(monkeypatch):
+    with pytest.raises(ValueError, match="Independent review status is FAILURE"):
+        settle(monkeypatch, ["FAILURE"])
