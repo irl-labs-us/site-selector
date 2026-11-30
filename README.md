@@ -12,3 +12,15 @@ The prototype uses the same business profile for both searches. Owners can chang
 ## Contributors
 
 See the [framework guide](FRAMEWORK.md).
+
+## Run the local Google prototype
+
+Start the local entry point with the existing restricted browser key supplied by Railway:
+
+```sh
+railway run --project cb68d7c8-f7e3-4ab9-a486-582112e3ab32 --environment production --service site-selector --no-local node preview/local.mjs
+```
+
+Open `http://127.0.0.1:8977/`. The server binds only to this computer and injects the same Google Maps, Places and Street View scripts as the authenticated hosted preview. A plain `python3 -m http.server` does not load the Google configuration. Without `GOOGLE_MAPS_BROWSER_KEY`, or with `GOOGLE_MAPS_ENABLED=false`, the existing local map fallback remains available. Generic server keys are never used in the browser.
+
+`PORT` changes the local port; the browser key must allow that origin. `PROTOTYPE_ROOT` can select another checkout's `prototype` directory while retaining this checkout's two Google integration scripts, for reviewing the integration alongside ongoing UI work. Keep provider restrictions in place; never commit a key or pass it in a URL.

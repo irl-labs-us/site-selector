@@ -105,9 +105,22 @@
     if(owned&&snapshotsEnabled)button.click();
   }
 
+  let controlMap=null,controlObserver=null;
+  function alignMapControls(map){
+    if(controlMap!==map){
+      controlObserver?.disconnect();controlMap=map;
+      const update=()=>{
+        if(!map.isConnected)return;
+        map.parentElement.style.setProperty('--google-map-top',map.offsetTop+'px');
+      };
+      controlObserver=new ResizeObserver(update);controlObserver.observe(map.parentElement);update();
+    }else map.parentElement.style.setProperty('--google-map-top',map.offsetTop+'px');
+  }
   function tools(){
     const map=document.getElementById('browse-map');
-    if(!map||map.parentElement.querySelector('.google-location-tools'))return;
+    if(!map)return;
+    alignMapControls(map);
+    if(map.parentElement.querySelector('.google-location-tools'))return;
     const panel=document.createElement('section');panel.className='google-location-tools';
     const label=document.createElement('strong');label.textContent='Search Google Places';panel.append(label);
     const status=document.createElement('p');status.setAttribute('role','status');

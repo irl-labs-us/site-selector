@@ -1,0 +1,54 @@
+const assert=require('node:assert/strict');
+const {spawn}=require('node:child_process');
+const fs=require('node:fs/promises');
+const os=require('node:os');
+const path=require('node:path');
+const root=path.resolve(__dirname,'../..');
+const port=18977,base='http://127.0.0.1:'+port;
+async function withServer(extra,check){
+  const env={...process.env,PORT:String(port)};
+  delete env.GOOGLE_MAPS_BROWSER_KEY;delete env.GOOGLE_MAPS_ENABLED;delete env.PROTOTYPE_ROOT;
+  Object.assign(env,extra);
+  const child=spawn(process.execPath,['preview/local.mjs'],{cwd:root,env,stdio:['ignore','pipe','pipe']});
+  try{
+    await new Promise((resolve,reject)=>{
+      const timer=setTimeout(()=>reject(Error('Local preview did not start')),5000);
+      child.once('exit',code=>{clearTimeout(timer);reject(Error('Local preview exited '+code));});
+      child.stdout.once('data',()=>{clearTimeout(timer);resolve();});
+    });
+    await check();
+  }finally{
+    const closed=new Promise(resolve=>child.once('exit',resolve));child.kill();await closed;
+  }
+}
+(async()=>{
+  await withServer({GOOGLE_MAPS_BROWSER_KEY:'synthetic-browser-key',GOOGLE_API_KEY:'server-private-value'},async()=>{
+    const response=await fetch(base),html=await response.text();
+    assert.equal(response.status,200);
+    for(const name of ['maps.googleapis.com/maps/api/js','google-map-adapter.js','google-locations.js'])assert(html.includes(name));
+    assert(html.indexOf('vendor/leaflet.js')<html.indexOf('google-map-adapter.js'));
+    assert(html.indexOf('google-map-adapter.js')<html.indexOf('radius-map.js'));
+    assert(!html.includes('server-private-value'));
+    assert.equal(response.headers.get('referrer-policy'),'strict-origin-when-cross-origin');
+    assert.equal(response.headers.get('cache-control'),'no-store');
+    assert.equal((await fetch(base+'/google-locations.js')).status,200);
+    assert.equal((await fetch(base,{method:'POST'})).status,405);
+    assert.equal((await fetch(base+'/%2e%2e%2fpreview/server.mjs')).status,404);
+  });
+  await withServer({GOOGLE_API_KEY:'server-private-value'},async()=>{
+    assert(!(await (await fetch(base)).text()).includes('maps.googleapis.com/maps/api/js'));
+  });
+  await withServer({GOOGLE_MAPS_BROWSER_KEY:'synthetic-browser-key',GOOGLE_MAPS_ENABLED:'false'},async()=>{
+    assert(!(await (await fetch(base)).text()).includes('maps.googleapis.com/maps/api/js'));
+  });
+  const fixture=await fs.mkdtemp(path.join(os.tmpdir(),'local-preview-'));
+  try{
+    await fs.mkdir(path.join(fixture,'public'));
+    await fs.writeFile(path.join(fixture,'private.js'),'private-file');
+    await fs.symlink(path.join(fixture,'private.js'),path.join(fixture,'public','escape.js'));
+    await withServer({PROTOTYPE_ROOT:path.join(fixture,'public')},async()=>{
+      assert.equal((await fetch(base+'/escape.js')).status,404);
+    });
+  }finally{await fs.rm(fixture,{recursive:true,force:true});}
+  console.log('PASS local Google script order, browser-key separation, disable, asset serving, request methods, traversal and symlink boundaries.');
+})().catch(error=>{console.error(error);process.exitCode=1;});

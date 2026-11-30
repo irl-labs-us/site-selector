@@ -7,6 +7,7 @@ const path=require('node:path');
 const root=path.resolve(__dirname,'../../prototype');
 const modulePath=path.resolve(__dirname,'../../preview/google-maps.mjs');
 const results=[];
+const base=process.env.GOOGLE_TEST_URL||'http://127.0.0.1:8977/';
 (async()=>{
   const {googleMapsScripts}=await import(modulePath);
   assert.equal(googleMapsScripts({GOOGLE_API_KEY:'server-secret'}),'');
@@ -22,7 +23,7 @@ const results=[];
       const page=await context.newPage(),errors=[],metadataLookups=[];
       page.on('request',request=>{const u=new URL(request.url());if(u.pathname==='/maps/api/streetview/metadata')metadataLookups.push({source:u.searchParams.get('source'),location:u.searchParams.get('location'),radius:u.searchParams.get('radius')});});
       page.on('pageerror',error=>errors.push(error.message));
-      await context.route('http://127.0.0.1:8977/**',async route=>{
+      if(!process.env.GOOGLE_TEST_URL)await context.route('http://127.0.0.1:8977/**',async route=>{
         const pathname=new URL(route.request().url()).pathname;
         const file=path.resolve(root,'.'+(pathname==='/'?'/index.html':pathname));
         if(!file.startsWith(root+path.sep))return route.fulfill({status:404,body:''});
@@ -32,10 +33,17 @@ const results=[];
           await route.fulfill({body,contentType:pathname.endsWith('.js')?'application/javascript':pathname.endsWith('.css')?'text/css':pathname==='/'?'text/html':'application/octet-stream',headers:{'Referrer-Policy':'strict-origin-when-cross-origin'}});
         }catch{await route.fulfill({status:404,body:''});}
       });
-      await page.goto('http://127.0.0.1:8977/',{waitUntil:'domcontentloaded'});
+      await page.goto(base,{waitUntil:'domcontentloaded'});
       await page.waitForFunction(()=>window.siteGoogleMapsEnabled&&document.querySelector('.google-location-tools'),null,{timeout:30000});
       await page.waitForFunction(()=>typeof browseMap!=='undefined'&&browseMap?.native?.getBounds());
       assert.equal(await page.evaluate(()=>!!window.siteGoogleMapsAuthFailed),false,'Google rejected browser key');
+      const positioned=await page.evaluate(()=>{
+        const map=document.querySelector('#browse-map').getBoundingClientRect();
+        const settings=document.querySelector('#explorer-map-settings').getBoundingClientRect();
+        return settings.top>=map.top&&settings.bottom<=map.bottom;
+      });
+      assert(positioned,'Map controls must stay on the map below Google search and imagery');
+
       assert((await page.locator('.radius-card').count())>0,'Ranked block cards remain available');
       await page.evaluate(()=>{const block=radiusSearch.result.recommendations[0];browseMap.setView([block.pin[1],block.pin[0]],18);});
       await page.waitForTimeout(700);
