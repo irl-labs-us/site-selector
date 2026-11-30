@@ -31,9 +31,7 @@ const areaExplorer = (() => {
       if(!validMapView(settings.mapView))settings.mapView=null;
       const a=saved.radius;
       if(a && ['weekday','weekend'].includes(a.day) && Number.isFinite(a.miles) && a.miles>=.1 && a.miles<=5) {
-        Object.assign(radiusSearch,{day:a.day,miles:a.miles,weights:normalizedCompositeWeights(a.weights||defaultCompositeWeights),
-          cafePreference:a.cafePreference==='more'?'more':'fewer',requireCommercial:!!a.requireCommercial,
-          showPlaces:!!a.showPlaces});
+        Object.assign(radiusSearch,{day:a.day,miles:a.miles,...restoredCompositeSettings(a),showPlaces:!!a.showPlaces});
         if(a.center && typeof a.center.label==='string' && Array.isArray(a.center.pin) &&
           a.center.pin.length===2 && a.center.pin.every(Number.isFinite))radiusSearch.center=a.center;
       }
@@ -43,7 +41,7 @@ const areaExplorer = (() => {
     const a=radiusSearch;
     try {
       localStorage.setItem(storageKey,JSON.stringify({version:1,settings:{...settings,mapView:a.center?.googlePlaceId?null:settings.mapView},radius:{
-        center:a.center?.googlePlaceId?null:a.center,miles:a.miles,day:a.day,weights:a.weights,cafePreference:a.cafePreference,
+        center:a.center?.googlePlaceId?null:a.center,miles:a.miles,day:a.day,weights:a.weights,cafePreference:a.cafePreference,compositeProfileVersion,rememberedWeights:a.rememberedWeights,
         requireCommercial:a.requireCommercial,showPlaces:a.showPlaces}}));
     } catch { $('status').textContent='Search settings could not be saved. Keep this tab open.'; }
   }
@@ -181,7 +179,7 @@ const areaExplorer = (() => {
   function resetControls(){
     const limited=['minTraffic','minIncome','maxRent','minArea','maxArea'].some(name=>settings[name]!=='')||
       !settings.includeUnknownRent||!settings.includeUnknownArea||settings.evidence!=='any'||settings.interestsOnly||radiusSearch.requireCommercial;
-    const defaultPriorities=Object.keys(defaultCompositeWeights).every(name=>Math.abs(radiusSearch.weights[name]-defaultCompositeWeights[name])<.000001)&&radiusSearch.cafePreference==='fewer';
+    const defaultPriorities=Object.keys(defaultCompositeWeights).every(name=>Math.abs(radiusSearch.weights[name]-defaultCompositeWeights[name])<.000001)&&radiusSearch.cafePreference==='more';
     return '<details class="search-reset"><summary>Reset</summary><div class="search-reset-menu" aria-label="Search reset options">'+
       '<button type="button" class="reset-entire-search" data-reset-search="all" aria-label="Reset all" aria-describedby="reset-all-help"><strong>Reset all</strong><small id="reset-all-help">Brooklyn with default filters and priorities.</small></button>'+
       '<button type="button" data-reset-search="filters" aria-label="Clear filters" aria-describedby="reset-filters-help" '+(!limited?'disabled':'')+'><strong>Clear filters</strong><small id="reset-filters-help">Remove requirements; keep area and priorities.</small></button>'+
@@ -194,10 +192,10 @@ const areaExplorer = (() => {
     if(part==='filters'||part==='all'){
       for(const name of ['minTraffic','minIncome','maxRent','minArea','maxArea'])settings[name]='';
       settings.includeUnknownRent=true;settings.includeUnknownArea=true;settings.evidence='any';
-      settings.interestsOnly=false;radiusSearch.requireCommercial=part==='all';
+      settings.interestsOnly=false;radiusSearch.requireCommercial=false;
     }
     if(part==='priorities'||part==='all'){
-      radiusSearch.weights={...defaultCompositeWeights};radiusSearch.rememberedWeights={};radiusSearch.cafePreference='fewer';
+      radiusSearch.weights={...defaultCompositeWeights};radiusSearch.rememberedWeights={};radiusSearch.cafePreference='more';radiusSearch.compositeUpdated=false;
     }
     if(part==='area'||part==='all'){
       ++radiusSearch.request;resetArea();radiusSearch.center=null;mapSelectedBlockId=null;
@@ -212,7 +210,7 @@ const areaExplorer = (() => {
   }
   function summary() {
     const active=Object.entries(radiusSearch.weights).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]);
-    return '<div class="explorer-summary"><span>'+
+    return '<div class="explorer-summary">'+compositeProfileNotice()+'<span>'+
       (settings.minTraffic?num(+settings.minTraffic)+'+ pedestrians/hr':'Any traffic')+' · '+
       (settings.minIncome?money(+settings.minIncome)+'+ income':'Any income')+
       (settings.maxRent?' · Base rent ≤ '+money(+settings.maxRent):'')+'</span><details><summary><strong>Composite priorities</strong> · '+
@@ -401,7 +399,7 @@ const areaExplorer = (() => {
   }
   function searchSnapshot() {
     const {center,miles,day,weights,cafePreference,requireCommercial,showPlaces,heatmap,heatOpacity,limit,moveCenter,rememberedWeights}=radiusSearch;
-    return JSON.parse(JSON.stringify({center,miles,day,weights,cafePreference,requireCommercial,showPlaces,
+    return JSON.parse(JSON.stringify({center,miles,day,weights,cafePreference,requireCommercial,showPlaces,compositeProfileVersion,
       heatmap,heatOpacity,limit,moveCenter,rememberedWeights}));
   }
   function snapshot() {
@@ -419,7 +417,7 @@ const areaExplorer = (() => {
     if(!entry)return;
     restoring=true;
     if(entry.settings && ['map','list'].includes(entry.settings.mode))settings={...settings,...entry.settings};
-    if(entry.radius){Object.assign(radiusSearch,entry.radius);++radiusSearch.request;disposeBrowseMap();}
+    if(entry.radius){Object.assign(radiusSearch,entry.radius,restoredCompositeSettings(entry.radius));++radiusSearch.request;disposeBrowseMap();}
     activeLeadId=entry.lead||null;activeBlockId=entry.block||null;selection=entry.selection||null;
     selectedCuratedId=entry.curated||null;selectedPrivateId=entry.privateLead||null;
     pairIds=Array.isArray(entry.pairs)?entry.pairs.filter(id=>typeof id==='string').slice(0,2):[];
@@ -452,7 +450,7 @@ const areaExplorer = (() => {
       '<label class="places-toggle"><input type="checkbox" data-listing-unknown="rent" '+(settings.includeUnknownRent?'checked':'')+'> Include undisclosed rent</label>'+
       '<label class="places-toggle"><input type="checkbox" data-listing-unknown="area" '+(settings.includeUnknownArea?'checked':'')+'> Include unknown floor area</label>'+
       '<label>Evidence status<select id="listing-evidence">'+radiusOptions([['any','All current evidence and personal/example leads'],['advertised','Advertised for lease'],['sign','Sign observed'],['firsthand','First-hand report'],['confirmed','Availability confirmed'],['needs-recheck','Needs recheck'],['private','My personal leads'],['example','Prototype research examples']],settings.evidence)+'</select></label>'+
-      '<p class="meta">Unknown terms do not establish affordability or fit. Area rent benchmarks affect ordering separately.</p><p id="listing-filter-error" role="alert"></p>'+
+      '<p class="meta">Unknown terms do not establish affordability or fit. Area rent benchmarks are context only and do not affect the composite score.</p><p id="listing-filter-error" role="alert"></p>'+
       '<button type="button" class="filter-rent-helper" data-filter-calculator>Apply filters and estimate rent</button></fieldset>';
     const scope=extra.querySelector('#filter-geography');
     const radius=$('area-radius'),radiusLabel=root.querySelector('[for="area-radius"]'),ends=radius.nextElementSibling;
