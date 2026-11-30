@@ -15,8 +15,9 @@
     constructor(target){
       super();this.container=typeof target==='string'?document.getElementById(target):target;
       this.layers=new Set();this.panes=new Map();this.dead=false;this.currentPopup=null;
+      this.container.classList.add('google-map-provider');
       this.native=new gm.Map(this.container,{center:{lat:40.65,lng:-73.95},zoom:12,maxZoom:19,
-        mapTypeControl:false,fullscreenControl:true,streetViewControl:true,gestureHandling:'greedy',clickableIcons:false});
+        mapTypeControl:false,fullscreenControl:true,fullscreenControlOptions:{position:gm.ControlPosition.LEFT_TOP},streetViewControl:true,gestureHandling:'greedy',clickableIcons:false});
       this.listeners=[this.native.addListener('idle',()=>{if(!this.dead){this.emit('zoomend');this.emit('moveend');}}),
         this.native.addListener('dragend',()=>this.emit('dragend'))];
     }
@@ -44,7 +45,7 @@
     createPane(name){const node=document.createElement('div');this.panes.set(name,node);return node;}
     addLayer(layer){this.layers.add(layer);layer.attach(this);return this;}
     removeLayer(layer){layer?.detach();this.layers.delete(layer);return this;}
-    remove(){this.dead=true;this.currentPopup?.close();for(const layer of this.layers)layer.detach();this.layers.clear();for(const listener of this.listeners)listener.remove();gm.event.clearInstanceListeners(this.native);this.container.replaceChildren();}
+    remove(){this.dead=true;this.currentPopup?.close();for(const layer of this.layers)layer.detach();this.layers.clear();for(const listener of this.listeners)listener.remove();gm.event.clearInstanceListeners(this.native);this.container.replaceChildren();this.container.classList.remove('google-map-provider');}
   }
   class Layer extends Events {
     addTo(parent){this.parent=parent;parent.addLayer(this);return this;}
@@ -131,5 +132,5 @@
     divIcon:options=>options,popup:options=>new Popup(options),canvas:()=>null,
     tileLayer:()=>({addTo(){return this;},on(){return this;}})};
   window.siteGoogleMapsEnabled=true;
-  const style=document.createElement('style');style.textContent='.google-scout-dot{width:8px;height:8px;border-radius:50%;background:#225849}.google-location-tools{padding:12px;background:#fff;border:1px solid #d9ded4;border-radius:10px;margin-bottom:10px}.google-location-tools gmp-place-autocomplete{display:block;max-width:100%;color-scheme:light}.google-streetview img{display:block;width:100%;max-width:640px;height:auto;border-radius:8px}.google-streetview small{display:block;margin-top:8px}.gm-style .gm-style-iw{color:#153d39}.gm-style .gm-style-iw button{max-width:100%}';document.head.append(style);
+  const style=document.createElement('style');style.textContent='.google-map-provider .explorer-map-key{bottom:45px;max-width:calc(100% - 84px)}.browse-map #explorer-map-settings{top:calc(var(--google-map-top,0px) + 10px)}.explorer-home .browse-map .map-search{top:calc(var(--google-map-top,0px) + 66px)}.google-scout-dot{width:8px;height:8px;border-radius:50%;background:#225849}.google-location-tools{padding:12px;background:#fff;border:1px solid #d9ded4;border-radius:10px;margin-bottom:10px}.google-location-tools gmp-place-autocomplete{display:block;max-width:100%;color-scheme:light}.google-streetview img{display:block;width:100%;max-width:640px;height:auto;border-radius:8px}.google-streetview small{display:block;margin-top:8px}.gm-style .gm-style-iw{color:#153d39}.gm-style .gm-style-iw button{max-width:100%}';document.head.append(style);
 })();
