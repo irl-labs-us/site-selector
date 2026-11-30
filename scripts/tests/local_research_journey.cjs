@@ -16,16 +16,19 @@ const output=process.env.RESEARCH_OUTPUT||'/private/tmp/ss-research-map';fs.mkdi
    const context=await browser.newContext({viewport:{width,height}});await context.route(/^https:/,route=>route.abort());
    const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
    await page.goto(base+'/?research=1');await page.evaluate(()=>localResearch.ready);
-   await page.locator('#local-research-controls').waitFor();
+   if(await page.getByRole('button',{name:'Show results',exact:true}).isVisible())await page.getByRole('button',{name:'Show results',exact:true}).click();
+   await page.locator('.explorer-listings #local-research-controls').waitFor();
    assert((await page.locator('#local-research-controls').innerText()).includes('9 mapped unit leads · 5 unplaced'));
    assert((await page.locator('.local-research-pin').count())>0);
    assert((await page.locator('.local-research-pin').count())<=8);
    assert.equal(await page.evaluate(()=>curatedStorefronts.active().length),0);
    assert.equal(await page.evaluate(()=>areaExplorer.matchingListings().filter(item=>item.id.startsWith('research-')).length),9);
    await page.screenshot({path:output+'/'+device+'-research-map.png',fullPage:true});
+   if(await page.getByRole('button',{name:'Show map',exact:true}).isVisible())await page.getByRole('button',{name:'Show map',exact:true}).click();
    await page.locator('.local-research-pin button').first().click();
    assert((await page.locator('.local-research-preview .local-research-unit').count())>=1);
    await page.locator('[data-close-research]').click();
+   if(await page.getByRole('button',{name:'Show results',exact:true}).isVisible())await page.getByRole('button',{name:'Show results',exact:true}).click();
    await page.locator('#local-research-controls summary').click();
    await page.locator('[data-open-research="research-231-5th-a"]').click();
    assert.equal(await page.locator('.local-research-preview .local-research-unit').count(),2);
@@ -37,6 +40,7 @@ const output=process.env.RESEARCH_OUTPUT||'/private/tmp/ss-research-map';fs.mkdi
    assert.equal(await page.locator('#location-selection input[name=sf]').inputValue(),'');
    assert((await page.locator('#location-selection a').filter({hasText:'Directions by address'}).getAttribute('href')).includes('231%205th%20Avenue'));
    await page.evaluate(()=>navigate('Discovery'));
+   if(await page.getByRole('button',{name:'Show results',exact:true}).isVisible())await page.getByRole('button',{name:'Show results',exact:true}).click();
    await page.locator('#show-local-research').uncheck();assert.equal(await page.locator('.local-research-pin').count(),0);
    await page.locator('#show-local-research').check();assert((await page.locator('.local-research-pin').count())>0);
    await page.locator('#local-research-controls summary').click();

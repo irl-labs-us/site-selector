@@ -30,8 +30,14 @@
     const target=showLocationReview(lead,details(row),row.location.pin);
     target.scrollIntoView({block:'start'});
   }
+  function revealMap(){
+    const map=document.getElementById('browse-map');
+    if(map && !map.getClientRects().length)document.querySelector('button[data-explorer-mode]')?.click();
+    return map;
+  }
   function select(id,nearby=null){
     const row=rows.find(row=>row.id===id);if(!row)return;
+    revealMap();
     document.querySelector('.local-research-preview')?.remove();
     const preview=document.createElement('div');preview.className='listing-preview local-research-preview';
     // Same-address suites share a point, but remain separate selectable records.
@@ -48,14 +54,16 @@
     const active=typeof view!=='undefined' && ['Discovery','Listing leads'].includes(view) && typeof browseMap!=='undefined' && browseMap;
     if(!active){if(controls)controls.hidden=true;document.querySelector('.local-research-preview')?.remove();document.querySelector('.local-research-map-key')?.remove();return;}
     if(!controls){controls=document.createElement('section');controls.id='local-research-controls';controls.className='local-research-controls';}
-    document.getElementById('explorer-toolbar').after(controls);controls.hidden=false;
+    const queue=document.querySelector('.explorer-listings');
+    if(!queue){if(controls)controls.hidden=true;return;}
+    queue.querySelector('.research-queue-filter').after(controls);controls.hidden=false;
     const mapped=rows.filter(row=>row.location.pin),unmapped=rows.filter(row=>!row.location.pin);
     controls.innerHTML='<label><input type="checkbox" id="show-local-research"'+(enabled?' checked':'')+'> Research-only location overlay</label>'+
       '<p class="meta" role="status">'+(loading?'Loading local research…':error?escape(error):mapped.length+' mapped unit leads · '+unmapped.length+' unplaced. R pins are approximate; availability is unconfirmed. This overlay is independent of listing rent/area filters.')+'</p>'+
       (!loading&&!error?'<button data-zoom-research>Zoom to research locations</button><details><summary>All research units ('+rows.length+')</summary><ul>'+rows.map(row=>'<li><button data-open-research="'+escape(row.id)+'">'+escape(title(row))+'<small>'+ (row.location.pin?'Approximate parcel location':'Location not mapped')+'</small></button></li>').join('')+'</ul></details>':'');
     controls.querySelector('input').onchange=event=>{enabled=event.target.checked;document.querySelector('.local-research-preview')?.remove();render();};
     const zoom=controls.querySelector('[data-zoom-research]');
-    if(zoom)zoom.onclick=()=>{if(mapped.length)browseMap.fitBounds(mapped.map(row=>[row.location.pin[1],row.location.pin[0]]),{padding:[35,35],maxZoom:15,animate:false});};
+    if(zoom)zoom.onclick=()=>{const map=revealMap();if(mapped.length)browseMap.fitBounds(mapped.map(row=>[row.location.pin[1],row.location.pin[0]]),{padding:[35,35],maxZoom:15,animate:false});map?.scrollIntoView({block:'nearest'});};
     document.querySelector('.local-research-map-key')?.remove();
     if(!enabled)return;
     const key=document.createElement('div');key.className='local-research-map-key';key.innerHTML='<strong>Research only</strong><br>Approx. · unconfirmed';document.getElementById('browse-map').append(key);

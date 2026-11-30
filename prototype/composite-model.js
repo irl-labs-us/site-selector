@@ -19,9 +19,6 @@ function restoredCompositeSettings(saved={}){
     // Legacy navigation field only; café direction cannot affect the score.
     cafePreference:'more',requireCommercial:false};
 }
-function compositeProfileNotice(){
-  return radiusSearch.compositeUpdated?'<p class="meta" role="status">Your previous scoring settings were replaced with the new 60% traffic, 20% income, 20% retail-property profile. Café counts no longer affect the score; the retail-site requirement is off.</p>':'';
-}
 // UI weights share a fixed 100% budget. Scoring also accepts other positive weights.
 function normalizedCompositeWeights(weights){
   const clean=Object.fromEntries(Object.keys(defaultCompositeWeights).map(k=>[k,compositeScoringKeys.includes(k)&&Number.isFinite(weights[k])?Math.max(0,weights[k]):0]));
