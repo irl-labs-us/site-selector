@@ -115,10 +115,10 @@ const areaExplorer = (() => {
     const limited=['minTraffic','minIncome','maxRent','minArea'].some(name=>settings[name]!=='')||settings.interestsOnly||radiusSearch.requireCommercial;
     const defaultPriorities=Object.keys(defaultCompositeWeights).every(name=>Math.abs(radiusSearch.weights[name]-defaultCompositeWeights[name])<.000001)&&radiusSearch.cafePreference==='fewer';
     return '<details class="search-reset"><summary>Reset</summary><div class="search-reset-menu" aria-label="Search reset options">'+
+      '<button type="button" class="reset-entire-search" data-reset-search="all" aria-label="Reset all" aria-describedby="reset-all-help"><strong>Reset all</strong><small id="reset-all-help">Brooklyn with default filters and priorities.</small></button>'+
       '<button type="button" data-reset-search="filters" aria-label="Clear filters" aria-describedby="reset-filters-help" '+(!limited?'disabled':'')+'><strong>Clear filters</strong><small id="reset-filters-help">Remove requirements; keep area and priorities.</small></button>'+
       '<button type="button" data-reset-search="priorities" aria-label="Reset priorities" aria-describedby="reset-priorities-help" '+(defaultPriorities?'disabled':'')+'><strong>Reset priorities</strong><small id="reset-priorities-help">Restore the default weights; keep filters and area.</small></button>'+
-      '<button type="button" data-reset-search="area" aria-label="Clear area" aria-describedby="reset-area-help"><strong>Clear area</strong><small id="reset-area-help">Return to all Brooklyn; keep filters and priorities.</small></button>'+
-      '<button type="button" class="reset-entire-search" data-reset-search="all" aria-label="Reset search" aria-describedby="reset-all-help"><strong>Reset search</strong><small id="reset-all-help">Brooklyn with default filters and priorities.</small></button></div></details>';
+      '<button type="button" data-reset-search="area" aria-label="Clear area" aria-describedby="reset-area-help"><strong>Clear area</strong><small id="reset-area-help">Return to all Brooklyn; keep filters and priorities.</small></button></div></details>';
   }
   function resetSearchPart(part){
     if(!['filters','priorities','area','all'].includes(part))return;

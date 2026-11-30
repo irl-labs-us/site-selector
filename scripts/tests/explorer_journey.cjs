@@ -266,7 +266,7 @@ const results=[];
         assert.deepEqual((await page.evaluate(()=>areaExplorer.snapshot())).settings,before.settings);
         await page.reload();assert.deepEqual((await page.evaluate(()=>areaExplorer.snapshot())).settings,before.settings);
         const shop=await page.evaluate(()=>rentScenario.values());
-        await reset('Reset search');state=await page.evaluate(()=>areaExplorer.snapshot());
+        await reset('Reset all');state=await page.evaluate(()=>areaExplorer.snapshot());
         assert.deepEqual(state.settings.areas,[]);assert.equal(state.settings.block,null);assert.equal(state.settings.maxRent,'');
         assert.equal(state.radius.miles,.5);assert.equal(state.radius.day,'weekday');assert.equal(state.radius.requireCommercial,true);
         assert.deepEqual(state.radius.weights,await page.evaluate(()=>defaultCompositeWeights));
