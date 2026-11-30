@@ -30,9 +30,20 @@
   async function readJSON(url,provider) {
     const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),18000);
     try {
-      const response=await fetch(url,{signal:controller.signal,credentials:'omit',referrerPolicy:'no-referrer'});
-      if(!response.ok)throw Error(provider+' returned HTTP '+response.status);
-      return await response.json();
+      for(let attempt=0;attempt<2;attempt++){
+        const response=await fetch(url,{signal:controller.signal,credentials:'omit',referrerPolicy:'no-referrer'});
+        const temporary=[502,503,504].includes(response.status);
+        if(temporary && attempt===0){
+          // Release the failed response before one retry, within the same 18-second deadline.
+          await response.body?.cancel();
+          await new Promise(resolve=>setTimeout(resolve,750));
+          continue;
+        }
+        if(!response.ok)throw Error(temporary
+          ? provider+' is temporarily unavailable (HTTP '+response.status+'). Try the lookup again shortly or open the public sources below.'
+          : provider+' returned HTTP '+response.status);
+        return await response.json();
+      }
     } finally {clearTimeout(timer)}
   }
   async function get(id,params) {
@@ -272,7 +283,7 @@
         if(fresh())redraw(l);
       }));
       state.message='Checked '+today+' (New York). '+(failures?failures+' of five record collections unavailable.':'Five record collections responded.');
-    }catch(error){state.message='Lookup incomplete. '+(error.message==='Failed to fetch'?'Check your connection or open the public sources below.':error.message)}
+    }catch(error){state.message='Lookup incomplete. '+(error.name==='AbortError'?'The public service took too long to respond. Try again or open the public sources below.':error.message==='Failed to fetch'?'Check your connection or open the public sources below.':error.message)}
     finally{state.busy=false;if(fresh())redraw(l)}
   });
   window.propertyEvidencePanel=panel;
