@@ -111,6 +111,36 @@ const areaExplorer = (() => {
     return '<div class="workspace-actions"><button class="primary" data-listings-block="'+esc(block.id)+'">View listing leads ('+count+')</button>'+
       '<button class="secondary-save" data-watch="'+esc(block.id)+'">'+(watched?'Remove from saved blocks':'Save this block')+'</button></div>';
   }
+  function resetControls(){
+    const limited=['minTraffic','minIncome','maxRent','minArea'].some(name=>settings[name]!=='')||settings.interestsOnly||radiusSearch.requireCommercial;
+    const defaultPriorities=Object.keys(defaultCompositeWeights).every(name=>Math.abs(radiusSearch.weights[name]-defaultCompositeWeights[name])<.000001)&&radiusSearch.cafePreference==='fewer';
+    return '<details class="search-reset"><summary>Reset</summary><div class="search-reset-menu" aria-label="Search reset options">'+
+      '<button type="button" data-reset-search="filters" aria-label="Clear filters" aria-describedby="reset-filters-help" '+(!limited?'disabled':'')+'><strong>Clear filters</strong><small id="reset-filters-help">Remove requirements; keep area and priorities.</small></button>'+
+      '<button type="button" data-reset-search="priorities" aria-label="Reset priorities" aria-describedby="reset-priorities-help" '+(defaultPriorities?'disabled':'')+'><strong>Reset priorities</strong><small id="reset-priorities-help">Restore the default weights; keep filters and area.</small></button>'+
+      '<button type="button" data-reset-search="area" aria-label="Clear area" aria-describedby="reset-area-help"><strong>Clear area</strong><small id="reset-area-help">Return to all Brooklyn; keep filters and priorities.</small></button>'+
+      '<button type="button" class="reset-entire-search" data-reset-search="all" aria-label="Reset search" aria-describedby="reset-all-help"><strong>Reset search</strong><small id="reset-all-help">Brooklyn with default filters and priorities.</small></button></div></details>';
+  }
+  function resetSearchPart(part){
+    if(!['filters','priorities','area','all'].includes(part))return;
+    saveNavigation(false);
+    if(part==='filters'||part==='all'){
+      for(const name of ['minTraffic','minIncome','maxRent','minArea'])settings[name]='';
+      settings.interestsOnly=false;radiusSearch.requireCommercial=part==='all';
+    }
+    if(part==='priorities'||part==='all'){
+      radiusSearch.weights={...defaultCompositeWeights};radiusSearch.rememberedWeights={};radiusSearch.cafePreference='fewer';
+    }
+    if(part==='area'||part==='all'){
+      ++radiusSearch.request;resetArea();radiusSearch.center=null;mapSelectedBlockId=null;
+      selectedPrivateId=null;selectedCuratedId=null;investigationBlock=null;activeBlockId=null;selection=null;
+    }
+    if(part==='all')Object.assign(radiusSearch,{miles:.5,day:'weekday',heatmap:'compositeScore',heatOpacity:.6,showPlaces:false,moveCenter:false});
+    radiusSearch.limit=5;save();refreshRadius();saveNavigation(true);
+    $('status').textContent=part==='all'?'Search reset to defaults. Saved places and shop figures are unchanged.':
+      part==='filters'?'Filters cleared. Area and priorities are unchanged.':
+      part==='priorities'?'Default priorities restored. Filters and area are unchanged.':'Area cleared to all Brooklyn. Filters and priorities are unchanged.';
+    document.querySelector('.search-reset>summary')?.focus({preventScroll:true});
+  }
   function summary() {
     const active=Object.entries(radiusSearch.weights).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]);
     return '<div class="explorer-summary"><span>'+
@@ -150,6 +180,10 @@ const areaExplorer = (() => {
       filterContext=document.createElement('div');filterContext.className='filter-context';
       $('open-filters').before(filterContext);filterContext.append($('open-filters'));
     }
+    let filterActions=filterContext.querySelector('.filter-actions');
+    if(!filterActions){filterActions=document.createElement('div');filterActions.className='filter-actions';filterContext.prepend(filterActions);filterActions.append($('open-filters'));}
+    filterActions.querySelector('.search-reset')?.remove();
+    filterActions.insertAdjacentHTML('beforeend',resetControls());
     filterContext.querySelector('.explorer-summary')?.remove();
     filterContext.append(toolbar.querySelector('.explorer-summary'));
     document.querySelector('.block-list')?.classList.add('explorer-results');
@@ -392,17 +426,25 @@ const areaExplorer = (() => {
           neighborhoodNames.map(name=>'<label class="places-toggle"><input type="checkbox" value="'+esc(name)+'" '+(settings.areas.includes(name)?'checked':'')+'>'+esc(name)+'</label>').join('')+
           '<button class="primary">Explore selected areas</button><button type="button" data-explorer-brooklyn>All Brooklyn</button></form>');
       }
+      for(const input of $('neighborhood-choices').querySelectorAll('input[type=checkbox]'))input.checked=settings.areas.includes(input.value);
       $('neighborhood-choices').onsubmit=e=>{
         e.preventDefault();settings.areas=[...e.target.querySelectorAll('input:checked')].map(input=>input.value);
         radiusSearch.center=null;settings.block=null;$('location-dialog').close();refresh();
       };
     });
   }
+  document.addEventListener('keydown',event=>{
+    const menu=document.querySelector('.search-reset[open]');
+    if(event.key==='Escape'&&menu){menu.open=false;menu.querySelector('summary').focus();event.preventDefault();}
+  });
   document.addEventListener('click',event=>{
     const target=event.target.closest('button');
     const tools=document.querySelector('.app-tools');
     if(tools && (!event.target.closest('.app-tools')||target))tools.open=false;
+    const resetMenu=document.querySelector('.search-reset');
+    if(resetMenu&&(!event.target.closest('.search-reset')||target))resetMenu.open=false;
     if(!target)return;
+    if(target.dataset.resetSearch){resetSearchPart(target.dataset.resetSearch);return;}
     if(target.dataset.explorerListing){event.preventDefault();openListing(target.dataset.explorerListing);return;}
     if(target.hasAttribute('data-show-listing-leads')){if(!target.closest('.scout-tabs'))showListingLeads();return;}
     if(target.hasAttribute('data-zoom-ranked')){
