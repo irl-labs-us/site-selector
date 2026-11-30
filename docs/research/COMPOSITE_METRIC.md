@@ -1,4 +1,9 @@
-# Area opportunity composite v3
+# Area opportunity composite v4
+
+Competition revision (November 29, 2026): cafe scoring and its map layer now use the lower median count within 400 straight-line meters of eligible candidate midpoints, crossing Census boundaries. Groups without candidates use a masked-land representative point. Build with `python3 scripts/build_cafe_catchments.py` after other census enrichments. All group candidates retain one shared score; a particular entrance can differ. Historical inside-polygon cafe counts remain in source data. Defaults are unchanged. The controlled shared-budget comparison and address-specific tenure evidence do not establish survival prediction or justify a new default. See [competition and tenure validation](COFFEE_TENURE_VALIDATION.md).
+
+## Historical v3 specification
+
 
 Current implementation as of November 28, 2026. Commercial-capacity revision: [COMMERCIAL_CAPACITY.md](COMMERCIAL_CAPACITY.md). Near-retail screening starts on, and retail-property supply contributes 10% with households 15% and jobs 10%. The prior v2 starting weights below are historical. Compact direction arrows now sit beside component control names; longer explanations are in info cards. Angela authorized optional rent, walking access to transit, simplified income and less sensitive weight sliders. Detailed evaluation and rebuild instructions: [COMPOSITE_REVISION.md](COMPOSITE_REVISION.md).
 

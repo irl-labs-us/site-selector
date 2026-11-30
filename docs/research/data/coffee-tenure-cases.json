@@ -1,0 +1,246 @@
+{
+  "asOf": "2026-11-29",
+  "selection": "Purposive diagnostic examples with identifiable opening/location evidence; not a representative cohort.",
+  "cases": [
+    {
+      "id": "grumpy-greenpoint",
+      "name": "Cafe Grumpy \u00b7 Greenpoint",
+      "brand": "Grumpy",
+      "camis": "41132975",
+      "address": "193 MESEROLE AVENUE, Brooklyn 11222",
+      "pin": [
+        -73.948622016034,
+        40.728443967516
+      ],
+      "geoid": "360470573001",
+      "geographyMatches": [
+        "360470573001"
+      ],
+      "openingEarliest": "2005-01-01",
+      "openingLatest": "2005-12-31",
+      "openingSource": "https://cafegrumpy.com/locations/greenpoint/",
+      "currentLocationSource": "https://cafegrumpy.com/locations/greenpoint/",
+      "overtureId": "61df4868-f30d-4d56-ad40-17f48b4feb57",
+      "notes": "Owner reports this location opened in 2005.",
+      "cafesWithoutSelf400m": 1,
+      "selfRecordFound": true
+    },
+    {
+      "id": "grumpy-park-slope",
+      "name": "Cafe Grumpy \u00b7 Park Slope",
+      "brand": "Grumpy",
+      "camis": "41412502",
+      "address": "383 7 AVENUE, Brooklyn 11215",
+      "pin": [
+        -73.98289628946,
+        40.665296992612
+      ],
+      "geoid": "360470151002",
+      "geographyMatches": [
+        "360470151002"
+      ],
+      "openingEarliest": "2009-01-01",
+      "openingLatest": "2009-12-31",
+      "openingSource": "https://cafegrumpy.com/locations/park-slope/",
+      "currentLocationSource": "https://cafegrumpy.com/locations/park-slope/",
+      "overtureId": "073d87b2-3913-4256-a229-a71f5fe689f5",
+      "notes": "Owner reports this location opened in 2009. Separate all-cuisines city query avoids Coffee/Tea classification exclusion.",
+      "cafesWithoutSelf400m": 15,
+      "selfRecordFound": true
+    },
+    {
+      "id": "variety-graham",
+      "name": "Variety \u00b7 Graham",
+      "brand": "Variety",
+      "camis": "41333910",
+      "address": "368 GRAHAM AVENUE, Brooklyn 11211",
+      "pin": [
+        -73.944516192474,
+        40.715390684527
+      ],
+      "geoid": "360470497002",
+      "geographyMatches": [
+        "360470497002"
+      ],
+      "openingEarliest": "2008-01-01",
+      "openingLatest": "2008-12-31",
+      "openingSource": "https://varietycoffeeroasters.com/pages/about",
+      "currentLocationSource": "https://varietycoffeeroasters.com/pages/locations",
+      "overtureId": "4c3b1ad3-9f53-4af7-b13e-80de20373cad",
+      "notes": "Owner timeline identifies first Graham cafe in 2008; current location page identifies 368 Graham.",
+      "cafesWithoutSelf400m": 14,
+      "selfRecordFound": true
+    },
+    {
+      "id": "variety-driggs",
+      "name": "Variety \u00b7 Driggs",
+      "brand": "Variety",
+      "camis": "50090797",
+      "address": "142 DRIGGS AVENUE, Brooklyn 11222",
+      "pin": [
+        -73.944286089047,
+        40.72307866892
+      ],
+      "geoid": "360470591004",
+      "geographyMatches": [
+        "360470591004"
+      ],
+      "openingEarliest": "2009-01-01",
+      "openingLatest": "2009-12-31",
+      "openingSource": "https://varietycoffeeroasters.com/pages/about",
+      "currentLocationSource": "https://varietycoffeeroasters.com/pages/locations",
+      "overtureId": "7471293b-428a-4068-8189-bf0f2639ba79",
+      "notes": "Owner timeline identifies 2009 Greenpoint cafe by McGolrick Park; current location page identifies 142 Driggs. Last city inspection is October 2025; current operator listing supplies additional current evidence.",
+      "cafesWithoutSelf400m": 7,
+      "selfRecordFound": true
+    },
+    {
+      "id": "variety-wyckoff",
+      "name": "Variety \u00b7 Wyckoff",
+      "brand": "Variety",
+      "camis": "50008061",
+      "address": "146 WYCKOFF AVENUE, Brooklyn 11237",
+      "pin": [
+        -73.916950465494,
+        40.70287160305
+      ],
+      "geoid": "360470443002",
+      "geographyMatches": [
+        "360470443002"
+      ],
+      "openingEarliest": "2014-01-01",
+      "openingLatest": "2014-12-31",
+      "openingSource": "https://varietycoffeeroasters.com/pages/about",
+      "currentLocationSource": "https://varietycoffeeroasters.com/pages/locations",
+      "overtureId": "6620b8c2-a70c-4fb5-8ec9-93383d0b5601",
+      "notes": "Owner timeline identifies third cafe/roastery in Bushwick in 2014; current location page identifies 146 Wyckoff.",
+      "cafesWithoutSelf400m": 10,
+      "selfRecordFound": true
+    },
+    {
+      "id": "kos-kaffe",
+      "name": "Kos Kaffe",
+      "brand": "Kos",
+      "camis": "41403924",
+      "address": "251 5 AVENUE, Brooklyn 11215",
+      "pin": [
+        -73.981581585474,
+        40.674815675726
+      ],
+      "geoid": "360470133003",
+      "geographyMatches": [
+        "360470133003"
+      ],
+      "openingEarliest": "2012-01-01",
+      "openingLatest": "2012-12-31",
+      "openingSource": "https://koskaffe.com/about",
+      "currentLocationSource": "https://koskaffe.com/about",
+      "overtureId": "9ed309cd-795e-4e32-a654-a5cdd2b53037",
+      "notes": "Owner says winter 2012 at 251 Fifth. Bklyner historical article says December 2011; retain this discrepancy, use operator year and repeat excluding this case.",
+      "cafesWithoutSelf400m": 12,
+      "selfRecordFound": true
+    },
+    {
+      "id": "sey",
+      "name": "SEY",
+      "brand": "SEY",
+      "camis": "50071557",
+      "address": "18 GRATTAN STREET, Brooklyn 11206",
+      "pin": [
+        -73.932553621499,
+        40.7055030998
+      ],
+      "geoid": "360470453002",
+      "geographyMatches": [
+        "360470453002"
+      ],
+      "openingEarliest": "2017-08-01",
+      "openingLatest": "2017-08-15",
+      "openingSource": "https://sprudge.com/sey-coffee-bushwick-125183.html",
+      "currentLocationSource": "https://www.seycoffee.com/pages/cafe",
+      "overtureId": "26748291-f5a7-4365-b297-aeeea60dd879",
+      "notes": "Contemporaneous Sprudge August 31 2017 reports opening in early August on Grattan; search index accessible, article fetch returned 403. Current operator page and city record confirm 18 Grattan. Opening range is approximate early-month precision.",
+      "cafesWithoutSelf400m": 13,
+      "selfRecordFound": true
+    },
+    {
+      "id": "land-to-sea",
+      "name": "Land to Sea",
+      "brand": "Land to Sea",
+      "camis": "50115009",
+      "address": "402 GRAHAM AVENUE, Brooklyn 11211",
+      "pin": [
+        -73.944753090851,
+        40.716812589198
+      ],
+      "geoid": "360470497002",
+      "geographyMatches": [
+        "360470497002"
+      ],
+      "openingEarliest": "2021-10-01",
+      "openingLatest": "2021-10-31",
+      "openingSource": "https://landtoseanyc.com/pages/about-us",
+      "currentLocationSource": "https://landtoseanyc.com/pages/about-us",
+      "overtureId": "5090e435-06ac-4e3c-b84c-85c628ae3578",
+      "notes": "Owner reports October 2021 at 402 Graham; contemporaneous Greenpointers report corroborates October 9.",
+      "cafesWithoutSelf400m": 14,
+      "selfRecordFound": true
+    },
+    {
+      "id": "villager",
+      "name": "Villager",
+      "brand": "Villager",
+      "camis": "50116563",
+      "address": "841 CLASSON AVENUE, Brooklyn 11238",
+      "pin": [
+        -73.961099099405,
+        40.672002647313
+      ],
+      "geoid": "360470217002",
+      "geographyMatches": [
+        "360470217002"
+      ],
+      "openingEarliest": "2021-10-01",
+      "openingLatest": "2021-12-31",
+      "openingSource": "https://us.lacabra.com/pages/villager-brooklyn",
+      "currentLocationSource": "https://www.brooklyncb8.org/docs/cb%20mins%20june%202025%20final.pdf",
+      "overtureId": "d45fdc0f-3be0-410d-927c-0a039e430b3b",
+      "notes": "Supplier profile reports late 2021; contemporary November 2021 Eater opening report confirms 841 Classon. Late-year range is approximate. City 2026 inspection and 2025 community-board record provide address corroboration.",
+      "cafesWithoutSelf400m": 12,
+      "selfRecordFound": true
+    },
+    {
+      "id": "high-beam-red-hook",
+      "name": "High Beam \u00b7 Red Hook",
+      "brand": "High Beam",
+      "camis": "50178594",
+      "address": "369 VAN BRUNT STREET, Brooklyn 11231",
+      "pin": [
+        -74.013746586936,
+        40.676611414842
+      ],
+      "geoid": "360470053011",
+      "geographyMatches": [
+        "360470053011"
+      ],
+      "openingEarliest": "2025-11-01",
+      "openingLatest": "2025-11-30",
+      "openingSource": "https://www.star-revue.com/wednesdays-in-red-hook-selina-ullrich/",
+      "currentLocationSource": "https://highbeam.nyc/pages/locations",
+      "overtureId": null,
+      "notes": "June 17 2026 founder profile reports opening previous November on Van Brunt; current operator page and city record identify 369 Van Brunt. New shop absent from the older Overture cafe snapshot, so self-exclusion is not possible or necessary for that catalog.",
+      "cafesWithoutSelf400m": 5,
+      "selfRecordFound": false
+    }
+  ],
+  "excluded": [
+    {
+      "name": "Southside",
+      "reason": "Historical 652 Sixth versus current operator 654 Sixth address discrepancy; no same-unit continuity established."
+    },
+    {
+      "name": "Devocion original Williamsburg",
+      "reason": "Current city records show 148 Grand; older original 69 Grand continuity was not resolved, so brand founding date is not assigned to the current address."
+    }
+  ]
+}

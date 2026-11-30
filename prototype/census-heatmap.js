@@ -8,7 +8,7 @@ const censusLayers = {
 
   compositeScore:{label:'Area opportunity · composite',unit:'relative fit / 100',breaks:[20,40,60,80],source:'Pilot composite · adjustable weights'},
   jobsDensity:{label:'Jobs · density',unit:'primary jobs / km² of land',breaks:[1000,5000,15000,40000],source:'Census LODES 2023 · primary jobs'},
-  cafesDensity:{label:'Cafés · density',unit:'mapped cafés / km² of land',breaks:[5,15,30,60],source:'Overture 2026-11-18.0 · confidence > 0.70'},
+  cafesNearby400m:{label:'Cafés · nearby',unit:'mapped cafés within 400 m · group median',breaks:[2,5,10,20],source:'Overture 2026-11-18.0 · confidence > 0.70 · straight-line distance'},
   destinationsDensity:{label:'Schools & libraries · density',unit:'mapped destinations / km² of land',breaks:[5,10,20,40],source:'Overture 2026-11-18.0 · selected education/library categories'},
   transitWalkMinutes:{label:'Walk to subway · modeled minutes',unit:'minutes walking · shorter is closer',breaks:[5,10,15,20],source:'MTA entrances 2024 · Census street network 2025'},
   highIncomeShare:{label:'Households earning $100k+',unit:'percent of households',breaks:[20,40,60,80],source:'ACS 2020–24 · B19001'},
