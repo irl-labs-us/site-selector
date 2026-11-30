@@ -36,7 +36,11 @@ vm.runInContext(`
    if(Number.isFinite(raw))assert.equal(row.values.wealth,raw);
  }
  const weights={...defaultCompositeWeights};
+ const boundaryGroup=censusHeatmap.features.find(f=>f.properties.geoid==='360470129014').properties;
+ assert.equal(boundaryGroup.cafes,0);
+ assert(boundaryGroup.cafesNearby400m>0);
  const result=computeComposite('weekday',weights,'fewer');
+ assert.equal(result.byId.get(boundaryGroup.geoid).values.cafes,boundaryGroup.cafesNearby400m);
  let scored=0,missing=0;
  for(const [id,row] of result.byId){
    const p=censusHeatmap.features.find(f=>f.properties.geoid===id).properties;

@@ -59,7 +59,7 @@ function radiusDetailEvidence(b) {
   const result=radiusSearch.result;
   const local=result?.blocks.find(row=>row.id===b.id);
   let html=local?radiusEvidence(local,result):corridorSignals(b);
-  if(local)html+='<p class="meta">Ranking uses the containing Census block group. Street stretches in the same group share its composite. Values above are block-group traffic or density measures.</p>';
+  if(local)html+='<p class="meta">Street stretches in one Census block group share its composite. Nearby café counts use the typical 400 m straight-line area around candidate streets; individual streets can differ. Other values describe the block group or its typical surroundings.</p>';
   html+=commercialSiteDetails(b);
   const places=placesAtBlock(b.pin);
   if(typeof brooklynPlaces!=='undefined'){
