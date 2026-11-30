@@ -1,0 +1,3027 @@
+{
+  "protocol": {
+    "registered_before_outcome_analysis": true,
+    "baseline_snapshot": "2020-11-06",
+    "followup_snapshot": "2025-09-13",
+    "population": "Brooklyn permits classified Caf\u00e9/Coffee/Tea (historical label) or Coffee/Tea in the original baseline export, with valid coordinates and evidence of an inspection by baseline; report national chains separately",
+    "primary_outcome": "Same permit, normalized address and sufficiently similar business name retained in follow-up active registry. This is administrative business-location persistence, not confirmed trading, profitability, or startup survival.",
+    "negative_outcome": "Not retained under that definition; preserve absence, changed name, moved permit and possible new-permit continuation separately",
+    "feature_cutoff": "2020-11-06",
+    "eligible_feature_families": [
+      "baseline nearby cafe count excluding own permit",
+      "baseline all-food-business count excluding own permit",
+      "baseline cuisine diversity",
+      "baseline multi-location brand size",
+      "national-chain flag",
+      "minimum documented permit age from pre-baseline archive membership"
+    ],
+    "blocked_features": {
+      "ACS2018": "Census Reporter returned403; official Census API redirected to missing-key page. No third acquisition attempt; income/household effects remain unvalidated.",
+      "current_composite": "Current ACS2020-24, jobs2023, retail2026, rent2024 and cafes2026 postdate baseline. NYCWalks published2026, with inputs including2020 Census homes, cannot be a baseline-available predictor."
+    },
+    "models": [
+      "intercept",
+      "nearby_activity",
+      "activity_plus_permit_history",
+      "activity_plus_business_context",
+      "full_available"
+    ],
+    "radii_m": [
+      200,
+      400,
+      800
+    ],
+    "primary_radius_m": 400,
+    "validation": "Five held-out baseline NTA neighborhood folds (1km coordinate-cell fallback for missing NTA); remove shared multi-location brands from each training fold. Secondary brand holdout. Fixed regularized logistic regression C1, no hyperparameter or threshold selection on outcome.",
+    "metrics": [
+      "out-of-fold ROC AUC",
+      "Brier score",
+      "log loss",
+      "cluster-bootstrap paired Brier differences",
+      "retention rates by baseline feature strata"
+    ],
+    "unknown_outcome_checks": [
+      "exclude possible same-brand same-address permit successors",
+      "exclude changed-name same-permit cases",
+      "confirmed address replacement subset",
+      "exclude national chains",
+      "report no-evidence absences separately"
+    ],
+    "non_goals": [
+      "fit production weights",
+      "claim causal effects",
+      "call missing permit a confirmed closure",
+      "use simulated opening/closing dates",
+      "deploy scoring changes"
+    ],
+    "sensitivity_checks_before_fitting": [
+      "baseline inspection within prior24months",
+      "exclude national chains",
+      "exclude ambiguous name/permit changes",
+      "200m versus400m versus800m context",
+      "brand-held-out validation"
+    ],
+    "important_interpretation": "COVID-era registry cohort of existing permits; does not measure survival of newly opened coffee shops. Administrative cleanup and lag may differ by permit age."
+  },
+  "exclusions": {
+    "missing_coordinates": 4,
+    "no_valid_baseline_inspection": 4
+  },
+  "status_counts": {
+    "different_business_registered_at_address": 115,
+    "retained": 229,
+    "absent_no_address_evidence": 88,
+    "possible_new_permit_continuation": 20,
+    "permit_moved": 1,
+    "same_permit_name_changed": 12
+  },
+  "national_chain_statuses": {
+    "retained": 40,
+    "absent_no_address_evidence": 6,
+    "permit_moved": 1,
+    "different_business_registered_at_address": 6,
+    "same_permit_name_changed": 2
+  },
+  "runs": {
+    "all_permits": {
+      "n": 465,
+      "retained": 229,
+      "retention_rate": 0.4924731182795699,
+      "radius": 400,
+      "validation": "baseline-neighborhood-held-out-with-brand-purge",
+      "geographic_groups": 46,
+      "brands": 368,
+      "folds": [
+        {
+          "fold": 0,
+          "train": 315,
+          "test": 93,
+          "train_positive": 155,
+          "test_positive": 39
+        },
+        {
+          "fold": 1,
+          "train": 318,
+          "test": 93,
+          "train_positive": 152,
+          "test_positive": 41
+        },
+        {
+          "fold": 2,
+          "train": 312,
+          "test": 93,
+          "train_positive": 137,
+          "test_positive": 54
+        },
+        {
+          "fold": 3,
+          "train": 309,
+          "test": 93,
+          "train_positive": 150,
+          "test_positive": 43
+        },
+        {
+          "fold": 4,
+          "train": 312,
+          "test": 93,
+          "train_positive": 137,
+          "test_positive": 52
+        }
+      ],
+      "models": {
+        "intercept": {
+          "auc": 0.43460883724372734,
+          "brier": 0.2540443685558097,
+          "log_loss": 0.7012915052749819
+        },
+        "nearby_activity": {
+          "auc": 0.4363204055954407,
+          "brier": 0.25660029658768735,
+          "log_loss": 0.706559831043933
+        },
+        "activity_plus_permit_history": {
+          "auc": 0.4525386721930279,
+          "brier": 0.2573413037230078,
+          "log_loss": 0.708259545282662
+        },
+        "activity_plus_business_context": {
+          "auc": 0.47486307453186294,
+          "brier": 0.27350383397723177,
+          "log_loss": 0.7527366519252235
+        },
+        "full_available": {
+          "auc": 0.46142032418029755,
+          "brier": 0.2762075871937763,
+          "log_loss": 0.7585627709039847
+        }
+      },
+      "comparisons": {
+        "nearby_activity": {
+          "delta_brier_vs_activity": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta_brier_vs_intercept": 0.0025559280318776124,
+          "ci95_vs_intercept": [
+            -0.0015310436917653435,
+            0.00753716272479105
+          ]
+        },
+        "activity_plus_permit_history": {
+          "delta_brier_vs_activity": 0.0007410071353204291,
+          "ci95": [
+            -0.001969675683080091,
+            0.003171335475938303
+          ],
+          "delta_brier_vs_intercept": 0.003296935167198041,
+          "ci95_vs_intercept": [
+            -0.0011821378941861151,
+            0.008414999991418674
+          ]
+        },
+        "activity_plus_business_context": {
+          "delta_brier_vs_activity": 0.016903537389544417,
+          "ci95": [
+            0.0004737322567261777,
+            0.03300327257276659
+          ],
+          "delta_brier_vs_intercept": 0.01945946542142203,
+          "ci95_vs_intercept": [
+            0.003288363297070759,
+            0.037545057303762334
+          ]
+        },
+        "full_available": {
+          "delta_brier_vs_activity": 0.019607290606088935,
+          "ci95": [
+            0.003127327524981502,
+            0.03796582143590405
+          ],
+          "delta_brier_vs_intercept": 0.022163218637966546,
+          "ci95_vs_intercept": [
+            0.00471527779405888,
+            0.042099531304745134
+          ]
+        }
+      },
+      "feature_strata": {
+        "log_cafes": [
+          {
+            "low": 0.0,
+            "high": 1.0986122886681098,
+            "n": 103,
+            "retained": 57,
+            "rate": 0.5533980582524272
+          },
+          {
+            "low": 1.0986122886681098,
+            "high": 1.6094379124341003,
+            "n": 105,
+            "retained": 53,
+            "rate": 0.5047619047619047
+          },
+          {
+            "low": 1.6094379124341003,
+            "high": 2.0794415416798357,
+            "n": 116,
+            "retained": 46,
+            "rate": 0.39655172413793105
+          },
+          {
+            "low": 2.0794415416798357,
+            "high": 3.091042453358316,
+            "n": 141,
+            "retained": 73,
+            "rate": 0.5177304964539007
+          }
+        ],
+        "log_food": [
+          {
+            "low": 1.3862943611198906,
+            "high": 3.4657359027997265,
+            "n": 114,
+            "retained": 55,
+            "rate": 0.4824561403508772
+          },
+          {
+            "low": 3.4657359027997265,
+            "high": 4.007333185232471,
+            "n": 115,
+            "retained": 56,
+            "rate": 0.48695652173913045
+          },
+          {
+            "low": 4.007333185232471,
+            "high": 4.382026634673881,
+            "n": 118,
+            "retained": 63,
+            "rate": 0.5338983050847458
+          },
+          {
+            "low": 4.382026634673881,
+            "high": 5.25227342804663,
+            "n": 118,
+            "retained": 55,
+            "rate": 0.4661016949152542
+          }
+        ],
+        "record_age": [
+          {
+            "low": 0.0,
+            "high": 3.9069932989726004,
+            "n": 223,
+            "retained": 103,
+            "rate": 0.4618834080717489
+          },
+          {
+            "low": 3.9069932989726004,
+            "high": 5.1636926151803255,
+            "n": 242,
+            "retained": 126,
+            "rate": 0.5206611570247934
+          }
+        ],
+        "log_brand_locations": [
+          {
+            "low": 0.6931471805599453,
+            "high": 1.3862943611198906,
+            "n": 328,
+            "retained": 154,
+            "rate": 0.4695121951219512
+          },
+          {
+            "low": 1.3862943611198906,
+            "high": 6.434546518787453,
+            "n": 137,
+            "retained": 75,
+            "rate": 0.5474452554744526
+          }
+        ],
+        "cuisine_entropy": [
+          {
+            "low": 0.5004024235381879,
+            "high": 2.322893879837549,
+            "n": 116,
+            "retained": 46,
+            "rate": 0.39655172413793105
+          },
+          {
+            "low": 2.322893879837549,
+            "high": 2.578405174438318,
+            "n": 116,
+            "retained": 64,
+            "rate": 0.5517241379310345
+          },
+          {
+            "low": 2.578405174438318,
+            "high": 2.7903049058006726,
+            "n": 116,
+            "retained": 61,
+            "rate": 0.5258620689655172
+          },
+          {
+            "low": 2.7903049058006726,
+            "high": 3.214485427770924,
+            "n": 117,
+            "retained": 58,
+            "rate": 0.49572649572649574
+          }
+        ],
+        "cafe_share": [
+          {
+            "low": 0.0,
+            "high": 0.047619047619047616,
+            "n": 116,
+            "retained": 62,
+            "rate": 0.5344827586206896
+          },
+          {
+            "low": 0.047619047619047616,
+            "high": 0.0784313725490196,
+            "n": 113,
+            "retained": 54,
+            "rate": 0.4778761061946903
+          },
+          {
+            "low": 0.0784313725490196,
+            "high": 0.10204081632653061,
+            "n": 118,
+            "retained": 52,
+            "rate": 0.4406779661016949
+          },
+          {
+            "low": 0.10204081632653061,
+            "high": 0.25,
+            "n": 118,
+            "retained": 61,
+            "rate": 0.5169491525423728
+          }
+        ],
+        "national_chain": [
+          {
+            "low": 0.0,
+            "high": 1.0,
+            "n": 465,
+            "retained": 229,
+            "rate": 0.4924731182795699
+          }
+        ]
+      },
+      "correlations": [
+        {
+          "a": "log_cafes",
+          "b": "log_food",
+          "spearman": 0.8482147714640017
+        },
+        {
+          "a": "log_cafes",
+          "b": "cafe_share",
+          "spearman": 0.6931879682801464
+        },
+        {
+          "a": "log_brand_locations",
+          "b": "national_chain",
+          "spearman": 0.6326135339598887
+        },
+        {
+          "a": "log_food",
+          "b": "cuisine_entropy",
+          "spearman": 0.6312636739065866
+        },
+        {
+          "a": "log_cafes",
+          "b": "cuisine_entropy",
+          "spearman": 0.5751592698260808
+        },
+        {
+          "a": "cuisine_entropy",
+          "b": "cafe_share",
+          "spearman": 0.2694953251139659
+        },
+        {
+          "a": "log_food",
+          "b": "cafe_share",
+          "spearman": 0.26534448821450124
+        },
+        {
+          "a": "record_age",
+          "b": "national_chain",
+          "spearman": 0.2368903812203502
+        },
+        {
+          "a": "record_age",
+          "b": "log_brand_locations",
+          "spearman": 0.1923158596222478
+        },
+        {
+          "a": "log_brand_locations",
+          "b": "cuisine_entropy",
+          "spearman": 0.16160443672012875
+        },
+        {
+          "a": "cuisine_entropy",
+          "b": "national_chain",
+          "spearman": 0.11797164637268617
+        },
+        {
+          "a": "record_age",
+          "b": "cuisine_entropy",
+          "spearman": 0.11234194924706128
+        },
+        {
+          "a": "log_food",
+          "b": "log_brand_locations",
+          "spearman": 0.11197913300652083
+        },
+        {
+          "a": "log_cafes",
+          "b": "log_brand_locations",
+          "spearman": 0.09065827666675987
+        },
+        {
+          "a": "cafe_share",
+          "b": "national_chain",
+          "spearman": -0.08231038060082684
+        },
+        {
+          "a": "record_age",
+          "b": "cafe_share",
+          "spearman": 0.05011757385907181
+        },
+        {
+          "a": "log_food",
+          "b": "record_age",
+          "spearman": -0.026999086800466816
+        },
+        {
+          "a": "log_food",
+          "b": "national_chain",
+          "spearman": 0.01669473479165142
+        },
+        {
+          "a": "log_cafes",
+          "b": "national_chain",
+          "spearman": -0.012709731939909498
+        },
+        {
+          "a": "log_cafes",
+          "b": "record_age",
+          "spearman": -0.0071265400457543645
+        },
+        {
+          "a": "log_brand_locations",
+          "b": "cafe_share",
+          "spearman": 0.0011976717993454071
+        }
+      ]
+    },
+    "excluding_national_chains": {
+      "n": 410,
+      "retained": 189,
+      "retention_rate": 0.4609756097560976,
+      "radius": 400,
+      "validation": "baseline-neighborhood-held-out-with-brand-purge",
+      "geographic_groups": 45,
+      "brands": 366,
+      "folds": [
+        {
+          "fold": 0,
+          "train": 311,
+          "test": 82,
+          "train_positive": 152,
+          "test_positive": 30
+        },
+        {
+          "fold": 1,
+          "train": 309,
+          "test": 82,
+          "train_positive": 138,
+          "test_positive": 43
+        },
+        {
+          "fold": 2,
+          "train": 302,
+          "test": 82,
+          "train_positive": 144,
+          "test_positive": 34
+        },
+        {
+          "fold": 3,
+          "train": 308,
+          "test": 82,
+          "train_positive": 136,
+          "test_positive": 46
+        },
+        {
+          "fold": 4,
+          "train": 312,
+          "test": 82,
+          "train_positive": 146,
+          "test_positive": 36
+        }
+      ],
+      "models": {
+        "intercept": {
+          "auc": 0.41950968421556656,
+          "brier": 0.2513608688763548,
+          "log_loss": 0.6958995729296004
+        },
+        "nearby_activity": {
+          "auc": 0.3944432473844238,
+          "brier": 0.2561463920596324,
+          "log_loss": 0.7056314821235752
+        },
+        "activity_plus_permit_history": {
+          "auc": 0.398154133448251,
+          "brier": 0.2583671320823036,
+          "log_loss": 0.7102560892391452
+        },
+        "activity_plus_business_context": {
+          "auc": 0.4921951686657569,
+          "brier": 0.2556097278923855,
+          "log_loss": 0.7057502589941683
+        },
+        "full_available": {
+          "auc": 0.47324570853982617,
+          "brier": 0.258228404169284,
+          "log_loss": 0.7111554512838189
+        }
+      },
+      "comparisons": {
+        "nearby_activity": {
+          "delta_brier_vs_activity": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta_brier_vs_intercept": 0.004785523183277608,
+          "ci95_vs_intercept": [
+            0.0014212275182438965,
+            0.008862416982375224
+          ]
+        },
+        "activity_plus_permit_history": {
+          "delta_brier_vs_activity": 0.0022207400226711654,
+          "ci95": [
+            -0.00099426150010219,
+            0.005752060296715889
+          ],
+          "delta_brier_vs_intercept": 0.007006263205948774,
+          "ci95_vs_intercept": [
+            0.0023589032954294295,
+            0.012449756078904528
+          ]
+        },
+        "activity_plus_business_context": {
+          "delta_brier_vs_activity": -0.0005366641672469428,
+          "ci95": [
+            -0.009286030429521645,
+            0.009191892220770369
+          ],
+          "delta_brier_vs_intercept": 0.004248859016030665,
+          "ci95_vs_intercept": [
+            -0.004406596108426345,
+            0.016401182313504414
+          ]
+        },
+        "full_available": {
+          "delta_brier_vs_activity": 0.0020820121096515615,
+          "ci95": [
+            -0.0067597154738733515,
+            0.012387667907308168
+          ],
+          "delta_brier_vs_intercept": 0.0068675352929291715,
+          "ci95_vs_intercept": [
+            -0.003002654874523636,
+            0.019490910331127927
+          ]
+        }
+      },
+      "feature_strata": {
+        "log_cafes": [
+          {
+            "low": 0.0,
+            "high": 1.0986122886681098,
+            "n": 87,
+            "retained": 45,
+            "rate": 0.5172413793103449
+          },
+          {
+            "low": 1.0986122886681098,
+            "high": 1.6094379124341003,
+            "n": 97,
+            "retained": 46,
+            "rate": 0.4742268041237113
+          },
+          {
+            "low": 1.6094379124341003,
+            "high": 2.0794415416798357,
+            "n": 103,
+            "retained": 37,
+            "rate": 0.3592233009708738
+          },
+          {
+            "low": 2.0794415416798357,
+            "high": 3.091042453358316,
+            "n": 123,
+            "retained": 61,
+            "rate": 0.4959349593495935
+          }
+        ],
+        "log_food": [
+          {
+            "low": 1.3862943611198906,
+            "high": 3.4657359027997265,
+            "n": 99,
+            "retained": 44,
+            "rate": 0.4444444444444444
+          },
+          {
+            "low": 3.4657359027997265,
+            "high": 4.007333185232471,
+            "n": 105,
+            "retained": 49,
+            "rate": 0.4666666666666667
+          },
+          {
+            "low": 4.007333185232471,
+            "high": 4.3694478524670215,
+            "n": 100,
+            "retained": 49,
+            "rate": 0.49
+          },
+          {
+            "low": 4.3694478524670215,
+            "high": 5.25227342804663,
+            "n": 106,
+            "retained": 47,
+            "rate": 0.44339622641509435
+          }
+        ],
+        "record_age": [
+          {
+            "low": 0.0,
+            "high": 3.531900039015175,
+            "n": 198,
+            "retained": 91,
+            "rate": 0.4595959595959596
+          },
+          {
+            "low": 3.531900039015175,
+            "high": 5.1636926151803255,
+            "n": 212,
+            "retained": 98,
+            "rate": 0.46226415094339623
+          }
+        ],
+        "log_brand_locations": [
+          {
+            "low": 0.6931471805599453,
+            "high": 1.0986122886681098,
+            "n": 279,
+            "retained": 132,
+            "rate": 0.4731182795698925
+          },
+          {
+            "low": 1.0986122886681098,
+            "high": 3.332204510175204,
+            "n": 131,
+            "retained": 57,
+            "rate": 0.4351145038167939
+          }
+        ],
+        "cuisine_entropy": [
+          {
+            "low": 0.5004024235381879,
+            "high": 2.2991249944293477,
+            "n": 103,
+            "retained": 37,
+            "rate": 0.3592233009708738
+          },
+          {
+            "low": 2.2991249944293477,
+            "high": 2.5586656303216015,
+            "n": 102,
+            "retained": 52,
+            "rate": 0.5098039215686274
+          },
+          {
+            "low": 2.5586656303216015,
+            "high": 2.7763443053656927,
+            "n": 102,
+            "retained": 50,
+            "rate": 0.49019607843137253
+          },
+          {
+            "low": 2.7763443053656927,
+            "high": 3.1987918336920895,
+            "n": 103,
+            "retained": 50,
+            "rate": 0.4854368932038835
+          }
+        ],
+        "cafe_share": [
+          {
+            "low": 0.0,
+            "high": 0.04878048780487805,
+            "n": 102,
+            "retained": 50,
+            "rate": 0.49019607843137253
+          },
+          {
+            "low": 0.04878048780487805,
+            "high": 0.07947368421052631,
+            "n": 103,
+            "retained": 43,
+            "rate": 0.4174757281553398
+          },
+          {
+            "low": 0.07947368421052631,
+            "high": 0.10294117647058823,
+            "n": 99,
+            "retained": 42,
+            "rate": 0.42424242424242425
+          },
+          {
+            "low": 0.10294117647058823,
+            "high": 0.25,
+            "n": 106,
+            "retained": 54,
+            "rate": 0.5094339622641509
+          }
+        ],
+        "national_chain": []
+      },
+      "correlations": [
+        {
+          "a": "log_cafes",
+          "b": "log_food",
+          "spearman": 0.845411627350413
+        },
+        {
+          "a": "log_cafes",
+          "b": "cafe_share",
+          "spearman": 0.6827580730061693
+        },
+        {
+          "a": "log_food",
+          "b": "cuisine_entropy",
+          "spearman": 0.6107660998051834
+        },
+        {
+          "a": "log_cafes",
+          "b": "cuisine_entropy",
+          "spearman": 0.5564607031187904
+        },
+        {
+          "a": "cuisine_entropy",
+          "b": "cafe_share",
+          "spearman": 0.2553617464110747
+        },
+        {
+          "a": "log_food",
+          "b": "cafe_share",
+          "spearman": 0.24494592234016171
+        },
+        {
+          "a": "log_food",
+          "b": "log_brand_locations",
+          "spearman": 0.1446058831090728
+        },
+        {
+          "a": "log_cafes",
+          "b": "log_brand_locations",
+          "spearman": 0.1391401311619993
+        },
+        {
+          "a": "log_brand_locations",
+          "b": "cuisine_entropy",
+          "spearman": 0.11944668147889018
+        },
+        {
+          "a": "record_age",
+          "b": "cuisine_entropy",
+          "spearman": 0.09044821733230027
+        },
+        {
+          "a": "record_age",
+          "b": "cafe_share",
+          "spearman": 0.07743646037365214
+        },
+        {
+          "a": "log_brand_locations",
+          "b": "cafe_share",
+          "spearman": 0.07217322620213777
+        },
+        {
+          "a": "record_age",
+          "b": "log_brand_locations",
+          "spearman": 0.05949343045022223
+        },
+        {
+          "a": "log_food",
+          "b": "record_age",
+          "spearman": -0.03453390786393543
+        },
+        {
+          "a": "log_cafes",
+          "b": "record_age",
+          "spearman": -0.004810499912730608
+        }
+      ]
+    },
+    "excluding_national_chains_radius_200": {
+      "n": 410,
+      "retained": 189,
+      "retention_rate": 0.4609756097560976,
+      "radius": 200,
+      "validation": "baseline-neighborhood-held-out-with-brand-purge",
+      "geographic_groups": 45,
+      "brands": 366,
+      "folds": [
+        {
+          "fold": 0,
+          "train": 311,
+          "test": 82,
+          "train_positive": 152,
+          "test_positive": 30
+        },
+        {
+          "fold": 1,
+          "train": 309,
+          "test": 82,
+          "train_positive": 138,
+          "test_positive": 43
+        },
+        {
+          "fold": 2,
+          "train": 302,
+          "test": 82,
+          "train_positive": 144,
+          "test_positive": 34
+        },
+        {
+          "fold": 3,
+          "train": 308,
+          "test": 82,
+          "train_positive": 136,
+          "test_positive": 46
+        },
+        {
+          "fold": 4,
+          "train": 312,
+          "test": 82,
+          "train_positive": 146,
+          "test_positive": 36
+        }
+      ],
+      "models": {
+        "intercept": {
+          "auc": 0.41950968421556656,
+          "brier": 0.2513608688763548,
+          "log_loss": 0.6958995729296004
+        },
+        "nearby_activity": {
+          "auc": 0.3868778280542986,
+          "brier": 0.25757666668386336,
+          "log_loss": 0.7085392845018789
+        },
+        "activity_plus_permit_history": {
+          "auc": 0.3876678876678877,
+          "brier": 0.2599153862369983,
+          "log_loss": 0.7133580990582808
+        },
+        "activity_plus_business_context": {
+          "auc": 0.4019607843137255,
+          "brier": 0.26196050340996485,
+          "log_loss": 0.7176774135253913
+        },
+        "full_available": {
+          "auc": 0.3896310661016543,
+          "brier": 0.2644562433812227,
+          "log_loss": 0.7228498104024045
+        }
+      },
+      "comparisons": {
+        "nearby_activity": {
+          "delta_brier_vs_activity": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta_brier_vs_intercept": 0.0062157978075085595,
+          "ci95_vs_intercept": [
+            0.002221648377617641,
+            0.011115105524436735
+          ]
+        },
+        "activity_plus_permit_history": {
+          "delta_brier_vs_activity": 0.00233871955313485,
+          "ci95": [
+            -0.000582693042538866,
+            0.005592176476956262
+          ],
+          "delta_brier_vs_intercept": 0.00855451736064341,
+          "ci95_vs_intercept": [
+            0.0036321193035616954,
+            0.014081445393474116
+          ]
+        },
+        "activity_plus_business_context": {
+          "delta_brier_vs_activity": 0.004383836726101452,
+          "ci95": [
+            -0.0003677040220774937,
+            0.009993902745012133
+          ],
+          "delta_brier_vs_intercept": 0.010599634533610012,
+          "ci95_vs_intercept": [
+            0.00440320068862119,
+            0.019200013223985277
+          ]
+        },
+        "full_available": {
+          "delta_brier_vs_activity": 0.006879576697359322,
+          "ci95": [
+            0.0017358662784345113,
+            0.012697233562724852
+          ],
+          "delta_brier_vs_intercept": 0.013095374504867882,
+          "ci95_vs_intercept": [
+            0.006153394323062018,
+            0.02191513126197818
+          ]
+        }
+      },
+      "feature_strata": {
+        "log_cafes": [
+          {
+            "low": 0.0,
+            "high": 0.6931471805599453,
+            "n": 145,
+            "retained": 72,
+            "rate": 0.496551724137931
+          },
+          {
+            "low": 0.6931471805599453,
+            "high": 1.0986122886681098,
+            "n": 99,
+            "retained": 45,
+            "rate": 0.45454545454545453
+          },
+          {
+            "low": 1.0986122886681098,
+            "high": 2.1972245773362196,
+            "n": 166,
+            "retained": 72,
+            "rate": 0.43373493975903615
+          }
+        ],
+        "log_food": [
+          {
+            "low": 0.0,
+            "high": 2.3978952727983707,
+            "n": 100,
+            "retained": 45,
+            "rate": 0.45
+          },
+          {
+            "low": 2.3978952727983707,
+            "high": 2.9444389791664403,
+            "n": 97,
+            "retained": 45,
+            "rate": 0.4639175257731959
+          },
+          {
+            "low": 2.9444389791664403,
+            "high": 3.332204510175204,
+            "n": 106,
+            "retained": 60,
+            "rate": 0.5660377358490566
+          },
+          {
+            "low": 3.332204510175204,
+            "high": 4.418840607796598,
+            "n": 107,
+            "retained": 39,
+            "rate": 0.3644859813084112
+          }
+        ],
+        "record_age": [
+          {
+            "low": 0.0,
+            "high": 3.531900039015175,
+            "n": 198,
+            "retained": 91,
+            "rate": 0.4595959595959596
+          },
+          {
+            "low": 3.531900039015175,
+            "high": 5.1636926151803255,
+            "n": 212,
+            "retained": 98,
+            "rate": 0.46226415094339623
+          }
+        ],
+        "log_brand_locations": [
+          {
+            "low": 0.6931471805599453,
+            "high": 1.0986122886681098,
+            "n": 279,
+            "retained": 132,
+            "rate": 0.4731182795698925
+          },
+          {
+            "low": 1.0986122886681098,
+            "high": 3.332204510175204,
+            "n": 131,
+            "retained": 57,
+            "rate": 0.4351145038167939
+          }
+        ],
+        "cuisine_entropy": [
+          {
+            "low": 0.0,
+            "high": 1.6497411789891323,
+            "n": 103,
+            "retained": 40,
+            "rate": 0.3883495145631068
+          },
+          {
+            "low": 1.6497411789891323,
+            "high": 2.1054827436964665,
+            "n": 102,
+            "retained": 45,
+            "rate": 0.4411764705882353
+          },
+          {
+            "low": 2.1054827436964665,
+            "high": 2.4298270004348184,
+            "n": 102,
+            "retained": 61,
+            "rate": 0.5980392156862745
+          },
+          {
+            "low": 2.4298270004348184,
+            "high": 3.0776095636218277,
+            "n": 103,
+            "retained": 43,
+            "rate": 0.4174757281553398
+          }
+        ],
+        "cafe_share": [
+          {
+            "low": 0.0,
+            "high": 0.058823529411764705,
+            "n": 197,
+            "retained": 95,
+            "rate": 0.48223350253807107
+          },
+          {
+            "low": 0.058823529411764705,
+            "high": 0.1106060606060606,
+            "n": 110,
+            "retained": 50,
+            "rate": 0.45454545454545453
+          },
+          {
+            "low": 0.1106060606060606,
+            "high": 0.5,
+            "n": 103,
+            "retained": 44,
+            "rate": 0.42718446601941745
+          }
+        ],
+        "national_chain": []
+      },
+      "correlations": [
+        {
+          "a": "log_cafes",
+          "b": "cafe_share",
+          "spearman": 0.8394071427871522
+        },
+        {
+          "a": "log_food",
+          "b": "cuisine_entropy",
+          "spearman": 0.7555161606738655
+        },
+        {
+          "a": "log_cafes",
+          "b": "log_food",
+          "spearman": 0.7088141322632082
+        },
+        {
+          "a": "log_cafes",
+          "b": "cuisine_entropy",
+          "spearman": 0.5738564596085753
+        },
+        {
+          "a": "log_food",
+          "b": "cafe_share",
+          "spearman": 0.32457020936388364
+        },
+        {
+          "a": "cuisine_entropy",
+          "b": "cafe_share",
+          "spearman": 0.31818030529726166
+        },
+        {
+          "a": "log_food",
+          "b": "log_brand_locations",
+          "spearman": 0.14272604067003444
+        },
+        {
+          "a": "log_cafes",
+          "b": "log_brand_locations",
+          "spearman": 0.12366230546849849
+        },
+        {
+          "a": "log_brand_locations",
+          "b": "cuisine_entropy",
+          "spearman": 0.11481674684172907
+        },
+        {
+          "a": "log_brand_locations",
+          "b": "cafe_share",
+          "spearman": 0.08432052200051478
+        },
+        {
+          "a": "record_age",
+          "b": "log_brand_locations",
+          "spearman": 0.05949343045022223
+        },
+        {
+          "a": "record_age",
+          "b": "cuisine_entropy",
+          "spearman": 0.05896947746537336
+        },
+        {
+          "a": "log_food",
+          "b": "record_age",
+          "spearman": -0.03745279187485854
+        },
+        {
+          "a": "record_age",
+          "b": "cafe_share",
+          "spearman": 0.022683659612474292
+        },
+        {
+          "a": "log_cafes",
+          "b": "record_age",
+          "spearman": -0.006292751077827955
+        }
+      ]
+    },
+    "excluding_national_chains_radius_800": {
+      "n": 410,
+      "retained": 189,
+      "retention_rate": 0.4609756097560976,
+      "radius": 800,
+      "validation": "baseline-neighborhood-held-out-with-brand-purge",
+      "geographic_groups": 45,
+      "brands": 366,
+      "folds": [
+        {
+          "fold": 0,
+          "train": 311,
+          "test": 82,
+          "train_positive": 152,
+          "test_positive": 30
+        },
+        {
+          "fold": 1,
+          "train": 309,
+          "test": 82,
+          "train_positive": 138,
+          "test_positive": 43
+        },
+        {
+          "fold": 2,
+          "train": 302,
+          "test": 82,
+          "train_positive": 144,
+          "test_positive": 34
+        },
+        {
+          "fold": 3,
+          "train": 308,
+          "test": 82,
+          "train_positive": 136,
+          "test_positive": 46
+        },
+        {
+          "fold": 4,
+          "train": 312,
+          "test": 82,
+          "train_positive": 146,
+          "test_positive": 36
+        }
+      ],
+      "models": {
+        "intercept": {
+          "auc": 0.41950968421556656,
+          "brier": 0.2513608688763548,
+          "log_loss": 0.6958995729296004
+        },
+        "nearby_activity": {
+          "auc": 0.40731164260576025,
+          "brier": 0.25477478459950115,
+          "log_loss": 0.7028336178551475
+        },
+        "activity_plus_permit_history": {
+          "auc": 0.4168282697694462,
+          "brier": 0.25695218160005767,
+          "log_loss": 0.707425771793811
+        },
+        "activity_plus_business_context": {
+          "auc": 0.5208049031578443,
+          "brier": 0.25169804205201507,
+          "log_loss": 0.6968644201755526
+        },
+        "full_available": {
+          "auc": 0.4960137901314372,
+          "brier": 0.25414392943031405,
+          "log_loss": 0.7019832367301063
+        }
+      },
+      "comparisons": {
+        "nearby_activity": {
+          "delta_brier_vs_activity": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta_brier_vs_intercept": 0.0034139157231463206,
+          "ci95_vs_intercept": [
+            0.00025878182957407125,
+            0.0073754172121814334
+          ]
+        },
+        "activity_plus_permit_history": {
+          "delta_brier_vs_activity": 0.002177397000556502,
+          "ci95": [
+            -0.001009801356000969,
+            0.005841614875284902
+          ],
+          "delta_brier_vs_intercept": 0.005591312723702822,
+          "ci95_vs_intercept": [
+            0.0011218326248159873,
+            0.010519309068846109
+          ]
+        },
+        "activity_plus_business_context": {
+          "delta_brier_vs_activity": -0.0030767425474860694,
+          "ci95": [
+            -0.01306171652577363,
+            0.007409961131816631
+          ],
+          "delta_brier_vs_intercept": 0.00033717317566025096,
+          "ci95_vs_intercept": [
+            -0.009021777261615732,
+            0.012764767981989002
+          ]
+        },
+        "full_available": {
+          "delta_brier_vs_activity": -0.0006308551691871097,
+          "ci95": [
+            -0.010362016339446768,
+            0.010129168108870294
+          ],
+          "delta_brier_vs_intercept": 0.002783060553959211,
+          "ci95_vs_intercept": [
+            -0.00719052497569734,
+            0.01507233374089852
+          ]
+        }
+      },
+      "feature_strata": {
+        "log_cafes": [
+          {
+            "low": 0.0,
+            "high": 2.0794415416798357,
+            "n": 87,
+            "retained": 44,
+            "rate": 0.5057471264367817
+          },
+          {
+            "low": 2.0794415416798357,
+            "high": 2.70805020110221,
+            "n": 112,
+            "retained": 53,
+            "rate": 0.4732142857142857
+          },
+          {
+            "low": 2.70805020110221,
+            "high": 3.091042453358316,
+            "n": 98,
+            "retained": 39,
+            "rate": 0.3979591836734694
+          },
+          {
+            "low": 3.091042453358316,
+            "high": 3.828641396489095,
+            "n": 113,
+            "retained": 53,
+            "rate": 0.4690265486725664
+          }
+        ],
+        "log_food": [
+          {
+            "low": 1.9459101490553132,
+            "high": 4.709530201312334,
+            "n": 102,
+            "retained": 51,
+            "rate": 0.5
+          },
+          {
+            "low": 4.709530201312334,
+            "high": 5.14747757550022,
+            "n": 103,
+            "retained": 46,
+            "rate": 0.44660194174757284
+          },
+          {
+            "low": 5.14747757550022,
+            "high": 5.530407346011202,
+            "n": 102,
+            "retained": 48,
+            "rate": 0.47058823529411764
+          },
+          {
+            "low": 5.530407346011202,
+            "high": 6.09807428216624,
+            "n": 103,
+            "retained": 44,
+            "rate": 0.42718446601941745
+          }
+        ],
+        "record_age": [
+          {
+            "low": 0.0,
+            "high": 3.531900039015175,
+            "n": 198,
+            "retained": 91,
+            "rate": 0.4595959595959596
+          },
+          {
+            "low": 3.531900039015175,
+            "high": 5.1636926151803255,
+            "n": 212,
+            "retained": 98,
+            "rate": 0.46226415094339623
+          }
+        ],
+        "log_brand_locations": [
+          {
+            "low": 0.6931471805599453,
+            "high": 1.0986122886681098,
+            "n": 279,
+            "retained": 132,
+            "rate": 0.4731182795698925
+          },
+          {
+            "low": 1.0986122886681098,
+            "high": 3.332204510175204,
+            "n": 131,
+            "retained": 57,
+            "rate": 0.4351145038167939
+          }
+        ],
+        "cuisine_entropy": [
+          {
+            "low": 1.570545799346026,
+            "high": 2.6997829525367494,
+            "n": 103,
+            "retained": 44,
+            "rate": 0.42718446601941745
+          },
+          {
+            "low": 2.6997829525367494,
+            "high": 2.853410918172485,
+            "n": 102,
+            "retained": 40,
+            "rate": 0.39215686274509803
+          },
+          {
+            "low": 2.853410918172485,
+            "high": 2.9664547352484565,
+            "n": 102,
+            "retained": 50,
+            "rate": 0.49019607843137253
+          },
+          {
+            "low": 2.9664547352484565,
+            "high": 3.175564048844107,
+            "n": 103,
+            "retained": 55,
+            "rate": 0.5339805825242718
+          }
+        ],
+        "cafe_share": [
+          {
+            "low": 0.0,
+            "high": 0.05837765957446808,
+            "n": 103,
+            "retained": 46,
+            "rate": 0.44660194174757284
+          },
+          {
+            "low": 0.05837765957446808,
+            "high": 0.0795737222976029,
+            "n": 102,
+            "retained": 52,
+            "rate": 0.5098039215686274
+          },
+          {
+            "low": 0.0795737222976029,
+            "high": 0.09814616755793226,
+            "n": 102,
+            "retained": 45,
+            "rate": 0.4411764705882353
+          },
+          {
+            "low": 0.09814616755793226,
+            "high": 0.2777777777777778,
+            "n": 103,
+            "retained": 46,
+            "rate": 0.44660194174757284
+          }
+        ],
+        "national_chain": []
+      },
+      "correlations": [
+        {
+          "a": "log_cafes",
+          "b": "log_food",
+          "spearman": 0.9206729625066822
+        },
+        {
+          "a": "log_cafes",
+          "b": "cafe_share",
+          "spearman": 0.6386885797319941
+        },
+        {
+          "a": "log_cafes",
+          "b": "cuisine_entropy",
+          "spearman": 0.59502715636196
+        },
+        {
+          "a": "log_food",
+          "b": "cuisine_entropy",
+          "spearman": 0.5403324667433684
+        },
+        {
+          "a": "cuisine_entropy",
+          "b": "cafe_share",
+          "spearman": 0.3691121537376541
+        },
+        {
+          "a": "log_food",
+          "b": "cafe_share",
+          "spearman": 0.324536189947855
+        },
+        {
+          "a": "record_age",
+          "b": "cafe_share",
+          "spearman": 0.115049062622165
+        },
+        {
+          "a": "log_cafes",
+          "b": "log_brand_locations",
+          "spearman": 0.10024649250435583
+        },
+        {
+          "a": "log_food",
+          "b": "log_brand_locations",
+          "spearman": 0.09913755221574062
+        },
+        {
+          "a": "record_age",
+          "b": "cuisine_entropy",
+          "spearman": 0.09477778265013165
+        },
+        {
+          "a": "log_cafes",
+          "b": "record_age",
+          "spearman": 0.07430795986990554
+        },
+        {
+          "a": "record_age",
+          "b": "log_brand_locations",
+          "spearman": 0.05949343045022223
+        },
+        {
+          "a": "log_brand_locations",
+          "b": "cafe_share",
+          "spearman": 0.03565553385541544
+        },
+        {
+          "a": "log_brand_locations",
+          "b": "cuisine_entropy",
+          "spearman": 0.021773003341214653
+        },
+        {
+          "a": "log_food",
+          "b": "record_age",
+          "spearman": 0.011596345036510091
+        }
+      ]
+    },
+    "excluding_national_chains_brand_holdout": {
+      "n": 410,
+      "retained": 189,
+      "retention_rate": 0.4609756097560976,
+      "radius": 400,
+      "validation": "brand-held-out",
+      "geographic_groups": 45,
+      "brands": 366,
+      "folds": [
+        {
+          "fold": 0,
+          "train": 328,
+          "test": 82,
+          "train_positive": 152,
+          "test_positive": 37
+        },
+        {
+          "fold": 1,
+          "train": 328,
+          "test": 82,
+          "train_positive": 152,
+          "test_positive": 37
+        },
+        {
+          "fold": 2,
+          "train": 328,
+          "test": 82,
+          "train_positive": 148,
+          "test_positive": 41
+        },
+        {
+          "fold": 3,
+          "train": 328,
+          "test": 82,
+          "train_positive": 157,
+          "test_positive": 32
+        },
+        {
+          "fold": 4,
+          "train": 328,
+          "test": 82,
+          "train_positive": 147,
+          "test_positive": 42
+        }
+      ],
+      "models": {
+        "intercept": {
+          "auc": 0.4528837175896,
+          "brier": 0.24952781082688877,
+          "log_loss": 0.6922117896073041
+        },
+        "nearby_activity": {
+          "auc": 0.4545596016184251,
+          "brier": 0.2519534487228602,
+          "log_loss": 0.6971779711399139
+        },
+        "activity_plus_permit_history": {
+          "auc": 0.45843807608513487,
+          "brier": 0.2521389012743133,
+          "log_loss": 0.69755580900886
+        },
+        "activity_plus_business_context": {
+          "auc": 0.5418611889200124,
+          "brier": 0.24831783612743782,
+          "log_loss": 0.6902176454730783
+        },
+        "full_available": {
+          "auc": 0.5387488328664799,
+          "brier": 0.24838700792080673,
+          "log_loss": 0.690370613011764
+        }
+      },
+      "comparisons": {
+        "nearby_activity": {
+          "delta_brier_vs_activity": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta_brier_vs_intercept": 0.002425637895971462,
+          "ci95_vs_intercept": [
+            -0.0006175177754974293,
+            0.005888563954724327
+          ]
+        },
+        "activity_plus_permit_history": {
+          "delta_brier_vs_activity": 0.00018545255145307904,
+          "ci95": [
+            -0.0012040489831708766,
+            0.0018184101916504064
+          ],
+          "delta_brier_vs_intercept": 0.002611090447424541,
+          "ci95_vs_intercept": [
+            -0.0009166783182228752,
+            0.006395740315264018
+          ]
+        },
+        "activity_plus_business_context": {
+          "delta_brier_vs_activity": -0.003635612595422402,
+          "ci95": [
+            -0.013767000287592847,
+            0.005675073964619965
+          ],
+          "delta_brier_vs_intercept": -0.001209974699450941,
+          "ci95_vs_intercept": [
+            -0.011341170696398705,
+            0.009331427965193201
+          ]
+        },
+        "full_available": {
+          "delta_brier_vs_activity": -0.003566440802053477,
+          "ci95": [
+            -0.012749586956778431,
+            0.006033114915567521
+          ],
+          "delta_brier_vs_intercept": -0.0011408029060820154,
+          "ci95_vs_intercept": [
+            -0.011398447394436429,
+            0.009233499010273608
+          ]
+        }
+      },
+      "feature_strata": {
+        "log_cafes": [
+          {
+            "low": 0.0,
+            "high": 1.0986122886681098,
+            "n": 87,
+            "retained": 45,
+            "rate": 0.5172413793103449
+          },
+          {
+            "low": 1.0986122886681098,
+            "high": 1.6094379124341003,
+            "n": 97,
+            "retained": 46,
+            "rate": 0.4742268041237113
+          },
+          {
+            "low": 1.6094379124341003,
+            "high": 2.0794415416798357,
+            "n": 103,
+            "retained": 37,
+            "rate": 0.3592233009708738
+          },
+          {
+            "low": 2.0794415416798357,
+            "high": 3.091042453358316,
+            "n": 123,
+            "retained": 61,
+            "rate": 0.4959349593495935
+          }
+        ],
+        "log_food": [
+          {
+            "low": 1.3862943611198906,
+            "high": 3.4657359027997265,
+            "n": 99,
+            "retained": 44,
+            "rate": 0.4444444444444444
+          },
+          {
+            "low": 3.4657359027997265,
+            "high": 4.007333185232471,
+            "n": 105,
+            "retained": 49,
+            "rate": 0.4666666666666667
+          },
+          {
+            "low": 4.007333185232471,
+            "high": 4.3694478524670215,
+            "n": 100,
+            "retained": 49,
+            "rate": 0.49
+          },
+          {
+            "low": 4.3694478524670215,
+            "high": 5.25227342804663,
+            "n": 106,
+            "retained": 47,
+            "rate": 0.44339622641509435
+          }
+        ],
+        "record_age": [
+          {
+            "low": 0.0,
+            "high": 3.531900039015175,
+            "n": 198,
+            "retained": 91,
+            "rate": 0.4595959595959596
+          },
+          {
+            "low": 3.531900039015175,
+            "high": 5.1636926151803255,
+            "n": 212,
+            "retained": 98,
+            "rate": 0.46226415094339623
+          }
+        ],
+        "log_brand_locations": [
+          {
+            "low": 0.6931471805599453,
+            "high": 1.0986122886681098,
+            "n": 279,
+            "retained": 132,
+            "rate": 0.4731182795698925
+          },
+          {
+            "low": 1.0986122886681098,
+            "high": 3.332204510175204,
+            "n": 131,
+            "retained": 57,
+            "rate": 0.4351145038167939
+          }
+        ],
+        "cuisine_entropy": [
+          {
+            "low": 0.5004024235381879,
+            "high": 2.2991249944293477,
+            "n": 103,
+            "retained": 37,
+            "rate": 0.3592233009708738
+          },
+          {
+            "low": 2.2991249944293477,
+            "high": 2.5586656303216015,
+            "n": 102,
+            "retained": 52,
+            "rate": 0.5098039215686274
+          },
+          {
+            "low": 2.5586656303216015,
+            "high": 2.7763443053656927,
+            "n": 102,
+            "retained": 50,
+            "rate": 0.49019607843137253
+          },
+          {
+            "low": 2.7763443053656927,
+            "high": 3.1987918336920895,
+            "n": 103,
+            "retained": 50,
+            "rate": 0.4854368932038835
+          }
+        ],
+        "cafe_share": [
+          {
+            "low": 0.0,
+            "high": 0.04878048780487805,
+            "n": 102,
+            "retained": 50,
+            "rate": 0.49019607843137253
+          },
+          {
+            "low": 0.04878048780487805,
+            "high": 0.07947368421052631,
+            "n": 103,
+            "retained": 43,
+            "rate": 0.4174757281553398
+          },
+          {
+            "low": 0.07947368421052631,
+            "high": 0.10294117647058823,
+            "n": 99,
+            "retained": 42,
+            "rate": 0.42424242424242425
+          },
+          {
+            "low": 0.10294117647058823,
+            "high": 0.25,
+            "n": 106,
+            "retained": 54,
+            "rate": 0.5094339622641509
+          }
+        ],
+        "national_chain": []
+      },
+      "correlations": [
+        {
+          "a": "log_cafes",
+          "b": "log_food",
+          "spearman": 0.845411627350413
+        },
+        {
+          "a": "log_cafes",
+          "b": "cafe_share",
+          "spearman": 0.6827580730061693
+        },
+        {
+          "a": "log_food",
+          "b": "cuisine_entropy",
+          "spearman": 0.6107660998051834
+        },
+        {
+          "a": "log_cafes",
+          "b": "cuisine_entropy",
+          "spearman": 0.5564607031187904
+        },
+        {
+          "a": "cuisine_entropy",
+          "b": "cafe_share",
+          "spearman": 0.2553617464110747
+        },
+        {
+          "a": "log_food",
+          "b": "cafe_share",
+          "spearman": 0.24494592234016171
+        },
+        {
+          "a": "log_food",
+          "b": "log_brand_locations",
+          "spearman": 0.1446058831090728
+        },
+        {
+          "a": "log_cafes",
+          "b": "log_brand_locations",
+          "spearman": 0.1391401311619993
+        },
+        {
+          "a": "log_brand_locations",
+          "b": "cuisine_entropy",
+          "spearman": 0.11944668147889018
+        },
+        {
+          "a": "record_age",
+          "b": "cuisine_entropy",
+          "spearman": 0.09044821733230027
+        },
+        {
+          "a": "record_age",
+          "b": "cafe_share",
+          "spearman": 0.07743646037365214
+        },
+        {
+          "a": "log_brand_locations",
+          "b": "cafe_share",
+          "spearman": 0.07217322620213777
+        },
+        {
+          "a": "record_age",
+          "b": "log_brand_locations",
+          "spearman": 0.05949343045022223
+        },
+        {
+          "a": "log_food",
+          "b": "record_age",
+          "spearman": -0.03453390786393543
+        },
+        {
+          "a": "log_cafes",
+          "b": "record_age",
+          "spearman": -0.004810499912730608
+        }
+      ]
+    },
+    "identity_unambiguous": {
+      "n": 433,
+      "retained": 229,
+      "retention_rate": 0.5288683602771362,
+      "radius": 400,
+      "validation": "baseline-neighborhood-held-out-with-brand-purge",
+      "geographic_groups": 46,
+      "brands": 349,
+      "folds": [
+        {
+          "fold": 0,
+          "train": 285,
+          "test": 87,
+          "train_positive": 142,
+          "test_positive": 43
+        },
+        {
+          "fold": 1,
+          "train": 292,
+          "test": 87,
+          "train_positive": 147,
+          "test_positive": 45
+        },
+        {
+          "fold": 2,
+          "train": 297,
+          "test": 87,
+          "train_positive": 144,
+          "test_positive": 48
+        },
+        {
+          "fold": 3,
+          "train": 291,
+          "test": 86,
+          "train_positive": 145,
+          "test_positive": 47
+        },
+        {
+          "fold": 4,
+          "train": 300,
+          "test": 86,
+          "train_positive": 152,
+          "test_positive": 46
+        }
+      ],
+      "models": {
+        "intercept": {
+          "auc": 0.49823400976110965,
+          "brier": 0.2502850292962925,
+          "log_loss": 0.6937174646533343
+        },
+        "nearby_activity": {
+          "auc": 0.4184647658189914,
+          "brier": 0.25668475871055885,
+          "log_loss": 0.7067056566942969
+        },
+        "activity_plus_permit_history": {
+          "auc": 0.4408660844250364,
+          "brier": 0.2560997623186102,
+          "log_loss": 0.7055258886903393
+        },
+        "activity_plus_business_context": {
+          "auc": 0.4868353454919086,
+          "brier": 0.2631738703018258,
+          "log_loss": 0.7231334821935457
+        },
+        "full_available": {
+          "auc": 0.4815480777463825,
+          "brier": 0.264048792555244,
+          "log_loss": 0.72510967538243
+        }
+      },
+      "comparisons": {
+        "nearby_activity": {
+          "delta_brier_vs_activity": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta_brier_vs_intercept": 0.006399729414266336,
+          "ci95_vs_intercept": [
+            0.0021482649905631866,
+            0.011181092555229437
+          ]
+        },
+        "activity_plus_permit_history": {
+          "delta_brier_vs_activity": -0.0005849963919486319,
+          "ci95": [
+            -0.0025857961417945895,
+            0.001101114905889032
+          ],
+          "delta_brier_vs_intercept": 0.005814733022317704,
+          "ci95_vs_intercept": [
+            0.0012075693339591894,
+            0.010718138784743335
+          ]
+        },
+        "activity_plus_business_context": {
+          "delta_brier_vs_activity": 0.006489111591266964,
+          "ci95": [
+            -0.0048539033638119195,
+            0.018617314879239663
+          ],
+          "delta_brier_vs_intercept": 0.0128888410055333,
+          "ci95_vs_intercept": [
+            0.001605777197781983,
+            0.027711421301277225
+          ]
+        },
+        "full_available": {
+          "delta_brier_vs_activity": 0.00736403384468515,
+          "ci95": [
+            -0.0034488835335544517,
+            0.020304364171573466
+          ],
+          "delta_brier_vs_intercept": 0.013763763258951485,
+          "ci95_vs_intercept": [
+            0.0020073969656552925,
+            0.02883775173713228
+          ]
+        }
+      },
+      "feature_strata": {
+        "log_cafes": [
+          {
+            "low": 0.0,
+            "high": 1.0986122886681098,
+            "n": 97,
+            "retained": 57,
+            "rate": 0.5876288659793815
+          },
+          {
+            "low": 1.0986122886681098,
+            "high": 1.6094379124341003,
+            "n": 100,
+            "retained": 53,
+            "rate": 0.53
+          },
+          {
+            "low": 1.6094379124341003,
+            "high": 2.0794415416798357,
+            "n": 105,
+            "retained": 46,
+            "rate": 0.4380952380952381
+          },
+          {
+            "low": 2.0794415416798357,
+            "high": 3.091042453358316,
+            "n": 131,
+            "retained": 73,
+            "rate": 0.5572519083969466
+          }
+        ],
+        "log_food": [
+          {
+            "low": 1.3862943611198906,
+            "high": 3.4657359027997265,
+            "n": 107,
+            "retained": 55,
+            "rate": 0.514018691588785
+          },
+          {
+            "low": 3.4657359027997265,
+            "high": 3.9889840465642745,
+            "n": 109,
+            "retained": 56,
+            "rate": 0.5137614678899083
+          },
+          {
+            "low": 3.9889840465642745,
+            "high": 4.3694478524670215,
+            "n": 106,
+            "retained": 61,
+            "rate": 0.5754716981132075
+          },
+          {
+            "low": 4.3694478524670215,
+            "high": 5.25227342804663,
+            "n": 111,
+            "retained": 57,
+            "rate": 0.5135135135135135
+          }
+        ],
+        "record_age": [
+          {
+            "low": 0.0,
+            "high": 3.9069932989726004,
+            "n": 210,
+            "retained": 103,
+            "rate": 0.49047619047619045
+          },
+          {
+            "low": 3.9069932989726004,
+            "high": 5.1636926151803255,
+            "n": 223,
+            "retained": 126,
+            "rate": 0.5650224215246636
+          }
+        ],
+        "log_brand_locations": [
+          {
+            "low": 0.6931471805599453,
+            "high": 1.3862943611198906,
+            "n": 309,
+            "retained": 154,
+            "rate": 0.49838187702265374
+          },
+          {
+            "low": 1.3862943611198906,
+            "high": 6.434546518787453,
+            "n": 124,
+            "retained": 75,
+            "rate": 0.6048387096774194
+          }
+        ],
+        "cuisine_entropy": [
+          {
+            "low": 0.5004024235381879,
+            "high": 2.3291866142629267,
+            "n": 108,
+            "retained": 47,
+            "rate": 0.4351851851851852
+          },
+          {
+            "low": 2.3291866142629267,
+            "high": 2.577131813506838,
+            "n": 108,
+            "retained": 62,
+            "rate": 0.5740740740740741
+          },
+          {
+            "low": 2.577131813506838,
+            "high": 2.7903049058006726,
+            "n": 108,
+            "retained": 62,
+            "rate": 0.5740740740740741
+          },
+          {
+            "low": 2.7903049058006726,
+            "high": 3.214485427770924,
+            "n": 109,
+            "retained": 58,
+            "rate": 0.5321100917431193
+          }
+        ],
+        "cafe_share": [
+          {
+            "low": 0.0,
+            "high": 0.046511627906976744,
+            "n": 106,
+            "retained": 59,
+            "rate": 0.5566037735849056
+          },
+          {
+            "low": 0.046511627906976744,
+            "high": 0.0784313725490196,
+            "n": 107,
+            "retained": 57,
+            "rate": 0.5327102803738317
+          },
+          {
+            "low": 0.0784313725490196,
+            "high": 0.10204081632653061,
+            "n": 110,
+            "retained": 52,
+            "rate": 0.4727272727272727
+          },
+          {
+            "low": 0.10204081632653061,
+            "high": 0.25,
+            "n": 110,
+            "retained": 61,
+            "rate": 0.5545454545454546
+          }
+        ],
+        "national_chain": [
+          {
+            "low": 0.0,
+            "high": 1.0,
+            "n": 433,
+            "retained": 229,
+            "rate": 0.5288683602771362
+          }
+        ]
+      },
+      "correlations": [
+        {
+          "a": "log_cafes",
+          "b": "log_food",
+          "spearman": 0.8474734519976126
+        },
+        {
+          "a": "log_cafes",
+          "b": "cafe_share",
+          "spearman": 0.6951529607559966
+        },
+        {
+          "a": "log_food",
+          "b": "cuisine_entropy",
+          "spearman": 0.6499536692268233
+        },
+        {
+          "a": "log_brand_locations",
+          "b": "national_chain",
+          "spearman": 0.6486417397452856
+        },
+        {
+          "a": "log_cafes",
+          "b": "cuisine_entropy",
+          "spearman": 0.5896320268617516
+        },
+        {
+          "a": "cuisine_entropy",
+          "b": "cafe_share",
+          "spearman": 0.27571755841433193
+        },
+        {
+          "a": "log_food",
+          "b": "cafe_share",
+          "spearman": 0.2678903313495795
+        },
+        {
+          "a": "record_age",
+          "b": "national_chain",
+          "spearman": 0.2328176224961515
+        },
+        {
+          "a": "record_age",
+          "b": "log_brand_locations",
+          "spearman": 0.19346799715151636
+        },
+        {
+          "a": "log_brand_locations",
+          "b": "cuisine_entropy",
+          "spearman": 0.1569108428561671
+        },
+        {
+          "a": "cuisine_entropy",
+          "b": "national_chain",
+          "spearman": 0.11745404486008819
+        },
+        {
+          "a": "record_age",
+          "b": "cuisine_entropy",
+          "spearman": 0.10288805482998808
+        },
+        {
+          "a": "log_food",
+          "b": "log_brand_locations",
+          "spearman": 0.09842483922085726
+        },
+        {
+          "a": "log_cafes",
+          "b": "log_brand_locations",
+          "spearman": 0.08633892430260734
+        },
+        {
+          "a": "cafe_share",
+          "b": "national_chain",
+          "spearman": -0.07793974012854502
+        },
+        {
+          "a": "record_age",
+          "b": "cafe_share",
+          "spearman": 0.047397589303077935
+        },
+        {
+          "a": "log_food",
+          "b": "national_chain",
+          "spearman": 0.028273146236958376
+        },
+        {
+          "a": "log_food",
+          "b": "record_age",
+          "spearman": -0.024831429741892123
+        },
+        {
+          "a": "log_brand_locations",
+          "b": "cafe_share",
+          "spearman": 0.007548896976914604
+        },
+        {
+          "a": "log_cafes",
+          "b": "record_age",
+          "spearman": -0.006528699614607727
+        },
+        {
+          "a": "log_cafes",
+          "b": "national_chain",
+          "spearman": -0.0016992207352954651
+        }
+      ]
+    },
+    "address_evidenced_only": {
+      "n": 345,
+      "retained": 229,
+      "retention_rate": 0.663768115942029,
+      "radius": 400,
+      "validation": "baseline-neighborhood-held-out-with-brand-purge",
+      "geographic_groups": 41,
+      "brands": 278,
+      "folds": [
+        {
+          "fold": 0,
+          "train": 224,
+          "test": 69,
+          "train_positive": 142,
+          "test_positive": 44
+        },
+        {
+          "fold": 1,
+          "train": 228,
+          "test": 69,
+          "train_positive": 144,
+          "test_positive": 45
+        },
+        {
+          "fold": 2,
+          "train": 236,
+          "test": 69,
+          "train_positive": 151,
+          "test_positive": 45
+        },
+        {
+          "fold": 3,
+          "train": 232,
+          "test": 69,
+          "train_positive": 142,
+          "test_positive": 50
+        },
+        {
+          "fold": 4,
+          "train": 237,
+          "test": 69,
+          "train_positive": 152,
+          "test_positive": 45
+        }
+      ],
+      "models": {
+        "intercept": {
+          "auc": 0.47402499623550676,
+          "brier": 0.22489811470863005,
+          "log_loss": 0.6422059783016582
+        },
+        "nearby_activity": {
+          "auc": 0.5035574461677458,
+          "brier": 0.22596551986935198,
+          "log_loss": 0.6440795602651845
+        },
+        "activity_plus_permit_history": {
+          "auc": 0.523377503388044,
+          "brier": 0.22477578207492643,
+          "log_loss": 0.6410852264599317
+        },
+        "activity_plus_business_context": {
+          "auc": 0.548806655624153,
+          "brier": 0.2241341495147907,
+          "log_loss": 0.6417403240436518
+        },
+        "full_available": {
+          "auc": 0.5461150429152236,
+          "brier": 0.22509745013577018,
+          "log_loss": 0.6434907156147583
+        }
+      },
+      "comparisons": {
+        "nearby_activity": {
+          "delta_brier_vs_activity": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta_brier_vs_intercept": 0.001067405160721915,
+          "ci95_vs_intercept": [
+            -0.0036765453692623818,
+            0.006122790589491729
+          ]
+        },
+        "activity_plus_permit_history": {
+          "delta_brier_vs_activity": -0.0011897377944255006,
+          "ci95": [
+            -0.004626728250816248,
+            0.0019686149609214948
+          ],
+          "delta_brier_vs_intercept": -0.00012233263370358546,
+          "ci95_vs_intercept": [
+            -0.005800741185490631,
+            0.005579510693631277
+          ]
+        },
+        "activity_plus_business_context": {
+          "delta_brier_vs_activity": -0.0018313703545612826,
+          "ci95": [
+            -0.011297484301420024,
+            0.007815314144787266
+          ],
+          "delta_brier_vs_intercept": -0.0007639651938393688,
+          "ci95_vs_intercept": [
+            -0.012193759901224252,
+            0.011444228790191923
+          ]
+        },
+        "full_available": {
+          "delta_brier_vs_activity": -0.0008680697335817668,
+          "ci95": [
+            -0.011379534643352729,
+            0.010280823635512996
+          ],
+          "delta_brier_vs_intercept": 0.00019933542714014693,
+          "ci95_vs_intercept": [
+            -0.011269148479683194,
+            0.012353037456462383
+          ]
+        }
+      },
+      "feature_strata": {
+        "log_cafes": [
+          {
+            "low": 0.0,
+            "high": 1.0986122886681098,
+            "n": 79,
+            "retained": 57,
+            "rate": 0.7215189873417721
+          },
+          {
+            "low": 1.0986122886681098,
+            "high": 1.6094379124341003,
+            "n": 78,
+            "retained": 53,
+            "rate": 0.6794871794871795
+          },
+          {
+            "low": 1.6094379124341003,
+            "high": 2.0794415416798357,
+            "n": 76,
+            "retained": 46,
+            "rate": 0.6052631578947368
+          },
+          {
+            "low": 2.0794415416798357,
+            "high": 3.091042453358316,
+            "n": 112,
+            "retained": 73,
+            "rate": 0.6517857142857143
+          }
+        ],
+        "log_food": [
+          {
+            "low": 1.3862943611198906,
+            "high": 3.4657359027997265,
+            "n": 83,
+            "retained": 55,
+            "rate": 0.6626506024096386
+          },
+          {
+            "low": 3.4657359027997265,
+            "high": 4.007333185232471,
+            "n": 86,
+            "retained": 56,
+            "rate": 0.6511627906976745
+          },
+          {
+            "low": 4.007333185232471,
+            "high": 4.394449154672439,
+            "n": 88,
+            "retained": 64,
+            "rate": 0.7272727272727273
+          },
+          {
+            "low": 4.394449154672439,
+            "high": 5.14166355650266,
+            "n": 88,
+            "retained": 54,
+            "rate": 0.6136363636363636
+          }
+        ],
+        "record_age": [
+          {
+            "low": 0.0,
+            "high": 3.9069932989726004,
+            "n": 168,
+            "retained": 103,
+            "rate": 0.6130952380952381
+          },
+          {
+            "low": 3.9069932989726004,
+            "high": 5.1636926151803255,
+            "n": 177,
+            "retained": 126,
+            "rate": 0.711864406779661
+          }
+        ],
+        "log_brand_locations": [
+          {
+            "low": 0.6931471805599453,
+            "high": 1.3862943611198906,
+            "n": 244,
+            "retained": 154,
+            "rate": 0.6311475409836066
+          },
+          {
+            "low": 1.3862943611198906,
+            "high": 6.434546518787453,
+            "n": 101,
+            "retained": 75,
+            "rate": 0.7425742574257426
+          }
+        ],
+        "cuisine_entropy": [
+          {
+            "low": 0.6336632569776564,
+            "high": 2.347664378740091,
+            "n": 86,
+            "retained": 50,
+            "rate": 0.5813953488372093
+          },
+          {
+            "low": 2.347664378740091,
+            "high": 2.5829061564216493,
+            "n": 86,
+            "retained": 62,
+            "rate": 0.7209302325581395
+          },
+          {
+            "low": 2.5829061564216493,
+            "high": 2.789915588856874,
+            "n": 86,
+            "retained": 58,
+            "rate": 0.6744186046511628
+          },
+          {
+            "low": 2.789915588856874,
+            "high": 3.1987918336920895,
+            "n": 87,
+            "retained": 59,
+            "rate": 0.6781609195402298
+          }
+        ],
+        "cafe_share": [
+          {
+            "low": 0.0,
+            "high": 0.046511627906976744,
+            "n": 86,
+            "retained": 59,
+            "rate": 0.686046511627907
+          },
+          {
+            "low": 0.046511627906976744,
+            "high": 0.07865168539325842,
+            "n": 86,
+            "retained": 57,
+            "rate": 0.6627906976744186
+          },
+          {
+            "low": 0.07865168539325842,
+            "high": 0.10294117647058823,
+            "n": 84,
+            "retained": 54,
+            "rate": 0.6428571428571429
+          },
+          {
+            "low": 0.10294117647058823,
+            "high": 0.25,
+            "n": 89,
+            "retained": 59,
+            "rate": 0.6629213483146067
+          }
+        ],
+        "national_chain": [
+          {
+            "low": 0.0,
+            "high": 1.0,
+            "n": 345,
+            "retained": 229,
+            "rate": 0.663768115942029
+          }
+        ]
+      },
+      "correlations": [
+        {
+          "a": "log_cafes",
+          "b": "log_food",
+          "spearman": 0.8454558898212012
+        },
+        {
+          "a": "log_cafes",
+          "b": "cafe_share",
+          "spearman": 0.6951179742128338
+        },
+        {
+          "a": "log_brand_locations",
+          "b": "national_chain",
+          "spearman": 0.6776735171941928
+        },
+        {
+          "a": "log_food",
+          "b": "cuisine_entropy",
+          "spearman": 0.6639332435976653
+        },
+        {
+          "a": "log_cafes",
+          "b": "cuisine_entropy",
+          "spearman": 0.5977683161235704
+        },
+        {
+          "a": "cuisine_entropy",
+          "b": "cafe_share",
+          "spearman": 0.2746464497970129
+        },
+        {
+          "a": "log_food",
+          "b": "cafe_share",
+          "spearman": 0.265302559806073
+        },
+        {
+          "a": "record_age",
+          "b": "national_chain",
+          "spearman": 0.24317300433344644
+        },
+        {
+          "a": "record_age",
+          "b": "log_brand_locations",
+          "spearman": 0.19593629711201294
+        },
+        {
+          "a": "log_brand_locations",
+          "b": "cuisine_entropy",
+          "spearman": 0.12575672376997682
+        },
+        {
+          "a": "cafe_share",
+          "b": "national_chain",
+          "spearman": -0.1253753516916908
+        },
+        {
+          "a": "record_age",
+          "b": "cuisine_entropy",
+          "spearman": 0.11024705573018964
+        },
+        {
+          "a": "cuisine_entropy",
+          "b": "national_chain",
+          "spearman": 0.08641273856458828
+        },
+        {
+          "a": "log_cafes",
+          "b": "national_chain",
+          "spearman": -0.0514481608023486
+        },
+        {
+          "a": "log_food",
+          "b": "log_brand_locations",
+          "spearman": 0.05113798508954957
+        },
+        {
+          "a": "log_cafes",
+          "b": "log_brand_locations",
+          "spearman": 0.04759067805790581
+        },
+        {
+          "a": "record_age",
+          "b": "cafe_share",
+          "spearman": 0.03515497786785271
+        },
+        {
+          "a": "log_food",
+          "b": "record_age",
+          "spearman": -0.022157349904927365
+        },
+        {
+          "a": "log_cafes",
+          "b": "record_age",
+          "spearman": -0.012300204857715654
+        },
+        {
+          "a": "log_food",
+          "b": "national_chain",
+          "spearman": -0.0072121258879214774
+        },
+        {
+          "a": "log_brand_locations",
+          "b": "cafe_share",
+          "spearman": -0.0045432987129501255
+        }
+      ]
+    },
+    "recent_baseline_inspection": {
+      "n": 407,
+      "retained": 188,
+      "retention_rate": 0.4619164619164619,
+      "radius": 400,
+      "validation": "baseline-neighborhood-held-out-with-brand-purge",
+      "geographic_groups": 45,
+      "brands": 364,
+      "folds": [
+        {
+          "fold": 0,
+          "train": 310,
+          "test": 82,
+          "train_positive": 151,
+          "test_positive": 30
+        },
+        {
+          "fold": 1,
+          "train": 310,
+          "test": 82,
+          "train_positive": 140,
+          "test_positive": 39
+        },
+        {
+          "fold": 2,
+          "train": 310,
+          "test": 81,
+          "train_positive": 153,
+          "test_positive": 30
+        },
+        {
+          "fold": 3,
+          "train": 313,
+          "test": 81,
+          "train_positive": 136,
+          "test_positive": 46
+        },
+        {
+          "fold": 4,
+          "train": 306,
+          "test": 81,
+          "train_positive": 140,
+          "test_positive": 43
+        }
+      ],
+      "models": {
+        "intercept": {
+          "auc": 0.4188404741086176,
+          "brier": 0.25251259699668566,
+          "log_loss": 0.6982139175706277
+        },
+        "nearby_activity": {
+          "auc": 0.3901316428640824,
+          "brier": 0.2564829935691893,
+          "log_loss": 0.7063099078374522
+        },
+        "activity_plus_permit_history": {
+          "auc": 0.3969931021082289,
+          "brier": 0.2587053530674431,
+          "log_loss": 0.7110260956486893
+        },
+        "activity_plus_business_context": {
+          "auc": 0.47940347809190714,
+          "brier": 0.2554135624057415,
+          "log_loss": 0.7044299187647465
+        },
+        "full_available": {
+          "auc": 0.4644539978626251,
+          "brier": 0.25828682860969904,
+          "log_loss": 0.7104025044523656
+        }
+      },
+      "comparisons": {
+        "nearby_activity": {
+          "delta_brier_vs_activity": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta_brier_vs_intercept": 0.003970396572503641,
+          "ci95_vs_intercept": [
+            0.0005653681983553683,
+            0.007744538259730378
+          ]
+        },
+        "activity_plus_permit_history": {
+          "delta_brier_vs_activity": 0.0022223594982537895,
+          "ci95": [
+            -0.0005308066885453664,
+            0.005831332577658542
+          ],
+          "delta_brier_vs_intercept": 0.006192756070757431,
+          "ci95_vs_intercept": [
+            0.0015329510612422802,
+            0.011849083220866625
+          ]
+        },
+        "activity_plus_business_context": {
+          "delta_brier_vs_activity": -0.001069431163447848,
+          "ci95": [
+            -0.012680292994295793,
+            0.008795249548887838
+          ],
+          "delta_brier_vs_intercept": 0.002900965409055794,
+          "ci95_vs_intercept": [
+            -0.007614137039177732,
+            0.014130257475017855
+          ]
+        },
+        "full_available": {
+          "delta_brier_vs_activity": 0.0018038350405097645,
+          "ci95": [
+            -0.010039211359500469,
+            0.013005123645684086
+          ],
+          "delta_brier_vs_intercept": 0.005774231613013405,
+          "ci95_vs_intercept": [
+            -0.00505747664210447,
+            0.017593834328677276
+          ]
+        }
+      },
+      "feature_strata": {
+        "log_cafes": [
+          {
+            "low": 0.0,
+            "high": 1.0986122886681098,
+            "n": 87,
+            "retained": 45,
+            "rate": 0.5172413793103449
+          },
+          {
+            "low": 1.0986122886681098,
+            "high": 1.6094379124341003,
+            "n": 97,
+            "retained": 46,
+            "rate": 0.4742268041237113
+          },
+          {
+            "low": 1.6094379124341003,
+            "high": 2.0794415416798357,
+            "n": 102,
+            "retained": 36,
+            "rate": 0.35294117647058826
+          },
+          {
+            "low": 2.0794415416798357,
+            "high": 3.091042453358316,
+            "n": 121,
+            "retained": 61,
+            "rate": 0.5041322314049587
+          }
+        ],
+        "log_food": [
+          {
+            "low": 1.3862943611198906,
+            "high": 3.4657359027997265,
+            "n": 99,
+            "retained": 44,
+            "rate": 0.4444444444444444
+          },
+          {
+            "low": 3.4657359027997265,
+            "high": 4.007333185232471,
+            "n": 104,
+            "retained": 48,
+            "rate": 0.46153846153846156
+          },
+          {
+            "low": 4.007333185232471,
+            "high": 4.3694478524670215,
+            "n": 99,
+            "retained": 49,
+            "rate": 0.494949494949495
+          },
+          {
+            "low": 4.3694478524670215,
+            "high": 5.25227342804663,
+            "n": 105,
+            "retained": 47,
+            "rate": 0.44761904761904764
+          }
+        ],
+        "record_age": [
+          {
+            "low": 0.0,
+            "high": 3.531900039015175,
+            "n": 197,
+            "retained": 91,
+            "rate": 0.4619289340101523
+          },
+          {
+            "low": 3.531900039015175,
+            "high": 5.1636926151803255,
+            "n": 210,
+            "retained": 97,
+            "rate": 0.46190476190476193
+          }
+        ],
+        "log_brand_locations": [
+          {
+            "low": 0.6931471805599453,
+            "high": 1.0986122886681098,
+            "n": 277,
+            "retained": 131,
+            "rate": 0.4729241877256318
+          },
+          {
+            "low": 1.0986122886681098,
+            "high": 3.332204510175204,
+            "n": 130,
+            "retained": 57,
+            "rate": 0.43846153846153846
+          }
+        ],
+        "cuisine_entropy": [
+          {
+            "low": 0.5004024235381879,
+            "high": 2.3100436527445503,
+            "n": 102,
+            "retained": 38,
+            "rate": 0.37254901960784315
+          },
+          {
+            "low": 2.3100436527445503,
+            "high": 2.559641667052313,
+            "n": 101,
+            "retained": 51,
+            "rate": 0.504950495049505
+          },
+          {
+            "low": 2.559641667052313,
+            "high": 2.777407068045325,
+            "n": 102,
+            "retained": 50,
+            "rate": 0.49019607843137253
+          },
+          {
+            "low": 2.777407068045325,
+            "high": 3.1987918336920895,
+            "n": 102,
+            "retained": 49,
+            "rate": 0.4803921568627451
+          }
+        ],
+        "cafe_share": [
+          {
+            "low": 0.0,
+            "high": 0.04819976771196283,
+            "n": 102,
+            "retained": 50,
+            "rate": 0.49019607843137253
+          },
+          {
+            "low": 0.04819976771196283,
+            "high": 0.07894736842105263,
+            "n": 100,
+            "retained": 42,
+            "rate": 0.42
+          },
+          {
+            "low": 0.07894736842105263,
+            "high": 0.10294117647058823,
+            "n": 101,
+            "retained": 43,
+            "rate": 0.42574257425742573
+          },
+          {
+            "low": 0.10294117647058823,
+            "high": 0.25,
+            "n": 104,
+            "retained": 53,
+            "rate": 0.5096153846153846
+          }
+        ],
+        "national_chain": []
+      },
+      "correlations": [
+        {
+          "a": "log_cafes",
+          "b": "log_food",
+          "spearman": 0.8464868229467716
+        },
+        {
+          "a": "log_cafes",
+          "b": "cafe_share",
+          "spearman": 0.6840030212810804
+        },
+        {
+          "a": "log_food",
+          "b": "cuisine_entropy",
+          "spearman": 0.6212225342815368
+        },
+        {
+          "a": "log_cafes",
+          "b": "cuisine_entropy",
+          "spearman": 0.5702666819478591
+        },
+        {
+          "a": "cuisine_entropy",
+          "b": "cafe_share",
+          "spearman": 0.26429244590819057
+        },
+        {
+          "a": "log_food",
+          "b": "cafe_share",
+          "spearman": 0.24850071336937252
+        },
+        {
+          "a": "log_food",
+          "b": "log_brand_locations",
+          "spearman": 0.14095697035377258
+        },
+        {
+          "a": "log_cafes",
+          "b": "log_brand_locations",
+          "spearman": 0.1388969359923445
+        },
+        {
+          "a": "log_brand_locations",
+          "b": "cuisine_entropy",
+          "spearman": 0.12192786645995686
+        },
+        {
+          "a": "record_age",
+          "b": "cuisine_entropy",
+          "spearman": 0.09194705451931028
+        },
+        {
+          "a": "log_brand_locations",
+          "b": "cafe_share",
+          "spearman": 0.07720138040355363
+        },
+        {
+          "a": "record_age",
+          "b": "cafe_share",
+          "spearman": 0.06926582076649794
+        },
+        {
+          "a": "record_age",
+          "b": "log_brand_locations",
+          "spearman": 0.0665179589355784
+        },
+        {
+          "a": "log_food",
+          "b": "record_age",
+          "spearman": -0.030134484290155618
+        },
+        {
+          "a": "log_cafes",
+          "b": "record_age",
+          "spearman": -0.006140819172629731
+        }
+      ]
+    }
+  }
+}

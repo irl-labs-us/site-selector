@@ -2,6 +2,8 @@
 
 Competition revision (November 29, 2026): cafe scoring and its map layer now use the lower median count within 400 straight-line meters of eligible candidate midpoints, crossing Census boundaries. Groups without candidates use a masked-land representative point. Build with `python3 scripts/build_cafe_catchments.py` after other census enrichments. All group candidates retain one shared score; a particular entrance can differ. Historical inside-polygon cafe counts remain in source data. Defaults are unchanged. The controlled shared-budget comparison and address-specific tenure evidence do not establish survival prediction or justify a new default. See [competition and tenure validation](COFFEE_TENURE_VALIDATION.md).
 
+Historical follow-up: [registry cohort and signal audit](COFFEE_HISTORICAL_VALIDATION.md) tests 465 baseline locations with a common 4.85-year endpoint. Available historical features do not improve held-out forecasts; administrative records cannot certify operating survival. The audit identifies a broader overlap family inside modeled foot traffic, so the earlier four-component budget does not fully address redundancy. This research changes no defaults.
+
 ## Historical v3 specification
 
 
