@@ -470,7 +470,6 @@ const areaExplorer = (() => {
       heatmap,heatOpacity,limit,moveCenter,rememberedWeights}));
   }
   function snapshot() {
-    captureViewport();
     return {radius:searchSnapshot(),selectedMapBlock:mapSelectedBlockId,view,lead:activeLeadId,block:activeBlockId,selection,settings:{...settings},scroll:window.scrollY,
       curated:selectedCuratedId,privateLead:selectedPrivateId,investigation:investigationBlock?.id||null,pairs:[...pairIds]};
   }
