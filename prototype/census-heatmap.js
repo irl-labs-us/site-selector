@@ -16,8 +16,8 @@ const censusLayers = {
 
   householdDensity:{label:'Households · density',unit:'households / km² of land',breaks:[5000,10000,15000,25000],source:'ACS 2020–24 · B25003'},
   medianIncome:{label:'Household income · median',unit:'2024 dollars',breaks:[40000,75000,100000,150000],source:'ACS 2020–24 · B19013'},
-  weekdayTraffic:{label:'Foot traffic · weekday morning',unit:'modeled pedestrians/hour per segment',breaks:[50,150,300,600],source:'NYCWalks 2018–19 · 8–9 a.m.'},
-  weekendTraffic:{label:'Foot traffic · weekend morning',unit:'modeled pedestrians/hour per segment',breaks:[50,150,300,600],source:'NYCWalks 2018–19 · 8–9 a.m.'}
+  weekdayTraffic:{label:'Foot traffic · weekday morning',unit:'modeled pedestrians/hour per segment',breaks:[50,150,300,600],source:'NYCWalks 2026 model · 2018–19 calibration · 8–9 a.m.'},
+  weekendTraffic:{label:'Foot traffic · weekend morning',unit:'modeled pedestrians/hour per segment',breaks:[50,150,300,600],source:'NYCWalks 2026 model · 2018–19 calibration · 8–9 a.m.'}
 };
 const censusColors=['#fff3bf','#fed97a','#fca44d','#e65c35','#a72330'];
 const opportunityColors=['#edf3dc','#c5dfae','#8ac38c','#4b9977','#155747'];
@@ -86,7 +86,7 @@ function updateCensusOverlay(){
   if(!browseMap.getPane('census'))browseMap.createPane('census').style.zIndex=350;
   censusOverlay=L.geoJSON(censusHeatmap,{
     pane:'census',
-    filter:feature=>feature.properties.siteEligible!==false&&(!radiusSearch.requireCommercial||focusedMapBlock||feature.properties.commercialCandidateCount>0)&&
+    filter:feature=>feature.properties.siteEligible!==false&&
       (!window.areaExplorer||areaExplorer.showGroup(feature.properties.geoid)),
     style:feature=>({color:'#fff',weight:.7,fillColor:censusColor(heatmapValue(feature.properties,key).value,config),fillOpacity:radiusSearch.heatOpacity}),
     onEachFeature:(feature,layer)=>{
@@ -120,7 +120,7 @@ function updateCensusOverlay(){
   if(selected)censusOverlay.getLayers().find(layer=>layer.feature.properties.geoid===selected)?.openPopup();
   if(!legend)return;
   legend.hidden=false;
-  legend.innerHTML=(radiusSearch.requireCommercial&&!focusedMapBlock?'<small>Near retail sites filter on · 100 m</small>':'')+'<strong>'+config.label+'</strong><small>'+config.unit+'</small><div class="heat-scale">'+(key==='compositeScore'?opportunityColors:key.startsWith('incomeTrend')?incomeTrendColors:censusColors).map((color,i)=>{
+  legend.innerHTML='<strong>'+config.label+'</strong><small>'+config.unit+'</small><div class="heat-scale">'+(key==='compositeScore'?opportunityColors:key.startsWith('incomeTrend')?incomeTrendColors:censusColors).map((color,i)=>{
     const low=i?config.breaks[i-1]:0,high=config.breaks[i];
     const label=i===0?'Under '+num(high):high?num(low)+'–'+num(high):num(low)+'+';
     return '<span><i style="background:'+color+'"></i>'+label+'</span>';
@@ -179,7 +179,7 @@ function bindCensusControls(){
 }
 function componentSwitches(){
   return '<details class="map-weight-accordion"><summary>Component weights <small>Adjust importance</small></summary><fieldset id="component-switches" class="component-switches"><legend class="sr">Component weights</legend><p class="component-weight-hint">Weights total 100%; adjusting one redistributes the rest.</p><p class="component-weight-hint" data-demand-budget>'+compositeBudgetSummary(radiusSearch.weights)+'</p>'+
-    Object.keys(compositeLabels).map(key=>{
+    compositeScoringKeys.map(key=>{
       const weight=radiusSearch.weights[key];
       return '<div class="map-weight-control"><label><input type="checkbox" data-component="'+key+'" aria-label="'+compositeLabels[key]+'" '+(weight>0?'checked':'')+'>'+componentControlName(key)+'<output id="component-weight-'+key+'">'+(weight>0?num(weight,1)+'%':'Off')+'</output></label><button type="button" class="component-info" data-component-info="'+key+'" aria-label="About '+compositeLabels[key]+'">i</button><input type="range" min="0" max="100" step=".1" '+(weightControlsLocked(radiusSearch.weights,key)?'disabled ':'')+'value="'+weight+'" data-map-weight="'+key+'" aria-label="'+compositeLabels[key]+' weight"></div>';
     }).join('')+'</fieldset></details>';

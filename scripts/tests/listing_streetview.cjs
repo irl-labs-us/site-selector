@@ -34,7 +34,11 @@ const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42
    const open=(id,history=true)=>page.evaluate(({id,history})=>areaExplorer.openListing('shared-'+id,history),{id,history});
    const loaded=()=>page.waitForFunction(()=>{const p=document.querySelector('.listing-detail-snapshot .google-streetview'),i=p?.querySelector('img');return i?.complete&&i.naturalWidth>0&&p.querySelector('button').hidden;});
    await open('fixture-a');await loaded();
-   assert(await page.locator('.listing-detail-snapshot').evaluate(host=>!!host.previousElementSibling.querySelector('#listing-title')&&host.nextElementSibling.classList.contains('listing-lease-terms')));
+   assert(await page.locator('.listing-detail-snapshot').evaluate(host=>{
+    const title=host.closest('.listing-detail').querySelector('#listing-title');
+    // Dated inventory provenance may sit between the summary and image.
+    return !!(title.compareDocumentPosition(host)&Node.DOCUMENT_POSITION_FOLLOWING)&&host.nextElementSibling.classList.contains('listing-lease-terms');
+   }));
    results.push(device+': first image auto-loads below summary');
    await open('fixture-b',false);await loaded();
    assert.equal(await page.locator('.google-streetview').count(),1);

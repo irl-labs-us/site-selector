@@ -13,7 +13,7 @@ vm.runInContext(`
   assert.equal(new Set(brooklynPlaces.places.map(p=>p.id)).size,brooklynPlaces.places.length);
   const center = brooklynLocationSearch.resolve('Bedford Ave & N 7th St')[0].pin;
   const rank = (w,miles=0.5,dir='fewer')=>rankRadiusBlocks(center,miles,'weekday',w,dir);
-  const traffic = rank({traffic:1}), housing = rank({households:1});
+  const traffic = rank({traffic:1}), housing = rank({wealth:1});
   assert.notEqual(traffic.blocks[0].id,housing.blocks[0].id);
   assert.deepEqual(traffic.stats,housing.stats);
   assert(traffic.blocks.every(b=>b.distanceMiles<=0.5));
@@ -24,7 +24,8 @@ vm.runInContext(`
   assert(sparse.count>0 && sparse.count<5);
   assert.equal(sparse.blocks[0].score,computeComposite('weekday',{traffic:1},'fewer').byId.get(sparse.blocks[0].geoid).score);
   const fewer = rank({cafes:1}), more = rank({cafes:1},0.5,'more');
-  assert(fewer.blocks[0].values.cafes<more.blocks[0].values.cafes);
+  assert.deepEqual(fewer.blocks.map(b=>b.score),more.blocks.map(b=>b.score));
+  assert(fewer.blocks.every(b=>b.score===null));
   assert.equal(fewer.stats.cafes.median,more.stats.cafes.median);
   assert.equal(rankRadiusBlocks([0,0],0.5,'weekday',{jobs:1}).count,0);
   assert(brooklynLocationSearch.resolve('5205 Fifth Avenue').length);
@@ -42,10 +43,10 @@ vm.runInContext(`
 `,context);
 
 vm.runInContext(`
- const commerciallyScreened=rankRadiusBlocks([-73.95,40.65],10,'weekday',defaultCompositeWeights,'fewer',{requireCommercial:true});
- assert.equal(commerciallyScreened.blocks.length,6802);
- assert.equal(commerciallyScreened.recommendations.length,1785);
- assert(commerciallyScreened.blocks.every(b=>b.commercial[0]>0));
+ const commerciallyScreened=rankRadiusBlocks([-73.95,40.65],10,'weekday',defaultCompositeWeights,'more',{requireCommercial:true});
+ assert.equal(commerciallyScreened.blocks.length,grouped.blocks.length);
+ assert.equal(commerciallyScreened.recommendations.length,1971);
+ assert(commerciallyScreened.blocks.some(b=>b.commercial[0]===0));
  assert(grouped.blocks.some(b=>b.commercial[0]===0));
  for(const r of commerciallyScreened.recommendations)assert.equal(r.score,grouped.blocks.find(b=>b.id===r.id).score);
 `,context);

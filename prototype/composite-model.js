@@ -1,23 +1,36 @@
-// Shared default budget: overlapping demand proxies together receive 60%, not 80%.
-// This is a field-review hypothesis, not a survival-fitted model or a hard cap on owner edits.
-const compositeDemandKeys=['traffic','households','jobs','destinations','transit','retail'];
-const defaultCompositeWeights={traffic:22.5,households:11.25,jobs:7.5,wealth:20,destinations:7.5,transit:3.75,cafes:20,trend:0,rent:0,retail:7.5};
+// Owner-approved area-fit profile; not a survival-fitted model.
+const compositeScoringKeys=['traffic','wealth','retail'];
+const compositeContextKeys=['transit','rent','cafes'];
+const compositeProfileVersion=3;
+const compositeDemandKeys=['traffic'];
+const defaultCompositeWeights={traffic:60,households:0,jobs:0,wealth:20,destinations:0,transit:0,cafes:0,trend:0,rent:0,retail:20};
 function compositeDemandShare(weights){
   const normalized=normalizedCompositeWeights(weights);
   return compositeDemandKeys.reduce((sum,key)=>sum+normalized[key],0);
 }
 function compositeBudgetSummary(weights){
-  return 'Overlapping demand signals: '+num(compositeDemandShare(weights),1)+'% combined. Default: 60%; your edits can change this.';
+  return 'Modeled traffic: '+num(compositeDemandShare(weights),1)+'% of the score. Subway access, rent and café counts are context only.';
+}
+function restoredCompositeSettings(saved={}){
+  const updated=saved.compositeProfileVersion!==compositeProfileVersion;
+  return {compositeProfileVersion,compositeUpdated:updated,
+    weights:updated?{...defaultCompositeWeights}:normalizedCompositeWeights(saved.weights||defaultCompositeWeights),
+    rememberedWeights:updated?{}:Object.fromEntries(compositeScoringKeys.filter(k=>Number.isFinite(saved.rememberedWeights?.[k])&&saved.rememberedWeights[k]>0).map(k=>[k,saved.rememberedWeights[k]])),
+    // Legacy navigation field only; café direction cannot affect the score.
+    cafePreference:'more',requireCommercial:false};
+}
+function compositeProfileNotice(){
+  return radiusSearch.compositeUpdated?'<p class="meta" role="status">Your previous scoring settings were replaced with the new 60% traffic, 20% income, 20% retail-property profile. Café counts no longer affect the score; the retail-site requirement is off.</p>':'';
 }
 // UI weights share a fixed 100% budget. Scoring also accepts other positive weights.
 function normalizedCompositeWeights(weights){
-  const clean=Object.fromEntries(Object.keys(defaultCompositeWeights).map(k=>[k,Number.isFinite(weights[k])?Math.max(0,weights[k]):0]));
+  const clean=Object.fromEntries(Object.keys(defaultCompositeWeights).map(k=>[k,compositeScoringKeys.includes(k)&&Number.isFinite(weights[k])?Math.max(0,weights[k]):0]));
   const total=Object.values(clean).reduce((s,w)=>s+w,0);
   return Object.fromEntries(Object.entries(clean).map(([k,w])=>[k,total?w*100/total:0]));
 }
 function changeCompositeShare(weights,key,share){
   const next=normalizedCompositeWeights(weights);
-  if(!(key in next)||!Number.isFinite(share))return next;
+  if(!compositeScoringKeys.includes(key)||!Number.isFinite(share))return next;
   const target=Math.max(0,Math.min(100,share));
   const others=Object.keys(next).filter(k=>k!==key&&next[k]>0);
   const remainder=others.reduce((s,k)=>s+next[k],0);
@@ -55,7 +68,7 @@ function computeComposite(day,weights,cafePreference){
     destinations:'destinationsDensity',transit:'transitWalkMinutes',cafes:'cafesNearby400m',trend:'incomeTrend',rent:'commercialRent',retail:'retailSites400m'};
   const normalized=Object.fromEntries(Object.entries(metricKeys).map(([metric,key])=>[metric,percentileValues(rows,key,metric==='rent'||metric==='transit'||metric==='cafes'&&cafePreference==='fewer')]));
   const income=percentileValues(rows,'medianIncome');
-  const active=Object.keys(compositeLabels).filter(k=>Number.isFinite(weights[k])&&weights[k]>0);
+  const active=compositeScoringKeys.filter(k=>Number.isFinite(weights[k])&&weights[k]>0);
   const total=active.reduce((s,k)=>s+weights[k],0);
   const byId=new Map();
   for(const p of rows){

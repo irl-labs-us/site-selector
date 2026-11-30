@@ -3,11 +3,13 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const {execFileSync}=require('node:child_process');
 const baseline='9013f952294f5f515b9c49a0ddaf40c555957321';
+// Archive the evaluated policy so later runtime profiles do not rewrite this evidence.
+const evaluated='8bcd6704087a753a8ffc83e7f46d50d39fa32362';
 function load(historical){
  const context=vm.createContext({});
  for(const name of ['component-definitions','discovery-data','land-eligibility','commercial-sites','census-data','composite-model','radius-model','radius-streets','radius-location']){
   const file='prototype/'+name+'.js';
-  vm.runInContext(historical?execFileSync('git',['show',baseline+':'+file],{encoding:'utf8',maxBuffer:20e6}):fs.readFileSync(file,'utf8'),context);
+  vm.runInContext(execFileSync('git',['show',(historical?baseline:evaluated)+':'+file],{encoding:'utf8',maxBuffer:20e6}),context);
  }
  return code=>vm.runInContext(code,context);
 }
