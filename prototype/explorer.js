@@ -234,7 +234,7 @@ const areaExplorer = (() => {
     const watched=(s.watchedBlocks||[]).includes(block.id),count=matchingListings([block],{blockScope:true}).length;
     const action=count?'<button class="primary" data-listings-block="'+esc(block.id)+'">View listing leads ('+count+')</button>':
       '<p>No matching storefront leads recorded here. Check for lease signs when you walk this stretch.</p>'+
-      '<button data-capture-on-block="'+esc(block.id)+'">Add a storefront here</button> <button data-listings-block="'+esc(block.id)+'">Explore other leads</button>';
+      '<button data-capture-on-block="'+esc(block.id)+'">Add a storefront here</button> <button data-other-leads>Explore other leads</button> <button data-listings-block="'+esc(block.id)+'">View block results</button>';
     return '<div class="workspace-actions">'+action+'<button class="secondary-save" aria-pressed="'+watched+'" data-watch="'+esc(block.id)+'">'+
       (watched?'Remove from saved blocks':'Save this block')+'</button></div>'+(window.visitPlanner?.blockStep(block)||'');
   }
@@ -412,7 +412,7 @@ const areaExplorer = (() => {
     else {view='Listing detail';render();}
   }
   function renderListingDetail() {
-    const item=inventory({includeStale:s.saved.includes(selection)}).find(l=>l.id===selection);
+    const item=inventory({includeStale:true}).find(l=>l.id===selection);
     if(!item){
       $('cards').innerHTML='<section class="listing-detail"><button data-explorer-back>← Back to map and results</button>'+
         '<p>This listing is no longer available in the recorded inventory. Return to exploration to review current leads.</p></section>';return;
@@ -452,7 +452,7 @@ const areaExplorer = (() => {
     window.googleLocationTools?.addSnapshot($('cards').querySelector('.listing-detail-snapshot'),item.pin,lead,{autoLoad:true});
   }
   function estimateListing(id) {
-    const item=inventory().find(l=>l.id===id);
+    const item=inventory({includeStale:true}).find(l=>l.id===id);
     if(!item)return;
     const block=item.pin&&nearestBrooklynBlock(item.pin,journeyOptions());
     if(!block){$('status').textContent='Confirm a location pin to compare its traffic.';return;}
@@ -740,6 +740,10 @@ const areaExplorer = (() => {
       const block=lookupBrooklynBlock(target.dataset.captureOnBlock,journeyOptions());
       if(block)openStorefrontLead({area:corridorLabel(block),corridor:corridorLabel(block)});
       return;
+    }
+    if(target.hasAttribute('data-other-leads')){
+      if(view!=='Listing leads')navigate('Listing leads');
+      settings.block=null;refresh();showListingLeads();return;
     }
     if(target.dataset.listingsBlock){
       focusBlock(target.dataset.listingsBlock);return;

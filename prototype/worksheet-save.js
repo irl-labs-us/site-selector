@@ -83,7 +83,7 @@
   $('shop-form').addEventListener('input',()=>editRevision++);
   $('edit-shop').addEventListener('click',()=>editRevision++);
   $('shop-setup').addEventListener('close',()=>editRevision++);
-  async function request(method,figures,automatic=false){
+  async function request(method,figures){
     if(busy)return;
     busy=true;
     const start=revision, editStart=editRevision;
@@ -96,7 +96,7 @@
       if(!response.ok)throw Error('Could not '+(method==='GET'?'open':method==='DELETE'?'delete':'save')+' your figures. Please retry.');
       if(ended)return;
       if(method==='GET'){
-        if(response.status===204){if(!automatic)message('Your profile has no saved figures yet.');return;}
+        if(response.status===204){message('Your profile has no saved figures yet.');return;}
         const row=await response.json();
         if(ended || revision!==start || editStart!==editRevision){if(!ended)message('Your edits are still here. Choose Open saved figures to load your profile copy.');return;}
         restore(Object.fromEntries(inputs.map(input=>[input.id,String(row[input.id]??'')])),row.scenario,true);
@@ -128,5 +128,4 @@
     if((rentScenario.hasFigures() || inputs.some(el=>el.value)) && !confirm('Open your saved profile figures in this tab?'))return;
     request('GET');
   };
-  if(!existing)request('GET',undefined,true);
 })();

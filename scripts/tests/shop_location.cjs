@@ -14,7 +14,7 @@ fs.mkdirSync(output,{recursive:true});
   for(const [device,width,personal] of [['phone',390,false],['desktop',1280,false],['signed-in pilot',390,false],['profile',390,true]]){
    const context=await browser.newContext({viewport:{width,height:844}});
    const page=await context.newPage();page.setDefaultTimeout(5000);
-   const errors=[],puts=[];let waitPut=null,putStarted=null,profileCopy=null,waitGet=null,getStarted=null;
+   const errors=[],puts=[];let profileReads=0,waitPut=null,putStarted=null,profileCopy=null,waitGet=null,getStarted=null;
    page.on('pageerror',e=>errors.push(e.message));
    await page.route('**/*',async route=>{
     const url=new URL(route.request().url());
@@ -27,7 +27,7 @@ fs.mkdirSync(output,{recursive:true});
       if(waitPut)await waitPut;
      }
      if(route.request().method()==='GET'){
-      if(getStarted)getStarted();if(waitGet)await waitGet;
+      profileReads++;if(getStarted)getStarted();if(waitGet)await waitGet;
       if(profileCopy)return route.fulfill({json:profileCopy});
      }
      return route.fulfill({status:204});
@@ -47,6 +47,7 @@ fs.mkdirSync(output,{recursive:true});
     await page.locator('#edit-shop').click();
    };
    await open();
+   assert.equal(profileReads,0,'Opening the calculator must wait for an explicit profile read');
    if(!personal)assert.equal(await page.locator('#save-figures').count(),0);
    await button('Cancel').click();
    await page.locator('#estimate-source').selectOption('example');

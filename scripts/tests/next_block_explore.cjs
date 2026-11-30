@@ -11,6 +11,13 @@ const assert = require('node:assert/strict');
     await page.route(/^https:/, route => route.abort());
     await page.goto(process.env.EXPLORER_URL || 'http://127.0.0.1:8977');
 
+    const listToggle = page.locator('button[data-explorer-mode]');
+    if(await listToggle.isVisible() && (await listToggle.textContent()).includes('Show results'))await listToggle.click();
+    await page.locator('.radius-card [data-other-leads]').first().click();
+    assert.equal(await page.evaluate(() => areaExplorer.snapshot().settings.block),null);
+    assert(await page.locator('.explorer-listings [data-explorer-listing]').count()>0);
+    await page.goBack();
+
     const filters = page.locator('#open-filters');
     const count = page.locator('#filter-result-count');
     await filters.click();
@@ -33,11 +40,27 @@ const assert = require('node:assert/strict');
     assert.equal(projected,applied.groups.toLocaleString('en-US')+' block '+(applied.groups===1?'group':'groups')+
       ' · '+applied.leads+' matching '+(applied.leads===1?'lead':'leads'));
 
+    if((await listToggle.textContent()).includes('Show map'))await listToggle.click();
     const originalArea = await page.evaluate(() => areaExplorer.listingQuery().geometry);
     await page.evaluate(() => browseMap.setView([40.67,-73.98],15,{animate:false}));
     assert.deepEqual(await page.evaluate(() => areaExplorer.listingQuery().geometry),originalArea);
     await page.locator('#search-map-area').click();
     assert.equal(await page.evaluate(() => areaExplorer.listingQuery().geometry.type),'bounds');
+    await page.evaluate(() => {
+      const record = {
+        id:'recheck-fixture', address:'Synthetic test storefront', unit:'Suite A',
+        areaId:'360470009002', pin:[-73.98,40.685], precision:'address', status:'active',
+        permission:{status:'granted',scope:'shared-pilot',reference:'synthetic'},
+        evidenceType:'advertised', sourceUrl:'https://example.test/synthetic',
+        observedOn:'2026-11-01', checkedOn:'2026-11-01'
+      };
+      const reviewed=curatedStorefronts.reviewed;
+      curatedStorefronts.reviewed=()=>reviewed([record],new Date('2026-12-20T17:00:00Z'));
+      areaExplorer.openListing('shared-recheck-fixture');
+    });
+    await page.locator('#listing-title').waitFor();
+    await page.getByRole('button',{name:'Estimate rent for this location'}).click();
+    assert(await page.locator('#rent-panel').isVisible());
     assert.deepEqual(errors,[]);
     console.log('Phone search, filter count, cancellation and explicit bounds passed.');
   } finally {
