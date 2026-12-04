@@ -360,3 +360,63 @@ Notes:
 - **D5 group 2 departure:** Phase 4 averaged ACS B19013 block-group medians (and $100k+ shares). It did not derive a median from B19001 bin counts, as D5 specifies ("never average block-group medians"). This needs Angela's decision: accept as an approximation, or rebuild per D5.
 - **Verifier coverage:** `verify_labelling.py` covers the development pool only. The round 2 and reserve label verifications ran inline; their results are in `labelling-v1/round2/verification.json`.
 - **Storefront rule:** the frame assigns a storefront to its nearest *eligible* stretch, not the nearest of all stretches.
+
+## Decisions after the review (Angela, December 4, 2026, chat)
+
+1. **Income:** rebuild per D5. Derive the median from pooled B19001 bin counts over the stretch's block groups, with an MOE-based interval. Rerun one Autofit baseline on the Phase 3 folds under the same stop rules; that run replaces Phase 4 as the income result. Phase 4 stays recorded as an approximation.
+2. **Experiment `.gitignore`:** add it to PR #54 as a scope extension.
+3. **Hard-coded local paths:** replace with an `AUTOFIT_HOME` setting (default `~/.autofit`); store home-relative paths in JSON.
+4. **Git governance `startup_failure`:** diagnose read-only and report. Any `.github/` fix goes in a separate high-risk PR.
+5. **Next:** round 3, about 300 more random development stretches under the frozen protocol, with the same web check. Local work only; no model calls until authorized.
+
+## Phase 4b — household income per D5 (pre-registered before the input file was built)
+
+**Source:** ACS 2020–24 5-year B19001 (household income in 16 bins) for Kings County block groups, from Census Reporter's public bulk endpoint, the same endpoint the repo's `scripts/build_discovery_evidence.py` uses. Saved as `income-d5-v1/sources/acs2024-5yr-B19001-kings-bg.json`, with its hash in the prep file.
+
+**Inputs:**
+- **Pooling:** for each stretch, add up bin counts (and combine MOEs as the root sum of squares) over its `source_group_ids` block groups.
+- **`incomeMedianD5`:** median derived from the pooled bins by linear interpolation within the bin that holds the 50th percentile. If that is the open $200k+ bin, the value is 200,000 and the stretch is flagged top-coded. Block-group medians are never averaged.
+- **`incomeShare100kD5`:** pooled share of households at $100k or more (bins 14–17).
+- **Interval (sensitivity only, not a model input):** the ACS approximation. SE(50%) = 1.5 × sqrt(99/N × 50²), with N the pooled households and a design factor of 1.5 (stated assumption). The interval runs from the 50 ± 1.645 × SE percentiles, interpolated the same way. Reported: half-widths, the count of stretches whose half-width exceeds half the median, and the top-coded count.
+- **Missing data:** a stretch with no households in its block groups is left blank.
+
+**Set AD:** set A plus the 2 inputs, on the same 240 development rows and Phase 3 folds.
+
+**Run:** one Autofit baseline under the same stop rules (at most 11 fits / 10 predictions, 15 minutes, review on, no agent experiments), plus local logistic AD.
+
+**Metrics (corrected design):**
+- **Primary:** Brier on the **225 drawn cases**.
+- **Secondary:** the 240-case development set.
+- **Comparisons:** AD vs A-without, and AD vs Phase 4 AI, with the `compare_phases_2_4.py` bootstrap and fold counts.
+
+## Phase 4b completed run (December 4, 2026)
+
+**Run:** session `cb4516`, one 10-fold server job (4.2 s), no retry, fallback or limit line, about 120,000 tokens, no agent experiments. Report in `income-d5-v1/reports/`. Scored by `compare_phases_2_4.py` into `comparisons-v2.json`.
+
+**Inputs:**
+- 0 missing; 7 stretches top-coded at $200k.
+- Correlation with the Phase 4 averaged medians: 0.95.
+- Median income: $128,576 on café stretches, $77,414 on the others.
+- **Interval sensitivity:** with the pre-registered constant (99/N, design factor 1.5), the median half-width is about $93k. 222 of 240 half-widths exceed half the median, so at this pooling the interval is uninformative. The 99/N constant should be checked against the ACS 5-year guidance before any later use.
+
+**Primary: drawn 225 cases (12 positive).**
+
+| Model | Brier | AUC |
+| --- | ---: | ---: |
+| TabPFN AD (income per D5) | 0.0507 | 0.785 |
+| TabPFN AI (Phase 4, averaged medians) | 0.0501 | 0.812 |
+| TabPFN A | 0.0527 | 0.739 |
+| Logistic AD | 0.0627 | 0.816 |
+| Training prevalence | 0.0512 | — |
+
+**Paired differences on the drawn 225** (Brier, 95% bootstrap, folds where the first is better):
+- AD minus A: −0.0020 (−0.0081 to +0.0041), 6/10.
+- AD minus prevalence: −0.0006 (−0.0102 to +0.0081), 6/10.
+- AD minus AI: +0.0006 (−0.0007 to +0.0023), 4/10.
+- Logistic AD minus logistic A: +0.0053 (−0.0073 to +0.0189), 5/10.
+
+**Secondary: 240 development set.**
+- AD: 0.0684, AUC 0.823.
+- AD minus A: −0.0066 (−0.0137 to +0.0002), 7/10.
+
+Phase 4b is now the income result of record, superseding Phase 4.

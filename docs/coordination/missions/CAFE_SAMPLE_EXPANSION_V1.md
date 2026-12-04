@@ -27,7 +27,7 @@
 ## Risk and gates
 
 - Low: local construction from public sources. Outcome blindness: the draw reads only an allowlist of non-café columns from `street-stretches.csv`; the storefront registry's business-activity field is not fetched.
-- Scope: new files only — this mission, `experiments/tabpfn/build_sample_expansion.py`, `experiments/tabpfn/dataset/cafe-presence/sample-expansion-v1/`. Mission record and scripts committed in PR #54 on December 4, 2026; derived data stays uncommitted (a local, uncommitted `.gitignore` in the experiment worktree excludes `dataset/`; no committed rule does).
+- Scope: new files only — this mission, `experiments/tabpfn/build_sample_expansion.py`, `experiments/tabpfn/dataset/cafe-presence/sample-expansion-v1/`. Mission record and scripts committed in PR #54 (superseded by the staging-based PR) on December 4, 2026; derived data stays uncommitted (a local, uncommitted `.gitignore` in the experiment worktree excludes `dataset/`; no committed rule does).
 
 ## Handoff or stop condition
 

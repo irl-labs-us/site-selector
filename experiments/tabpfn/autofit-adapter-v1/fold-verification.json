@@ -1,5 +1,5 @@
 {
- "autofit_source": "/Users/angelaorthmeyer/.claude/plugins/cache/priorlabs/autofit/0.1.1/src/autofit/core/evaluate.py",
+ "autofit_source": "~/.claude/plugins/cache/priorlabs/autofit/0.1.1/src/autofit/core/evaluate.py",
  "autofit_source_sha256": "8d21ee91451f6290b914c146ee7db1ce0e4fea626c5b306e48a4380b2d98855b",
  "variants": {
   "with_argyle": {

@@ -107,7 +107,14 @@ def main():
             prev[f4 == k] = y4[m & (f4 != k)].mean()
         P4 = {k: np.array(c4[k]) for k in ("TabPFN AI", "TabPFN A_without", "logistic AI", "logistic A_without")}
         P4["prevalence"] = prev
+        c4b = D / "income-d5-v1/comparison.json"  # Phase 4b: income per D5 (pooled B19001 bins)
+        if c4b.exists():
+            pb = json.loads(c4b.read_text())["per_case"]
+            assert pb["stretch_id"] == c4["stretch_id"]
+            P4["TabPFN AD"], P4["logistic AD"] = np.array(pb["TabPFN AD"]), np.array(pb["logistic AD"])
         pairs4 = [("TabPFN AI", "TabPFN A_without"), ("logistic AI", "logistic A_without"), ("TabPFN AI", "prevalence"), ("TabPFN AI", "logistic AI")]
+        if "TabPFN AD" in P4:
+            pairs4 += [("TabPFN AD", "TabPFN A_without"), ("TabPFN AD", "prevalence"), ("TabPFN AD", "TabPFN AI"), ("logistic AD", "logistic A_without"), ("TabPFN AD", "logistic AD")]
         res.setdefault("phase4", {})[s] = evaluate(s, y4, f4, P4, pairs4, m)
     (D / "comparisons-v2.json").write_text(json.dumps(res, indent=1) + "\n")
     for ph in ("phase2", "phase3", "phase4"):

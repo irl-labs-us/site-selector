@@ -1,4 +1,5 @@
-import json, sys, glob, csv
+import json, sys, glob, csv, os
+AUTOFIT_HOME = os.path.expanduser(os.environ.get("AUTOFIT_HOME", "~/.autofit"))  # Autofit session root
 import numpy as np
 from sklearn.metrics import brier_score_loss, log_loss, balanced_accuracy_score, confusion_matrix
 T, out = sys.argv[1], sys.argv[2]
@@ -6,7 +7,7 @@ prior = json.load(open(f"{T}/dataset/cafe-presence/experiment-independent-cafe-v
 sess = {"with_argyle": "6aadce", "without_argyle": "62b127"}
 res = {}
 for v, sid in sess.items():
-    d = glob.glob(f"/Users/angelaorthmeyer/.autofit/sessions/{sid}/work/experiments_*/001_baseline")[0]
+    d = glob.glob(f"{AUTOFIT_HOME}/sessions/{sid}/work/experiments_*/001_baseline")[0]
     idx = np.load(f"{d}/oof_indices.npy"); P = np.load(f"{d}/oof_probas.npy")[0]
     rm = list(csv.DictReader(open(f"{T}/autofit-adapter-v1/row-map-{v}.csv")))
     y = [int(r["independent_cafe"]) for r in csv.DictReader(open(f"{T}/autofit-adapter-v1/cafe_independent_{v}_folds.csv"))]
