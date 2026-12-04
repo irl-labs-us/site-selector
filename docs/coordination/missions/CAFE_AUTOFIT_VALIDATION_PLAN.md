@@ -1,0 +1,325 @@
+# Site Selector Lightweight Mission — Autofit validation plan for independent cafés
+
+Status: **D1–D5 decided by Angela, December 4, 2026; Phase 1 completed within its limits (see "Phase 1 completed run").** No Google sources or field visits have been used. Phase 2, Phase 3, Google sources and field visits each need a separate decision.
+
+## Outcome and non-goals
+
+- **Strategy reference:** Site Selector Strategy Constitution v1.0.
+- **Objective:** Decide whether Prior Labs Autofit can be used on the independent-café presence target without changing the validation design, and set out the next data collection and feature sequence toward a composite location score for Long Shadow.
+- **Required outcome (this deliverable):** (1) Autofit-compatible validation plan, (2) bounded call budget, (3) sample-expansion design, (4) prioritized feature definitions.
+- **Priority rationale:** On 15 eligible cases (8 positive, 7 negative), the latest TabPFN run was level with the training-prevalence baseline (same-14 Brier 0.2982 with Argyle, 0.2936 without; prevalence 0.2985/0.2953). More automated feature search on this sample would mostly fit noise. The largest gain is from more labelled stretches and better-defined features. Autofit is worth adopting only if it reproduces the frozen folds and its calls can be bounded.
+- **Target meaning:** Presence of an independent café on the stretch is a preliminary suitability proxy. It does not measure profitability or future business success.
+- **Non-goals:** No unrestricted Autofit search, composite weights, frontage revision, income/311 extraction or new labels in this phase.
+
+## 1. Autofit inspection (completed offline, December 4, 2026)
+
+| Item | Finding |
+| --- | --- |
+| Installed version | `autofit` 0.1.1 plugin from the `priorlabs` marketplace, under `~/.claude/plugins/cache/priorlabs/autofit/0.1.1`. `core/evaluate.py` sha256 `8d21ee91…855b`. |
+| Runtime environment | Provisioned December 4, 2026: the plugin installed its own uv-managed environment (`autofit`/`autofit-python` on PATH; installed `autofit/core/evaluate.py` sha256 `8d21ee91…855b`, identical to the source checked below). TabPFN sign-in completed; `/af doctor` all ok. The existing `experiments/tabpfn/.venv` and all prior artifacts stay unchanged. The fold check below imported only two pure functions from Autofit's source, using the existing venv read-only. |
+| Model | TabPFN-4, `model_path="v4_default"`, `n_estimators=4` (both fixed). The prior experiments used **v3.5_default**, also with 4 estimators. A plain Autofit baseline therefore changes the model version. |
+| Folds | A `fold` column (any capitalisation) gives predefined splits: validation = rows equal to that value, training = all other rows. Negative values only train. Repeats are disabled. Fold IDs are used as given, not re-indexed. The column is dropped before every fit and prediction, and the CV settings are locked at the baseline. |
+| Fitting inside folds | Each fold clones the whole sklearn pipeline and fits it on that fold's training rows only. Autofit refuses steps whose outputs depend on which validation rows are transformed together. |
+| Scoring | One score from the pooled out-of-fold predictions over all validated rows (one repeat). Out-of-fold probabilities and row indices are saved per experiment, so other metrics can be recomputed offline. |
+| Metric | No built-in Brier score. Built-in metrics are log loss, ROC AUC, accuracy and others. Brier needs a locked metric file (`brier_metric.py`, drafted). |
+| Extra calls the user does not request | (a) **Portfolio runs** (3 preset TabPFN setups after the baseline) apply only when the budget is ≥8 *and* review mode is off. Review mode turns them off. (b) **Ensemble** blending uses saved out-of-fold predictions only and makes no API calls. (c) **Final model**: one fit on all rows per ensemble member. (d) **Retries**: up to 15 automatic retries on HTTP 429/500/529, 2 on expired upload URLs, and a fallback from one server CV job to fold-by-fold calls if that job fails. These retries conflict with the earlier no-automatic-retry rule (decision D3). |
+| Data sent | The TabPFN API receives the numeric training rows and labels. Autofit's agent runs in a separate local Claude Code instance, reads the CSV and context, and is billed to Angela's Claude account. |
+
+## 2. Validation plan
+
+### 2.1 Fold adapter (validated offline)
+
+Files are in `experiments/tabpfn/autofit-adapter-v1/`:
+
+- `cafe_independent_with_argyle_folds.csv`: 15 rows, 13 features, `independent_cafe`, `fold`.
+- `cafe_independent_without_argyle_folds.csv`: 14 rows.
+- `row-map-*.csv`: row index → `stretch_id`/fold. **Never passed to Autofit.** These maps join per-case probabilities back to stretches.
+- `verify_autofit_folds.py` → `fold-verification.json`. It runs Autofit's own `_extract_fold_column` and `_predefined_fold_splits` on the CSVs as Autofit reloads them and compares the result with `google-review/spatial-holdout-plan.json`, restricted to eligible cases.
+
+| Variant | Rows | Pos/Neg | Folds Autofit produces | Empty, omitted | Exact match | Every train set has both classes |
+| --- | --- | --- | --- | --- | --- | --- |
+| With Argyle | 15 | 8/7 | 1,2,3,5,6,7,8,9,10 (sizes 1,4,3,2,1,1,1,1,1) | 4 | yes | yes |
+| Without Argyle | 14 | 8/6 | 1,2,3,5,6,7,8,10 | 4, 9 | yes | yes |
+
+The model CSVs contain only the 13 frozen numeric inputs, the label and `fold`. IDs, coordinates, street and business names, label-review notes and evidence status are excluded. The fold column is stripped by Autofit before every model call. The check confirms the remaining model columns are exactly the 13 inputs.
+
+**Rerun gate:** before any approved session, rerun `verify_autofit_folds.py` in the provisioned Autofit environment, using its installed `evaluate.py`. Proceed only if the hash and the exact match hold. Any later Autofit upgrade requires the same check.
+
+**Rerun gate result (December 4, 2026, offline, no API calls):** passed. Run with `autofit-python -I` against the installed `evaluate.py` (same sha256), writing to a scratch directory so the committed adapter files were untouched. Both variants matched exactly (folds and omitted folds as in the table above; every row validated once; every train set has both classes), and the regenerated CSVs were byte-identical to the adapter's (same sha256). `brier_metric.py` passed Autofit's `check_custom_metric` on the with-Argyle CSV: perfect predictions 0.0001, constant class-share guess 0.2489 (lower is better).
+
+### 2.2 Metric (decision D1)
+
+- **Primary, locked before experiments:** Brier score on pooled out-of-fold probabilities, lower is better, using `brier_metric.py` with label 1 = independent café. Sanity check: perfect predictions score 0.0, constant 0.5 scores 0.25.
+- **Diagnostics, computed offline from saved out-of-fold probabilities:** log loss (clipped as in the prior runs), balanced accuracy and the confusion matrix at threshold 0.5, and per-case probabilities.
+- No post-processing step (threshold or temperature): on 14–15 rows it would be tuned on the same rows it is scored on.
+
+### 2.3 Same-14 comparison and Argyle
+
+Autofit's own score for the with-Argyle session covers 15 rows, so it is **not comparable** with the without-Argyle session's 14-row score. The comparison adapter (extending `compare_independent_cafe_roads.py`) will:
+
+1. Read each session's baseline out-of-fold probabilities and row indices.
+2. Map rows to stretches through `row-map-*.csv`.
+3. Score both variants on the same 14 non-Argyle cases.
+4. Report Argyle's own held-out probability, from fold 9 of the with-Argyle session, separately.
+
+### 2.4 Separating model version from features
+
+The current 13 inputs, folds and labels stay unchanged. Comparisons are made in this order:
+
+1. **Prior v3.5 run** (existing outputs, no new calls).
+2. **Autofit baseline, v4**: plain TabPFN on the same CSV and folds. The difference between 1 and 2 is the **model-version effect** only.
+3. **Feature experiments**, compared only against step 2, never against step 1.
+
+The local prevalence, majority and fold-fitted logistic baselines are rerun offline on the adapter CSVs for each step.
+
+### 2.5 Leakage rules carried into the Autofit agent context
+
+- Learned transforms and aggregations go inside the pipeline (fit on training folds only).
+- No café-derived fields from the focal stretch: no café counts, café-inspection records or chain/independent flags. Complementary-business counts must exclude all cafés (see feature group 5, complementary businesses).
+- No new columns are joined from outside the CSV inside Autofit. New feature groups are prepared, frozen and audited outside Autofit, then supplied as a new CSV version.
+
+## 3. Proposed bounded budget (decision D2)
+
+Call unit: one fold fit and one fold prediction. A server CV job counts as all of its folds.
+
+**Phase 1 — Autofit baselines only (authorized by Angela, December 4, 2026; D2, D3 option A)**
+
+| Item | Fits | Predictions |
+| --- | --- | --- |
+| Session W (with Argyle), `max_iterations=1`, review mode on | 9 | 9 |
+| Session O (without Argyle), `max_iterations=1`, review mode on | 8 | 8 |
+| Final full-data model per session (1 member each) | 2 | 0 |
+| **Nominal total** | **19** | **17** |
+
+- No portfolio runs (review mode on), and no agent experiments (budget = baseline only). The Autofit agent should not start; this is confirmed via session status. The ensemble makes no calls.
+- **Hard stop:** 25 elapsed minutes. Stop the sessions if either one reports more than its nominal fold count, if any fallback or retry appears in the log, or on any TabPFN usage limit. No restart without a new decision.
+- **Retry exposure:** Autofit 0.1.1 has no setting to turn off its retries. The worst case is bounded only by those retries and the server-CV fallback (up to roughly 2× the folds per experiment before retries). Angela chose (D3) to accept this exposure for Phase 1 with the monitoring stop above, so the baseline lives in the Autofit sessions that Phase 2 continues. Code check of the installed 0.1.1: `_MAX_RETRIES = 15` and `_MAX_EXPIRED_RETRIES = 2` in `core/models.py`; portfolio runs require `max_iterations >= 8` (`_PORTFOLIO_MIN_ITERATIONS` in `core/prompt.py`), so `max_iterations=1` runs none.
+
+**Phase 2 — one feature group per approved experiment (later, separate approval).** Per group: one approved experiment in each of sessions W and O = 17 fits + 17 predictions, plus ≤2 final fits. A cap of 3 groups gives ≤57 fits / 51 predictions, plus Autofit agent usage on Angela's Claude account. Review mode stays on; each experiment is approved individually. The ensemble is set to single best (`single`), so no extra final-model fits accumulate.
+
+**Phase 3 — expanded sample.** Re-plan after collection. The fold count rises to roughly 10–12 spatial groups, and calls scale with folds, not rows.
+
+## 4. Sample-expansion design (first collection round, 100–200 stretches)
+
+This is a practical first round, not a sample-size calculation. All rules are frozen in a sampling manifest (with hashes) **before** any new labels or outcomes are viewed.
+
+1. **Sampling frame.** All Brooklyn street stretches between consecutive intersections (LION segments merged to intersection-to-intersection) that are commercially plausible. Proposed rule: ≥1 ground-floor parcel on either side with a store-class or mixed residential-with-store building class, or a registered storefront. The rule uses parcel/use data only, never café data. Highways, ramps and service roads are excluded.
+2. **Strata.** Community district crossed with a commercial-intensity tercile (count of store-capable parcels on the stretch). Sampling within strata is by random seed. This includes commercially plausible stretches without independent cafés by design, with no outcome-based balancing.
+3. **Clusters.** Corridors are named streets within a community district. Sample 1–3 stretches per corridor to limit near-duplicate neighbours.
+4. **Untouched final validation.** Before labelling, randomly reserve ~25% of *corridors* (not stretches) from the new frame, sealed by seed and hash, and exclude them from the 2 km/block-group components of every development fold. The existing 17 stretches are development data only.
+5. **Development folds.** Use the same frozen rule (connected components: <2 km midpoint or shared block group). If components become too large to give ≥8 folds, fall back to a pre-registered community-district grouping. The grouping is chosen before any outcome is seen.
+6. **Labelling protocol.** Apply the same accepted definition (locally owned multi-location groups count; national chains and franchises excluded). Outcomes are positive, negative or unknown; a stretch with only a chain stays unknown, never negative. Sources are open data first (DOHMH inspections as a candidate list, business websites, storefront registry). Any Google or field verification needs separate authorization. Each label records its evidence strength, and the strength of negative-label evidence is analysed as a sensitivity check.
+7. **Target size.** About 150 stretches, about 110 for development and 40 reserved. The design accepts 100–200 depending on labelling throughput. Stop rules: labelling-time cap per stretch, and prevalence monitored only as a count, never used to re-sample.
+
+## 5. Prioritized feature definitions
+
+Order accepted by Angela, December 4, 2026, changed from the proposal (old priorities 2, 5, 3, 4, 6, 1, then 311). Each group is defined in advance with a fixed catchment and source vintage. Groups are tested **one at a time** on a frozen core, against prevalence, a fold-fitted L2 logistic regression (fixed C, standardised in-fold) and the plain Autofit baseline.
+
+| Priority | Group | Proposed definition (stretch-level) | Source candidates | Known limitations |
+| --- | --- | --- | --- | --- |
+| 1 | Pedestrian activity by time of day | Pedestrian volume index for weekday AM / midday / PM and weekend midday. Missing or modelled values are flagged. | DOT pedestrian counts (sparse), existing traffic-context fields, licensed mobility data only if approved | Count locations are sparse. The existing `*TrafficContext` fields need documentation of what they measure. |
+| 2 | Household income with uncertainty | Catchment income-bin counts (B19001) → derived median, with an MOE-based interval kept as a feature or as a sensitivity check | ACS 5-year | Seven MOEs exceed half the estimate. There is a $250k top-code. Avenue S has no estimate. Never average block-group medians. |
+| 3 | Households and workers in walking catchments | Households and jobs within a 400 m and 800 m network walk of the stretch, the same for every case | ACS (block group, area-weighted), LEHD LODES WAC | Areal weighting error. LODES vintage lag. |
+| 4 | Route position | Number of shortest walking paths from residential blocks to subway entrances, park entrances and schools that use the stretch (catchment-limited betweenness). Network distance to the nearest subway entrance. | LION network, MTA entrances, Parks properties | Sensitive to network cleaning. Choose the catchment radius before fitting. |
+| 5 | Complementary businesses (not cafés) | Counts within 400 m, and on the stretch, of restaurants, bakeries, grocers and fitness/personal services, **excluding all coffee/tea and café establishments** | DOHMH inspections (cuisine filter), DCWP licences | Any café leakage contaminates the target. Categories are frozen before fitting. |
+| 6 | Ground-floor storefront capacity | Store-capable frontage length per side ÷ street-edge length excluding intersection openings. Count of ground-floor commercial units. Share vacant. Use classes kept separate (store/retail; residential-with-store; office/bank; auto/industrial; unknown). | MapPLUTO (bldg class, RetailArea), DOF storefront registry, building footprints | Per the frontage audit, RetailArea is floor area, not frontage, and zero may mean unavailable. The current frontage proxy is unrevised; the audit's revision must be implemented and applied to all stretches before this group is tested. |
+| Lower | 311 conditions | Sidewalk-condition and street-cleanliness requests per 100 m over one fixed prior year. Café, restaurant and noise categories excluded. | NYC 311 | Reflects reporting behaviour. Not yet extracted. |
+
+**Compact score check (after expansion only).** Build one standardised summary per group, then fit a fold-fitted logistic model on ≤6 group summaries. Proceed to composite weights only if its out-of-fold Brier on development folds is not worse than the best full model's by more than a margin Angela pre-specifies, *and* the result holds on the untouched reserve. Weights are reported with fold-to-fold variation, not as point values.
+
+## Human authority and open decisions
+
+- **Accountable human / acceptance owner:** Angela Orthmeyer.
+- **D1:** Lock Brier as the primary metric, with diagnostics as in §2.2 — *accepted by Angela, December 4, 2026 (chat answer to the metric question)*.
+- **D2:** Authorize Phase 1 (19 fits / 17 predictions, 25 minutes, Autofit v4 baselines) — *accepted by Angela, December 4, 2026 (chat). Start awaits her go-ahead.*
+- **D3:** Accept Autofit's built-in retries and fallback with a monitoring stop, or run the v4 baseline through the existing bounded runner — *accepted by Angela, December 4, 2026 (chat): option A, Autofit with the monitoring stop in §3. One-time exception to the earlier no-automatic-retry rule, for Phase 1 only.*
+- **D4:** Approve the sampling frame rule, strata and 25% corridor reserve before any new labelling — *accepted as proposed by Angela, December 4, 2026 (chat)*. *Amended by Angela, December 4, 2026: street base is the existing Census two-intersection stretches instead of LION. Step 1 done: see `CAFE_SAMPLE_EXPANSION_V1.md`.*
+- **D5:** Feature priority order and definitions (§5) — *accepted with change by Angela, December 4, 2026 (chat): order pedestrian activity, household income, households and workers, route position, complementary businesses, storefront capacity, then 311; definitions as proposed.* *Amended by Angela, December 4, 2026: pedestrian activity uses MIT City Form Lab NYCWalks modelled estimates (weekday/weekend AM/MD/PM), not DOT counts.*
+
+## Risk and handoff
+
+- **Risk:** Low for this planning phase (offline only). Phase 1 sends 14–15 rows of numeric features to the TabPFN API, the same as prior runs. Autofit's agent uses Angela's Claude account.
+- **Stop condition:** Any start of a session, model call or new source requires an explicit decision recorded here.
+- **Handoff:** D1–D5 decided. Fold-check rerun gate passed (§2.1). Phase 1 completed (below); results go to Angela for interpretation. Any Phase 2 experiment needs a separate decision.
+
+## Phase 1 completed run
+
+- **Go-ahead:** Angela, December 4, 2026 (chat, "start phase 1"), after confirming the exact setup (two sessions, metric file, `fold` column, `max_iterations=1`, review on, context text).
+- **Sessions:** W `6aadce` (with Argyle, 15 rows) and O `62b127` (without Argyle, 14 rows), Autofit 0.1.1, `metric_file` `brier_metric.py`, `use_portfolio: false`, approval on, audience expert. Started 15:50:47 UTC; both finished by 15:51:17 UTC (`stop_reason: budget`), inside the 25-minute stop.
+- **Calls:** one server CV job per session (W 9 folds, 8.4 s; O 8 folds, 5.1 s) plus the final full-data model. No retry, fallback or usage-limit line in either log. TabPFN tokens used: 204,000 (4,830,000 → 4,626,000), equal to Autofit's own estimate (108,000 + 96,000). Individual fits and predictions cannot be counted from the client side; the token total is consistent with no extra calls. Autofit agent never started (agent spend $0.00); no experiment pending.
+- **Model:** `v4_default`, 4 estimators, `random_state` 0, temperature 1.0. Folds used exactly as given (W 1,2,3,5–10; O 1,2,3,5–8,10).
+- **Autofit's own scores:** W Brier 0.2979 (15 rows), O 0.3051 (14 rows); not comparable with each other. Recomputed offline with identical results.
+
+**Same-14 comparison** (offline, `experiments/tabpfn/compare_autofit_phase1_v4.py` → `dataset/cafe-presence/autofit-phase1-v4/comparison.json`, sha256 `7c4ddb90…a669`; rerun reproduces it):
+
+| Model | Variant | Brier | Log loss | Bal. acc. | Correct |
+| --- | --- | ---: | ---: | ---: | ---: |
+| v3.5 (prior run) | with Argyle | 0.2982 | 0.7927 | 0.292 | 4/14 |
+| v4 (Autofit baseline) | with Argyle | 0.2978 | 0.7982 | 0.417 | 6/14 |
+| v3.5 (prior run) | without Argyle | 0.2936 | 0.7836 | 0.250 | 4/14 |
+| v4 (Autofit baseline) | without Argyle | 0.3051 | 0.8190 | 0.333 | 5/14 |
+| Training prevalence (prior) | with / without | 0.2985 / 0.2953 | 0.7909 / 0.7853 | 0.208 / 0.312 | 3 / 5 |
+| Fold-fitted logistic (prior) | with / without | 0.2563 / 0.2956 | 0.7430 / 0.8229 | 0.562 / 0.500 | 8 / 7 |
+
+- v4 confusion matrices (actual rows, predicted columns, 0 then 1): with Argyle [[2,4],[4,4]]; without Argyle [[1,5],[4,4]]. Threshold 0.5.
+- Argyle's own held-out probability: v4 0.5467, v3.5 0.5826 (accepted label 0).
+- Per §2.4, the v3.5 → v4 rows are the model-version effect only (inputs, labels and folds unchanged). Later feature experiments are compared only with the v4 rows. Interpretation is Angela's.
+- **Artifacts** in `dataset/cafe-presence/autofit-phase1-v4/`: `comparison.json` (metrics and per-case probabilities for all four model/variant pairs), each session's baseline `result.json` and `host.log`, and Autofit's report and live pages under `reports/` (moved from the main checkout, where Autofit wrote them). Session folders remain under `~/.autofit/sessions/`. Nothing committed.
+
+
+## Phase 2 — expanded development set (authorized December 4, 2026)
+
+- **Authority (Angela, chat):** go ahead with the next steps. Core = 8 context inputs; the MIT pedestrian group **replaces** the two Census traffic proxies (rather than being added alongside); no buffer around reserve corridors; Phase 2 authorized with the same stop rules (≤24 fits / ≤22 predictions, 25-minute stop, review on, no agent experiments, Autofit retries accepted with monitoring stop for this phase); preparation cap 45 minutes from 17:09:14 UTC.
+- **Cases:** 110 resolved development cases: 95 new (8 positive, 87 negative) plus the 15 existing (8/7). Unknowns and the sealed reserve are excluded. Prevalence 16/110.
+- **Inputs:** set A (core): `weekdayTrafficContext, weekendTrafficContext, householdDensityContext, jobsDensityContext, destinationsDensityContext, transitWalkMinutesContext, retailProperties400m, length_m`. Set B (MIT replaces traffic): the six non-traffic core inputs plus `mit_predwkdyAM/MD/PM, mit_predwkndAM/MD/PM`. No IDs, coordinates, names or label fields.
+- **Pre-registered folds (written before any model or baseline is run):** (1) D4 #5 primary rule: connected components linking cases with midpoints < 2 km apart or a shared Census source block group. (2) If that gives fewer than 8 groups, use the pre-registered fallback: community district, merged with any CD sharing a source block group, then `StratifiedGroupKFold(n_splits=10, shuffle=True, random_state=20261204)` over those groups. Folds are fixed for both input sets.
+- **Comparison:** Brier (primary), log loss, balanced accuracy, confusion matrix, per-case probabilities, on the same 110 cases; local training-prevalence and fold-fitted L2 logistic (C=1, standardised in fold) baselines for both sets.
+
+### Phase 2 completed run
+
+- **Preparation** (`experiments/tabpfn/build_phase2_inputs.py` → `dataset/cafe-presence/phase2-expanded-v1/`): the 2 km / shared-block-group rule linked all 110 cases into **1 component**, so the pre-registered fallback was used: CD groups (merged where a block group is shared) in `StratifiedGroupKFold(10, seed 20261204)`. Fold sizes 5–17; positives per fold 0–5; every training set has both classes; no CD group or shared block group is split across folds. CDs for the three out-of-frame existing cases come from the nearest frame stretch. Autofit's own fold functions (installed `evaluate.py`, same sha256) reproduced all 10 folds exactly for both sets (`autofit-fold-check.json`); the Brier metric passed `check_custom_metric`.
+- **Sessions:** A `f7ec89` (8 context inputs), B `ef89e9` (6 context + 6 MIT), Autofit 0.1.1, `v4_default`, `max_iterations=1`, review on, `use_portfolio: false`. Started about 17:11:10 UTC and finished by 17:11:44 UTC (`stop_reason: budget`). One 10-fold server CV job each (6.4 s and 6.2 s). No retry, fallback or limit line in either log. TabPFN tokens used 240,000 (4,626,000 → 4,386,000), equal to Autofit's estimate (2 × 120,000). No experiment was written and none is pending. Each session shows a small amount of Claude use (`llm_cost_usd` about 0.01 at API prices, counted against Angela's plan); its source was not determined (in Phase 1 it was 0).
+- **Results** (offline, `compare_phase2.py` → `comparison.json`; same 110 cases and folds):
+
+| Model | Brier | Log loss | Bal. acc. | Correct | Confusion (actual rows) | Mean p, positives / negatives |
+| --- | ---: | ---: | ---: | ---: | --- | --- |
+| TabPFN-4, set A (8 context) | 0.1101 | 0.3606 | 0.500 | 94/110 | [[94,0],[16,0]] | 0.229 / 0.124 |
+| TabPFN-4, set B (6 context + MIT) | 0.1138 | 0.3556 | 0.515 | 92/110 | [[91,3],[15,1]] | 0.238 / 0.124 |
+| Logistic, set A | 0.1063 | 0.3616 | 0.588 | 96/110 | [[93,1],[13,3]] | 0.296 / 0.117 |
+| Logistic, set B | 0.1119 | 0.3691 | 0.552 | 94/110 | [[92,2],[14,2]] | 0.266 / 0.108 |
+| Training prevalence | 0.1281 | 0.4304 | 0.500 | 94/110 | [[94,0],[16,0]] | 0.131 / 0.145 |
+
+- Prevalence is 16/110, so always predicting the base rate in each fold gives the 0.1281 reference. Threshold metrics at 0.5 are shown for continuity, but with 15% prevalence almost every model predicts 0 for most rows.
+- **Artifacts:** `phase2_set{A,B}_folds.csv`, `row-map.csv`, `phase2-prep.json`, `autofit-fold-check.json`, `comparison.json`, each set's baseline `result.json` and `host.log`, and Autofit's pages under `reports/` (moved from the main checkout). Interpretation is Angela's. Nothing committed.
+
+### Alongside test (authorized by Angela, December 4, 2026)
+
+- **Set C** = 8 core context + 6 MIT (14 inputs), same 110 cases and 10 folds. Session `5f2b0c`, started about 17:21 UTC, one 10-fold server job (6.0 s). No retry, fallback or limit line. TabPFN tokens used 120,000 (4,386,000 → 4,266,000), equal to the estimate. No experiment written. The local logistic baseline for C was computed before the call.
+- **Results:** TabPFN C Brier 0.1123, AUC 0.783 (A: 0.1101 / 0.766; B: 0.1138 / 0.795). C minus A: +0.0022 Brier (95% case-bootstrap −0.0054 to +0.0104; C better in 4 of 10 folds). C minus B: −0.0015 (−0.0050 to +0.0018; C better in 7 of 10 folds). Logistic C: Brier 0.1137, AUC 0.759. Stored in `phase2-expanded-v1/comparison.json`.
+
+## Phase 3 — round 2 development set (pre-registered before any input file was built)
+
+**Authority:** Angela, December 4, 2026: four Autofit baseline sessions; at most 44 fits / 40 predictions, 25-minute stop, review on, no agent experiments, retries accepted with the monitoring stop.
+
+**Cases:**
+- **Random sample (primary evaluation set):** the 110 Phase 2 cases plus 130 resolved round 2 random cases, 240 in all (20 positive).
+- **Café-based sample:** 60 resolved cases (49 positive, 11 negative).
+
+**Inputs:**
+- **Set A:** the 8 context inputs.
+- **Set C:** set A plus the 6 MIT periods.
+- **Missing MIT values:** left blank for TabPFN; median-imputed inside each training fold for logistic.
+
+**Sessions:**
+- A-without and C-without: the 240 random cases.
+- A-with and C-with: the 240 random cases plus the 60 café-based cases.
+
+**Folds:**
+- **Rule:** the Phase 2 fallback rule, applied to the 240 random cases. Community-district groups are merged where a block group is shared, then split by `StratifiedGroupKFold(10, shuffle=True, random_state=20261205)` on label. The 2 km rule linked everything at 110 cases, so it is not retried.
+- **Café-based cases:** each takes the fold of its CD group, so a CD is never in training and test at once. A group with no random case goes to the fold with the fewest rows.
+
+**Metrics:**
+- **Primary:** Brier on the 240 random cases, computed from each session's out-of-fold predictions.
+- **Secondary:** ROC AUC, log loss, and Autofit's own score over all rows. The with-sessions' score includes café rows, so it is labelled secondary.
+
+**Comparisons:**
+- A-with vs A-without, and C-with vs C-without: does the café-based sample help?
+- C vs A: does MIT help?
+- Local baselines: logistic with and without café rows, and training prevalence (random rows only).
+- **Reporting:** paired case bootstrap plus fold win counts, with no verdict attached.
+
+## Phase 3 completed run (December 4, 2026)
+
+**Run:**
+- **Sessions:** 699120 (A-without), 01c662 (A-with), 067531 (C-without), 870af6 (C-with). Each ran one 10-fold server job (about 6 s) and finished by 17:40:46 UTC.
+- **Calls:** no retry, fallback or limit lines in any host log; 40 fold fits, within the cap. TabPFN tokens about 480,000, as estimated.
+- **Agent:** no agent experiments.
+- **Files:** reports moved to `phase3-round2-v1/reports/`. Results and per-case probabilities are in `phase3-round2-v1/comparison.json`.
+- **Prep checks:** `phase3-prep.json` and `autofit-fold-check.json`, with an exact fold match for all four files.
+
+**Folds:** 10 CD-group folds of very unequal size, 5 to 42 random cases each. Positives per fold were 1, 0, 0, 6, 4, 6, 1, 0, 1, 1. No group or shared block group is split across folds.
+
+**Primary metric:** Brier on the 240 random-sample cases (20 positive).
+
+| Model | Brier | Log loss | ROC AUC | Mean p pos / neg |
+| --- | ---: | ---: | ---: | --- |
+| TabPFN A, without café rows | 0.0750 | 0.2643 | 0.733 | 0.126 / 0.080 |
+| TabPFN A, with café rows | 0.0983 | 0.3246 | 0.710 | 0.299 / 0.190 |
+| TabPFN C, without café rows | 0.0746 | 0.2612 | 0.750 | 0.132 / 0.079 |
+| TabPFN C, with café rows | 0.0944 | 0.3110 | 0.745 | 0.293 / 0.171 |
+| Logistic A, without / with | 0.0764 / 0.1053 | 0.2639 / 0.3421 | 0.766 / 0.768 | |
+| Logistic C, without / with | 0.0778 / 0.0957 | 0.2692 / 0.3177 | 0.758 / 0.768 | |
+| Training prevalence (random rows) | 0.0783 | 0.2999 | 0.216 | |
+
+**Paired differences** (first minus second, Brier; 95% case bootstrap over the 240; folds where the first is better):
+
+| Comparison | Difference | 95% interval | Folds first better |
+| --- | ---: | --- | --- |
+| A-with minus A-without | +0.0234 | +0.0084 to +0.0378 | 2/10 |
+| C-with minus C-without | +0.0198 | +0.0049 to +0.0345 | 2/10 |
+| C-without minus A-without | −0.0004 | −0.0026 to +0.0018 | 6/10 |
+| C-with minus A-with | −0.0040 | −0.0135 to +0.0053 | 4/10 |
+| A-without minus prevalence | −0.0033 | −0.0095 to +0.0022 | 7/10 |
+| TabPFN A-without minus logistic A-without | −0.0015 | −0.0120 to +0.0085 | 6/10 |
+
+**Secondary:** Autofit's own scores, with café rows included in the with-sessions, were 0.0750, 0.1581, 0.0746 and 0.1506. The café-based rows raise the training share of positives from about 8% to about 23%. The pre-registered design applied no reweighting or recalibration for that.
+
+### Phase 3b — prior correction for the café-based rows (pre-registered before computing; no model calls)
+
+Angela, December 4, 2026: "go ahead with your suggested next steps".
+
+- **Method:** standard prior correction for outcome-based sampling (King and Zeng 2001), applied to the saved out-of-fold probabilities of the with-café sessions (TabPFN A, TabPFN C, logistic A, logistic C).
+- **Formula:** for each test fold k, let π_r be the positive share among random-sample training rows (folds ≠ k) and π_t the positive share among all training rows, café-based rows included. Corrected odds = odds(p) × [π_r/(1−π_r)] / [π_t/(1−π_t)].
+- **Scoring:** Brier, log loss and AUC on the same 240 random cases, compared with the without-café sessions using the same paired bootstrap and fold counts. AUC cannot change, because the correction is monotone within a fold; it is reported anyway.
+
+**Phase 3b result (240 random cases):**
+
+| With-café model, prior-corrected | Brier | Log loss | AUC | Minus without-café (95% interval; folds corrected better) |
+| --- | ---: | ---: | ---: | --- |
+| TabPFN A | 0.0758 | 0.2682 | 0.707 | +0.0008 (−0.0021 to +0.0039; 6/10) |
+| TabPFN C | 0.0759 | 0.2676 | 0.738 | +0.0013 (−0.0035 to +0.0059; 5/10) |
+| Logistic A | 0.0764 | 0.2639 | 0.760 | −0.0000 (−0.0099 to +0.0093; 6/10) |
+| Logistic C | 0.0754 | 0.2625 | 0.760 | −0.0024 (−0.0144 to +0.0098; 6/10) |
+
+Pooled AUC moves slightly because each fold gets its own correction factor. Stored under `prior_correction` in `phase3-round2-v1/comparison.json`.
+
+## Phase 4 — household income (D5 group 2; pre-registered before the input file was built)
+
+Angela, December 4, 2026: "go ahead with your suggested next steps". Café-based rows stay out of training.
+
+- **Source:** ACS 2020–24 5-year block-group estimates already in the repo (`prototype/discovery-data.js`, built by `scripts/build_discovery_evidence.py` from Census Reporter, tables B19013 and B19001). No new download.
+- **Inputs:**
+  - `incomeMedianHH`: B19013 median household income, averaged over the stretch's `source_group_ids` block groups, ignoring suppressed values.
+  - `incomeShare100k`: share of households at $100k or more (B19001 cols 14–17), averaged the same way.
+  - A stretch with no valid block-group value is left blank. Logistic median-imputes inside each training fold.
+- **Set AI:** set A plus the 2 income inputs (10 inputs), on the same 240 random cases and the same Phase 3 folds.
+- **Run:** 1 Autofit baseline session with the same stop rules (at most 11 fits / 10 predictions, 15 minutes, review on, no agent experiments). Plus local logistic AI.
+- **Primary comparison:** AI vs A-without, Brier on the 240 cases, with paired bootstrap and fold counts.
+
+## Phase 4 completed run (December 4, 2026)
+
+**Run:**
+- Session `a6d1d2`: one 10-fold server job (6.5 s), no retry, fallback or limit line, about 120,000 tokens, no agent experiments.
+- Report moved to `phase4-income-v1/reports/`; results in `phase4-income-v1/comparison.json`.
+- Inputs: 16 of 240 stretches have no valid block-group median income. Median of the income input: $136,711 on café stretches, $83,266 on the others.
+
+**Results (240 random cases, 20 positive):**
+
+| Model | Brier | Log loss | ROC AUC | Mean p pos / neg |
+| --- | ---: | ---: | ---: | --- |
+| TabPFN AI (A + income) | 0.0680 | 0.2294 | 0.837 | 0.193 / 0.074 |
+| TabPFN A | 0.0750 | 0.2643 | 0.733 | 0.126 / 0.080 |
+| Logistic AI | 0.0763 | 0.2707 | 0.819 | 0.292 / 0.081 |
+| Logistic A | 0.0764 | 0.2639 | 0.766 | 0.193 / 0.083 |
+| Training prevalence | 0.0783 | 0.2999 | — | |
+
+**Paired differences** (Brier, 95% case bootstrap, folds where the first is better; AUC difference with 95% bootstrap):
+
+| Comparison | Brier difference | Folds first better | AUC difference |
+| --- | --- | --- | --- |
+| TabPFN AI minus TabPFN A | −0.0070 (−0.0139 to −0.0005) | 7/10 | +0.104 (+0.032 to +0.175) |
+| Logistic AI minus logistic A | −0.0001 (−0.0134 to +0.0139) | 6/10 | +0.054 (−0.024 to +0.128) |
+| TabPFN AI minus prevalence | −0.0103 (−0.0212 to −0.0003) | 7/10 | |
+| TabPFN AI minus logistic AI | −0.0083 (−0.0241 to +0.0061) | 7/10 | +0.018 (−0.038 to +0.083) |
+
+These are development scores. The bootstrap treats cases as independent, and the sealed reserve is untouched.
