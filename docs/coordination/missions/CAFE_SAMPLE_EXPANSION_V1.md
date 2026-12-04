@@ -213,7 +213,7 @@ About 300 more random development stretches under the frozen protocol, with the 
   - 23 unclear names go to review.
 - **First pass:** 17 positives, all single-source; 245 negative; 38 unknown.
 - **Web check** (`round3/web-check.json`; web search only, about 25 minutes):
-  - **11 confirmed cafés:** Kaigo, Nerd Be Cool, Bored, Cafe Alula, Le Labo Café, As You Like, Miss Barb's, Mouette, Cafe Luluc, Milk & Honey, Coffee Uplifts People.
+  - **11 confirmed cafés:** Kaigo, Nerd Be Cool, Bored, Cafe Alula, Le Labo Café, As You Like, Miss Barb's (its stretch was set off by the Overture name "Little Skips South", which was not found; Miss Barb's at the same stretch is the confirmed café), Mouette, Cafe Luluc, Milk & Honey, Coffee Uplifts People.
   - **2 not cafés:** Peck's (prepared-food shop and deli) and Moe's Doughs (doughnut shop). Dropped and relabelled by rules.
   - **4 doubtful, set to unknown:**
     - Loveless: on Central Ave, not this Jefferson St stretch;

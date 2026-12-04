@@ -1,5 +1,5 @@
 """Round 3 draw (CAFE_SAMPLE_EXPANSION_V1.md step 5): 300 random development stretches under the frozen
-step 1 rules (seed 20261206), corridor cap counting rounds 1-2, plus MIT features. No café data is read."""
+step 1 rules (seed 20261206), corridor cap counting rounds 1-2. No MIT features are built and no café data is read."""
 import csv, hashlib, json, random, sys
 from collections import Counter, defaultdict
 from pathlib import Path
