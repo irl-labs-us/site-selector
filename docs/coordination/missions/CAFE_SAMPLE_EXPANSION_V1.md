@@ -188,3 +188,45 @@
   - random sample: 4 positive, 126 negative, 20 unknown;
   - café-based sample: 49 positive, 11 negative, 40 unknown.
 - **Verification:** re-run and passed.
+
+# Step 5 — round 3 random draw and labelling
+
+## Human authority and limits (Angela, December 4, 2026, chat)
+
+About 300 more random development stretches under the frozen protocol, with the same web check of single-source positives. Local work only; no model calls until authorized. Time box about 2 hours from 19:10:03 UTC.
+
+## Pre-registered round 3 design (written before the draw)
+
+1. **Draw:** seed 20261206, from development-corridor frame stretches not drawn in rounds 1–2 (random or café-based) and not existing cases. **300** stretches, proportional allocation by CD × intensity stratum. The 3-per-corridor cap counts every earlier pick; any shortfall is recorded, not refilled. No reserve draw, and no café-based sample.
+2. **Labelling:** the same frozen protocol. Name rules: base rules plus the round 2 development additions, including Angela's web-check rules. Names first seen in round 3 get the same rule types; doubtful names go to review.
+3. **Web check:** every single-source positive is web-checked (cap 40 minutes). Confirmed cafés are accepted. Closed or not-a-café results, and doubtful ones, come back to Angela before use.
+4. **Evaluation (for any later run):** the primary set is drawn cases only (rounds 1–3), with the 15 original cases reported separately.
+
+## Round 3 progress (December 4, 2026; finished 19:13 UTC)
+
+- **Draw** (`build_round3.py`, `round3/round3-manifest.json`): 300 stretches from 6,867 candidates, no shortfall. By intensity: 157 low, 64 mid, 79 high.
+- **Assignment:** 101 stretches with any candidate, 31 with an assigned candidate.
+- **Name rules:** round 2 development additions carried forward, plus round 3 rules (`round3/name-decisions-additions.json`):
+  - Caffè Nero franchise and Santander Work Café are chains;
+  - an office, a sports store, a BBQ restaurant and a pizza restaurant are not cafés;
+  - tea and matcha shops, crêpe shops and an açaí chain are not cafés;
+  - 23 unclear names go to review.
+- **First pass:** 17 positives, all single-source; 245 negative; 38 unknown.
+- **Web check** (`round3/web-check.json`; web search only, about 25 minutes):
+  - **11 confirmed cafés:** Kaigo, Nerd Be Cool, Bored, Cafe Alula, Le Labo Café, As You Like, Miss Barb's, Mouette, Cafe Luluc, Milk & Honey, Coffee Uplifts People.
+  - **2 not cafés:** Peck's (prepared-food shop and deli) and Moe's Doughs (doughnut shop). Dropped and relabelled by rules.
+  - **4 doubtful, set to unknown:**
+    - Loveless: on Central Ave, not this Jefferson St stretch;
+    - Bianca Espresso: no listing found;
+    - Driftaway: weekend tasting room by reservation;
+    - Lili and Cata: nail salon with a café counter.
+  - The not-café and doubtful outcomes apply Angela's standing round 2 rules provisionally, pending her review before any use.
+  - **Unclear names on unknown stretches:** 4 checked, all stay unknown. The other 13 were not checked within the cap and stay unknown.
+- **Round 3 labels:** 11 positive (3.7%), 247 negative, 42 unknown.
+- **Verification** (`round3/verification.json`): covers exactly the 300; pool recorded; every label re-derived, with the overrides applied; no overlap with rounds 1–2; no reserve corridor. Passed.
+- **Not yet done:** MIT features for round 3, input files and folds. No model call was made.
+- **Evaluation pool if Angela accepts:** 225 + 258 = 483 labelled drawn development cases, 23 of them café stretches (4.8%).
+
+## Round 3 web-check decision (Angela, December 4, 2026, chat)
+
+Accepted all 6 outcomes: Peck's and Moe's Doughs are not cafés (dropped, relabelled by rules); Loveless, Bianca Espresso, Driftaway and Lili and Cata stay unknown. Round 3 labels are final at 11 positive, 247 negative, 42 unknown. The provisional wording above is superseded.
