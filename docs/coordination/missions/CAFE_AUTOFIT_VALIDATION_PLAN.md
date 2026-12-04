@@ -367,6 +367,7 @@ Notes:
 2. **Experiment `.gitignore`:** add it to the PR as a scope extension (now PR #55, which replaced #54).
 3. **Hard-coded local paths:** replace with an `AUTOFIT_HOME` setting (default `~/.autofit`); store home-relative paths in JSON.
 4. **Git governance `startup_failure`:** diagnose read-only and report. Any `.github/` fix goes in a separate high-risk PR.
+   - *Result (December 4, 2026):* the workflow file is valid and unchanged. The run page (read by Angela) says: "GitHub restricts `pull_request_target` on public repositories by default. To allow the event trigger, configure an Actions policy." GitHub's docs give December 2, 2026 as the enforcement date. The fix is an Actions policy under Settings → Actions → Policies that allows `pull_request_target`. That is Angela's setting to change; no `.github/` change is needed. Status: diagnosed; fix pending with Angela.
 5. **Next:** round 3, about 300 more random development stretches under the frozen protocol, with the same web check. Local work only; no model calls until authorized.
 
 ## Phase 4b — household income per D5 (pre-registered before the input file was built)
@@ -484,4 +485,4 @@ The bootstrap treats cases as independent, and fold sizes are very uneven.
 
 ## Reserve decision (Angela, December 4, 2026, chat)
 
-The sealed reserve stays sealed for now: 90 stretches, about 4 cafés expected at the development rate. The one-time test is kept until the model and inputs are final, and possibly until the reserve is larger. No reserve file was opened.
+The sealed reserve stays sealed for now: 90 stretches, about 4 cafés expected at the development rate. The one-time test is kept until the model and inputs are final, and possibly until the reserve is larger. No reserve labels or outcomes were viewed; the draw scripts read reserve files only to exclude them.
