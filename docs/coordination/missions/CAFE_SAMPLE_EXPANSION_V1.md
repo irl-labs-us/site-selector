@@ -315,10 +315,10 @@ Local work only; no model calls. Started 20:32 UTC.
 
 Done after the frozen final test was recorded in CAFE_AUTOFIT_VALIDATION_PLAN.md, and before any reserve input or prediction was built. Reserve labels were examined from this point.
 
-**Decisions:**
-1. **Small local multi-shop brands** (Hungry Ghost, Variety Coffee, Daily Press, Konditori) count as independent, like Devoción.
-2. **Qahwah House** is a chain: a Yemeni coffee chain with 20+ US locations. This settles the original reserve's open item.
-3. **Web checks of the 17 single-source positives:**
+**Decisions** (numbered as in the chat; decision 1 was the freeze):
+2. **Small local multi-shop brands** (Hungry Ghost, Variety Coffee, Daily Press, Konditori) count as independent, like Devoción.
+3. **Qahwah House** is a chain: a Yemeni coffee chain with 20+ US locations. This settles the original reserve's open item.
+4. **Web checks of the 17 single-source positives:**
    - **Confirmed (3):** Grizzly Coffee (992 Coney Island Ave), Caffe Corretto (6502 20th Ave), Cafe d'Avignon (Dekalb Market Hall).
    - **Closed or not a café (5), dropped and relabelled by rules:** Cafe Beit (closed 2022), Tazza, Norman Café and Cafetería La Mejor (closed), and Lin Mini Cafe (a noodle restaurant).
    - **Doubtful (9), set to unknown under the standing rule:** Konditori N 7th St, Nerd Be Cool Lincoln Pl, Lili and Cata, Blue Koala, Beim Coffee Connection, Qatrah Cafe, American Coffee Shop, Caffeine Underground (on Central Ave), and Log Inn.
@@ -359,7 +359,7 @@ Local work only; no model calls. The first reserve (rounds 1, 2 and 5) is used a
    - only frame stretches in **corridors never drawn from** in any earlier round or pool, not in reserve corridors, and not existing cases;
    - **1,000** stretches, proportional allocation by CD × intensity stratum, with the 3-per-corridor cap;
    - any shortfall is recorded, not refilled.
-   - Before the draw: 1,882 eligible stretches in 614 corridors.
+   - Before the draw: 1,882 eligible stretches in 614 corridors, by a quick count that did not exclude existing cases; the draw script also excludes them and found 1,878.
    - Output: `test2/test2-SEALED.csv`.
 2. **Labelling:** the same frozen protocol and scripts, with every name rule in force at this point carried forward.
    - Names first seen here are classified from a name-only list that is never linked to stretches or labels.
@@ -411,8 +411,9 @@ Labelled blind into `labelling-v1/test2-SEALED/`, with all script output suppres
   - **not a café:** stores and a pharmacy, restaurants and fast food, a deli, bubble-tea, kava, tea and smoothie shops, and doughnut shops;
   - **review** (bakeries and patisseries, and names whose business type is unclear): these can only make a stretch unknown.
   - Names judged doubtful in the reserve web check (Lili and Cata, Nerd Be Cool, Qatrah Cafe) go to review.
-- Multi-shop local brands such as Cafe Grumpy, Ninth Street Espresso and Brooklyn Roasting Company fall to independent under Angela's final validation decision 2.
+- Cafe Grumpy, Ninth Street Espresso and Brooklyn Roasting Company are multi-location local brands that Angela's decision 2 did not name. At first they fell to independent; after the independent review of PR #59 they go to review, like Hidden Grounds and La Cabra, as an open item for Angela. Labels were re-derived blind.
+- Closure rules carried forward are name-based (for example `^tazza$`, `^norman caf[eé]$`, `^cafe beit$`). Any other open shop with the same name in test2 would be marked not a café. This follows the round 5 precedent.
 
-**Verification** (`test2-SEALED/verification.json`, pass/fail only): candidates cover the draw, one label per stretch, labels in the allowed set, and no overrides or web check yet. Passed.
+**Verification** (`test2-SEALED/verification.json`, pass/fail only): candidates cover the draw, one label per stretch, every label re-derived independently from candidates and rules, and no overrides or web check yet. Passed.
 
 No label count, review item or per-stretch candidate was printed or examined.

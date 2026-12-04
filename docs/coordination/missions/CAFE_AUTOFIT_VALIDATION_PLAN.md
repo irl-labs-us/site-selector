@@ -537,7 +537,7 @@ No result decides anything by itself.
 
 **Caveats:** the bootstrap treats cases as independent. The folds are very uneven: one holds 34% of cases, and one holds 16 of the 30 positives. The labels are a preliminary presence proxy, not profitability, and the sealed reserve is untouched.
 
-## Final validation — frozen test (Angela, December 4, 2026, chat; recorded at 21:23 UTC, before any reserve label was opened)
+## Final validation — frozen test (Angela, December 4, 2026, chat; recorded at 21:23 UTC, before the reserve labels were opened for review; the round 1 reserve's preliminary labels had been recorded in step 3 of the sample expansion, while the round 2 and round 5 reserve labels, 549 of 589, had not been examined)
 
 **Models:**
 - **Primary:** TabPFN with set AD (A plus D5 income).
