@@ -310,3 +310,109 @@ Local work only; no model calls. Started 20:32 UTC.
   - decide the review items, including the four local brands and the round 1 reserve's open items;
   - build features.
   All of this happens before any prediction is seen.
+
+## Reserve label review for final validation (Angela, December 4, 2026, chat)
+
+Done after the frozen final test was recorded in CAFE_AUTOFIT_VALIDATION_PLAN.md, and before any reserve input or prediction was built. Reserve labels were examined from this point.
+
+**Decisions:**
+1. **Small local multi-shop brands** (Hungry Ghost, Variety Coffee, Daily Press, Konditori) count as independent, like Devoción.
+2. **Qahwah House** is a chain: a Yemeni coffee chain with 20+ US locations. This settles the original reserve's open item.
+3. **Web checks of the 17 single-source positives:**
+   - **Confirmed (3):** Grizzly Coffee (992 Coney Island Ave), Caffe Corretto (6502 20th Ave), Cafe d'Avignon (Dekalb Market Hall).
+   - **Closed or not a café (5), dropped and relabelled by rules:** Cafe Beit (closed 2022), Tazza, Norman Café and Cafetería La Mejor (closed), and Lin Mini Cafe (a noodle restaurant).
+   - **Doubtful (9), set to unknown under the standing rule:** Konditori N 7th St, Nerd Be Cool Lincoln Pl, Lili and Cata, Blue Koala, Beim Coffee Connection, Qatrah Cafe, American Coffee Shop, Caffeine Underground (on Central Ave), and Log Inn.
+   - The 4 two-source positives are accepted under the round 2 rule.
+   - Review-class names on unknown stretches were not checked; those stretches stay unknown.
+
+**Final reserve labels (589 stretches):**
+
+| Pool | Positive | Negative | Unknown |
+| --- | ---: | ---: | ---: |
+| Round 1 reserve (40) | 1 | 32 | 7 |
+| Round 2 reserve (50) | 0 | 38 | 12 |
+| Reserve round 5 (499) | 6 | 425 | 68 |
+| **Total** | **7** | **495** | **87** |
+
+That is 502 labelled stretches, 1.4% positive, against 4.1% in development.
+
+**Verification:** every reserve label was re-derived with the decisions and overrides; the record is `labelling-v1/reserve-final-review-verification.json`. Passed.
+
+**Where the difference with development comes from:**
+- **Review:** 9 of the 17 single-source reserve listings could not be confirmed, against 3 of 6 in round 4 and 4 of 17 in round 3.
+- **Reserve corridors:** the draw differs by corridor, which may also contribute.
+
+# Step 8 — second sealed test set
+
+## Human authority and limits (Angela, December 4, 2026, chat)
+
+Decisions after the first final test:
+- "Seal a new test, then add groups (Recommended)".
+- Size "1,000 stretches (Recommended)".
+
+Local work only; no model calls. The first reserve (rounds 1, 2 and 5) is used and cannot serve as a test again.
+
+## Pre-registered design (written before the draw)
+
+1. **Draw:**
+   - seed 20261209;
+   - only frame stretches in **corridors never drawn from** in any earlier round or pool, not in reserve corridors, and not existing cases;
+   - **1,000** stretches, proportional allocation by CD × intensity stratum, with the 3-per-corridor cap;
+   - any shortfall is recorded, not refilled.
+   - Before the draw: 1,882 eligible stretches in 614 corridors.
+   - Output: `test2/test2-SEALED.csv`.
+2. **Labelling:** the same frozen protocol and scripts, with every name rule in force at this point carried forward.
+   - Names first seen here are classified from a name-only list that is never linked to stretches or labels.
+   - Outputs go to `labelling-v1/test2-SEALED/`.
+3. **Blindness:**
+   - No label, label count, review item or per-stretch candidate is printed or examined.
+   - Verification reports only pass or fail.
+   - No model feature, input or prediction is computed for these stretches until the model is frozen.
+4. **Use:** a single final test of the model chosen after the variable-group work. The model is chosen on the 737 development cases (plus any later development rounds) only.
+   - Before any label is opened, a frozen-test record names the model, its inputs and the primary comparison.
+   - Web checks of single-source positives and review items happen after that freeze and before any prediction is seen.
+
+## Amendment: block groups as units (Angela, December 4, 2026, chat: "consider using block groups as units"; then "No shared BG with dev, cap 2 per BG (Recommended)")
+
+**Why the first draw was discarded:**
+- The corridor-based draw (seed 20261209) gave 974 stretches; 26 short under the cap.
+- 600 of them shared a census block group with a development stretch. Income features and the CD-group folds are built from block groups, so the test would not have been separate from training.
+- It is discarded and was never used. Only its counts and the overlap figure were seen; no café data, candidate or label was read. sha256 `b3aa2bef347aee3dff7f25224aea3c8373654d8126a7885e0c7df60b4362e9d6`, kept in `test2/discarded-corridor-draw/`.
+
+**Amended design** (replaces step 8, item 1; items 2–4 stand):
+- **Draw:** seed 20261210, from frame stretches that meet all of:
+  - not in a reserve corridor;
+  - not drawn in any earlier round or pool, and not an existing case;
+  - **sharing no block group with any development stretch or existing case**. That leaves 2,024 stretches in 908 block groups; old reserve block groups are allowed, since they never trained a model.
+- **Size:** 1,000, proportional by CD × intensity stratum.
+- **Caps:** at most **2 stretches per block group** (a stretch counts against each of its block groups), and the 3-per-corridor cap counting every earlier pick. Any shortfall is recorded, not refilled.
+- **Later development rounds** must exclude every block group of a test2 stretch.
+
+## Test2 draw progress (December 4, 2026)
+
+`build_test2.py` wrote `test2/test2-manifest.json`.
+
+- **Drawn:** 806 stretches from 2,024 candidates, covering 696 of 908 candidate block groups.
+- **Caps:** at most 2 per block group. The block-group and corridor caps left 194 short; this is recorded, not refilled.
+- **Separation:** 0 stretches share a block group with development.
+- **By intensity:** 531 low, 90 mid, 185 high.
+- **sha256:** `a17f2b9e2aef7aaffc39a886d5bfa3943b0dd9ea244c11747f9fdf565c476417`
+
+Nothing about cafés has been read for these stretches. Labelling has not started.
+
+## Test2 labelling progress (December 4, 2026)
+
+Labelled blind into `labelling-v1/test2-SEALED/`, with all script output suppressed.
+
+**Name rules:**
+- All 42 earlier pool-specific rules were carried forward. The local-brand independent rule comes first.
+- 218 names were new to the rules. Rules were written for about 100 of them from a name-only list never linked to stretches or labels; the rest fall to the default independent class. The new rules:
+  - **chain:** Barnes & Noble Café, Café Kitsuné;
+  - **not a café:** stores and a pharmacy, restaurants and fast food, a deli, bubble-tea, kava, tea and smoothie shops, and doughnut shops;
+  - **review** (bakeries and patisseries, and names whose business type is unclear): these can only make a stretch unknown.
+  - Names judged doubtful in the reserve web check (Lili and Cata, Nerd Be Cool, Qatrah Cafe) go to review.
+- Multi-shop local brands such as Cafe Grumpy, Ninth Street Espresso and Brooklyn Roasting Company fall to independent under Angela's final validation decision 2.
+
+**Verification** (`test2-SEALED/verification.json`, pass/fail only): candidates cover the draw, one label per stretch, labels in the allowed set, and no overrides or web check yet. Passed.
+
+No label count, review item or per-stretch candidate was printed or examined.
