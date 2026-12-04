@@ -27,7 +27,7 @@
 ## Risk and gates
 
 - Low: local construction from public sources. Outcome blindness: the draw reads only an allowlist of non-café columns from `street-stretches.csv`; the storefront registry's business-activity field is not fetched.
-- Scope: new files only — this mission, `experiments/tabpfn/build_sample_expansion.py`, `experiments/tabpfn/dataset/cafe-presence/sample-expansion-v1/`. Nothing committed.
+- Scope: new files only — this mission, `experiments/tabpfn/build_sample_expansion.py`, `experiments/tabpfn/dataset/cafe-presence/sample-expansion-v1/`. Mission record and scripts committed in PR #54 on December 4, 2026; derived data stays uncommitted (the experiment's `.gitignore` excludes `dataset/`).
 
 ## Handoff or stop condition
 
@@ -80,7 +80,7 @@
 
 ## Step 2 progress record
 
-**Completed about 16:40 UTC, December 4, 2026, within the 90-minute cap.** Proposed labels only; none accepted. No Google, field visits, outreach or model calls. Web searches were for business names only.
+**Completed within the 90-minute cap, December 4, 2026.** *Corrected after review: "about 16:40 UTC" conflicted with the 16:41 implementation note. The session log shows this step's commands printing times from 16:35 to 16:49 UTC, so completion was about 16:49. The log does not establish whether the 16:41 note preceded the first classifier output, so "before any label was set" is unverified.* Proposed labels only; none accepted. No Google, field visits, outreach or model calls. Web searches were for business names only.
 
 - **Sources:** Overture 2026-11-18.0 café contract (`prototype/brooklyn-places.js`); DOHMH inspections `43nn-pn8j`, Brooklyn `Coffee/Tea` and `Donuts`, 7,056 rows, 725 establishments, latest inspection each (`labelling-v1/sources/`). Business websites and press found through web search, for name/type/chain checks only.
 - **Scripts:** `label_sample_expansion.py` (candidates → `candidates.json`), `classify_sample_expansion.py` (frozen rules + `name-decisions.json` → `proposed-labels.csv`, `review-queue.csv`, `label-summary.json`), `verify_labelling.py` → `verification.json` (5/5 passed, including an independent re-derivation of every label).
@@ -140,7 +140,7 @@
 1. **Random draw:** seed 20261205, from frame stretches not yet drawn and not existing cases. 150 development from development corridors, 50 reserve from the sealed reserve corridors (no new corridors are reserved). Same proportional allocation by CD × intensity stratum, and the 3-per-corridor cap counting round 1 picks.
 2. **Café-based sample (training only):** after the random draw, from development-corridor frame stretches not yet drawn that have ≥1 Overture café (2026-11-18 release, category cafe/coffee_shop, confidence > 0.70, open/unknown) assigned under labelling rule 3's geometric test (within 35 m, nearest stretch by > 8 m, > 15 m from either end). Simple random sample of **100** (seed 20261205-cafe; size is an agent default, open to Angela), same corridor cap. Never from reserve corridors.
 3. **Labelling:** all new stretches go through the same frozen protocol and decisions (both sources, chain and non-café rules, corner rule). A café-based stretch can still come out negative or unknown (for example, chain only).
-4. **Evaluation rule:** café-based stretches are flagged `sample=cafe_based` and used **only in training folds**. The primary metrics (Brier and the rest) are computed on random-sample development cases only. Metrics over all cases may be shown as secondary, labelled as such. The reserve stays random-only and sealed.
+4. **Evaluation rule:** café-based stretches are flagged `sample=cafe_based` and used **only in training folds**. *As built: they never enter the primary metric, but they are held out with their CD group, so Autofit also scores them in its own all-row (secondary) score.* The primary metrics (Brier and the rest) are computed on random-sample development cases only. Metrics over all cases may be shown as secondary, labelled as such. The reserve stays random-only and sealed.
 5. **Blindness:** the random draw is made and hashed before the café-based selection runs.
 
 ## Step 4 progress record

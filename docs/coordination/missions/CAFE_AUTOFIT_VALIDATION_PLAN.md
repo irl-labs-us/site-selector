@@ -118,7 +118,7 @@ Order accepted by Angela, December 4, 2026, changed from the proposal (old prior
 | Priority | Group | Proposed definition (stretch-level) | Source candidates | Known limitations |
 | --- | --- | --- | --- | --- |
 | 1 | Pedestrian activity by time of day | Pedestrian volume index for weekday AM / midday / PM and weekend midday. Missing or modelled values are flagged. | DOT pedestrian counts (sparse), existing traffic-context fields, licensed mobility data only if approved | Count locations are sparse. The existing `*TrafficContext` fields need documentation of what they measure. |
-| 2 | Household income with uncertainty | Catchment income-bin counts (B19001) → derived median, with an MOE-based interval kept as a feature or as a sensitivity check | ACS 5-year | Seven MOEs exceed half the estimate. There is a $250k top-code. Avenue S has no estimate. Never average block-group medians. |
+| 2 | Household income with uncertainty (Phase 4 departed from this definition; see the correction section) | Catchment income-bin counts (B19001) → derived median, with an MOE-based interval kept as a feature or as a sensitivity check | ACS 5-year | Seven MOEs exceed half the estimate. There is a $250k top-code. Avenue S has no estimate. Never average block-group medians. |
 | 3 | Households and workers in walking catchments | Households and jobs within a 400 m and 800 m network walk of the stretch, the same for every case | ACS (block group, area-weighted), LEHD LODES WAC | Areal weighting error. LODES vintage lag. |
 | 4 | Route position | Number of shortest walking paths from residential blocks to subway entrances, park entrances and schools that use the stretch (catchment-limited betweenness). Network distance to the nearest subway entrance. | LION network, MTA entrances, Parks properties | Sensitive to network cleaning. Choose the catchment radius before fitting. |
 | 5 | Complementary businesses (not cafés) | Counts within 400 m, and on the stretch, of restaurants, bakeries, grocers and fitness/personal services, **excluding all coffee/tea and café establishments** | DOHMH inspections (cuisine filter), DCWP licences | Any café leakage contaminates the target. Categories are frozen before fitting. |
@@ -202,7 +202,7 @@ Order accepted by Angela, December 4, 2026, changed from the proposal (old prior
 **Authority:** Angela, December 4, 2026: four Autofit baseline sessions; at most 44 fits / 40 predictions, 25-minute stop, review on, no agent experiments, retries accepted with the monitoring stop.
 
 **Cases:**
-- **Random sample (primary evaluation set):** the 110 Phase 2 cases plus 130 resolved round 2 random cases, 240 in all (20 positive).
+- **Random sample (primary evaluation set):** the 110 Phase 2 cases plus 130 resolved round 2 random cases, 240 in all (20 positive). *Corrected after independent review: this set is not all random. It includes the 15 original hand-picked cases (8 positive, 7 negative); the drawn-at-random part is 225 cases (12 positive). See "Correction after independent review" below.*
 - **Café-based sample:** 60 resolved cases (49 positive, 11 negative).
 
 **Inputs:**
@@ -215,7 +215,7 @@ Order accepted by Angela, December 4, 2026, changed from the proposal (old prior
 - A-with and C-with: the 240 random cases plus the 60 café-based cases.
 
 **Folds:**
-- **Rule:** the Phase 2 fallback rule, applied to the 240 random cases. Community-district groups are merged where a block group is shared, then split by `StratifiedGroupKFold(10, shuffle=True, random_state=20261205)` on label. The 2 km rule linked everything at 110 cases, so it is not retried.
+- **Rule:** the Phase 2 fallback rule, applied to the 240 random cases. *As built, the CD-group merge used block groups shared among all 300 cases, café-based rows included; fold assignment itself used the 240 only. No group or block group is split across folds.* Community-district groups are merged where a block group is shared, then split by `StratifiedGroupKFold(10, shuffle=True, random_state=20261205)` on label. The 2 km rule linked everything at 110 cases, so it is not retried.
 - **Café-based cases:** each takes the fold of its CD group, so a CD is never in training and test at once. A group with no random case goes to the fold with the fewest rows.
 
 **Metrics:**
@@ -323,3 +323,40 @@ Angela, December 4, 2026: "go ahead with your suggested next steps". Café-based
 | TabPFN AI minus logistic AI | −0.0083 (−0.0241 to +0.0061) | 7/10 | +0.018 (−0.038 to +0.083) |
 
 These are development scores. The bootstrap treats cases as independent, and the sealed reserve is untouched.
+
+## Correction after independent review (December 4, 2026)
+
+An independent read-only review of PR #54 (head b6973a0) blocked it, and its main finding is correct. The "random-sample" evaluation set in Phases 3, 3b and 4 includes the **15 original hand-picked cases** (8 positive, 7 negative). Only **225 cases (12 positive, 5.3%)** were drawn at random from the frame. The Phase 2 set of 110 likewise holds 95 drawn cases (8 positive) plus the same 15.
+
+`experiments/tabpfn/compare_phases_2_4.py` now reproduces every comparison from the saved per-case probabilities, on both sets. The bootstrap is numpy `default_rng(0)` with 5,000 case resamples within the evaluation set. Results are in `dataset/cafe-presence/comparisons-v2.json`. Earlier tables stay as they were, read as "development set including the 15 original cases".
+
+**Drawn-only results (Brier; paired difference with 95% bootstrap; folds where the first is better):**
+
+| Phase | Comparison | Drawn only | As recorded (with the 15) |
+| --- | --- | --- | --- |
+| 2 (95 / 110) | TabPFN A minus prevalence | −0.0080 (−0.0226 to +0.0053), 8/10 | −0.0180 (−0.0379 to −0.0005) |
+| 2 | TabPFN B minus A (MIT swap) | +0.0043 (−0.0046 to +0.0134), 4/10 | +0.0037 |
+| 3 (225 / 240) | TabPFN A-with minus A-without | +0.0329 (+0.0198 to +0.0454), 1/10 | +0.0234 |
+| 3 | TabPFN C-without minus A-without (MIT added) | −0.0002 (−0.0021 to +0.0015), 4/10 | −0.0004 |
+| 3 | TabPFN A-without minus prevalence | +0.0014 (−0.0044 to +0.0068), 6/10 | −0.0033 |
+| 3b | TabPFN A-with prior-corrected minus A-without | −0.0014 (−0.0052 to +0.0030), 6/10 | +0.0008 |
+| 4 | TabPFN AI minus TabPFN A (income) | −0.0026 (−0.0084 to +0.0030), 6/10 | −0.0070 (−0.0139 to −0.0005) |
+| 4 | TabPFN AI minus prevalence | −0.0012 (−0.0107 to +0.0073), 6/10 | −0.0103 |
+| 4 | Logistic AI minus logistic A | +0.0048 (−0.0076 to +0.0182), 6/10 | −0.0001 |
+
+**Drawn-only Brier and ROC AUC:**
+
+| Phase | Model | Brier | AUC |
+| --- | --- | ---: | ---: |
+| 3/4 | Training prevalence | 0.0512 | — |
+| 3/4 | TabPFN A | 0.0527 | 0.739 |
+| 3/4 | TabPFN C (+MIT) | 0.0524 | 0.759 |
+| 3/4 | TabPFN AI (+income) | 0.0501 | 0.812 |
+| 3/4 | Logistic AI | 0.0622 | 0.813 |
+
+Notes:
+- **Prevalence baseline:** on the drawn set it uses the drawn-set training share. The models were trained with the 15 original cases included.
+- **Phase 3b on the drawn set:** the correction uses the drawn-set training share as the target rate. The earlier correction used a share inflated by the 15 original cases.
+- **D5 group 2 departure:** Phase 4 averaged ACS B19013 block-group medians (and $100k+ shares). It did not derive a median from B19001 bin counts, as D5 specifies ("never average block-group medians"). This needs Angela's decision: accept as an approximation, or rebuild per D5.
+- **Verifier coverage:** `verify_labelling.py` covers the development pool only. The round 2 and reserve label verifications ran inline; their results are in `labelling-v1/round2/verification.json`.
+- **Storefront rule:** the frame assigns a storefront to its nearest *eligible* stretch, not the nearest of all stretches.
