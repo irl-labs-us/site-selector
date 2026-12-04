@@ -486,3 +486,53 @@ The bootstrap treats cases as independent, and fold sizes are very uneven.
 ## Reserve decision (Angela, December 4, 2026, chat)
 
 The sealed reserve stays sealed for now: 90 stretches, about 4 cafés expected at the development rate. The one-time test is kept until the model and inputs are final, and possibly until the reserve is larger. No reserve labels or outcomes were viewed; the draw scripts read reserve files only to exclude them.
+
+## Phase 6 — all drawn cases after round 4 (pre-registered before the input files were built)
+
+**Authority:** Angela, December 4, 2026 (chat): prepare locally, then show a Start summary. No tokens are spent until she says Start.
+
+**Cases:** the 483 Phase 5 cases plus the 254 labelled round 4 cases (7 positive): **737 cases, 30 positive**. The hand-picked and café-based cases are left out of both training and evaluation.
+
+**Folds:** CD groups merged when they share a block group, then `StratifiedGroupKFold(10, shuffle=True, random_state=20261207)`. The folds are new. Every training split must hold both classes.
+
+**Sets:** A (8 context inputs) and AD (A plus the D5 income inputs), built exactly as in Phase 5.
+
+**Runs, if Angela says Start:** two Autofit baselines under the usual stop rules (about 240,000 TabPFN tokens). Local logistic A and AD and the training base rate are computed first.
+
+**Metrics:**
+- **Primary:** Brier on the 737 pooled out-of-fold predictions.
+- **Comparisons:** AD minus A, AD minus base rate, A minus base rate, and TabPFN minus logistic.
+- **Method:** paired case bootstrap with `default_rng(0)` and 5,000 resamples, plus the number of folds where the first model is better.
+- **Secondary:** AUC and log loss. The round 4 cases alone (254, not used in any earlier choice) are also reported, labelled as a secondary subset.
+
+No result decides anything by itself.
+
+**Departure, decided before any Phase 6 result was seen (Angela, December 4, 2026, chat).** A first build with the pre-registered 10-fold split wrote the input files, then failed on an empty fold. Only that error, the group sizes and the fold sizes were looked at before Angela decided, and the files were then rebuilt: with 737 cases, merging CDs that share a block group leaves only 9 groups (253, 194, 72, 70, 42, 39, 29, 20 and 18 cases), so 10 folds cannot be made. The folds are instead **one per merged group: 9 folds, leave one group out**, numbered by sorted group key. This keeps stretches that share a block group on the same side. One fold holds 34% of cases, and fold counts are out of 9. Everything else is as pre-registered.
+
+## Phase 6 completed run (December 4, 2026)
+
+**Runs:** sessions `c1a2a1` (A) and `105068` (AD). Each was one 9-fold server job (6.0 s and 6.2 s), with no retry, fallback or limit line, about 108,000 tokens each, and no agent experiments. Scored by `compare_phase6.py` into `phase6-drawn-v1/comparison.json`. Reports are in `phase6-drawn-v1/reports/`.
+
+**Primary: all 737 drawn cases (30 positive)**
+
+| Model | Brier | AUC | Log loss |
+| --- | ---: | ---: | ---: |
+| TabPFN AD | 0.0367 | 0.824 | 0.1422 |
+| TabPFN A | 0.0390 | 0.713 | 0.1602 |
+| Training base rate | 0.0398 | — | 0.1809 |
+| Logistic AD | 0.0401 | 0.752 | 0.1679 |
+| Logistic A | 0.0404 | 0.628 | 0.1791 |
+
+**Paired Brier differences** (95% bootstrap interval; folds where the first model is better, out of 9):
+- AD minus A: −0.0023 (−0.0043 to −0.0005), 8/9.
+- AD minus base rate: −0.0032 (−0.0061 to −0.0006), 8/9.
+- A minus base rate: −0.0009 (−0.0023 to +0.0004), 7/9.
+- TabPFN AD minus logistic AD: −0.0035 (−0.0061 to −0.0009), 7/9.
+- TabPFN A minus logistic A: −0.0014 (−0.0025 to −0.0005), 7/9.
+- Logistic AD minus logistic A: −0.0003 (−0.0039 to +0.0032), 7/9.
+
+**Secondary: the 254 round 4 cases (7 positive)**, scored inside the same folds and not used in any earlier choice:
+- AD 0.0252 (AUC 0.850); A 0.0273; base rate 0.0279.
+- AD minus base rate: −0.0027 (−0.0079 to +0.0014).
+
+**Caveats:** the bootstrap treats cases as independent. The folds are very uneven: one holds 34% of cases, and one holds 16 of the 30 positives. The labels are a preliminary presence proxy, not profitability, and the sealed reserve is untouched.
