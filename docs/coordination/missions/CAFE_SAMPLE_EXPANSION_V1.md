@@ -254,7 +254,7 @@ About 300 more random development stretches under the frozen protocol, with the 
   - 25 names whose business type, chain status or current status is unclear go to review.
   - Hidden Grounds, a small multi-shop chain, is in review and decides no label.
 - **First pass:** 10 positive (4 two-source, 6 single-source), 247 negative, 43 unknown.
-- **Web check** (`round4/web-check.json`; web search only, about 10 minutes):
+- **Web check** (`round4/web-check.json`; web search only, one search per name, about 30 seconds):
   - **3 confirmed:**
     - Petee's Café, 505 Myrtle Ave;
     - IC Brooklyn Cafe, Wilson Ave;
@@ -299,8 +299,8 @@ Local work only; no model calls. Started 20:32 UTC.
 
 - **Draw** (`build_reserve_round5.py`, `round5-reserve/round5-reserve-manifest.json`): **499** stretches from 2,132 reserve-corridor candidates. One stratum came up short by 1 under the corridor cap; this is recorded and was not refilled. By intensity: 264 low, 118 mid, 117 high.
 - **Labelling:** run blind into `labelling-v1/round5-reserve-SEALED/`, with all script output suppressed.
-  - 109 names were new to the rules. They were classified from a name-only list never linked to stretches or labels:
-    - chains: Auntie Anne's/Cinnabon, Starbucks Reserve, The Coffee Bean & Tea Leaf, Stumptown, Milk Bar;
+  - 109 names were new to the rules. Rules were written for about 48 of them from a name-only list never linked to stretches or labels. The other ~61 fall to the default class, which treats them as independent cafés, as in every earlier round:
+    - chains: Auntie Anne's/Cinnabon, Starbucks Reserve, The Coffee Bean & Tea Leaf, Stumptown. "Milk Bar" was first ruled a chain, then moved to review after the independent review of PR #58: an independent café of that name is at 620 Vanderbilt Ave. No label changed;
     - not cafés: tea, bubble-tea and kava shops, plus a bar, a florist, a store, a studio, a juice bar, a food company and a restaurant;
     - review: four small multi-shop local brands (Hungry Ghost, Variety, Daily Press, Konditori) and 25 names whose business type is unclear.
 - **Verification** (`verification.json`, pass or fail only): covers exactly the 499; pool recorded; every label re-derived; no overlap with any earlier pick; all in reserve corridors. Passed.

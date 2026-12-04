@@ -7,7 +7,6 @@ import numpy as np
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import brier_score_loss, roc_auc_score
-from sklearn.model_selection import StratifiedGroupKFold
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 csv.field_size_limit(sys.maxsize)
@@ -15,7 +14,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from build_phase4b_income_d5 import percentile, SRC, A
 D = HERE / "dataset/cafe-presence"; EXP = D / "sample-expansion-v1"; OUT = D / "phase6-drawn-v1"
-SEED, T = 20261207, "independent_cafe"
+T = "independent_cafe"  # folds are not seeded: one per merged group (see the plan)
 sha = lambda p: hashlib.sha256(Path(p).read_bytes()).hexdigest()
 
 
@@ -46,7 +45,6 @@ def main():
                 parent[find(cases[a]["cd"])] = find(cases[b]["cd"])
     group = [find(cases[s]["cd"]) for s in ids]
     y = np.array([cases[s]["label"] for s in ids])
-    f = np.zeros(len(ids), int)
     # Departure (Angela, December 4, 2026): only 9 merged groups exist, so one fold per group (leave one group out)
     order = {g: i + 1 for i, g in enumerate(sorted(set(group)))}
     f = np.array([order[g] for g in group])

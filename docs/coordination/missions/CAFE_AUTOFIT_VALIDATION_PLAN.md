@@ -507,7 +507,7 @@ The sealed reserve stays sealed for now: 90 stretches, about 4 cafés expected a
 
 No result decides anything by itself.
 
-**Departure, decided before any Phase 6 input file was written (Angela, December 4, 2026, chat):** with 737 cases, merging CDs that share a block group leaves only 9 groups (253, 194, 72, 70, 42, 39, 29, 20 and 18 cases), so 10 folds cannot be made. The folds are instead **one per merged group: 9 folds, leave one group out**, numbered by sorted group key. This keeps stretches that share a block group on the same side. One fold holds 34% of cases, and fold counts are out of 9. Everything else is as pre-registered.
+**Departure, decided before any Phase 6 result was seen (Angela, December 4, 2026, chat).** A first build with the pre-registered 10-fold split wrote the input files, then failed on an empty fold. Only that error, the group sizes and the fold sizes were looked at before Angela decided, and the files were then rebuilt: with 737 cases, merging CDs that share a block group leaves only 9 groups (253, 194, 72, 70, 42, 39, 29, 20 and 18 cases), so 10 folds cannot be made. The folds are instead **one per merged group: 9 folds, leave one group out**, numbered by sorted group key. This keeps stretches that share a block group on the same side. One fold holds 34% of cases, and fold counts are out of 9. Everything else is as pre-registered.
 
 ## Phase 6 completed run (December 4, 2026)
 
@@ -528,6 +528,8 @@ No result decides anything by itself.
 - AD minus base rate: −0.0032 (−0.0061 to −0.0006), 8/9.
 - A minus base rate: −0.0009 (−0.0023 to +0.0004), 7/9.
 - TabPFN AD minus logistic AD: −0.0035 (−0.0061 to −0.0009), 7/9.
+- TabPFN A minus logistic A: −0.0014 (−0.0025 to −0.0005), 7/9.
+- Logistic AD minus logistic A: −0.0003 (−0.0039 to +0.0032), 7/9.
 
 **Secondary: the 254 round 4 cases (7 positive)**, scored inside the same folds and not used in any earlier choice:
 - AD 0.0252 (AUC 0.850); A 0.0273; base rate 0.0279.
