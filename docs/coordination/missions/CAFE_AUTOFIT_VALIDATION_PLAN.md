@@ -357,14 +357,14 @@ An independent read-only review of PR #54 (head b6973a0) blocked it, and its mai
 Notes:
 - **Prevalence baseline:** on each drawn set it uses that set's training share, recomputed per fold in Phases 2, 3 and 4 (drawn-only prevalence Brier: Phase 2 0.0781; Phases 3/4 0.0512). A first version of this section reused the 110-case baseline for Phase 2 and reported −0.0080; the re-review caught it. The models were trained with the 15 original cases included.
 - **Phase 3b on the drawn set:** the correction uses the drawn-set training share as the target rate. The earlier correction used a share inflated by the 15 original cases.
-- **D5 group 2 departure:** Phase 4 averaged ACS B19013 block-group medians (and $100k+ shares). It did not derive a median from B19001 bin counts, as D5 specifies ("never average block-group medians"). This needs Angela's decision: accept as an approximation, or rebuild per D5.
+- **D5 group 2 departure:** Phase 4 averaged ACS B19013 block-group medians (and $100k+ shares). It did not derive a median from B19001 bin counts, as D5 specifies ("never average block-group medians"). Angela decided to rebuild per D5 (decision 1 below); Phase 4b does so.
 - **Verifier coverage:** `verify_labelling.py` covers the development pool only. The round 2 and reserve label verifications ran inline; their results are in `labelling-v1/round2/verification.json`.
 - **Storefront rule:** the frame assigns a storefront to its nearest *eligible* stretch, not the nearest of all stretches.
 
 ## Decisions after the review (Angela, December 4, 2026, chat)
 
 1. **Income:** rebuild per D5. Derive the median from pooled B19001 bin counts over the stretch's block groups, with an MOE-based interval. Rerun one Autofit baseline on the Phase 3 folds under the same stop rules; that run replaces Phase 4 as the income result. Phase 4 stays recorded as an approximation.
-2. **Experiment `.gitignore`:** add it to PR #54 as a scope extension.
+2. **Experiment `.gitignore`:** add it to the PR as a scope extension (now PR #55, which replaced #54).
 3. **Hard-coded local paths:** replace with an `AUTOFIT_HOME` setting (default `~/.autofit`); store home-relative paths in JSON.
 4. **Git governance `startup_failure`:** diagnose read-only and report. Any `.github/` fix goes in a separate high-risk PR.
 5. **Next:** round 3, about 300 more random development stretches under the frozen protocol, with the same web check. Local work only; no model calls until authorized.
@@ -397,7 +397,8 @@ Notes:
 - 0 missing; 7 stretches top-coded at $200k.
 - Correlation with the Phase 4 averaged medians: 0.95.
 - Median income: $128,576 on café stretches, $77,414 on the others.
-- **Interval sensitivity:** with the pre-registered constant (99/N, design factor 1.5), the median half-width is about $93k. 222 of 240 half-widths exceed half the median, so at this pooling the interval is uninformative. The 99/N constant should be checked against the ACS 5-year guidance before any later use.
+- **Interval sensitivity:** with the pre-registered constant (99/N, design factor 1.5), the median half-width is about $93k. 222 of 240 half-widths exceed half the median, so under the assumed constant the interval is uninformative. A smaller constant would change this: one 5× smaller gives a half-width near $41k against a typical half-median near $40k. The 99/N constant should be checked against the ACS 5-year guidance before any later use.
+- **Departure from the pre-registration:** the pre-registration said pooling would also combine the published bin MOEs as the root sum of squares. The code reads them but does not use them; the interval comes only from the 99/N approximation. Recorded as a departure, not fixed after results were seen. The interval is not a model input, so no Brier or AUC figure is affected.
 
 **Primary: drawn 225 cases (12 positive).**
 
