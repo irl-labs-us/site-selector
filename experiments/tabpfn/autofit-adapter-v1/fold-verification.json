@@ -1,0 +1,124 @@
+{
+ "autofit_source": "~/.claude/plugins/cache/priorlabs/autofit/0.1.1/src/autofit/core/evaluate.py",
+ "autofit_source_sha256": "8d21ee91451f6290b914c146ee7db1ce0e4fea626c5b306e48a4380b2d98855b",
+ "variants": {
+  "with_argyle": {
+   "rows": 15,
+   "positives": 8,
+   "negatives": 7,
+   "folds_expected": [
+    1,
+    2,
+    3,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "folds_autofit": [
+    1,
+    2,
+    3,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "empty_folds_omitted": [
+    4
+   ],
+   "exact_match": true,
+   "every_row_validated_once": true,
+   "every_train_has_both_classes": true,
+   "fold_sizes": {
+    "1": 1,
+    "2": 4,
+    "3": 3,
+    "5": 2,
+    "6": 1,
+    "7": 1,
+    "8": 1,
+    "9": 1,
+    "10": 1
+   },
+   "model_columns": [
+    "weekdayTrafficContext",
+    "weekendTrafficContext",
+    "householdDensityContext",
+    "jobsDensityContext",
+    "destinationsDensityContext",
+    "transitWalkMinutesContext",
+    "retailProperties400m",
+    "length_m",
+    "recordedRetailShareAmongClassifiedFrontage",
+    "parcelFrontageRecordCoverage",
+    "roadWidthMinFt",
+    "travelLanesMean",
+    "twoWayRoadShare"
+   ],
+   "csv_sha256": "de96a33afd618ba3f7158d4ef092af1d4fb18973e02dd2822408b725ec4cb2fb"
+  },
+  "without_argyle": {
+   "rows": 14,
+   "positives": 8,
+   "negatives": 6,
+   "folds_expected": [
+    1,
+    2,
+    3,
+    5,
+    6,
+    7,
+    8,
+    10
+   ],
+   "folds_autofit": [
+    1,
+    2,
+    3,
+    5,
+    6,
+    7,
+    8,
+    10
+   ],
+   "empty_folds_omitted": [
+    4,
+    9
+   ],
+   "exact_match": true,
+   "every_row_validated_once": true,
+   "every_train_has_both_classes": true,
+   "fold_sizes": {
+    "1": 1,
+    "2": 4,
+    "3": 3,
+    "5": 2,
+    "6": 1,
+    "7": 1,
+    "8": 1,
+    "10": 1
+   },
+   "model_columns": [
+    "weekdayTrafficContext",
+    "weekendTrafficContext",
+    "householdDensityContext",
+    "jobsDensityContext",
+    "destinationsDensityContext",
+    "transitWalkMinutesContext",
+    "retailProperties400m",
+    "length_m",
+    "recordedRetailShareAmongClassifiedFrontage",
+    "parcelFrontageRecordCoverage",
+    "roadWidthMinFt",
+    "travelLanesMean",
+    "twoWayRoadShare"
+   ],
+   "csv_sha256": "f6e93949d02345df8c70992171023fa9db76499d73febdf086006162a544aad2"
+  }
+ }
+}
