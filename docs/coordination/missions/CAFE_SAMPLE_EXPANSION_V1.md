@@ -230,3 +230,83 @@ About 300 more random development stretches under the frozen protocol, with the 
 ## Round 3 web-check decision (Angela, December 4, 2026, chat)
 
 Accepted all 6 outcomes: Peck's and Moe's Doughs are not cafés (dropped, relabelled by rules); Loveless, Bianca Espresso, Driftaway and Lili and Cata stay unknown. Round 3 labels are final at 11 positive, 247 negative, 42 unknown. The provisional wording above is superseded.
+
+# Step 6 — round 4 random draw and labelling
+
+## Human authority and limits (Angela, December 4, 2026, chat: "start here: Round 4: more labelled random stretches")
+
+About 300 more random development stretches under the frozen protocol, with the same web check of single-source positives. Local work only; no model calls. Started 20:15 UTC; time box about 2 hours.
+
+## Pre-registered round 4 design (written before the draw)
+
+1. **Draw:** seed 20261207, from development-corridor frame stretches not drawn in rounds 1–3 (random or café-based) and not existing cases. **300** stretches, proportional allocation by CD × intensity stratum. The 3-per-corridor cap counts every earlier pick; any shortfall is recorded, not refilled. No reserve draw and no café-based sample.
+2. **Labelling:** the same frozen protocol. Name rules: base rules plus the round 3 additions (which carry round 2's), including Angela's web-check rules. Names first seen in round 4 get the same rule types; doubtful names go to review.
+3. **Web check:** every single-source positive is web-checked (cap 40 minutes). Confirmed cafés are accepted. Not-café and doubtful results follow Angela's standing rules (drop and relabel; doubtful stays unknown) provisionally, and come back to her before any use.
+4. **Use:** no model run is authorized. Any later evaluation uses drawn cases only.
+
+## Round 4 progress (December 4, 2026; finished 20:16 UTC)
+
+- **Draw** (`build_round4.py`, `round4/round4-manifest.json`): 300 stretches from 6,567 candidates, no shortfall. By intensity: 157 low, 64 mid, 79 high.
+- **Assignment:** 101 stretches with any candidate, 24 with an assigned candidate.
+- **Name rules:** round 3 additions carried forward, plus round 4 rules (`round4/name-decisions-additions.json`):
+  - Chock full o'Nuts and Maman are chains;
+  - a deli, a pharmacy and two bubble-tea or tea chains are not cafés;
+  - 25 names whose business type, chain status or current status is unclear go to review.
+  - Hidden Grounds, a small multi-shop chain, is in review and decides no label.
+- **First pass:** 10 positive (4 two-source, 6 single-source), 247 negative, 43 unknown.
+- **Web check** (`round4/web-check.json`; web search only, about 10 minutes):
+  - **3 confirmed:**
+    - Petee's Café, 505 Myrtle Ave;
+    - IC Brooklyn Cafe, Wilson Ave;
+    - The West, a coffeehouse and bar at 379 Union Ave.
+  - **3 doubtful, set to unknown:**
+    - Chebi Coffee Shop: no W 7th St listing;
+    - Jessi's Coffee Shop: listed at 223 Bushwick Ave, not Meserole St;
+    - Grind Espresso Bar: no Avenue P listing.
+  - The doubtful outcomes apply Angela's standing rule provisionally, pending her review.
+  - The 4 two-source positives were accepted under the round 2 rule.
+  - Names in review on unknown stretches were not checked; those stretches stay unknown.
+- **Round 4 labels:** 7 positive (2.3%), 247 negative, 46 unknown.
+- **Verification** (`round4/verification.json`): covers exactly the 300; pool recorded; every label re-derived, with the overrides applied; no overlap with rounds 1–3; no reserve corridor. Passed.
+- **Not done:** no model call and no input files. If Angela accepts, the drawn pool is 483 + 254 = **737 labelled cases, 30 positive (4.1%)**.
+
+## Round 4 web-check decision (Angela, December 4, 2026, chat)
+
+Accepted: Chebi Coffee Shop, Jessi's Coffee Shop and Grind Espresso Bar stay unknown. Round 4 labels are final at 7 positive, 247 negative, 46 unknown. The provisional wording above is superseded.
+
+# Step 7 — growing the sealed reserve
+
+## Human authority and limits (Angela, December 4, 2026, chat: "grow the sealed reserve now")
+
+Local work only; no model calls. Started 20:32 UTC.
+
+## Pre-registered design (written before the draw)
+
+1. **Draw:** seed 20261208, from **reserve-corridor** frame stretches not drawn in any earlier round or pool and not existing cases. **500** stretches, proportional allocation by CD × intensity stratum, with the 3-per-corridor cap counting every earlier pick. Any shortfall is recorded, not refilled.
+   - 908 can be drawn under the cap.
+   - The size aims at about 20–25 cafés in the reserve at the 4% development rate. It is an agent default, open to Angela.
+   - Outputs: `round5-reserve/round5-reserve-SEALED.csv`.
+2. **Labelling:** the same frozen protocol and `label_sample_expansion.py` / `classify_sample_expansion.py`, with the round 4 name rules carried forward. Outputs go to `labelling-v1/round5-reserve-SEALED/`.
+   - Names first seen here are classified from a name-only list that is never linked to stretches or labels, as for the round 1 reserve.
+3. **Blindness:**
+   - No label, label count, review item or per-stretch candidate is printed or examined.
+   - Verification reports only pass or fail.
+   - No model feature or prediction is computed for these stretches.
+   - Web checks of single-source positives and review items wait for final validation, and are done before any model prediction on the reserve is seen.
+4. **Use:** final validation only, when Angela authorizes it.
+
+## Reserve round 5 progress (December 4, 2026; finished 20:33 UTC)
+
+- **Draw** (`build_reserve_round5.py`, `round5-reserve/round5-reserve-manifest.json`): **499** stretches from 2,132 reserve-corridor candidates. One stratum came up short by 1 under the corridor cap; this is recorded and was not refilled. By intensity: 264 low, 118 mid, 117 high.
+- **Labelling:** run blind into `labelling-v1/round5-reserve-SEALED/`, with all script output suppressed.
+  - 109 names were new to the rules. They were classified from a name-only list never linked to stretches or labels:
+    - chains: Auntie Anne's/Cinnabon, Starbucks Reserve, The Coffee Bean & Tea Leaf, Stumptown, Milk Bar;
+    - not cafés: tea, bubble-tea and kava shops, plus a bar, a florist, a store, a studio, a juice bar, a food company and a restaurant;
+    - review: four small multi-shop local brands (Hungry Ghost, Variety, Daily Press, Konditori) and 25 names whose business type is unclear.
+- **Verification** (`verification.json`, pass or fail only): covers exactly the 499; pool recorded; every label re-derived; no overlap with any earlier pick; all in reserve corridors. Passed.
+- **Blindness kept:** no label count, label, review item or per-stretch candidate was examined. No model feature or prediction was computed.
+- **The reserve is now 589 stretches** (40 + 50 + 499), all sealed. Before final validation:
+  - web-check the single-source positives;
+  - decide the review items, including the four local brands and the round 1 reserve's open items;
+  - build features.
+  All of this happens before any prediction is seen.
