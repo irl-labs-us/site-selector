@@ -81,8 +81,8 @@ function radiusCards(result) {
     active.sort((a,c)=>(b.percentiles[c]-50)*radiusSearch.weights[c]-(b.percentiles[a]-50)*radiusSearch.weights[a]);
     const strongest=active[0];
     const reason=b.score===null?'Listed by distance.':strongest && b.percentiles[strongest]>50?
-      'Leading area signal · '+radiusLabels[strongest]+'.':'No active signal is above the Brooklyn block-group midpoint for your preferences.';
-    return '<article class="radius-card" tabindex="0" data-block-id="'+esc(b.id)+'" data-group-id="'+esc(b.geoid)+'"><small>'+ (b.score===null?'Unranked':'Rank '+(i+1)+' · '+num(b.score,1)+'/100')+(radiusSearch.center?' · '+num(b.distanceMiles,2)+' mi from '+esc(radiusSearch.center.label):'')+'</small><h4><button class="block-title" data-open-block="'+esc(b.id)+'">'+esc(corridorLabel(b))+'</button></h4><p>'+reason+'</p>'+commercialSiteSummary(b)+'<details><summary>Why this block?</summary>'+radiusEvidence(b,result)+'</details>'+blockActions(b)+'</article>';
+      radiusLabels[strongest]+' is above the Brooklyn midpoint for this area.':'No active signal is above the Brooklyn block-group midpoint for your preferences.';
+    return '<article class="radius-card" tabindex="0" data-block-id="'+esc(b.id)+'" data-group-id="'+esc(b.geoid)+'"><small>'+ (b.score===null?'Unranked':'Block '+(i+1))+(radiusSearch.center?' · '+num(b.distanceMiles,2)+' mi from '+esc(radiusSearch.center.label):'')+'</small><h4><button class="block-title" data-open-block="'+esc(b.id)+'">'+esc(corridorLabel(b))+'</button></h4><p>'+reason+'</p>'+commercialSiteSummary(b)+'<details><summary>Why this block?</summary>'+(b.score===null?'':'<p>Relative score for your priorities: '+num(b.score,1)+'/100. Area evidence is shared across streets in this block group.</p>')+radiusEvidence(b,result)+'</details>'+blockActions(b)+'</article>';
   }).join('');
 }
 function recommendedAreas(){
@@ -225,7 +225,11 @@ function bindRadiusSearch(){
 
     $('filter-dialog').close();refreshRadius();
   };
-  $('area-results').onclick=e=>{if(e.target.closest('#more-blocks')){a.limit+=10;refreshRadius();}};
+  $('area-results').onclick=e=>{
+    const block=e.target.closest('[data-open-block]');
+    if(block)mapSelectedBlockId=block.dataset.openBlock;
+    if(e.target.closest('#more-blocks')){a.limit+=10;refreshRadius();}
+  };
   $('area-results').onpointerover=e=>{
     const card=e.target.closest('.radius-card');
     if(card&&!card.contains(e.relatedTarget))setMapRecommendationHover(card.dataset.blockId);

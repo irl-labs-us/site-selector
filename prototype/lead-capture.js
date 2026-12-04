@@ -86,7 +86,7 @@ function openStorefrontLead({area='',corridor='',leadId}={}){
   if(prior){area=prior.area;corridor=original?.corridor||''}
   const dlg=$('dlg'),form=$('form'),submit=form.querySelector('button.primary');
   const fields='<label>Description<textarea id="lead-description" maxlength="1200" rows="2" placeholder="What did you hear or see?"></textarea></label>'+
-    '<fieldset><legend>Lease sign</legend><p>Take a picture outside to add your location. A saved photo uses the location you confirm below.</p>'+
+    '<fieldset><legend>Lease sign</legend><p>Type what you saw, or add a photo to read a lease sign. You can enter the address yourself and save without location access.</p>'+
     '<div class="actions"><button type="button" id="lead-camera">Take a photo here</button><button type="button" id="lead-browse">Choose a photo</button></div>'+
     '<input hidden type="file" accept="image/*" capture="environment" id="lead-take"><input hidden type="file" accept="image/*" id="lead-file">'+
     '<p role="status" id="lead-photo-status"></p><button hidden type="button" id="lead-skip">Enter sign details manually</button><img hidden id="lead-preview" alt="Lease sign to review" style="max-width:100%;max-height:200px;object-fit:contain"><button hidden type="button" id="lead-remove">Remove photo</button>'+

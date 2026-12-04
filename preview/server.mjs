@@ -25,7 +25,7 @@ function accountPage(message='',guest=false,entry='profile'){
   return login.toString()
     .replace('<!--guest-hidden-->',shared?'':' hidden')
     .replace('<!--profile-hidden-->',shared?' hidden':'')
-    .replace('<!--message-->',message || (shared?'Enter the shared preview password to try Site Selector.':'Sign in to open figures you saved to your profile.'))
+    .replace('<!--message-->',message || (shared?'Enter the shared preview password to try Next Block.':'Sign in to your Next Block profile.'))
     .replace('<!--invite-->',guest?'':invite);
 }
 async function passwordLogin(email,password){
@@ -44,7 +44,7 @@ function beginSession(res,auth,personal,oldCookie,carryScope){
   res.writeHead(303,{Location:'/','Set-Cookie':'preview='+id+'; HttpOnly; Secure; SameSite=Strict; Path=/'});
   res.end();
 }
-const mime = {'.html':'text/html', '.js':'text/javascript', '.css':'text/css', '.png':'image/png', '.txt':'text/plain', '.md':'text/plain'};
+const mime = {'.ttf':'font/ttf', '.html':'text/html', '.js':'text/javascript', '.css':'text/css', '.png':'image/png', '.txt':'text/plain', '.md':'text/plain'};
 setInterval(() => {
   for (const [id, value] of sessions) if (Date.now() >= value.until) sessions.delete(id);
 }, 60000).unref();
@@ -125,8 +125,8 @@ async function handle(req, res) {
     return researchRequest({req,res,body,reply,session});
   }
   if (path === '/api/worksheet') {
-    if(!session.personal)return reply(res,403);
-    return worksheetRequest({req,res,body,reply,endpoint,apiKey,ids,token:session.token});
+    if(!session.personal || process.env.NEXT_BLOCK_PROFILE_FIGURES!=='enabled')return reply(res,403);
+    return worksheetRequest({req,res,body,reply,endpoint,apiKey,ids,owner:session.owner,token:session.token});
   }
   if (path === '/api/blocks') {
     const headers = {apikey:apiKey, Authorization:'Bearer '+session.token};
@@ -164,7 +164,7 @@ async function handle(req, res) {
   const info = await stat(file).catch(()=>null);
   if (!info?.isFile()) return reply(res,404);
   if (file === resolve(root,'index.html')) {
-    const html = (await readFile(file,'utf8')).replace('<html lang="en">',`<html lang="en" data-private-preview data-owner="${session.personal?session.owner:'guest'}" data-scope="${session.scope}" data-until="${session.until}" data-carry="${session.carryScope||''}">`).replace('</body>','<script src="/block-sync.js"></script></body>');
+    const html = (await readFile(file,'utf8')).replace('<html lang="en">',`<html lang="en" data-private-preview data-profile-figures="${process.env.NEXT_BLOCK_PROFILE_FIGURES==='enabled'?'enabled':'session'}" data-owner="${session.personal?session.owner:'guest'}" data-scope="${session.scope}" data-until="${session.until}" data-carry="${session.carryScope||''}">`).replace('</body>','<script src="/block-sync.js"></script></body>');
     return reply(res,200,html.replace('<script src="vendor/leaflet.js"></script>', '<script src="vendor/leaflet.js"></script>'+googleMapsScripts()),'text/html');
   }
   res.writeHead(200,{'Content-Type':mime[extname(file)],'Content-Length':info.size});

@@ -6,7 +6,10 @@
   refresh.textContent = 'Refresh saved blocks';
   const footer = document.querySelector('footer');
   footer.prepend(status, refresh);
-  $('storage').textContent = 'Saved blocks sync across your devices. Calculator drafts stay in this session unless you save to your profile. Leads and backups stay in this browser.';
+  const canSaveFigures = document.documentElement.dataset.profileFigures === 'enabled'
+    && document.documentElement.dataset.owner !== 'guest';
+  $('storage').textContent = 'Saved blocks sync across your devices. Leads and backups stay in this browser. ' +
+    (canSaveFigures ? 'Current-shop figures can be saved to your profile.' : 'Calculator figures stay in this tab for this session.');
   const imported = 'site-selector-preview-blocks-imported-v1'+(document.documentElement.dataset.owner==='guest'?'':'-'+document.documentElement.dataset.owner);
   let queue = Promise.resolve();
   function schedule(fn) {

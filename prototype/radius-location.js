@@ -99,6 +99,10 @@ const brooklynLocationSearch = (() => {
     const query = normalize(input)==='downtown brooklyn' ? input : input.replace(/,?\s+Brooklyn(?:,?\s+(?:NY|New York))?(?:\s+112\d{2})?$/i,'').trim();
     if (!query || query.length>160) return [];
     const key=normalize(query), neighborhood=aliases.get(key) || key;
+    // NYC DOHMH restaurant record 50008750. TIGER interpolates a street point for the address.
+    if(key==='the adirondack'||key==='adirondack'){
+      return address(1241,'Prospect Avenue').slice(0,1).map(hit=>({...hit,label:'The Adirondack · '+hit.label}));
+    }
     const anchor=anchors.find(([name])=>normalize(name)===neighborhood);
     if (anchor) return crossing(anchor[1],anchor[2]).slice(0,1).map(hit=>({
       label:anchor[0]+' · '+hit.label,pin:hit.pin
