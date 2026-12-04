@@ -397,7 +397,7 @@ Notes:
 - 0 missing; 7 stretches top-coded at $200k.
 - Correlation with the Phase 4 averaged medians: 0.95.
 - Median income: $128,576 on café stretches, $77,414 on the others.
-- **Interval sensitivity:** with the pre-registered constant (99/N, design factor 1.5), the median half-width is about $93k. 222 of 240 half-widths exceed half the median, so under the assumed constant the interval is uninformative. A smaller constant would change this: one 5× smaller gives a half-width near $41k against a typical half-median near $40k. The 99/N constant should be checked against the ACS 5-year guidance before any later use.
+- **Interval sensitivity:** with the pre-registered constant (99/N, design factor 1.5), the median half-width is about $93k. 222 of 240 half-widths exceed half the median, so under the assumed constant the interval is uninformative. A smaller constant would change this: one 5× smaller gives a median half-width near $42.5k against a typical half-median near $40k, and about half the stretches (111 of 240) would still exceed half the median. The 99/N constant should be checked against the ACS 5-year guidance before any later use.
 - **Departure from the pre-registration:** the pre-registration said pooling would also combine the published bin MOEs as the root sum of squares. The code reads them but does not use them; the interval comes only from the 99/N approximation. Recorded as a departure, not fixed after results were seen. The interval is not a model input, so no Brier or AUC figure is affected.
 
 **Primary: drawn 225 cases (12 positive).**
@@ -421,3 +421,67 @@ Notes:
 - AD minus A: −0.0066 (−0.0137 to +0.0002), 7/10.
 
 Phase 4b is now the income result of record, superseding Phase 4.
+
+## Phase 5 — all drawn cases (pre-registered before the input files were built)
+
+**Authority:** Angela, December 4, 2026 (chat): prepare locally, then show a Start summary. No tokens are spent until she says Start.
+
+**Cases:** every labelled development case drawn at random from the frame:
+- the 225 drawn cases from Phases 3–4 (rounds 1–2);
+- the 258 labelled round 3 cases (11 positive);
+- 483 cases in all, 23 positive.
+
+The 15 original hand-picked cases and the café-based sample are left out of both training and evaluation.
+
+**Folds:** CD groups merged when they share a block group, then `StratifiedGroupKFold(10, shuffle=True, random_state=20261206)`. The folds are new, because the case set is new. Every training split must hold both classes.
+
+**Sets:**
+- **A:** the same 8 context inputs.
+- **AD:** A plus `incomeMedianD5` and `incomeShare100kD5`, built with the Phase 4b code.
+
+MIT pedestrian inputs are not needed for A or AD, so they are not built for round 3.
+
+**Runs, if Angela says Start:** two Autofit baselines (A and AD) under the usual stop rules: at most 11 fits and 10 predictions each, 15 minutes each, review on, no agent experiments. About 240,000 TabPFN tokens. Local fold-fitted logistic A and AD are fitted first.
+
+**Metrics:**
+- **Primary:** Brier on the 483 pooled out-of-fold predictions.
+- **Comparisons:** AD minus A, A minus base rate, AD minus base rate, and TabPFN minus logistic for each set.
+- **Method:** paired case bootstrap with `default_rng(0)` and 5,000 resamples, plus the number of folds where the first model is better.
+- **Base rate:** the training-fold share of positives.
+- **Secondary:** AUC and log loss.
+
+No result decides anything by itself; the numbers go to Angela.
+
+## Phase 5 completed run (December 4, 2026)
+
+**Runs:** sessions `35e38e` (A) and `895712` (AD). Each was one 10-fold server job (6.9 s and 7.4 s), with no retry, fallback or limit line, about 120,000 tokens each, and no agent experiments. Scored by `compare_phase5.py` into `phase5-drawn-v1/comparison.json`. Reports are in `phase5-drawn-v1/reports/`.
+
+**Inputs:** 483 cases, 23 positive. Folds hold 10–135 cases; 3 folds have no positive. Missing values: 6 in set A and 4 income values.
+
+**Primary: all 483 drawn cases**
+
+| Model | Brier | AUC | Log loss |
+| --- | ---: | ---: | ---: |
+| TabPFN AD | 0.0433 | 0.799 | 0.1656 |
+| TabPFN A | 0.0454 | 0.677 | 0.1841 |
+| Training base rate | 0.0458 | — | 0.1966 |
+| Logistic A | 0.0496 | 0.592 | 0.2108 |
+| Logistic AD | 0.0508 | 0.716 | 0.2132 |
+
+**Paired Brier differences** (95% bootstrap interval; folds where the first model is better):
+- AD minus A: −0.0021 (−0.0045 to +0.0001), 7/10.
+- AD minus base rate: −0.0025 (−0.0059 to +0.0005), 7/10.
+- A minus base rate: −0.0004 (−0.0022 to +0.0011), 7/10.
+- TabPFN A minus logistic A: −0.0042 (−0.0073 to −0.0014), 7/10.
+- TabPFN AD minus logistic AD: −0.0075 (−0.0141 to −0.0017), 8/10.
+
+**Exploratory, not pre-registered: the 258 round 3 cases only (11 positive), scored inside the same folds.** These cases were not seen when any earlier input was chosen.
+- AD 0.0397; A 0.0419; base rate 0.0413.
+- AD minus A: −0.0022 (−0.0055 to +0.0007).
+- AD minus base rate: −0.0016 (−0.0061 to +0.0021).
+
+The bootstrap treats cases as independent, and fold sizes are very uneven.
+
+## Reserve decision (Angela, December 4, 2026, chat)
+
+The sealed reserve stays sealed for now: 90 stretches, about 4 cafés expected at the development rate. The one-time test is kept until the model and inputs are final, and possibly until the reserve is larger. No reserve file was opened.
