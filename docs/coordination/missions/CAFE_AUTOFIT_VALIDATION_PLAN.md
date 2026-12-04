@@ -211,15 +211,15 @@ Order accepted by Angela, December 4, 2026, changed from the proposal (old prior
 - **Missing MIT values:** left blank for TabPFN; median-imputed inside each training fold for logistic.
 
 **Sessions:**
-- A-without and C-without: the 240 random cases.
-- A-with and C-with: the 240 random cases plus the 60 café-based cases.
+- A-without and C-without: the 240 random cases (development set: 225 drawn + 15 original cases; see the correction section).
+- A-with and C-with: the 240 random cases (development set: 225 drawn + 15 original cases; see the correction section) plus the 60 café-based cases.
 
 **Folds:**
-- **Rule:** the Phase 2 fallback rule, applied to the 240 random cases. *As built, the CD-group merge used block groups shared among all 300 cases, café-based rows included; fold assignment itself used the 240 only. No group or block group is split across folds.* Community-district groups are merged where a block group is shared, then split by `StratifiedGroupKFold(10, shuffle=True, random_state=20261205)` on label. The 2 km rule linked everything at 110 cases, so it is not retried.
+- **Rule:** the Phase 2 fallback rule, applied to the 240 random cases (development set: 225 drawn + 15 original cases; see the correction section). *As built, the CD-group merge used block groups shared among all 300 cases, café-based rows included; fold assignment itself used the 240 only. No group or block group is split across folds.* Community-district groups are merged where a block group is shared, then split by `StratifiedGroupKFold(10, shuffle=True, random_state=20261205)` on label. The 2 km rule linked everything at 110 cases, so it is not retried.
 - **Café-based cases:** each takes the fold of its CD group, so a CD is never in training and test at once. A group with no random case goes to the fold with the fewest rows.
 
 **Metrics:**
-- **Primary:** Brier on the 240 random cases, computed from each session's out-of-fold predictions.
+- **Primary:** Brier on the 240 random cases (development set: 225 drawn + 15 original cases; see the correction section), computed from each session's out-of-fold predictions.
 - **Secondary:** ROC AUC, log loss, and Autofit's own score over all rows. The with-sessions' score includes café rows, so it is labelled secondary.
 
 **Comparisons:**
@@ -239,7 +239,7 @@ Order accepted by Angela, December 4, 2026, changed from the proposal (old prior
 
 **Folds:** 10 CD-group folds of very unequal size, 5 to 42 random cases each. Positives per fold were 1, 0, 0, 6, 4, 6, 1, 0, 1, 1. No group or shared block group is split across folds.
 
-**Primary metric:** Brier on the 240 random-sample cases (20 positive).
+**Primary metric:** Brier on the 240 random-sample cases (20 positive). *Development set: 225 drawn + 15 original cases; see the correction section.*
 
 | Model | Brier | Log loss | ROC AUC | Mean p pos / neg |
 | --- | ---: | ---: | ---: | --- |
@@ -270,9 +270,9 @@ Angela, December 4, 2026: "go ahead with your suggested next steps".
 
 - **Method:** standard prior correction for outcome-based sampling (King and Zeng 2001), applied to the saved out-of-fold probabilities of the with-café sessions (TabPFN A, TabPFN C, logistic A, logistic C).
 - **Formula:** for each test fold k, let π_r be the positive share among random-sample training rows (folds ≠ k) and π_t the positive share among all training rows, café-based rows included. Corrected odds = odds(p) × [π_r/(1−π_r)] / [π_t/(1−π_t)].
-- **Scoring:** Brier, log loss and AUC on the same 240 random cases, compared with the without-café sessions using the same paired bootstrap and fold counts. AUC cannot change, because the correction is monotone within a fold; it is reported anyway.
+- **Scoring:** Brier, log loss and AUC on the same 240 random cases (development set: 225 drawn + 15 original cases; see the correction section), compared with the without-café sessions using the same paired bootstrap and fold counts. AUC cannot change, because the correction is monotone within a fold; it is reported anyway.
 
-**Phase 3b result (240 random cases):**
+**Phase 3b result (240 random cases (development set: 225 drawn + 15 original cases; see the correction section)):**
 
 | With-café model, prior-corrected | Brier | Log loss | AUC | Minus without-café (95% interval; folds corrected better) |
 | --- | ---: | ---: | ---: | --- |
@@ -292,7 +292,7 @@ Angela, December 4, 2026: "go ahead with your suggested next steps". Café-based
   - `incomeMedianHH`: B19013 median household income, averaged over the stretch's `source_group_ids` block groups, ignoring suppressed values.
   - `incomeShare100k`: share of households at $100k or more (B19001 cols 14–17), averaged the same way.
   - A stretch with no valid block-group value is left blank. Logistic median-imputes inside each training fold.
-- **Set AI:** set A plus the 2 income inputs (10 inputs), on the same 240 random cases and the same Phase 3 folds.
+- **Set AI:** set A plus the 2 income inputs (10 inputs), on the same 240 random cases (development set: 225 drawn + 15 original cases; see the correction section) and the same Phase 3 folds.
 - **Run:** 1 Autofit baseline session with the same stop rules (at most 11 fits / 10 predictions, 15 minutes, review on, no agent experiments). Plus local logistic AI.
 - **Primary comparison:** AI vs A-without, Brier on the 240 cases, with paired bootstrap and fold counts.
 
@@ -303,7 +303,7 @@ Angela, December 4, 2026: "go ahead with your suggested next steps". Café-based
 - Report moved to `phase4-income-v1/reports/`; results in `phase4-income-v1/comparison.json`.
 - Inputs: 16 of 240 stretches have no valid block-group median income. Median of the income input: $136,711 on café stretches, $83,266 on the others.
 
-**Results (240 random cases, 20 positive):**
+**Results (240 random cases (development set: 225 drawn + 15 original cases; see the correction section), 20 positive):**
 
 | Model | Brier | Log loss | ROC AUC | Mean p pos / neg |
 | --- | ---: | ---: | ---: | --- |
@@ -334,7 +334,7 @@ An independent read-only review of PR #54 (head b6973a0) blocked it, and its mai
 
 | Phase | Comparison | Drawn only | As recorded (with the 15) |
 | --- | --- | --- | --- |
-| 2 (95 / 110) | TabPFN A minus prevalence | −0.0080 (−0.0226 to +0.0053), 8/10 | −0.0180 (−0.0379 to −0.0005) |
+| 2 (95 / 110) | TabPFN A minus prevalence | −0.0036 (−0.0229 to +0.0131), 7/10 | −0.0180 (−0.0379 to −0.0005) |
 | 2 | TabPFN B minus A (MIT swap) | +0.0043 (−0.0046 to +0.0134), 4/10 | +0.0037 |
 | 3 (225 / 240) | TabPFN A-with minus A-without | +0.0329 (+0.0198 to +0.0454), 1/10 | +0.0234 |
 | 3 | TabPFN C-without minus A-without (MIT added) | −0.0002 (−0.0021 to +0.0015), 4/10 | −0.0004 |
@@ -355,7 +355,7 @@ An independent read-only review of PR #54 (head b6973a0) blocked it, and its mai
 | 3/4 | Logistic AI | 0.0622 | 0.813 |
 
 Notes:
-- **Prevalence baseline:** on the drawn set it uses the drawn-set training share. The models were trained with the 15 original cases included.
+- **Prevalence baseline:** on each drawn set it uses that set's training share, recomputed per fold in Phases 2, 3 and 4 (drawn-only prevalence Brier: Phase 2 0.0781; Phases 3/4 0.0512). A first version of this section reused the 110-case baseline for Phase 2 and reported −0.0080; the re-review caught it. The models were trained with the 15 original cases included.
 - **Phase 3b on the drawn set:** the correction uses the drawn-set training share as the target rate. The earlier correction used a share inflated by the 15 original cases.
 - **D5 group 2 departure:** Phase 4 averaged ACS B19013 block-group medians (and $100k+ shares). It did not derive a median from B19001 bin counts, as D5 specifies ("never average block-group medians"). This needs Angela's decision: accept as an approximation, or rebuild per D5.
 - **Verifier coverage:** `verify_labelling.py` covers the development pool only. The round 2 and reserve label verifications ran inline; their results are in `labelling-v1/round2/verification.json`.

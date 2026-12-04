@@ -64,7 +64,12 @@ def main():
           "logistic A": np.array(prep2["logistic_setA"]), "logistic B": np.array(prep2["logistic_setB"]), "logistic C": np.array(lc),
           "prevalence": np.array(prep2["prevalence"])}
     pairs2 = [("TabPFN B", "TabPFN A"), ("TabPFN C", "TabPFN A"), ("TabPFN C", "TabPFN B"), ("TabPFN A", "prevalence"), ("TabPFN A", "logistic A")]
-    res["phase2"] = {s: evaluate(s, y2, f2, P2, pairs2, m) for s, m in (("development_110", np.ones(len(y2), bool)), ("drawn_95", drawn2))}
+    res["phase2"] = {}
+    for s, m in (("development_110", np.ones(len(y2), bool)), ("drawn_95", drawn2)):
+        prev = np.zeros(len(y2))  # training share of this evaluation set's rows, as in Phases 3/4
+        for k in sorted(set(f2.tolist())):
+            prev[f2 == k] = y2[m & (f2 != k)].mean()
+        res["phase2"][s] = evaluate(s, y2, f2, dict(P2, prevalence=prev), pairs2, m)
     # Phase 3 / 3b
     prep3 = json.loads((D / "phase3-round2-v1/phase3-prep.json").read_text())
     c3 = json.loads((D / "phase3-round2-v1/comparison.json").read_text())
