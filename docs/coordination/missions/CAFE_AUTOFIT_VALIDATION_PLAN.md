@@ -1341,3 +1341,51 @@ No inputs, folds, settings or columns change after any result is seen. Any chang
 
   The view's top entries are therefore not all open sites.
 - **In-sample scores in that view.** 2,660 of the view's 8,920 rows are training negatives, scored in-sample (flagged `in_training`). In-sample AUC on training rows is 0.944, against 0.808 out-of-fold. Their scores are likely pushed down and are not comparable with unlabelled stretches' scores; 128 of the view's top 946 are training stretches.
+
+### Phase 10b pre-registration: catalogue flags on the shortlist (December 6, 2026, 22:52 UTC)
+
+**Purpose.** Mark the frame stretches without a verified café status that the two café catalogues already place a café on, so the no-known-café view can leave them out. It is a flag, not a label: no label changes, nothing enters training, and no score or rank changes.
+
+**Scope.** The 6,249 unlabelled frame stretches, plus the 99 labelled unknown, of the 9,463 in `shortlist-v1/shortlist.csv`. Stretches labelled café or no café keep their label and get no flag.
+
+**Method** (fixed rules from the labelling protocol, no new judgement):
+1. **Candidates.** Step 2 of `CAFE_SAMPLE_EXPANSION_V1.md` as coded in `label_sample_expansion.py`, run with a new `frame` pool covering the stretches in scope:
+   - the same sources (Overture café contract, DOHMH coffee/donut extract) and the same file hashes;
+   - the same thresholds: 35 m to assign, 60 m search, 8 m margin, 15 m end zone;
+   - the same staleness cut-off (latest DOHMH inspection before 2025-06-01).
+2. **Name rules.** The recorded name decisions of every pool, applied in this order, first match winning:
+   - test3, test2, round 5 reserve, round 4, round 3, round 2 reserve, round 2, reserve additions;
+   - then development `name-decisions.json`.
+
+   Newest first, so Angela's latest rules (for example Isaac's and Sunset as independent, and the closures) win. The number of candidates whose class would differ under the classifier's development-first order is reported.
+3. **Unreviewed names.** A name that matches no rule is recorded as `unreviewed`. In labelling it would default to independent, because the labeller read every name; here nobody has read it.
+4. **Flag per stretch** (step 2b logic of `classify_sample_expansion.py`, corner rule included):
+   - `catalogue_cafe`: at least one assigned, non-stale candidate whose class is independent or unreviewed. The flag records whether any of them was matched by an independent rule (`reviewed_name`) or only unreviewed ones.
+   - `catalogue_uncertain`: no such candidate, but a café candidate within 35 m that is a chain, needs review, is stale, or is ambiguous (corner, competing stretch or end zone).
+   - `no_catalogue_cafe`: neither. A café candidate 35–60 m away is noted.
+   - Candidates matched by a not-café rule are dropped, as in labelling.
+
+**Outputs** (`shortlist-v1/`, written by a new `flag_shortlist_catalogue.py`):
+- `catalogue-candidates.json`: per stretch in scope, the assigned and ambiguous candidates with their class.
+- `catalogue-flags.csv`: stretch id, flag, `reviewed_name`, candidate names and sources, and the reason.
+- `shortlist-open-candidates.csv`: the no-known-café view without `catalogue_cafe` and `catalogue_uncertain` stretches, in the same score order. Ranks stay those of the full shortlist.
+- `catalogue-flags-summary.json`: counts by flag, overall and within the full shortlist's top 10% and top 20%; the same counts for the view's top 50, top 100 and top 946; hashes and script sha.
+
+**Descriptive checks** (reported, no decision):
+- Agreement with the older mapping in `proposed-experiment.csv` (`mapped_positive_unverified` against `catalogue_cafe`), as a cross-tab.
+- Where the rules can be checked against verified labels: on labelled stretches, the flag the same code would give against their final label (café, no café, unknown), as a cross-tab. This shows how often a `catalogue_cafe` flag matched a verified café in the pools.
+
+**Not done:** no web checks, no field visits, no Google sources, no downloads, no model calls, no new inputs. Training rows stay scored in-sample, and the `in_training` flag stays in every output.
+
+**Order:**
+1. This pre-registration, committed before any flag is computed.
+2. Angela's go-ahead.
+3. Add the `frame` pool and write `flag_shortlist_catalogue.py`; run it once.
+4. Record the result here and open a PR to `staging` through the usual review.
+
+No rule, threshold or order changes after any flag is seen. Any change needs a new pre-registration.
+
+**Known in advance:**
+- Unreviewed names include chains and non-cafés that no rule covers, so `catalogue_cafe` without `reviewed_name` overstates café presence. Closed shops are caught only by the closure rules already recorded.
+- Catalogues miss some cafés, so `no_catalogue_cafe` is not "no café".
+- The view after removal still mixes in-sample training negatives with unlabelled stretches.
