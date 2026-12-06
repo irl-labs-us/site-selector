@@ -744,7 +744,7 @@ Kept: 5,310, of which 208 are bakeries.
 
 | Feature | Median | Range | Zero in |
 | --- | ---: | ---: | ---: |
-| `restaurants400m` | 18 | 0–156 | — |
+| `restaurants400m` | 18 | 0–156 | 1% |
 | `bakeries400m` | 1 | 0–14 | 49% |
 | `restaurantsOnStretch` | 0 | 0–16 | 52% |
 | `bakeriesOnStretch` | 0 | 0–4 | 96% |

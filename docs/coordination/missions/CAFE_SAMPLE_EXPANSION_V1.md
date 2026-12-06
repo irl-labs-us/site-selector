@@ -429,13 +429,13 @@ test2 was reclassified blind. `verify_test2_blind.py` re-derives every label and
 This is step 2 of the test2 freeze order in CAFE_AUTOFIT_VALIDATION_PLAN.md. Test2 labels were opened only from this point. No test2 input or prediction has been built.
 
 **Method:**
-- Web search only: no Google sources and no field visits.
+- Web search plus the existing local DOHMH inspection records (for example the latest inspection date and address); no Google sources and no field visits. The `checked` and `basis` text in `web-check.json` and the web-check name rules says "web search only"; those files were not edited after the predictions, so this line corrects it (corrected after the independent review of this PR).
 - Angela's standing rules apply: a closed shop or a shop that is not a café is dropped and the stretch is relabelled by rules; a doubtful result stays unknown.
 - The record is `labelling-v1/test2-SEALED/web-check.json`, with one line of evidence per stretch.
 
 **Scope:**
 - All 16 single-source positives.
-- The review-class names whose resolution could change a label: 15 names on 16 stretches. They were found by a counterfactual run of the rules, setting each name to independent and to not a café in turn.
+- The review-class names whose resolution could change a label: 15 names on 15 stretches (NYLA House and Wi Cafe & Wine Bar share one). They were found by a counterfactual run of the rules, setting each name to independent and to not a café in turn.
 - Not checked:
   - Blank Street Coffee Cart. Only a not-a-café result could change its stretch, and its chain status stays Angela's open call.
   - Corner, end-zone and chain unknowns. A web check cannot settle them.
@@ -471,8 +471,13 @@ This is step 2 of the test2 freeze order in CAFE_AUTOFIT_VALIDATION_PLAN.md. Tes
 
 **Classification decisions applied under the standing rules and precedents. Angela may revisit them:**
 - **Casita of Brooklyn and The Kova count as independent.** Each runs a few New York shops, which is the small local multi-shop precedent from reserve decision 2 and the test2 brand decision.
+- **Confirmed review-class cafés are encoded as independent,** overriding their earlier review rule. This rule is what makes Soft Butch, NYLA House, The Kova and Casita of Brooklyn count. Without it, 11th St, Bath Ave, Halsey St and Bergen St would revert to unknown. Its `^ppl$` and `^alita$` parts have no label effect.
 - **Encoding:**
-  - Closures and not-a-café results are name rules, placed first in `test2-SEALED/name-decisions-additions.json`. Each pattern matches only the checked listing in test2.
+  - Three name rules are placed first in `test2-SEALED/name-decisions-additions.json`:
+    - an independent rule for the confirmed cafés (The Kova, Casita of Brooklyn, Soft Butch, NYLA House, PPL, Alita);
+    - a not-a-café rule for closures;
+    - a not-a-café rule for shops that are not cafés.
+  - Each closure or not-a-café pattern matches only the checked listing, except `teko[aá]`, which also matches the same Tekoá listing 48 m from a second stretch, with no label effect.
   - Doubtful results are overrides in `test2-SEALED/stretch-overrides.json`.
 
 **Final test2 labels (806 stretches):**
