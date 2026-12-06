@@ -1336,7 +1336,7 @@ No inputs, folds, settings or columns change after any result is seen. Any chang
 - **Catalogue cafés in the no-known-café view** (descriptive, found in review). 275 frame stretches that the earlier catalogue mapping (`proposed-experiment.csv`) marks as having an unverified café appear here as unlabelled. They make up:
   - 15 of the view's top 50;
   - 28 of its top 100;
-  - 125 of its top 946;
+  - 119 of its top 946 (6 more catalogue-café stretches there are labelled no café);
   - in the full shortlist's top 10%, 98 of the 670 unlabelled stretches.
 
   The view's top entries are therefore not all open sites.
