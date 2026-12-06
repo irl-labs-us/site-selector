@@ -901,3 +901,303 @@ No refits and no changes after any prediction is seen; results are reported what
 - the lowest-ranked positive is at 737.
 
 Reported as frozen. Nothing was changed after the predictions were seen.
+
+## Decisions after test2 (Angela, December 6, 2026, chat)
+
+Quote: "the score is to show a ranked shortlist of stretches. write up the results. scope out adding new variables for group 4. i agree with the open label items"
+
+1. **Purpose of the score:** a ranked shortlist of stretches.
+   - Ranking measures lead from now on: AUC and the share of cafés in the top 10% and 20%.
+   - Brier is secondary.
+2. **Open label items, as proposed:**
+   - Casita of Brooklyn and The Kova count as independent.
+   - Mille-Feuille stays unknown.
+   - Blank Street Coffee's chain status was not among the items proposed. It stays open.
+3. **Write-up:** a Claude Doc for the team, "Café location model: validation results".
+   - Its shortlist figures were computed from the saved predictions after both tests were scored. They are not pre-registered.
+   - Top 10% / top 20% café capture under TabPFN AD:
+     - development (out of fold): 13 / 19 of 30;
+     - reserve: 3 / 4 of 7;
+     - test2: 7 / 10 of 18.
+   - Correction: the development interval for AD minus base rate is −0.0061 to −0.0006 (`phase6-drawn-v1/comparison.json`). It was quoted in chat as −0.0061 to −0.0001.
+
+## Group 4 — route position: scope (proposal, December 6, 2026; not pre-registered, nothing built)
+
+**Proposed inputs.** Per stretch, the household-weighted count of shortest walking routes that use the stretch.
+- **Routes:** from residential origins to the nearest destination of each type, within 800 m network distance.
+- **Destination types:** subway entrance, park entrance and school, giving three inputs: `routesSubway800`, `routesPark800` and `routesSchool800`.
+- **Origins:** each block group's households are split equally across the walk-network nodes inside it.
+- **Not repeated:** network distance to the subway is already in set A, as `transitWalkMinutesContext`.
+
+**Data:**
+- **On disk:**
+  - Census TIGER/Line 2025 Kings County edges, the base of the stretches (`sources/tl_2025_36047_edges.zip` and the walkable-street filter);
+  - MTA subway entrances, 2024 (`docs/research/data/mta-subway-entrances-2024.json`);
+  - block-group households (`prototype/census-data.js`).
+- **Download needed** (not yet authorized):
+  - NYC Parks Properties (NYC Open Data `enfh-gkve`; metadata already in `dataset/parks-v2/sources/`);
+  - school point locations (NYC Open Data).
+- LION is not needed; the stretches are built on TIGER (D4 amendment).
+
+**Known weak points:**
+- Routes are sensitive to network cleaning.
+- Park entrances must be approximated where walkable edges meet park polygons.
+- The network is Kings County only, so stretches near the Queens border lose cross-border routes.
+- The 800 m catchment and the origin rule are fixed before any fit.
+
+**Evaluation (to pre-register before inputs are built):**
+- **Development:** the same 737 cases and 9 folds, one Autofit baseline for AD plus group 4 (about 108,000 tokens).
+- **Primary:** AUC of AD plus group 4 minus AD, with a paired case bootstrap.
+- **Secondary:** top-10% and top-20% capture, and Brier.
+- **Decision rule:** to be agreed with Angela before the run.
+- **New sealed test, test3,** if group 4 is carried forward:
+  - drawn from the 1,820 unused frame stretches that share no block group with development (880 block groups);
+  - they may share block groups with the reserve or test2, neither of which is used for training;
+  - only 167 unused stretches share no block group with any stretch used so far;
+  - labelled blind, with the same web check, then one prediction per model.
+- **Open question for Angela:** carry the corrected group 5 (development AUC 0.842 against 0.824) into the same test3.
+
+## Phase 9 — variable group 4: route position (pre-registered before any source was fetched or input built)
+
+Authorized by Angela on December 6, 2026, in chat: "yes to all three, use your decision rule". The three were the two downloads, carrying the corrected group 5 into the next sealed test, and the decision rule below.
+
+**Inputs.** For each stretch, three counts, built from fixed rules only. No café data, label or café catalogue is read.
+- **Network:** `sources/walkable-streets-2025.geojson`, the TIGER/Line 2025 edges the stretches are built from. Edges are undirected and weighted by length in UTM 18N.
+- **Origins:** households from each block group in `prototype/census-data.js`.
+  - They are split equally across the network nodes inside the block group's polygon. Invalid polygons are repaired with `make_valid`.
+  - A block group with no node inside puts its households on the node nearest its centroid.
+  - Block groups without geometry are skipped and counted.
+- **Destinations:** each one is snapped to the nearest network node, and dropped if that node is more than 100 m away.
+  - **Subway:** MTA entrances with entry allowed (`docs/research/data/mta-subway-entrances-2024.json`).
+  - **School:** NYC DOE public school locations (NYC Open Data `3bkj-34v2`, or the point file `jfju-ynrr` if `3bkj-34v2` has no coordinates). All school records with coordinates are used.
+  - **Park entrance:** every network node within 15 m of the boundary of a NYC Parks Properties polygon (NYC Open Data `enfh-gkve`).
+  - **Park types:** chosen from the source's type field before any input is computed and recorded with the build. Publicly accessible property types are kept; non-park types such as strips and undeveloped lots are dropped.
+- **Routes:** for each type, a multi-source shortest-path search from all destination nodes gives each origin node its nearest destination and the path to it.
+  - Origins farther than 800 m of network distance from a destination of that type contribute nothing.
+  - Each origin's households are added to every edge on its path.
+- **Per stretch:** the maximum edge flow over the stretch's TIGER edges (`source_tlids`). This gives `routesSubway800`, `routesPark800` and `routesSchool800`.
+- **Set AG:** set AD plus these three columns. Rows, labels and folds are asserted identical to `phase6_setAD.csv`.
+
+**Development run:**
+- One Autofit baseline for AG under the Phase 6 settings: the predefined `fold` column, `max_iterations=1`, about 108,000 tokens. It runs only after a Start confirmation.
+- Its out-of-fold predictions are compared with AD session `105068` on the same 737 cases.
+
+**Decision rule** (Angela's choice: "use your decision rule"). Group 4 is carried forward only if both hold:
+1. Out-of-fold AUC of TabPFN AG minus TabPFN AD is **at least +0.010**.
+2. AG's top-20% café capture on development (147 stretches) is **not lower** than AD's, which is 19 of 30.
+
+Reported either way, with paired-bootstrap intervals (`default_rng(0)`, 5,000 resamples), top-10% capture and Brier. The rule is applied once; no variant of the inputs is tried after the result.
+
+**Carried into the next sealed test (test3) regardless:** TabPFN ADB2, the corrected group 5 (session `8cad95`), as Angela decided. Test3 is pre-registered separately before it is drawn.
+
+**Known in advance:**
+- Results depend on the network cleaning, on the 15 m park-entrance approximation and on the equal split of households.
+- Stretches near the Queens border lose routes that cross it.
+- With 30 development cafés, an AUC difference of 0.010 is within the noise seen so far. The rule screens for direction, not significance.
+
+### Phase 9 amendments (December 6, 2026, before any label or result was read)
+
+1. **Schools source.** Neither pre-registered school dataset is tabular: `3bkj-34v2` is a link and `jfju-ynrr` is a 2011 file. The newest tabular DOE set with coordinates, "2019 – 2020 School Locations" (`wg9x-4ke6`), is used instead. Only records with status "Open" are kept: 1,899 schools.
+2. **Park types kept** were fixed from `typecategory` before any input was computed:
+   - kept: Garden, Triangle/Plaza, Playground, Jointly Operated Playground, Neighborhood Park, Community Park, Recreational Field/Courts, Nature Area, Historic House Park, Flagship Park and Waterfront Facility;
+   - dropped: Strip, Parkway, Mall, Managed Sites, Undeveloped, Buildings/Institutions, Lot and Cemetery.
+3. **Routes to every destination within 800 m** (Angela, in chat: "Amend to all within 800 m (Recommended)").
+   - **Problem found:** in the pre-registered build, each home sent one route, to its nearest destination. On development, 60–65% of stretches scored zero on each count. Only 369 of 737 development stretches have any edge on the school shortest-path tree, although 720 lie within 800 m of a school.
+   - **New rule:** each origin's households are split equally among all destinations of that type within 800 m of network distance. Each share follows the shortest path to its destination. In a check on schools, the zero share fell to about 23%.
+   - Everything else stays as pre-registered, including the decision rule.
+   - The original build's outputs are kept, but are not used for any comparison.
+
+### Phase 9 result (December 6, 2026)
+
+**Inputs** (`build_group4_inputs.py`, with amendment 3; `group4-route-v1/group4-prep.json`):
+- Network: 13,522 nodes and 22,327 edges.
+- Origins: 1,009,927 households in 2,106 block groups. 208 block groups fell back to their centroid node; 50 without geometry were skipped.
+- Destinations:
+  - 297 subway nodes;
+  - 1,039 park-entrance nodes from 1,839 kept park properties;
+  - 333 school nodes.
+  - Records more than 100 m from the Kings County network were dropped, mostly in other boroughs.
+- Zero share on development: subway 45%, parks 30%, schools 28%.
+- The original nearest-destination build is kept in `group4-route-v1/original-nearest-only/` and was not run.
+
+**Run:** Autofit baseline, session `3df237` (set AG), started after Angela confirmed ("Start (Recommended)").
+
+**Comparison:** `compare_group4.py`, written to `group4-route-v1/comparison.json`; 737 cases, 30 cafés.
+
+| Model | AUC | Top 10% (74) | Top 20% (147) | Brier |
+| --- | ---: | ---: | ---: | ---: |
+| TabPFN AD | 0.824 | 13 | 19 | 0.0367 |
+| TabPFN AG (plus group 4) | 0.810 | 12 | 19 | 0.0369 |
+| TabPFN ADB2 (corrected group 5, for reference) | 0.842 | 11 | 22 | 0.0370 |
+
+- **AUC, AG minus AD:** −0.014 (−0.029 to +0.000).
+- **Brier, AG minus AD:** +0.0003 (−0.0003 to +0.0008); 4 of 9 folds better.
+- **AUC, ADB2 minus AD:** +0.018 (−0.020 to +0.062).
+
+**Decision rule:**
+- The AUC gain of at least 0.010 is **not met**.
+- Top-20% capture not lower is met (19 against 19).
+
+**Group 4 is not carried forward.** No variant of the inputs is tried.
+
+## Test3 — frozen test of AD and ADB2 (pre-registered before the draw)
+
+Authorized by Angela on December 6, 2026, in chat: "yes go ahead with test3". Earlier, "yes to all three" covered carrying the corrected group 5 into the next sealed test.
+
+**Models.** Both are unchanged and trained on the 737 drawn development cases (30 cafés):
+- **TabPFN AD**, session `105068`, the frozen model;
+- **TabPFN ADB2**, session `8cad95`: set AD plus the leakage-corrected restaurant and bakery counts.
+
+Group 4 is not included: it failed its decision rule.
+
+**Draw** (`build_test3.py`; seed 20261211; N = 1,000):
+- **Eligible:** frame stretches not used in development, the reserve or test2, and not an existing case.
+- **Separation:** no block group shared with any development stretch or existing case. Block groups shared with the reserve or test2 are allowed, because neither was used for training.
+- **Reserve corridors** are no longer excluded: the reserve is used up.
+- **Strata:** quotas proportional to the candidates in each stratum, as in test2.
+- **Caps:** at most 2 picks per block group, and at most 3 per corridor counting all earlier picks.
+- **Shortfall:** recorded and not refilled.
+- **Café data:** none is read in the draw.
+
+**Labels.** The frozen protocol and every rule now in force, including the test2 web-check rules carried forward.
+- Names new to the rules are classified from a name-only list never linked to stretches or labels.
+- Labelling is blind into `labelling-v1/test3-SEALED/`, with pass/fail verification only.
+- After this record, the labels are opened, and the single-source positives and the review names that could change a label are web-checked. The web check uses web search and the local DOHMH records, and no Google sources or field visits.
+- Angela's standing rules apply: a closed shop or one that is not a café is dropped and relabelled by rules; a doubtful one becomes unknown. Angela decides any open item.
+
+**Inputs:**
+- Set AD uses `build_test2_inputs.py` logic.
+- Set ADB2 uses the `build_group5_inputs.py --exclude-catalogue-matches` logic: the same DOHMH pages, filters and leakage exclusion list.
+- Labels are kept in a separate file.
+
+**Order:**
+1. Draw.
+2. Blind labelling and verification.
+3. Open the labels, web check, Angela's open items, verification.
+4. Build the inputs.
+5. One prediction per model after a Start confirmation.
+6. Score.
+
+No refits and no changes after any prediction is seen; results are reported whatever they show.
+
+**Scoring** on positive and negative labels only (unknowns excluded):
+- **Primary:**
+  - AUC of ADB2 minus AD;
+  - each model's top-20% café capture.
+- **Secondary:**
+  - each model's AUC and top-10% capture;
+  - Brier of each model minus the development base rate (0.0407);
+  - Brier of ADB2 minus AD.
+- **Intervals:** paired case bootstrap, `default_rng(0)`, 5,000 resamples.
+
+**Known in advance:**
+- Test3 stretches may lie in the same block groups as reserve or test2 stretches.
+- The café rate may again sit below development's 4.1%.
+- AD has now been seen on two sealed tests; ADB2's development AUC (0.842) was read after it was judged on Brier.
+
+### Test3 draw amendment and result (December 6, 2026; no café data, label or candidate read)
+
+- **Problem:** the pre-registered draw yielded 375 of 1,000 stretches (625 short). The cap of 3 per corridor counted every earlier pick, and earlier rounds fill most corridors.
+- **Amendment** (Angela, in chat: "Amend: cap counts test3 only (Recommended)"): the corridor cap counts test3's own picks only. Everything else is unchanged.
+- **Discarded draw:** the 375-stretch draw was discarded unseen. It is kept in `test3/discarded-prior-cap-draw/`.
+- **Draw** (`build_test3.py`, `test3/test3-manifest.json`):
+  - **859 stretches** from 1,820 candidates in 880 block groups; 141 short, not refilled.
+  - 769 block groups, at most 2 picks per block group; 0 share a block group with development.
+  - Intensity: 217 high, 143 mid, 499 low.
+
+### Test3 blind labelling (December 6, 2026)
+
+- **Candidates:** `label_sample_expansion.py test3` assigned Overture and DOHMH café candidates to the 859 stretches, with output suppressed.
+- **Rules:** all 55 test2 rules were carried forward, including the test2 web-check rules.
+  - 78 names were new to the rules and not covered by any. They were classified from a name-only list never linked to stretches or labels. Four new rules:
+    - not a café: tea and bubble-tea shops;
+    - not a café: a bar and grill, a bar and kitchen, a sandwich restaurant, a deli and an herbal shop;
+    - review: bakeries;
+    - review: 15 names whose business type is unclear.
+  - The rest fall to the default independent class.
+- **Classification:** blind; nothing printed.
+- **Verification** (`verify_test3_blind.py`, `test3-SEALED/verification.json`, pass/fail only):
+  - candidates cover the draw;
+  - one label per stretch;
+  - every label re-derived;
+  - no overrides or web check yet.
+  - **Passed.**
+- No label count, label, review item or per-stretch candidate was examined before this point. The labels are opened next, for the web check.
+
+### Test3 web check (December 6, 2026, 19:34–19:40 UTC)
+
+- **Opened labels (blind stage):** 37 positive (28 from one catalogue), 724 negative, 98 unknown.
+- **Checked:** the 28 single-source positives, plus 19 review names whose resolution could change a label, using web search and the local DOHMH records. No Google sources and no field visits. Evidence is in `test3-SEALED/web-check.json`.
+- **Rules prepended** to `test3-SEALED/name-decisions-additions.json`:
+  - **Operating cafés or bakery-cafés:** Velvette Black, IGAM, PEP Bakehouse, Saint Michel, Mattina, Botani, Appletree Gourmet, Til Death, Fiorella, Prima Brooklyn and Werkshop.
+  - **Closed:** Panini Tozt, Stephlova's, Milk & Pull, Crop to Cup, Froilan, Salud, Lazy Ibis, Starliner, 109 Montrose, Zakusochnaya and Cammareri.
+  - **Not a café:**
+    - Cafe Zhane (bar and grill);
+    - Laankee (bubble tea);
+    - Petit Paulette (wine bar);
+    - Isaac's Coffee Shop and Sunset Coffee Shop: diner-style coffee shops, following the round 2 restaurant and diner precedent.
+- **Overrides** (`stretch-overrides.json`), all set to unknown:
+  - Chocolatte at 800 Franklin Ave is closed while the brand's other shops stay open, and Starbucks is the only other candidate.
+  - One Girl Cookies DUMBO is closed, and the stretch's remaining candidates cannot be assigned.
+  - Cafe Ornithology (record café and jazz listening room) is doubtful.
+  - Both closure overrides set the label the rules give once the closed shop is dropped; this was checked by hand. `verify_test3_final_review.py` checks only that each override sets unknown and that its reason starts "web check doubtful" or "web check closed".
+- **Final labels:** 39 positive (30 from one catalogue, 9 from two), 737 negative, 83 unknown.
+- **Side effects:** two stretches lost their only candidate and became negative: a Nostrand Ave stretch (Isaac's, ambiguous) and the DeKalb Ave stretch (Petit Paulette, plus Cammareri closed).
+- **Verification** (`test3-final-review-verification.json`): **passed**.
+- No test3 input or prediction exists at this point.
+
+### Test3 inputs (December 6, 2026)
+
+- **Builder:** `build_test3_inputs.py` writes `test3-validation-v1/test3_setAD.csv`, `test3_setADB2.csv` and `test3-labels.csv`, all in sorted stretch-id order. Labels are kept in their own file.
+  - 859 stretches. No missing set A values; 7 stretches miss income.
+- **Before building, the script asserts:**
+  - the final label verification passed;
+  - the label file's hash matches.
+- **Group 5 code path:** checked by reproducing `group5_setADB2.csv` exactly for the 737 development cases. 5,238 DOHMH establishments were kept, with the leakage exclusion applied.
+- **Restaurants within 400 m:** median 16; 1.5% zero.
+- **Next:** one prediction per model (AD `105068`, ADB2 `8cad95`), after Angela confirms Start.
+
+### Test3 result (December 6, 2026)
+
+**Run:**
+- Started after Angela confirmed ("Start (Recommended)").
+- One prediction per model, no refit: AD `105068` on `test3_setAD.csv`; ADB2 `8cad95` on `test3_setADB2.csv`.
+- Scored by `score_test3.py`; results in `test3-validation-v1/test3-results.json`.
+- 776 stretches with a positive or negative label (39 cafés, 5.0%); 83 unknown excluded.
+- Intervals are 95%, from the paired case bootstrap.
+
+| Model | AUC | Top 10% (78) | Top 20% (155) | Brier |
+| --- | ---: | ---: | ---: | ---: |
+| TabPFN AD | 0.750 (0.663–0.831) | 14 of 39 | 21 of 39 | 0.0450 |
+| TabPFN ADB2 | 0.802 (0.728–0.869) | 18 of 39 | 23 of 39 | 0.0432 |
+| Development base rate (0.0407) | — | — | — | 0.0478 |
+
+**Primary:**
+- AUC, ADB2 minus AD: +0.051 (+0.019 to +0.086).
+- Top-20% capture: AD 21 of 39 (share interval 39–70%); ADB2 23 of 39 (45–75%).
+
+**Secondary:**
+- Top-10% capture: AD 14 (22–52%); ADB2 18 (31–60%).
+- Brier minus the base rate: AD −0.0028 (−0.0055 to −0.0006); ADB2 −0.0047 (−0.0082 to −0.0017).
+- Brier, ADB2 minus AD: −0.0018 (−0.0035 to −0.0003).
+
+### Test3 label decision after the result (Angela, December 6, 2026)
+
+- **Decision:** after the result was reported, Angela decided in chat: "count Isaac's coffee shop and sunset coffee shop as coffee shops". The web check had dropped both as diner-style coffee shops, following the round 2 precedent.
+- **Applied:** a rule is prepended that counts both as independent. The final verification was rerun and passed.
+- **Labels:** 41 positive, 734 negative, 84 unknown.
+  - Two stretches become positive.
+  - The Nostrand Ave stretch with Isaac's as its only, ambiguous, candidate becomes unknown.
+- **Unchanged:** the input files are byte-identical, and the predictions are the same files.
+- **First result kept:** the result scored on the labels as they stood at prediction time is kept in `test3-validation-v1/as-first-labelled/` and stays the pre-registered record. The decision came after the predictions were seen.
+
+**Rescored** (`test3-results.json`): 775 stretches, 41 cafés.
+
+| Model | AUC | Top 10% (78) | Top 20% (155) | Brier |
+| --- | ---: | ---: | ---: | ---: |
+| TabPFN AD | 0.736 (0.647–0.814) | 14 of 41 | 21 of 41 | 0.0476 |
+| TabPFN ADB2 | 0.787 (0.710–0.857) | 18 of 41 | 23 of 41 | 0.0457 |
+
+- AUC, ADB2 minus AD: +0.052 (+0.019 to +0.085).
+- Brier minus the base rate: AD −0.0027 (−0.0053 to −0.0004); ADB2 −0.0046 (−0.0081 to −0.0014).
+- Brier, ADB2 minus AD: −0.0019 (−0.0036 to −0.0004).
