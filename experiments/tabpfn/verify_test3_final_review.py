@@ -30,7 +30,7 @@ def main():
     counts = {k: sum(v == k for v in lab.values()) for k in ("positive", "negative", "unknown")}
     chk = {"candidates_cover_draw": sorted(s["stretch_id"] for s in c["stretches"]) == sorted(draw),
            "one_label_per_stretch": sorted(lab) == sorted(draw), "labels_rederived_independently": bad == 0,
-           "overrides_only_doubtful": all(v["label"] == "unknown" and v["reason"].startswith(("web check doubtful", "web check closed")) for v in ov.values()),  # test3: location-specific closures (label the rules give)
+           "overrides_only_doubtful": all(v["label"] == "unknown" and v["reason"].startswith(("web check doubtful", "web check closed")) for v in ov.values()),  # prefix and label only; that a closure override gives the rules' label was checked by hand
            "web_check_record_present": (T / "web-check.json").exists()}
     chk["passed"] = all(chk.values())
     chk["counts"] = counts
