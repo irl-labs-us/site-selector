@@ -1140,7 +1140,7 @@ No refits and no changes after any prediction is seen; results are reported what
   - Chocolatte at 800 Franklin Ave is closed while the brand's other shops stay open, and Starbucks is the only other candidate.
   - One Girl Cookies DUMBO is closed, and the stretch's remaining candidates cannot be assigned.
   - Cafe Ornithology (record café and jazz listening room) is doubtful.
-  - Both closure overrides set the label the rules give once the closed shop is dropped. `verify_test3_final_review.py` accepts overrides that start "web check doubtful" or "web check closed" and set unknown.
+  - Both closure overrides set the label the rules give once the closed shop is dropped; this was checked by hand. `verify_test3_final_review.py` checks only that each override sets unknown and that its reason starts "web check doubtful" or "web check closed".
 - **Final labels:** 39 positive (30 from one catalogue, 9 from two), 737 negative, 83 unknown.
 - **Side effects:** two stretches lost their only candidate and became negative: a Nostrand Ave stretch (Isaac's, ambiguous) and the DeKalb Ave stretch (Petit Paulette, plus Cammareri closed).
 - **Verification** (`test3-final-review-verification.json`): **passed**.
@@ -1198,6 +1198,6 @@ No refits and no changes after any prediction is seen; results are reported what
 | TabPFN AD | 0.736 (0.647–0.814) | 14 of 41 | 21 of 41 | 0.0476 |
 | TabPFN ADB2 | 0.787 (0.710–0.857) | 18 of 41 | 23 of 41 | 0.0457 |
 
-- AUC, ADB2 minus AD: +0.052 (+0.020 to +0.085).
+- AUC, ADB2 minus AD: +0.052 (+0.019 to +0.085).
 - Brier minus the base rate: AD −0.0027 (−0.0053 to −0.0004); ADB2 −0.0046 (−0.0081 to −0.0014).
 - Brier, ADB2 minus AD: −0.0019 (−0.0036 to −0.0004).

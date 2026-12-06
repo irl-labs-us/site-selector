@@ -17,6 +17,8 @@ def main():
     assert inp["hashes"]["test3-labels.csv"] == sha(OUT / "test3-labels.csv")
     lab = [r["label"] for r in csv.DictReader(open(OUT / "test3-labels.csv"))]
     P = {m: np.array([float(r["proba_1"]) for r in csv.DictReader(open(OUT / f"pred_{m}.csv"))]) for m in ("AD", "ADB2")}
+    ids = [r["stretch_id"] for r in csv.DictReader(open(OUT / "test3-labels.csv"))]
+    assert ids == sorted(ids) and all(len(p) == len(lab) == inp["n"] for p in P.values()), "predictions and labels must align row by row (sorted stretch_id)"
     keep = np.array([l in ("positive", "negative") for l in lab]); y = np.array([l == "positive" for l in lab], int)[keep]
     P = {m: p[keep] for m, p in P.items()}; P["base rate"] = np.full(len(y), BASE)
     n = len(y); k10, k20 = round(0.1 * n), round(0.2 * n)
