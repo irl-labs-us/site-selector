@@ -1201,3 +1201,143 @@ No refits and no changes after any prediction is seen; results are reported what
 - AUC, ADB2 minus AD: +0.052 (+0.019 to +0.085).
 - Brier minus the base rate: AD −0.0027 (−0.0053 to −0.0004); ADB2 −0.0046 (−0.0081 to −0.0014).
 - Brier, ADB2 minus AD: −0.0019 (−0.0036 to −0.0004).
+
+## Phase 10 — ranked shortlist from ADB2 (pre-registered before any input was built)
+
+Authorized by Angela on December 6, 2026, in chat: "yes, write the pre-registration". This followed the recommendation to adopt ADB2 for the ranked shortlist, refit on all labelled stretches.
+
+**Purpose.** Rank every stretch in the Brooklyn sampling frame by the chance it supports an independent café, for use as a shortlist. The ranking is a screening aid, not a profitability estimate.
+
+**Model.** Set ADB2's columns, unchanged:
+- set A;
+- D5 income: median and share of households over $100k;
+- the four leakage-corrected DOHMH restaurant and bakery counts: `restaurants400m`, `bakeries400m`, `restaurantsOnStretch`, `bakeriesOnStretch`.
+
+Inputs use the code paths of `build_test3_inputs.py`, which `build_shortlist_inputs.py` will import, not copy.
+
+**Training set.** Every drawn stretch with a positive or negative label:
+- the 737 Phase 6 development cases (rounds 1–4);
+- the three reserve pools (reserve, round 2 reserve, round 5 reserve), on the labels they were last scored on in the final validation;
+- test2, on its final labels;
+- test3, on its current labels, after Angela's coffee-shop decision.
+
+Excluded: unknown labels, the original hand-picked cases, and café-based (non-random) sample cases.
+
+Expected: about 2,756 cases and 96 cafés. The builder records the exact counts per pool. It asserts that each pool's label file matches its recorded verification hash where one exists, and that no stretch appears twice.
+
+**Folds** (for the out-of-fold report only):
+- Primary: merge community districts that share a block group among training stretches, as in Phase 6. If that leaves at least 5 groups, use one fold per group.
+- Fallback, if fewer than 5 groups remain: link stretches that share a block group into connected components. Assign the components to 9 folds, largest first, each to the fold with the fewest cases (ties go to the lower fold number). Components are ordered by size, then sorted key.
+- Folds are fixed before any model runs.
+
+**Run:**
+- Training: one Autofit baseline on the combined set, under the Phase 6 settings: predefined `fold` column, `max_iterations=1`, `approval=true`, Brier metric file copied from session `105068`, `report_model="none"`, audience expert.
+- Prediction: the session's final model, fit on all training rows, predicts every frame stretch once.
+- Both the run and the prediction start only after Angela confirms Start; the token cost is shown first.
+
+**Frame.** All 9,463 stretches in `sample-expansion-v1/frame.csv`: commercial-frontage stretches in community districts 301–318. Inputs are built for all of them with the same code.
+
+**Shortlist output** (`shortlist-v1/`):
+- **A CSV of all 9,463 frame stretches**, holding:
+  - rank, score, and percentile within the frame;
+  - street name and cross streets, community district and intensity stratum;
+  - label status: café, no café, unknown, or unlabelled;
+  - for training stretches, a flag that the score is in-sample;
+  - the input values behind each score.
+- **Markers:** the top 10% (946 stretches) and top 20% (1,893) are marked. A second view lists only stretches without a known café: labelled "no café", or unlabelled.
+- **Summary file:** counts by district and intensity within the top 10% and top 20%, and the share of labelled cafés that rank in the top 20%. That last figure is in-sample, and is reported as such.
+
+**Performance claims.**
+- The only held-out evidence for this model's columns remains test3: ADB2, trained on the 737 development cases, AUC 0.802 (0.728–0.869); top-20% capture 23 of 39. The refit has no untouched test, and the record will say so.
+- The out-of-fold AUC, top-k capture and Brier of the refit are reported as cross-validation results, without a decision attached.
+
+**Order:**
+1. This pre-registration.
+2. Build the training and frame inputs and the folds, recording counts and hashes.
+3. Angela's Start.
+4. One Autofit run.
+5. One frame prediction.
+6. Write the shortlist and summary.
+7. A PR to `staging` through the usual review.
+
+No inputs, folds, settings or columns change after any result is seen. Any change needs a new pre-registration.
+
+**Known in advance:**
+- The training set now includes every stretch used to evaluate earlier models. No sealed data remains, apart from a pool of 167 unused stretches with no shared block group.
+- Training stretches are scored in-sample.
+- Unlabelled frame stretches have no verified café status.
+- Web checks covered different scopes in different pools; each pool's mission record states its scope. Test2 and test3 checked every single-source positive.
+- The café rate differs by pool: about 1.4% in the reserve pools, 2.4% in test2, 4.1% in development and 5.3% in test3.
+
+### Phase 10 inputs (December 6, 2026)
+
+- **Builder:** `build_shortlist_inputs.py` writes, into `shortlist-v1/`:
+  - `shortlist_train_ADB2.csv` and `shortlist-train-map.csv`;
+  - `shortlist_frame_ADB2.csv` and `shortlist-frame-map.csv`;
+  - `shortlist-inputs.json`.
+- **Departure (minor):**
+  - The restaurant and bakery counts are imported from `build_test3_inputs.business_counts`, as planned.
+  - The set A and D5 income lines are inline in `build_test3_inputs.py`, so they are repeated rather than imported.
+  - The builder asserts that it reproduces the existing input files exactly. All four checks passed:
+    - development ADB2 (`group5_setADB2.csv`);
+    - reserve AD;
+    - test2 AD;
+    - test3 ADB2.
+- **Label files:** each matches the hash recorded with its earlier inputs, and no stretch appears twice.
+- **Training set:** 2,756 stretches, 96 cafés:
+
+  | Pool | Stretches | Cafés |
+  | --- | ---: | ---: |
+  | Development | 737 | 30 |
+  | Reserve | 502 | 7 |
+  | Test2 | 742 | 18 |
+  | Test3 | 775 | 41 |
+
+  Every training stretch is in the frame.
+- **Folds:** the fallback rule applied, because merging districts that share a block group left 1 group. 712 block-group components were assigned to 9 folds:
+  - fold sizes 306–307;
+  - cafés per fold: 5, 8, 13, 11, 13, 19, 8, 10 and 9.
+- **Frame:** 9,463 stretches; 57 miss income. 5,238 DOHMH establishments were kept, with the leakage exclusion applied.
+- **Next:** Angela's Start for the Autofit run and the frame prediction.
+
+### Phase 10 result (December 6, 2026)
+
+**Run:**
+- Started after Angela confirmed ("Start (Recommended)").
+- Autofit session `089e28`, one baseline on `shortlist_train_ADB2.csv`: 2,756 rows, 14 inputs plus the fold column, about 108,000 TabPFN tokens.
+- Its final model, fit on all rows, predicted the 9,463 frame stretches once (`pred_frame.csv`).
+- Written by `write_shortlist.py`: `shortlist-v1/shortlist.csv`, `shortlist-no-known-cafe.csv` and `shortlist-summary.json`. Autofit reports are in `shortlist-v1/reports/`.
+
+**Cross-validation** (out-of-fold, 9 folds of block-group components, 96 cafés; reported without a decision):
+- AUC 0.808 (0.759–0.852).
+- Top 10% (276): 42 cafés. Top 20% (551): 63 cafés.
+- Brier 0.0311. Against the training-fold base rate: −0.0025 (−0.0040 to −0.0012).
+- AUC by pool (out-of-fold): development 0.855, reserve 0.808, test2 0.764, test3 0.793.
+
+**Shortlist** (9,463 stretches):
+- Score median 0.018. The 90th percentile is 0.138 and the 99th is 0.311.
+- **Top 10% (946):**
+  - by intensity: 545 high, 224 mid, 177 low;
+  - by district, mostly 301 (248), 306 (204) and 302 (174);
+  - by label status: 85 café, 92 no café, 99 unknown, 670 unlabelled.
+- **Top 20% (1,893):**
+  - by intensity: 947 high, 470 mid, 476 low;
+  - by label status: 111 café, 270 no café, 165 unknown, 1,347 unlabelled;
+  - all 18 districts appear; the fewest are 316 and 318 (1 each), 305 (4) and 313 (6).
+- **Labelled cafés in the top 20%:** 111 of 145 (in-sample). Of the 96 cafés in training, 76 rank in the top 20%. The other 49 labelled cafés come from café-based samples not used in training, and 35 of them rank in the top 20%.
+- **Label conflicts:** none between label files, outside the training labels.
+
+**Held-out evidence:** for these columns it remains test3 (ADB2 trained on 737 cases), AUC 0.802. The refit has no untouched test.
+
+**Limitations:**
+- 6,249 frame stretches (66%) have no verified café status.
+- The no-known-café view therefore includes unlabelled stretches that may already have a café. Many of its top entries are on established café corridors (Grand St in Williamsburg, 5th Ave and Bergen St in Park Slope and Prospect Heights).
+- Flagging catalogue café candidates on unlabelled stretches was not pre-registered, so it was not applied here.
+- **Catalogue cafés in the no-known-café view** (descriptive, found in review). 275 frame stretches that the earlier catalogue mapping (`proposed-experiment.csv`) marks as having an unverified café appear here as unlabelled. They make up:
+  - 15 of the view's top 50;
+  - 28 of its top 100;
+  - 119 of its top 946 (6 more catalogue-café stretches there are labelled no café);
+  - in the full shortlist's top 10%, 98 of the 670 unlabelled stretches.
+
+  The view's top entries are therefore not all open sites.
+- **In-sample scores in that view.** 2,660 of the view's 8,920 rows are training negatives, scored in-sample (flagged `in_training`). In-sample AUC on training rows is 0.944, against 0.808 out-of-fold. Their scores are likely pushed down and are not comparable with unlabelled stretches' scores; 128 of the view's top 946 are training stretches.
