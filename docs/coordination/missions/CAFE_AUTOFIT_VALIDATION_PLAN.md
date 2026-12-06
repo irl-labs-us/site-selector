@@ -1389,3 +1389,87 @@ No rule, threshold or order changes after any flag is seen. Any change needs a n
 - Unreviewed names include chains and non-cafés that no rule covers, so `catalogue_cafe` without `reviewed_name` overstates café presence. Closed shops are caught only by the closure rules already recorded.
 - Catalogues miss some cafés, so `no_catalogue_cafe` is not "no café".
 - The view after removal still mixes in-sample training negatives with unlabelled stretches.
+
+### Phase 10b result (December 6, 2026)
+
+**Go-ahead:** Angela, after reading the pre-registration ("go ahead").
+
+**Corrections to the pre-registration wording** (rules unchanged):
+- **Scope count.** The scope is the 6,249 unlabelled stretches plus the 398 labelled unknown: 6,647 in all. "99 labelled unknown" was the top-10% count. The no-known-café view holds only unlabelled and no-café stretches, so flags on unknown stretches do not change it.
+- **Candidate run.** The `frame` pool in `label_sample_expansion.py` reads `sample-expansion-v1/frame.csv` and covers all 9,463 frame stretches, not only the scope. A stretch's candidates do not depend on which other stretches are in the pool: nearest-stretch and margin tests use every stretch. So the scope's candidates are the same either way, and the labelled stretches get candidates for the cross-tab.
+
+**Run:**
+- `label_sample_expansion.py frame` wrote `labelling-v1/frame-flags/candidates.json`, with the same catalogue file hashes as test3 (asserted). 3,227 frame stretches have a candidate within 60 m and 858 have an assigned one.
+- `flag_shortlist_catalogue.py`, run once, wrote these files to `shortlist-v1/`:
+  - `catalogue-candidates.json`;
+  - `catalogue-flags.csv`;
+  - `shortlist-open-candidates.csv`;
+  - `catalogue-flags-summary.json`.
+
+**Flags in scope (6,647):**
+
+| Flag | Unlabelled | Unknown | All |
+| --- | ---: | ---: | ---: |
+| `catalogue_cafe` | 346 | 31 | 377 |
+| `catalogue_uncertain` | 879 | 360 | 1,239 |
+| `no_catalogue_cafe` | 5,024 | 7 | 5,031 |
+
+- Of the 377 `catalogue_cafe` stretches, 22 have a café whose name an independent rule matched. The other 355 rest only on unreviewed names.
+- **Candidate classes in scope** (1,620 candidates):
+
+  | Class | Candidates |
+  | --- | ---: |
+  | Unreviewed | 850 |
+  | Chain | 361 |
+  | Needs review | 191 |
+  | Not a café (dropped) | 150 |
+  | Independent | 68 |
+
+- **Rule order:** under the classifier's development-first order, 10 candidates get a different class and 6 stretches a different flag.
+
+**Within the full shortlist** (stretches in scope):
+
+| Flag | Top 10% | Top 20% |
+| --- | ---: | ---: |
+| `catalogue_cafe` | 129 | 211 |
+| `catalogue_uncertain` | 356 | 585 |
+| `no_catalogue_cafe` | 284 | 716 |
+
+**The no-known-café view (8,920 rows):**
+
+| Flag or label | Top 50 | Top 100 | Top 946 |
+| --- | ---: | ---: | ---: |
+| `catalogue_cafe` | 17 | 28 | 144 |
+| `catalogue_uncertain` | 25 | 47 | 302 |
+| `no_catalogue_cafe` | 8 | 24 | 370 |
+| Labelled no café | 0 | 1 | 130 |
+
+**`shortlist-open-candidates.csv`:** the view without `catalogue_cafe` and `catalogue_uncertain` stretches.
+- 7,695 rows. Of these, 376 are in the full shortlist's top 10% and 984 in its top 20%.
+- Its top 946 rows: 689 unlabelled and 257 labelled no café. 255 of those are training stretches, scored in-sample (128 in the view's top 946 before removal).
+- Overall, 2,660 of its rows are training stretches.
+
+**Cross-tabs (descriptive):**
+- **Older mapping** (`proposed-experiment.csv`) against the flag, for stretches in scope:
+
+  | Older mapping | `catalogue_cafe` | `catalogue_uncertain` | `no_catalogue_cafe` |
+  | --- | ---: | ---: | ---: |
+  | `mapped_positive_unverified` | 230 | 137 | 5 |
+  | `no_cafe_mapped_unverified` | 73 | 406 | 4,378 |
+  | Not in the mapping | 74 | 696 | 648 |
+
+- **Labelled frame stretches against the flag:**
+
+  | Label | `catalogue_cafe` | `catalogue_uncertain` | `no_catalogue_cafe` |
+  | --- | ---: | ---: | ---: |
+  | Café | 142 | 3 | 0 |
+  | No café | 0 | 0 | 2,671 |
+  | Unknown | 31 | 360 | 7 |
+
+  This cross-tab is close to circular. The labels were made with these catalogues and largely these rules, and the newest-first rules include decisions taken from those labels' web checks. So it mainly shows that the flagging code reproduces labelling. It does not measure how often a flag on an unlabelled stretch is a real café; the pre-registration's wording overstated what it would show.
+
+**Limitations:**
+- Only 22 `catalogue_cafe` flags rest on a reviewed name. Unreviewed names include chains and non-cafés that no rule covers, and closed shops beyond the recorded closures.
+- `no_catalogue_cafe` is not "no café": the catalogues miss some cafés.
+- Removing flagged stretches moves more in-sample training negatives into the top of the open-candidates list.
+- No web check, field visit, Google source, download or model call was used.
