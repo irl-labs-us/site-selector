@@ -586,3 +586,318 @@ No result decides anything by itself.
 - All three predict around 3.5–4.1% against an observed 1.4%. Calibration to a lower rate dominates Brier at this prevalence.
 - With 7 positives, the test has little power.
 - The reserve is now used and is not available for later model choices.
+
+## Phase 7 — variable group 3: households and jobs nearby (pre-registered before the input file was built)
+
+**Authority:** Angela, December 4, 2026, chat:
+- "Seal a new test, then add groups (Recommended)" — groups are tested one at a time, in the plan's order, on development only;
+- "go ahead with the next steps";
+- catchment "Straight-line circles, local (Recommended)".
+
+No tokens are spent until she says Start.
+
+**Departure from §5 group 3:** straight-line distance replaces the network walk, because no full walking network is on disk. Decided before any feature was computed.
+
+**Features** (4, added to frozen set AD):
+- `households400m`, `households800m`: occupied households (ACS B25003 2020–24) within 400 m and 800 m of the stretch line;
+- `jobs400m`, `jobs800m`: primary jobs (LODES 2023 WAC C000) within the same distances.
+- **Method:** each block group's count is shared out by the fraction of its polygon (as stored in `prototype/census-data.js`) that falls inside the buffer of the stretch line. Projection EPSG:32618.
+- **Not used:** the file's café and café-density fields.
+
+**Cases, folds and labels:** the Phase 6 737 drawn development cases and its 9 folds, unchanged. test2 is untouched: no feature is computed for it until the model is frozen.
+
+**Comparisons** (paired case bootstrap, `default_rng(0)`, 5,000 resamples, folds won):
+- **Primary:** TabPFN ADW minus TabPFN AD (session `105068`, Phase 6 out-of-fold predictions).
+- **Secondary:**
+  - logistic ADW minus logistic AD;
+  - TabPFN ADW minus base rate.
+- **Run, if Angela says Start:** one Autofit baseline for ADW under the Phase 6 settings (predefined `fold` column, `max_iterations=1`, Brier metric file), about 120,000 tokens.
+
+**Known limitations:**
+- Buffers count rivers, rail yards and highways as reachable.
+- Only Brooklyn block groups are in the source, so buffers that cross into Queens are undercounted. Each buffer's covered share is reported as a diagnostic, not a feature.
+- Areal weighting assumes counts are spread evenly within a block group.
+- Choosing between models on the 737 development cases uses up some of their independence; only test2 can confirm a gain.
+
+### Phase 7 inputs built (December 4, 2026; no model calls)
+
+`build_group3_inputs.py` wrote `group3-walk-v1/group3_setADW.csv` and `group3-prep.json`. Rows, labels and folds are asserted identical to `phase6_setAD.csv`.
+
+**Repairs:**
+- 50 block groups in the source have no geometry: 0 households, 958 of 758,503 jobs. They are left out.
+- 17 invalid polygons were repaired with `make_valid`.
+
+**Feature medians (and ranges):**
+
+| Feature | Median | Range |
+| --- | ---: | ---: |
+| `households400m` | 4,367 | 0–10,932 |
+| `households800m` | 14,898 | 641–28,578 |
+| `jobs400m` | 2,309 | 44–32,991 |
+| `jobs800m` | 8,892 | 385–62,161 |
+
+**Buffer coverage by block-group polygons:**
+- 114 of 737 stretches have under 90% of their 400 m buffer covered; the minimum is 46%.
+- 165 have under 90% of their 800 m buffer covered; the minimum is 28%.
+- Water, parks and Queens account for the gaps.
+
+**Local, same 9 folds** (computed before any TabPFN call):
+
+| Model | Brier | AUC |
+| --- | ---: | ---: |
+| Logistic AD (reproduces Phase 6) | 0.0401 | 0.752 |
+| Logistic ADW | 0.0400 | 0.765 |
+| Base rate | 0.0398 | — |
+
+## Phase 7 completed run (December 4, 2026)
+
+**Run:** session `ee5b11` (ADW).
+- One 9-fold server job (6.1 s), with no retry, fallback or limit line in the host log.
+- About 108,000 TabPFN tokens; no agent experiments.
+- Scored by `compare_group3.py` into `group3-walk-v1/comparison.json`; the report is in `group3-walk-v1/reports/`.
+
+**737 drawn cases, 30 cafés, Phase 6's 9 folds:**
+
+| Model | Brier | AUC | Log loss |
+| --- | ---: | ---: | ---: |
+| Base rate (per-fold training share) | 0.0398 | — | 0.1809 |
+| Logistic AD | 0.0401 | 0.752 | 0.1679 |
+| Logistic ADW | 0.0400 | 0.765 | 0.1619 |
+| TabPFN AD (Phase 6, `105068`) | 0.0367 | 0.824 | 0.1422 |
+| TabPFN ADW | 0.0370 | 0.819 | 0.1444 |
+
+**Paired Brier differences** (95% bootstrap interval, folds where the first model wins):
+- **Primary, TabPFN ADW minus TabPFN AD: +0.0004 (−0.0002 to +0.0009), 4/9.**
+- Logistic ADW minus logistic AD: −0.0001 (−0.0016 to +0.0014), 4/9.
+- TabPFN ADW minus base rate: −0.0028 (−0.0055 to −0.0003), 8/9.
+
+On development, adding households and jobs within 400 m and 800 m does not lower TabPFN's Brier; the point estimate is slightly higher. test2 remains sealed.
+
+## Phase 8 — variable group 5: complementary businesses (pre-registered before the source was fetched)
+
+**Authority:** Angela, December 4, 2026, chat:
+- "go ahead and test the next variable group";
+- "Skip to group 5 now (Recommended)", because group 4 needs a street network that isn't on disk;
+- "Fetch DOHMH, restaurants + bakeries (Recommended)".
+
+No tokens are spent until she says Start.
+
+**Departure from §5 group 5:**
+- Grocers and fitness/personal services are dropped, because there is no local or single public source for them.
+- DCWP licences are not used.
+- Decided before any data was fetched.
+
+**Source:** DOHMH restaurant inspections (`43nn-pn8j`, NYC Open Data), the dataset the café labels already use.
+- Brooklyn, all cuisines, fetched once.
+- The latest inspection per establishment (CAMIS) is kept; only establishments whose latest inspection is on or after 2025-06-01 count (the labelling protocol's staleness cut).
+- Rows without coordinates are dropped.
+
+**Café exclusion, frozen before fetching.** An establishment is removed if any of these holds:
+- its cuisine is `Coffee/Tea`, `Donuts`, `Juice, Smoothies, Fruit Salads` or `Bottled Beverages`;
+- its name matches `caf[eé]|caffe|coffee|espresso|cafeteria|\btea\b|boba|kava`;
+- its CAMIS is in the coffee and donut extract used for labelling.
+
+**Categories:**
+- **bakeries:** cuisine `Bakery Products/Desserts`;
+- **restaurants:** every other remaining cuisine except `Not Listed/Not Applicable`.
+
+**Features** (4, added to frozen set AD):
+- `restaurants400m`, `bakeries400m`: establishments within 400 m of the stretch line;
+- `restaurantsOnStretch`, `bakeriesOnStretch`: within 35 m of the stretch line, the labelling assignment distance (the nearest-stretch rule is not applied).
+- Projection EPSG:32618.
+
+**Cases, folds and comparisons:** as in Phase 7.
+- The Phase 6 737 cases and their 9 folds.
+- **Primary:** TabPFN ADB minus TabPFN AD (`105068`).
+- **Secondary:**
+  - logistic ADB minus logistic AD;
+  - TabPFN ADB minus base rate.
+- Paired bootstrap, `default_rng(0)`, 5,000 resamples.
+- **Run, if Angela says Start:** one Autofit baseline, about 108,000 tokens.
+- test2 untouched.
+
+**Known limitations:**
+- DOHMH covers food-service permits only.
+- A café recorded under a restaurant cuisine with no café word in its name can remain, a residual leakage risk; the number of excluded establishments is reported.
+- The inspection snapshot is current, not contemporaneous with any earlier date.
+- Choosing between models on development uses up some of its independence.
+
+### Phase 8 inputs built (December 4, 2026; no model calls)
+
+**Fetch:** DOHMH `43nn-pn8j`, Brooklyn, fetched once in 2 pages: 74,170 inspection rows, 8,025 establishments. Page hashes are in `group5-business-v1/group5-prep.json`.
+
+**Exclusions:**
+
+| Reason | Establishments |
+| --- | ---: |
+| Latest inspection before 2025-06-01 | 1,501 |
+| Café cuisine | 850 |
+| Café word in the name | 335 |
+| No coordinates | 27 |
+| Cuisine not listed | 2 |
+
+Kept: 5,310, of which 208 are bakeries.
+
+`build_group5_inputs.py` wrote `group5_setADB.csv`. Rows, labels and folds are asserted identical to Phase 6.
+
+**Feature medians (and ranges):**
+
+| Feature | Median | Range | Zero in |
+| --- | ---: | ---: | ---: |
+| `restaurants400m` | 18 | 0–156 | — |
+| `bakeries400m` | 1 | 0–14 | 49% |
+| `restaurantsOnStretch` | 0 | 0–16 | 52% |
+| `bakeriesOnStretch` | 0 | 0–4 | 96% |
+
+**Local, same 9 folds** (before any TabPFN call):
+
+| Model | Brier | AUC |
+| --- | ---: | ---: |
+| Logistic AD | 0.0401 | 0.752 |
+| Logistic ADB | 0.0403 | 0.765 |
+
+## Phase 8 completed run (December 4, 2026)
+
+**Run:** session `461ae4` (ADB).
+- One 9-fold server job (6.2 s), with no retry, fallback or limit line in the host log.
+- About 108,000 TabPFN tokens; no agent experiments.
+- Scored by `compare_group5.py` into `group5-business-v1/comparison.json`; the report is in `group5-business-v1/reports/`.
+
+**737 drawn cases, 30 cafés, Phase 6's 9 folds:**
+
+| Model | Brier | AUC | Log loss |
+| --- | ---: | ---: | ---: |
+| Base rate | 0.0398 | — | 0.1809 |
+| Logistic AD | 0.0401 | 0.752 | 0.1679 |
+| Logistic ADB | 0.0403 | 0.765 | 0.1692 |
+| TabPFN AD (`105068`) | 0.0367 | 0.824 | 0.1422 |
+| TabPFN ADB | 0.0364 | 0.860 | 0.1351 |
+
+**Paired Brier differences** (95% bootstrap interval, folds where the first model wins):
+- **Primary, TabPFN ADB minus TabPFN AD: −0.0002 (−0.0019 to +0.0014), 6/9.**
+- Logistic ADB minus logistic AD: +0.0002 (−0.0040 to +0.0043), 5/9.
+- TabPFN ADB minus base rate: −0.0034 (−0.0069 to −0.0002), 7/9.
+
+test2 remains sealed.
+
+### Phase 8 leakage check (Angela, December 4, 2026, chat: "check the leakage risk"; done after the Phase 8 result was seen)
+
+`check_group5_leakage.py` matched the 5,310 kept DOHMH businesses against both café catalogues (the Overture café contract and the DOHMH coffee/donut extract). A match is within 40 m and has a similar name. Output: `group5-business-v1/leakage-check.json`.
+
+**Matches:** 72 businesses, 6 of them bakeries. Examples:
+- Dunkin' recorded under a Jewish/Kosher cuisine;
+- Bluestone Lane under Australian;
+- Hungry Ghost / Impasto under American.
+
+A few matches are probably false, such as a sibling trattoria next to a café of the same name.
+
+**Effect on the 737 development stretches:**
+
+| Stretches | With a match within 35 m | With a match within 400 m |
+| --- | ---: | ---: |
+| Positive (30) | 4 (13%) | 18 (60%) |
+| Negative (707) | 3 (0.4%) | 147 (21%) |
+
+At 35 m this is mostly the labelled café counted as a restaurant: café presence leaked into `restaurantsOnStretch` and `bakeriesOnStretch`. Phase 8's ADB result is therefore contaminated.
+
+**Correction (post hoc; designed after the ADB result was seen):** `build_group5_inputs.py --exclude-catalogue-matches` removes the 72 matched businesses and writes `group5_setADB2.csv` and `group5-prep-v2.json`. 5,238 businesses are kept.
+- Median features are unchanged.
+- Logistic ADB2: Brier 0.0401, AUC 0.761.
+- The original ADB file rebuilds byte for byte.
+
+**Residual risk:** a café filed under a restaurant cuisine, with a name unlike any catalogue entry, would not be caught.
+
+### Phase 8 corrected run (Angela, December 4, 2026, chat: "Start corrected run (Recommended)")
+
+**Run:** session `8cad95` (ADB2, leakage-corrected).
+- One 9-fold server job (5.9 s), with no retry, fallback or limit line.
+- About 108,000 tokens; no agent experiments.
+- Scored by `compare_group5.py` into `group5-business-v1/comparison.json`.
+
+| Model | Brier | AUC | Log loss |
+| --- | ---: | ---: | ---: |
+| TabPFN AD (`105068`) | 0.0367 | 0.824 | 0.1422 |
+| TabPFN ADB (contaminated) | 0.0364 | 0.860 | 0.1351 |
+| TabPFN ADB2 (corrected) | 0.0370 | 0.842 | 0.1399 |
+| Logistic ADB2 | 0.0401 | 0.761 | 0.1684 |
+
+**Paired Brier differences** (95% bootstrap interval, folds where the first model wins):
+- TabPFN ADB2 minus TabPFN AD: +0.0003 (−0.0011 to +0.0016), 6/9.
+- Logistic ADB2 minus logistic AD: −0.0001 (−0.0040 to +0.0038), 4/9.
+- TabPFN ADB2 minus base rate: −0.0029 (−0.0061 to +0.0001), 7/9.
+
+Removing the 72 catalogue-matched businesses takes away ADB's Brier point gain, and part of its AUC gain. test2 remains sealed.
+
+## Test2 — frozen test (Angela, December 4, 2026, chat: "Freeze current inputs, test on test2 (Recommended)"; recorded at 23:22 UTC, before any test2 label, label count or review item was opened)
+
+**Model:** the Phase 6 TabPFN AD model, session `105068`, trained on all 737 drawn development cases (30 cafés), unchanged.
+- No variable group is added: on development, groups 3 and 5 (corrected) did not lower Brier.
+- **Secondary:** TabPFN A (`c1a2a1`).
+
+**Test set:** the 806 test2 stretches.
+- None shares a block group with development.
+- Labels follow the frozen protocol and every rule in force now, including the test2 brand decision.
+- Inputs are built exactly as in Phase 6 and the first final test, with `build_final_inputs.py` logic.
+- Scored on positive and negative labels only; unknowns are excluded.
+
+**Order:**
+1. Open the test2 labels for review.
+2. Web-check single-source positives and review items under Angela's standing rules (closed or not a café: drop and relabel by rules; doubtful: unknown). Angela decides any open item.
+3. Build inputs.
+4. One prediction per model after a Start confirmation.
+5. Score.
+
+No refits and no changes after any prediction is seen; results are reported whatever they show.
+
+**Primary:** Brier of TabPFN AD minus the development base rate (30/737 = 0.0407, constant).
+
+**Secondary:**
+- AD minus A;
+- A minus base rate;
+- AUC and log loss.
+
+**Intervals:** paired case bootstrap, `default_rng(0)`, 5,000 resamples.
+
+**Known in advance:**
+- The first reserve's café rate was 1.4% against development's 4.1%; a gap like that favours a lower constant than 0.0407.
+- Test2 holds more high-intensity stretches (185 of 806) than the corridor draw had.
+
+### Test2 inputs (step 3, December 6, 2026)
+
+- `build_test2_inputs.py` writes sets A and AD for all 806 test2 stretches to `dataset/cafe-presence/test2-validation-v1/`: `test2_setA.csv` and `test2_setAD.csv`. It uses the same code as `build_final_inputs.py`: the Phase 6 columns and the same D5 income code.
+- Labels go to a separate file, `test2-labels.csv`, and never enter the inputs.
+- The script asserts two things before writing:
+  - the label verification passed;
+  - the label file's hash matches the verified one.
+- Missing values are left blank, as in Phase 6: 1 context value and 3 income values.
+- Columns match `phase6_setA.csv` and `phase6_setAD.csv`, without the target and fold columns.
+- Record: `test2-inputs.json`, with hashes.
+- No prediction has been made.
+
+### Test2 result (steps 4–5, December 6, 2026)
+
+**Run:**
+- Angela confirmed Start in chat ("Start (Recommended)").
+- One prediction per model on its saved Phase 6 fit: AD `105068` on `test2_setAD.csv`, A `c1a2a1` on `test2_setA.csv`. There were no refits and no Autofit agent run.
+- `score_test2.py` is `score_final_validation.py` with test2 paths. Its output is `test2-validation-v1/test2-results.json`, which records the input hashes.
+
+**Scored set:** 742 labelled stretches, 18 positive (2.4%); the 64 unknown stretches were excluded.
+
+| Model | Brier | Log loss | AUC | Mean p |
+| --- | ---: | ---: | ---: | ---: |
+| TabPFN AD (primary) | 0.0237 | 0.1088 | 0.740 | 0.032 |
+| TabPFN A | 0.0241 | 0.1178 | 0.641 | 0.035 |
+| Development base rate (0.0407) | 0.0239 | 0.1182 | — | 0.041 |
+
+| Comparison (paired bootstrap, 5,000) | Brier difference | 95% interval |
+| --- | ---: | ---: |
+| **AD minus base rate (primary)** | −0.0002 | −0.0021 to +0.0014 |
+| AD minus A | −0.0004 | −0.0016 to +0.0007 |
+| A minus base rate | +0.0002 | −0.0009 to +0.0011 |
+
+**Ranks of the 18 positives under AD, out of 742:**
+- the top-ranked stretch is a positive;
+- 9 of the 18 fall in the top 117;
+- the lowest-ranked positive is at 737.
+
+Reported as frozen. Nothing was changed after the predictions were seen.
