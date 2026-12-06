@@ -536,3 +536,53 @@ No result decides anything by itself.
 - AD minus base rate: −0.0027 (−0.0079 to +0.0014).
 
 **Caveats:** the bootstrap treats cases as independent. The folds are very uneven: one holds 34% of cases, and one holds 16 of the 30 positives. The labels are a preliminary presence proxy, not profitability, and the sealed reserve is untouched.
+
+## Final validation — frozen test (Angela, December 4, 2026, chat; recorded at 21:23 UTC, before the reserve labels were opened for review; the round 1 reserve's preliminary labels had been recorded in step 3 of the sample expansion, while the round 2 and round 5 reserve labels, 549 of 589, had not been examined)
+
+**Models:**
+- **Primary:** TabPFN with set AD (A plus D5 income).
+- **Secondary:** TabPFN with set A.
+- Both are trained once on all 737 drawn development cases (Phase 6 inputs), with no change to inputs or settings. They come from Autofit sessions `105068` (AD) and `c1a2a1` (A), or from a fit of the same baseline on all 737 rows.
+
+**Test set:**
+- All 589 sealed reserve stretches: the round 1 reserve (40), the round 2 reserve (50) and reserve round 5 (499).
+- They are scored on the stretches labelled positive or negative after reserve label review.
+- The review covers web checks of single-source positives and decisions on review items, under the same rules as development. It is done before any prediction is seen. Unknowns are excluded.
+
+**Inputs:** set A and AD inputs for the reserve stretches are built exactly as in Phase 6, from the same sources.
+
+**Metrics:**
+- **Primary:** Brier of AD minus the development base rate (30/737 = 0.0407, a constant).
+- **Secondary:** AD minus A, plus AUC and log loss.
+- **Uncertainty:** paired case bootstrap, `default_rng(0)`, 5,000 resamples.
+
+**Rules:**
+- One prediction per model, with no refits after the reserve scores are seen.
+- The reserve is not used for any later model choice.
+- Results are reported whatever they show.
+
+## Final validation — result (December 4, 2026)
+
+**Run:** one prediction per frozen model through Autofit `predict`: session `105068` (AD) and session `c1a2a1` (A), both trained on all 737 drawn development cases. There was no refit and no change after scoring. Scored by `score_final_validation.py` into `final-validation-v1/final-results.json`.
+
+**Test set:** 589 sealed reserve stretches. 502 were scored (7 positive, 1.4%); 87 unknowns were excluded. The development rate was 4.1%.
+
+| Model | Brier | AUC | Log loss | Mean predicted probability |
+| --- | ---: | ---: | ---: | ---: |
+| Development base rate (0.0407, constant) | 0.0145 | — | 0.0856 | 0.041 |
+| TabPFN A | 0.0146 | 0.774 | 0.0762 | 0.038 |
+| TabPFN AD (primary) | 0.0149 | 0.813 | 0.0731 | 0.035 |
+
+**Paired Brier differences** (95% bootstrap interval):
+- **Primary, AD minus development base rate: +0.0005 (−0.0017 to +0.0022).**
+- AD minus A: +0.0004 (−0.0006 to +0.0013).
+- A minus base rate: +0.0001 (−0.0012 to +0.0010).
+
+**AD ranks of the 7 reserve cafés among 502 stretches:** 3, 30, 39, 80, 106, 181, 237.
+
+**Reading, without a verdict:**
+- On the reserve, neither TabPFN model's Brier differs measurably from the constant development base rate. AD's point estimate is slightly worse.
+- AD ranks cafés above most non-café stretches (AUC 0.81), and its log loss is lower than the constant's.
+- All three predict around 3.5–4.1% against an observed 1.4%. Calibration to a lower rate dominates Brier at this prevalence.
+- With 7 positives, the test has little power.
+- The reserve is now used and is not available for later model choices.
