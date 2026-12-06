@@ -1,5 +1,5 @@
 """Phase 10 output (CAFE_AUTOFIT_VALIDATION_PLAN.md, "Phase 10 — ranked shortlist from ADB2"): the out-of-fold report of
-Autofit session 089e28 (AUC, top-10%/top-20% capture, Brier minus the pooled base rate; paired case bootstrap
+Autofit session 089e28 (AUC, top-10%/top-20% capture, Brier minus each case's training-fold base rate; paired case bootstrap
 default_rng(0), 5000 resamples), and the ranked shortlist of all 9,463 frame stretches from its one frame prediction.
 Writes shortlist-v1/shortlist.csv, shortlist-no-known-cafe.csv and shortlist-summary.json. No model calls."""
 import csv, glob, hashlib, json, os

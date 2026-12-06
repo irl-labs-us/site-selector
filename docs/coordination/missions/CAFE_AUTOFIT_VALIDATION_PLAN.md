@@ -1304,7 +1304,7 @@ No inputs, folds, settings or columns change after any result is seen. Any chang
 
 **Run:**
 - Started after Angela confirmed ("Start (Recommended)").
-- Autofit session `089e28`, one baseline on `shortlist_train_ADB2.csv`: 2,756 rows, 15 inputs, about 108,000 TabPFN tokens.
+- Autofit session `089e28`, one baseline on `shortlist_train_ADB2.csv`: 2,756 rows, 14 inputs plus the fold column, about 108,000 TabPFN tokens.
 - Its final model, fit on all rows, predicted the 9,463 frame stretches once (`pred_frame.csv`).
 - Written by `write_shortlist.py`: `shortlist-v1/shortlist.csv`, `shortlist-no-known-cafe.csv` and `shortlist-summary.json`. Autofit reports are in `shortlist-v1/reports/`.
 
@@ -1333,3 +1333,11 @@ No inputs, folds, settings or columns change after any result is seen. Any chang
 - 6,249 frame stretches (66%) have no verified café status.
 - The no-known-café view therefore includes unlabelled stretches that may already have a café. Many of its top entries are on established café corridors (Grand St in Williamsburg, 5th Ave and Bergen St in Park Slope and Prospect Heights).
 - Flagging catalogue café candidates on unlabelled stretches was not pre-registered, so it was not applied here.
+- **Catalogue cafés in the no-known-café view** (descriptive, found in review). 275 frame stretches that the earlier catalogue mapping (`proposed-experiment.csv`) marks as having an unverified café appear here as unlabelled. They make up:
+  - 15 of the view's top 50;
+  - 28 of its top 100;
+  - 125 of its top 946;
+  - in the full shortlist's top 10%, 98 of the 670 unlabelled stretches.
+
+  The view's top entries are therefore not all open sites.
+- **In-sample scores in that view.** 2,660 of the view's 8,920 rows are training negatives, scored in-sample (flagged `in_training`). In-sample AUC on training rows is 0.944, against 0.808 out-of-fold. Their scores are likely pushed down and are not comparable with unlabelled stretches' scores; 128 of the view's top 946 are training stretches.
