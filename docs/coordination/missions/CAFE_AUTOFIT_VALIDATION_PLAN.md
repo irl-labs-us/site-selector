@@ -1473,3 +1473,68 @@ No rule, threshold or order changes after any flag is seen. Any change needs a n
 - `no_catalogue_cafe` is not "no café": the catalogues miss some cafés.
 - Removing flagged stretches moves more in-sample training negatives into the top of the open-candidates list.
 - No web check, field visit, Google source, download or model call was used.
+
+## Phase 11 — variable group 6: ground-floor storefront capacity (pre-registered December 7, 2026, 19:33 UTC, before any input was built)
+
+Authorized by Angela on December 7, 2026, in chat: "yes, write the pre-registration for group 6". Group 6 is the last feature group in §5. No source is fetched: both sources are already on disk.
+
+**Sources** (local; their hashes are recorded with the build):
+- **Lots:** MapPLUTO 26v3 lot polygons of store-class parcels in `sample-expansion-v1/sources/pluto-store-*.json`, the files the frame was built from: classes K, S, C7, D6, D7 and RK.
+- **Storefronts:** DOF "Storefronts Reported Vacant or Not" (`92iy-9c3n`), 2025 Brooklyn rows, in `docs/research/data/dof-storefront-properties-2025.json.gz`: BBL, coordinates and `vacant_on_12_31` only, with no business-activity field.
+
+**Departure from the §5 definition, fixed now:**
+- Office/bank and auto/industrial frontage is left out. The cached lots hold only store-class parcels, and adding the other classes would need a new MapPLUTO download.
+- "Unknown" frontage is not a column. Lots outside the cache cannot be told apart from frontage with no lot.
+- Building footprints are not used: frontage is measured on lot lines.
+
+**Inputs.** Four columns per stretch, built from fixed rules only. No café data, label, catalogue or score is read.
+- **Street geometry:** the stretch centerline in UTM 18N, trimmed by 12 m at each end as in the frame build. L is the trimmed length.
+- **Street-facing lot edges:** each exterior edge of a lot polygon within 18 m of the trimmed centerline counts as street-facing if:
+  - its midpoint is within 30 m of the trimmed centerline;
+  - it lies within 30° of the centerline's direction at the nearest point;
+  - its midpoint's nearest stretch, among all stretches in `street-stretches.geojson`, is this stretch, so a corner lot's side on the cross street does not count;
+  - its midpoint projects strictly inside the trimmed centerline.
+- **Frontage per side:** street-facing edges are projected onto the trimmed centerline as intervals. The intervals are merged per side and per class group, so stacked condominium lots count once. The side comes from the sign of the cross product.
+- **Columns:**
+  - `frontStoreShare`: merged frontage of K and RK lots on both sides, ÷ 2L.
+  - `frontResStoreShare`: the same for S, C7, D6 and D7 lots.
+  - `storefronts100m`: 2025 storefront rows with coordinates assigned to the stretch, per 100 m of L. A row goes to the nearest trimmed frame-eligible unit within 30 m: the frame build's rule, tree and radius.
+  - `storefrontVacantShare`: the share of those assigned rows reported vacant on December 31, 2025. Rows with no status count in neither part. The value is blank if no assigned row has a status.
+- **Reproduction check:** the assigned row count must equal `registered_storefronts` in `frame.csv` for every frame stretch. If it does not, the build stops and the cause is reported before anything else is done.
+
+**Set ADB2F:** `shortlist_train_ADB2.csv` (Phase 10: 2,756 labelled stretches, 96 cafés) plus the four columns. Rows, labels and the 9 Phase 10 folds are asserted identical. The same columns are built for all 9,463 frame stretches (`group6_frame_ADB2F.csv`) but not used in this phase.
+
+**Run and comparison:**
+- One Autofit baseline for ADB2F on `group6_setADB2F.csv`: the predefined `fold` column, `max_iterations=1`, the Brier metric file, about 108,000 TabPFN tokens. It runs only after Angela's Start.
+- Out-of-fold predictions are compared with the Phase 10 ADB2 session `089e28`: the same 2,756 cases, the same folds and the same metric.
+- Evaluation on all 2,756 rather than the 737 development cases: 96 cafés instead of 30, and group 6 has not been seen on any of them.
+
+**Decision rule** (the Phase 9 rule, at Phase 10 scale). Group 6 is carried forward only if both hold:
+1. The out-of-fold AUC of ADB2F minus ADB2 is **at least +0.010**.
+2. ADB2F's top-20% capture (551 stretches) is **not lower** than ADB2's 63 of 96.
+
+Reported either way:
+- paired-bootstrap intervals (`default_rng(0)`, 5,000 resamples);
+- top-10% capture (276);
+- Brier against the training-fold base rate;
+- AUC by pool.
+
+The rule is applied once, and no variant of the inputs is tried after the result.
+
+**If carried forward:** a new shortlist from ADB2F is proposed separately. It would be one frame prediction from the same session, after a Start, with the Phase 10 and 10b scripts. Nothing changes in the current shortlist in this phase.
+
+**Order:**
+1. This pre-registration, committed before any input is built.
+2. Angela's go-ahead.
+3. Write `build_group6_inputs.py`. Build the inputs, record counts, outcome-blind summaries and hashes, and run the reproduction check.
+4. Angela's Start, then one Autofit run.
+5. `compare_group6.py`, then record the result here.
+6. A PR to `staging` through the usual review.
+
+**Known in advance:**
+- **No untouched test.** The 2,756 cases include test2 and test3, which were used to choose ADB2. Group 6 is new to all of them, but a gain here is cross-validated, not held out. The 167-stretch unused pool stays unused.
+- **Lot lines are not storefronts.** Retail can be upstairs or on another side of the lot, and a residential-with-store lot may have one shop on a long frontage. The 30 m and 30° thresholds miss lots on very wide streets and on curved frontage.
+- **The registry is not a full census.** Class 1 properties leased all year need not file, and storefronts count reported units, not observed ones.
+- **Mechanical overlap:** a café's own storefront is counted as an occupied registered storefront.
+- **Correlation with other inputs:** the frame was selected on store parcels and storefronts, and set A already has `retailProperties400m`, so the new columns overlap with both.
+- **Noise:** with 96 cafés, an AUC difference of 0.010 is within the noise seen so far. The rule screens for direction.
