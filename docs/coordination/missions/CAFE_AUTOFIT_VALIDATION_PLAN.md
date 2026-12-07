@@ -1711,3 +1711,54 @@ The replicate's differences from `089e28` give the run-to-run variation; each gr
   - the figures are cross-validated, not held out;
   - interactions are not measured.
 - No model, input or shortlist changes follow from this result.
+
+## Phase 13 — logistic regression benchmark for the shortlist model (pre-registered December 7, 2026, 21:10 UTC, before any model was fitted)
+
+Authorized by Angela on December 7, 2026, in chat: "i merged PR #65, write the regression pre-registration", after asking whether a multivariate regression should be compared with the TabPFN results.
+
+**Purpose.** Compare the shortlist model (TabPFN ADB2) with a linear benchmark on the same 14 inputs, and report the regression's standardised coefficients. The logistic benchmark was part of every comparison through Phase 6, but was not run for the restaurant and bakery inputs, the 2,756-stretch training set or any sealed test. This is descriptive: no model, input or shortlist changes, whatever the result.
+
+**Models** (fixed now; both are reported):
+- **Logistic L:** the earlier benchmark, unchanged. A scikit-learn pipeline, fitted inside each training fold: median imputation, standardisation, then `LogisticRegression(C=1.0, max_iter=3000)`, an L2 penalty.
+- **Logistic L-log:** the same pipeline, with `log1p` applied first to the skewed non-negative inputs:
+  - weekday and weekend foot traffic;
+  - household, jobs and destination density;
+  - retail properties within 400 m;
+  - median household income;
+  - the four restaurant and bakery counts.
+
+  The other three inputs, subway walking minutes, stretch length and the share over $100k, enter as they are. The script asserts that every transformed value is non-negative.
+
+**Evaluations:**
+1. **Cross-validated, 2,756 stretches.** Inputs `shortlist-v1/shortlist_train_ADB2.csv` (96 cafés), with the Phase 10 folds. Compared with TabPFN session `089e28`'s out-of-fold predictions on the same cases.
+2. **Retrospective test3.** Both versions are fitted once on the 737 development stretches (`group5-business-v1/group5_setADB2.csv`) and score `test3-validation-v1/test3_setADB2.csv` once. They are compared with TabPFN ADB2's test3 prediction (session `8cad95`, `pred_ADB2.csv`).
+   - Primary: the pre-registered test3 labels (776 stretches, 39 cafés).
+   - Secondary: the relabelled set (775 stretches, 41 cafés).
+   - Test3's labels and TabPFN's result there are already known, so this is a retrospective check, not a sealed test.
+3. **Coefficients.** Each version is fitted on all 2,756 stretches, and its standardised coefficients and odds ratio per standard deviation are reported. Their spread across the 9 training-fold fits is reported as well: minimum, maximum and the number of fits with each sign.
+
+**Measures**, for each model, in each evaluation:
+- AUC;
+- top-10% and top-20% capture (276 and 551 in the cross-validation; 78 and 155 on test3);
+- Brier;
+- Brier minus the base rate: in the cross-validation, the training-fold base rate; on test3, the development base rate (0.0407), as in the test3 record.
+
+Differences, TabPFN minus each logistic version, use a paired case bootstrap (`default_rng(0)`, 5,000 resamples) for AUC and Brier.
+
+**Script:** `benchmark_logistic.py` writes `logistic-benchmark-v1/benchmark.json` and per-case predictions. It checks the input hashes against those recorded in Phases 10 and test3. It makes no model API calls and uses no TabPFN tokens, so no Start is needed.
+
+**Reporting.** The numbers above, beside TabPFN, with no verdict and no ranking of inputs beyond the coefficients themselves. Whether a regression should serve the product as a simpler model or a fallback is a separate decision for Angela.
+
+**Order:**
+1. This pre-registration, committed before any model is fitted.
+2. Angela's go-ahead.
+3. Write and run `benchmark_logistic.py` once.
+4. Record the result here and open a PR to `staging` through the usual review.
+
+No model, setting, transform or input changes after any result is seen. Any change needs a new pre-registration.
+
+**Known in advance:**
+- **Correlated inputs.** Foot traffic, retail, density and restaurants move together, so coefficients split shared signal unevenly and can change sign between folds. They describe the fit, not causes. Phase 12's group ablation remains the measure of what each group adds.
+- **No new held-out evidence.** The cross-validation reuses data that chose ADB2, and test3 has been seen.
+- **Fixed regularisation.** The L2 penalty with C = 1 is not tuned, and a tuned regression might score differently. It is kept fixed for comparability with Phases 2–6.
+- **Noise.** With 96 (and on test3, 39) cafés, AUC differences of a few hundredths are within the intervals seen so far.
