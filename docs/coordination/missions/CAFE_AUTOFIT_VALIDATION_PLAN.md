@@ -1664,3 +1664,39 @@ The replicate's differences from `089e28` give the run-to-run variation; each gr
   - the five groups plus `length_m` cover the 14 inputs exactly, with no overlap;
   - every file keeps the 2,756 rows (96 cafés), labels, folds and kept columns unchanged.
 - **Next:** Angela's Start for the six runs.
+
+### Phase 12 result (December 7, 2026)
+
+**Runs:**
+- Six Autofit baselines, started after Angela confirmed ("Start (Recommended)").
+- Sessions:
+
+  | Run | Session |
+  | --- | --- |
+  | Foot traffic dropped | `d5da28` |
+  | Density and access dropped | `38c15d` |
+  | Retail dropped | `8d7d6a` |
+  | Income dropped | `0d13a5` |
+  | Restaurants and bakeries dropped | `2b0a46` |
+  | Replicate of the full model | `333754` |
+
+- About 108,000 TabPFN tokens each. The Autofit reports were moved into `ablation-v1/reports/`.
+
+**Comparison:** `compare_ablation.py` wrote `ablation-v1/comparison.json`, comparing each run with the Phase 10 full model (session `089e28`): 2,756 cases, 96 cafés, the same 9 folds. It asserts that each session scored its own pre-registered file.
+
+| Run | AUC | AUC, full minus run (95% interval) | Top 10% (276) | Top 20% (551) | Brier, run minus full (95% interval) |
+| --- | ---: | --- | ---: | ---: | --- |
+| Full model (`089e28`) | 0.808 | — | 42 | 63 | — |
+| Replicate | 0.808 | +0.000 | 42 | 63 | +0.0000 |
+| Foot traffic dropped | 0.804 | +0.004 (−0.002 to +0.010) | 43 | 63 | −0.0001 (−0.0003 to +0.0000) |
+| Density and access dropped | 0.803 | +0.005 (−0.003 to +0.012) | 41 | 59 | +0.0001 (−0.0001 to +0.0003) |
+| Retail dropped | 0.807 | +0.001 (−0.002 to +0.003) | 40 | 62 | +0.0001 (−0.0000 to +0.0001) |
+| Income dropped | 0.780 | +0.028 (+0.009 to +0.046) | 33 | 56 | +0.0009 (+0.0003 to +0.0015) |
+| Restaurants and bakeries dropped | 0.770 | +0.038 (+0.008 to +0.068) | 38 | 58 | +0.0011 (+0.0003 to +0.0020) |
+
+- **Run-to-run variation:** none. The replicate's out-of-fold predictions match `089e28` exactly, so the differences above come from the inputs, not from the runs.
+- **Limits** are as set out in the pre-registration:
+  - drop-one shows only unique contribution, and signal that groups share is credited to none;
+  - the figures are cross-validated, not held out;
+  - interactions are not measured.
+- No model, input or shortlist changes follow from this result.
