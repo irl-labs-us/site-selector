@@ -1595,3 +1595,56 @@ The rule is applied once, and no variant of the inputs is tried after the result
 - Top-20% capture not lower is **not met** (56 against 63).
 
 **Group 6 is not carried forward.** No variant of the inputs is tried, and the Phase 10 shortlist stays as it is.
+
+## Phase 12 — group ablation of the shortlist model (pre-registered December 7, 2026, 20:50 UTC, before any input was built)
+
+Authorized by Angela on December 7, 2026, in chat: "yes, write the pre-registration for the group ablation", after asking how much each factor contributes to the ranking score.
+
+**Purpose.** Measure how much each input group adds to the Phase 10 shortlist model (ADB2) once the other groups are present. This is descriptive: no model, input or shortlist changes, whatever the result.
+
+**Groups** (the 14 ADB2 inputs; `length_m` stays in every run as a control and is not ablated):
+
+| Group | Inputs dropped |
+| --- | --- |
+| Foot traffic | `weekdayTrafficContext`, `weekendTrafficContext` |
+| Density and access | `householdDensityContext`, `jobsDensityContext`, `destinationsDensityContext`, `transitWalkMinutesContext` |
+| Retail | `retailProperties400m` |
+| Income | `incomeMedianD5`, `incomeShare100kD5` |
+| Restaurants and bakeries | `restaurants400m`, `bakeries400m`, `restaurantsOnStretch`, `bakeriesOnStretch` |
+
+**Inputs.** `build_ablation_inputs.py` writes into `ablation-v1/`:
+- one file per group: `shortlist_train_ADB2.csv` with that group's columns removed;
+- `replicate_ADB2.csv`: an unchanged copy of `shortlist_train_ADB2.csv`, for a repeat of the full model;
+- `ablation-inputs.json`: hashes and column lists.
+
+It asserts that rows, labels, folds and every kept column are identical to `shortlist_train_ADB2.csv`. No new data is read.
+
+**Runs:** six Autofit baselines, each with the Phase 10 settings (predefined `fold` column, `max_iterations=1`, the Brier metric file, report model none), about 108,000 TabPFN tokens each and about 650,000 in all:
+- five drop-one runs, one per group;
+- one replicate of the full model, to measure run-to-run variation.
+
+They run only after Angela's Start. One Start question lists all six runs.
+
+**Comparison.** `compare_ablation.py` compares each run with the Phase 10 full model, session `089e28`, on the same 2,756 cases (96 cafés) and 9 folds. For each run:
+- out-of-fold AUC, and AUC full minus run, with a paired-bootstrap interval (`default_rng(0)`, 5,000 resamples);
+- top-10% (276) and top-20% (551) capture, and their difference from the full model;
+- Brier minus the training-fold base rate, and Brier run minus full, with intervals.
+
+The replicate's differences from `089e28` give the run-to-run variation; each group's differences are reported beside it.
+
+**Reporting.** A table per group of the numbers above, with no ranking of groups beyond the numbers and no verdict. Groups are not added or removed from the shortlist model on this result; any change needs a new pre-registration.
+
+**Order:**
+1. This pre-registration, committed before any input is built.
+2. Angela's go-ahead.
+3. Build the inputs and record their hashes.
+4. Angela's Start, then the six runs.
+5. Compare and record the result here.
+6. A PR to `staging` through the usual review.
+
+**Known in advance:**
+- **Drop-one measures unique contribution.** Signal that two groups share, such as foot traffic, retail and restaurants all rising on commercial corridors, is credited to neither. So the drops do not add up to the full model's AUC, and a small drop does not mean a group carries no information.
+- **Out-of-fold, not held out.** The 2,756 cases include every test set, so these are cross-validated figures.
+- **Noise:** with 96 cafés, differences of about 0.01 in AUC or a few cafés in capture are within the bootstrap intervals seen so far.
+- **Interactions** between groups are not measured.
+- The earlier group tests (income on test2, restaurants and bakeries on test3) used other training sets and baselines, so their numbers are not directly comparable with these.
