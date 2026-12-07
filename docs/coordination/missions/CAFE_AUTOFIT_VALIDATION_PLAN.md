@@ -1538,3 +1538,29 @@ The rule is applied once, and no variant of the inputs is tried after the result
 - **Mechanical overlap:** a café's own storefront is counted as an occupied registered storefront.
 - **Correlation with other inputs:** the frame was selected on store parcels and storefronts, and set A already has `retailProperties400m`, so the new columns overlap with both.
 - **Noise:** with 96 cafés, an AUC difference of 0.010 is within the noise seen so far. The rule screens for direction.
+
+### Phase 11 inputs (December 7, 2026; no model calls)
+
+- **Go-ahead:** Angela, after reading the pre-registration ("yes").
+- **Builder:** `build_group6_inputs.py` writes, into `group6-frontage-v1/`:
+  - `group6-frontage-features.csv`;
+  - `group6_setADB2F.csv` (2,756 rows; rows, labels and folds asserted identical to `shortlist_train_ADB2.csv`);
+  - `group6_frame_ADB2F.csv` (9,463 rows, not used in this phase);
+  - `group6-prep.json`.
+
+  It imports the frame build's unit rules, trimming, store classes and storefront radius from `build_sample_expansion.py`.
+- **Sources:**
+  - 26,572 store-class lots;
+  - 16,427 storefront rows, 16,414 with coordinates. 13,563 are assigned to frame stretches: 1,289 vacant, 12,038 not vacant, 236 without a status.
+- **Reproduction check passed:** the assigned storefront count equals `registered_storefronts` in `frame.csv` on all 9,463 frame stretches.
+- **Outcome-blind summary, training rows (2,756):**
+
+  | Column | Median | 90th percentile | Zero share | Missing |
+  | --- | ---: | ---: | ---: | ---: |
+  | `frontStoreShare` | 0.000 | 0.249 | 64% | 0 |
+  | `frontResStoreShare` | 0.095 | 0.396 | 20% | 0 |
+  | `storefronts100m` | 0.00 | 3.63 | 59% | 0 |
+  | `storefrontVacantShare` | 0.000 | 0.286 | 82% of non-missing | 1,635 |
+
+- **Frame (9,463):** the zero shares are 60%, 20%, 56% and 81% of non-missing; `storefrontVacantShare` is missing on 5,339.
+- **Next:** Angela's Start for the one Autofit run.
