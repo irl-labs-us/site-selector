@@ -1564,3 +1564,34 @@ The rule is applied once, and no variant of the inputs is tried after the result
 
 - **Frame (9,463):** the zero shares are 60%, 20%, 56% and 81% of non-missing; `storefrontVacantShare` is missing on 5,339.
 - **Next:** Angela's Start for the one Autofit run.
+
+### Phase 11 result (December 7, 2026)
+
+**Run:**
+- Autofit session `467beb`, one baseline on `group6_setADB2F.csv`: 2,756 rows, 18 inputs plus the fold column, about 108,000 TabPFN tokens.
+- Started after Angela confirmed ("Start (Recommended)").
+- The Autofit reports were moved into `group6-frontage-v1/reports/`.
+
+**Comparison:** `compare_group6.py` wrote `group6-frontage-v1/comparison.json`, comparing against Phase 10 ADB2 (session `089e28`): 2,756 cases, 96 cafés, the same 9 folds.
+
+| Model | AUC | Top 10% (276) | Top 20% (551) | Brier | Brier minus base rate |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| TabPFN ADB2 | 0.808 (0.759–0.852) | 42 | 63 | 0.0311 | −0.0025 (−0.0040 to −0.0012) |
+| TabPFN ADB2F (plus group 6) | 0.825 (0.783–0.864) | 44 | 56 | 0.0305 | −0.0031 (−0.0048 to −0.0015) |
+
+- **AUC, ADB2F minus ADB2:** +0.018 (−0.001 to +0.037).
+- **Brier, ADB2F minus ADB2:** −0.0006 (−0.0012 to −0.0000); 6 of 9 folds better.
+- **AUC by pool**, ADB2 against ADB2F:
+
+  | Pool | ADB2 | ADB2F |
+  | --- | ---: | ---: |
+  | Development | 0.855 | 0.856 |
+  | Reserve | 0.808 | 0.901 |
+  | Test2 | 0.764 | 0.800 |
+  | Test3 | 0.793 | 0.804 |
+
+**Decision rule:**
+- The AUC gain of at least 0.010 is **met** (+0.018).
+- Top-20% capture not lower is **not met** (56 against 63).
+
+**Group 6 is not carried forward.** No variant of the inputs is tried, and the Phase 10 shortlist stays as it is.
