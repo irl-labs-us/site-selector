@@ -1648,3 +1648,19 @@ The replicate's differences from `089e28` give the run-to-run variation; each gr
 - **Noise:** with 96 cafés, differences of about 0.01 in AUC or a few cafés in capture are within the bootstrap intervals seen so far.
 - **Interactions** between groups are not measured.
 - The earlier group tests (income on test2, restaurants and bakeries on test3) used other training sets and baselines, so their numbers are not directly comparable with these.
+
+### Phase 12 inputs (December 7, 2026; no model calls)
+
+- **Go-ahead:** Angela, after reading the pre-registration ("yes").
+- **Builder:** `build_ablation_inputs.py` wrote six files into `ablation-v1/`, with `ablation-inputs.json` recording their hashes and column lists:
+  - `ablate_foot_traffic.csv` (12 inputs);
+  - `ablate_density_access.csv` (10 inputs);
+  - `ablate_retail.csv` (13 inputs);
+  - `ablate_income.csv` (12 inputs);
+  - `ablate_restaurants_bakeries.csv` (10 inputs);
+  - `replicate_ADB2.csv` (14 inputs, byte-identical to `shortlist_train_ADB2.csv`).
+- **Checks passed:**
+  - the source matches the hash recorded in Phase 10;
+  - the five groups plus `length_m` cover the 14 inputs exactly, with no overlap;
+  - every file keeps the 2,756 rows (96 cafés), labels, folds and kept columns unchanged.
+- **Next:** Angela's Start for the six runs.
