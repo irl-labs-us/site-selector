@@ -18,7 +18,7 @@ EXP = DATA / "sample-expansion-v1"
 POOL = sys.argv[1] if len(sys.argv) > 1 else "development"
 LAB = EXP / "labelling-v1"
 OUT = {"development": LAB, "reserve": LAB / "reserve-SEALED", "round2-development": LAB / "round2",
-       "round2-reserve": LAB / "round2-reserve-SEALED", "round3-development": LAB / "round3", "round4-development": LAB / "round4", "round5-reserve": LAB / "round5-reserve-SEALED", "test2": LAB / "test2-SEALED", "test3": LAB / "test3-SEALED"}[POOL]
+       "round2-reserve": LAB / "round2-reserve-SEALED", "round3-development": LAB / "round3", "round4-development": LAB / "round4", "round5-reserve": LAB / "round5-reserve-SEALED", "test2": LAB / "test2-SEALED", "test3": LAB / "test3-SEALED", "frame": LAB / "frame-flags"}[POOL]
 SAMPLE_CSV = {"development": EXP / "sample-development.csv", "reserve": EXP / "sample-reserve-SEALED.csv",
               "round2-development": EXP / "round2/round2-development-all.csv",
               "round2-reserve": EXP / "round2/round2-reserve-SEALED.csv",
@@ -26,7 +26,8 @@ SAMPLE_CSV = {"development": EXP / "sample-development.csv", "reserve": EXP / "s
               "round4-development": EXP / "round4/round4-development.csv",
               "round5-reserve": EXP / "round5-reserve/round5-reserve-SEALED.csv",
               "test2": EXP / "test2/test2-SEALED.csv",
-              "test3": EXP / "test3/test3-SEALED.csv"}[POOL]
+              "test3": EXP / "test3/test3-SEALED.csv",
+              "frame": EXP / "frame.csv"}[POOL]  # Phase 10b catalogue flags; candidates only, no labels
 TX = Transformer.from_crs(4326, 32618, always_xy=True).transform
 ASSIGN_M, NEAR_M, MARGIN_M, END_M, STALE_BEFORE = 35.0, 60.0, 8.0, 15.0, "2025-06-01"
 
