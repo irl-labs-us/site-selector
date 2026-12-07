@@ -1682,7 +1682,7 @@ The replicate's differences from `089e28` give the run-to-run variation; each gr
 
 - About 108,000 TabPFN tokens each. The Autofit reports were moved into `ablation-v1/reports/`.
 
-**Comparison:** `compare_ablation.py` wrote `ablation-v1/comparison.json`, comparing each run with the Phase 10 full model (session `089e28`): 2,756 cases, 96 cafés, the same 9 folds. It asserts that each session scored its own pre-registered file.
+**Comparison:** `compare_ablation.py` wrote `ablation-v1/comparison.json`, comparing each run with the Phase 10 full model (session `089e28`): 2,756 cases, 96 cafés, the same 9 folds. It asserts, by file name, that each session scored its own pre-registered file. The reviewer also checked the sessions' dataset hashes and column lists by hand.
 
 | Run | AUC | AUC, full minus run (95% interval) | Top 10% (276) | Top 20% (551) | Brier, run minus full (95% interval) |
 | --- | ---: | --- | ---: | ---: | --- |
@@ -1694,7 +1694,18 @@ The replicate's differences from `089e28` give the run-to-run variation; each gr
 | Income dropped | 0.780 | +0.028 (+0.009 to +0.046) | 33 | 56 | +0.0009 (+0.0003 to +0.0015) |
 | Restaurants and bakeries dropped | 0.770 | +0.038 (+0.008 to +0.068) | 38 | 58 | +0.0011 (+0.0003 to +0.0020) |
 
-- **Run-to-run variation:** none. The replicate's out-of-fold predictions match `089e28` exactly, so the differences above come from the inputs, not from the runs.
+- **Brier minus the training-fold base rate** (95% interval):
+
+  | Run | Brier minus base rate |
+  | --- | --- |
+  | Full model and replicate | −0.0025 (−0.0040 to −0.0012) |
+  | Foot traffic dropped | −0.0026 (−0.0042 to −0.0012) |
+  | Density and access dropped | −0.0024 (−0.0039 to −0.0011) |
+  | Retail dropped | −0.0025 (−0.0039 to −0.0011) |
+  | Income dropped | −0.0016 (−0.0028 to −0.0006) |
+  | Restaurants and bakeries dropped | −0.0014 (−0.0022 to −0.0006) |
+
+- **Run-to-run variation:** none. The replicate's out-of-fold predictions match `089e28` exactly. So the differences above are not run-to-run variation, though the bootstrap intervals still show sampling noise.
 - **Limits** are as set out in the pre-registration:
   - drop-one shows only unique contribution, and signal that groups share is credited to none;
   - the figures are cross-validated, not held out;
