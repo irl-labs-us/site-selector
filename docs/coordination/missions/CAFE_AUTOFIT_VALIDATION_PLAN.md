@@ -1762,3 +1762,54 @@ No model, setting, transform or input changes after any result is seen. Any chan
 - **No new held-out evidence.** The cross-validation reuses data that chose ADB2, and test3 has been seen.
 - **Fixed regularisation.** The L2 penalty with C = 1 is not tuned, and a tuned regression might score differently. It is kept fixed for comparability with Phases 2–6.
 - **Noise.** With 96 (and on test3, 39) cafés, AUC differences of a few hundredths are within the intervals seen so far.
+
+### Phase 13 result (run December 8, 2026)
+
+Angela's go-ahead, in chat: "yes". `benchmark_logistic.py` ran once (script SHA-256 `c16cef7f…fba32`). An earlier invocation stopped on a bug in the script's own column-name check, before any model was fitted or any result was produced; only that check was corrected. All input hashes matched the Phase 10 and test3 records. TabPFN's numbers below reproduce those already recorded for sessions `089e28` and `8cad95`. Outputs are in `logistic-benchmark-v1/`: `benchmark.json`, `cv-predictions.csv` and `test3-predictions.csv`.
+
+**Cross-validated, 2,756 stretches, 96 cafés, Phase 10 folds:**
+
+| Model | AUC (95% interval) | Top 10% (276) | Top 20% (551) | Brier | Brier minus base rate |
+| --- | --- | ---: | ---: | ---: | --- |
+| TabPFN ADB2 | 0.808 (0.759 to 0.852) | 42 | 63 | 0.03115 | −0.0025 (−0.0040 to −0.0012) |
+| Logistic L | 0.772 (0.717 to 0.821) | 37 | 56 | 0.03144 | −0.0022 (−0.0042 to −0.0003) |
+| Logistic L-log | 0.795 (0.744 to 0.841) | 39 | 62 | 0.03126 | −0.0024 (−0.0042 to −0.0007) |
+
+| TabPFN minus | AUC | Top 10% | Top 20% | Brier |
+| --- | --- | ---: | ---: | --- |
+| Logistic L | +0.036 (+0.013 to +0.061) | +5 | +7 | −0.0003 (−0.0012 to +0.0007) |
+| Logistic L-log | +0.013 (−0.003 to +0.029) | +3 | +1 | −0.0001 (−0.0007 to +0.0005) |
+
+**Retrospective test3: fitted on the 737 development stretches, base rate 0.0407.**
+
+| Model | Primary, 776 / 39: AUC (95% interval) | Top 10% (78) | Top 20% (155) | Brier minus base rate | Secondary, 775 / 41: AUC | Top 10% | Top 20% |
+| --- | --- | ---: | ---: | --- | --- | ---: | ---: |
+| TabPFN ADB2 | 0.802 (0.728 to 0.869) | 18 | 23 | −0.0047 (−0.0082 to −0.0017) | 0.787 | 18 | 23 |
+| Logistic L | 0.735 (0.646 to 0.819) | 15 | 19 | −0.0030 (−0.0078 to +0.0011) | 0.723 | 15 | 20 |
+| Logistic L-log | 0.773 (0.691 to 0.846) | 17 | 22 | −0.0045 (−0.0091 to −0.0005) | 0.758 | 17 | 23 |
+
+| TabPFN minus, test3 | Primary AUC | Primary Brier | Secondary AUC | Secondary Brier |
+| --- | --- | --- | --- | --- |
+| Logistic L | +0.067 (+0.022 to +0.116) | −0.0017 (−0.0042 to +0.0010) | +0.065 (+0.021 to +0.113) | −0.0016 (−0.0042 to +0.0012) |
+| Logistic L-log | +0.029 (−0.003 to +0.065) | −0.0002 (−0.0019 to +0.0017) | +0.030 (−0.003 to +0.066) | −0.0002 (−0.0020 to +0.0018) |
+
+**Coefficients per standard deviation**: full fit on 2,756 stretches, odds ratio in brackets, then the range over the 9 fold fits and the number of those fits that are positive or negative. They describe the fit, not causes (see "Known in advance").
+
+| Input | Logistic L | Fold range (+/−) | Logistic L-log | Fold range (+/−) |
+| --- | --- | --- | --- | --- |
+| restaurantsOnStretch | +0.56 (1.75) | +0.51 to +0.59 (9/0) | +0.73 (2.08) | +0.69 to +0.79 (9/0) |
+| incomeShare100kD5 | +0.53 (1.69) | +0.32 to +0.64 (9/0) | +0.35 (1.42) | +0.16 to +0.46 (9/0) |
+| householdDensityContext | +0.22 (1.25) | +0.14 to +0.30 (9/0) | +0.49 (1.63) | +0.33 to +0.69 (9/0) |
+| incomeMedianD5 | +0.06 (1.06) | −0.08 to +0.25 (7/2) | +0.26 (1.29) | +0.12 to +0.47 (9/0) |
+| transitWalkMinutesContext | −0.24 (0.78) | −0.59 to −0.14 (0/9) | −0.02 (0.98) | −0.34 to +0.09 (5/4) |
+| length_m | −0.15 (0.86) | −0.22 to −0.11 (0/9) | −0.20 (0.82) | −0.27 to −0.15 (0/9) |
+| weekdayTrafficContext | +0.08 (1.08) | −0.00 to +0.21 (8/1) | +0.19 (1.22) | +0.12 to +0.33 (9/0) |
+| weekendTrafficContext | −0.10 (0.90) | −0.24 to −0.04 (0/9) | −0.18 (0.84) | −0.29 to −0.12 (0/9) |
+| bakeriesOnStretch | −0.14 (0.87) | −0.19 to −0.08 (0/9) | −0.09 (0.91) | −0.16 to −0.05 (0/9) |
+| retailProperties400m | +0.13 (1.14) | −0.05 to +0.25 (8/1) | +0.11 (1.12) | −0.02 to +0.23 (8/1) |
+| jobsDensityContext | +0.11 (1.12) | +0.08 to +0.14 (9/0) | +0.06 (1.06) | −0.04 to +0.15 (8/1) |
+| destinationsDensityContext | +0.03 (1.04) | −0.03 to +0.11 (8/1) | +0.07 (1.08) | +0.01 to +0.20 (9/0) |
+| restaurants400m | −0.05 (0.95) | −0.14 to +0.05 (2/7) | −0.07 (0.93) | −0.24 to +0.01 (2/7) |
+| bakeries400m | −0.04 (0.97) | −0.12 to +0.11 (3/6) | +0.09 (1.09) | −0.00 to +0.20 (8/1) |
+
+As pre-registered, nothing changes: the shortlist model, its inputs and the shortlist stay as they are. Whether a regression should serve the product as a simpler model or a fallback is Angela's decision.
