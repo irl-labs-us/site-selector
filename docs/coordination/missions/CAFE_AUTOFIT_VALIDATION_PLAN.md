@@ -1813,3 +1813,22 @@ Angela's go-ahead, in chat: "yes". `benchmark_logistic.py` ran once (script SHA-
 | bakeries400m | −0.04 (0.97) | −0.12 to +0.11 (3/6) | +0.09 (1.09) | −0.00 to +0.20 (8/1) |
 
 As pre-registered, nothing changes: the shortlist model, its inputs and the shortlist stay as they are. Whether a regression should serve the product as a simpler model or a fallback is Angela's decision.
+
+## Decisions after Phase 13 (Angela, December 8, 2026, chat)
+
+These were taken after Angela merged PR #66, in answer to one question each.
+
+1. **Blank Street Coffee counts as a chain.** It is company-owned and operates in New York, Boston, DC and London.
+   - **Where it is recorded:** a new name-rule file, `labelling-v1/decisions-2026-12-08/name-decisions-additions.json`. `flag_shortlist_catalogue.py` now applies it first, ahead of the other newest-first rule files.
+   - **Earlier records are unchanged:** the development rule file and every pool's rule file. So is every label set, since none was rebuilt.
+   - **Effect on labels:** none. Under labelling rule 6, a stretch with only a chain café is unknown, never negative, as it was when Blank Street was "needs review".
+   - **Catalogue flags rerun:** no flag changed.
+     - Blank Street appears on 52 of the 6,647 in-scope stretches. Its class changed from "needs review" to "chain" in the candidate text on all 52, and in the reason text on 34.
+     - Candidate classes in scope went from 361 chain and 191 needs-review to 382 and 170.
+     - The scope counts, the no-known-café view and `shortlist-open-candidates.csv` are identical to Phase 10b.
+     - The rule-order check now finds 31 candidates classed differently under development-first order (10 before). The flag count that differs is unchanged at 6: the development file still says "needs review".
+   - The Phase 10b outputs are kept in `shortlist-v1/phase10b-original/`.
+2. **311 conditions dropped.** The variable search closes at the six groups tested; nothing is downloaded.
+3. **Compact score check dropped.** It required confirmation on an untouched test, and none remains: the reserve, test2 and test3 are all used. Phase 12's ablation and Phase 13's coefficients describe what drives the score.
+
+**Next:** scoping, with no product code, of how the score reaches the product. The Scout Map gets score bands (top 10%, top 20%, the rest). A ranked list of stretches without a known café, filtered by catalogue flag, pans the map to each stretch. The scoping covers the data export and a mock-up, through the AGENTS.md design steps. Angela approves the design before any product change.
