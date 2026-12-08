@@ -135,3 +135,61 @@ Size estimate: about 2 MB uncompressed with simplified lines. The prototype alre
 - **Recipient:** Angela, through this PR and the canvas.
 - **Completion:** Angela's answers to the open items.
 - **Stop condition:** if she rejects the design direction, the work returns to sketches.
+
+## Decisions on the open items (Angela, December 8, 2026, chat)
+
+These were taken after Angela merged PR #68, in answer to one question each.
+
+| # | Decision | Source / status |
+| --- | --- | --- |
+| 1 | The design is accepted as drawn: A, Filters & priorities and the block detail. | Angela / accepted |
+| 2 | The 2,756 training stretches show their Phase 10 out-of-fold scores; the other 6,707 show the refit's. | Angela / accepted (agent recommendation) |
+| 3 | Saved custom 60/20/20 weights are reset to the café model, with a one-time notice. Area, day, listing and saved places are kept. | Angela / accepted (agent recommendation) |
+| 4 | Areas with no ranked commercial block show an empty-state line, not the old score. | Angela / accepted (agent recommendation) |
+| 5 | The sliders nudge the model's score rather than switch to the regression. The adjusted logit is logit(score) plus the sum over groups of (slider − 1) × the group's regression contribution. At 1× the order is exactly the model's. Stretch length keeps its fitted weight. | Angela / accepted (agent recommendation) |
+| 6 | Build the export first in its own PR, then the interface in a second PR. | Angela / accepted (agent recommendation) |
+
+## Data export (built December 8, 2026)
+
+`experiments/tabpfn/export_cafe_blocks.py` writes `prototype/cafe-blocks.js`. It runs on the uncommitted shortlist data.
+
+- **Input checks:** the four Phase 10 model and map files match their recorded hashes. `shortlist.csv` and `catalogue-flags.csv` have no earlier hash record, so the export report (`shortlist-v1/cafe-blocks-export.json`) records their hashes. Nothing in the interface loads the file yet; the interface PR will.
+
+- **Contents:**
+  - 9,463 rows, each with:
+    - the block's street, cross streets and district, and its centreline;
+    - rank, band and score;
+    - café status, and the cafés behind it;
+    - the 14 inputs and their percentiles;
+    - the five group contributions to the regression's linear score.
+  - A `meta` block carries the field names, score rule, slider rule, regression weights and sources.
+- **Size:** 3.19 MB (3,191,363 bytes), against the 2 MB estimated above. Each block's café list and percentiles take more room than expected.
+- **Café status:**
+
+  | Status | Blocks | Cafés named |
+  | --- | ---: | --- |
+  | Labelled café | 145 | all |
+  | Labelled no café | 2,671 | — |
+  | Café listed | 377 | all |
+  | Unclear | 1,239 | all |
+  | No listed café | 5,031 | — |
+
+  - **Named café on labelled blocks:** for a block labelled as a café, the export names its assigned catalogue cafés.
+    - These include cafés that the frame-wide name rules still class as "unreviewed" (a name never read frame-wide) or "review" (type unclear from the name alone). The café label settled those cafés.
+    - The first run named only 31 of the 145, which was found and fixed before review. The second missed 3 "review" names; the independent review of that version found this, and it was fixed before anything was pushed.
+  - DOHMH names keep the source's capitals.
+- **Effect of the out-of-fold rule:**
+  - Ranks shift for 9,430 blocks, because the 2,756 rescored stretches move against the rest. The median shift is 164 places, the 90th percentile 578 and the largest 4,367.
+  - 39 blocks enter the top 10% (946) and 39 leave it.
+  - Labelled cafés in the top 10% fall from 85 to 51.
+  - Training stretches in the top 10% fall from 152 to 143.
+- **Slider check:** with every slider at 1×, the top 10% is exactly the model's.
+  - Moving one group to 0.75× or 1.25× changes between 8 blocks (retail, at 1.25×) and 60 (income, at 0.75×) of the top 946.
+  - Moving one group to 2× changes between 25 (retail) and 165 (income).
+- **Missing inputs:**
+  - 57 blocks have no income values.
+  - 19 have no subway walking time.
+  - 1 has no foot traffic or density values.
+
+  Their percentiles are empty, and the regression imputes the training median.
+- **Ties:** 5,857 blocks share their score, as rounded to 5 decimals, with another block. The interface must order blocks by the exported `rank` field, which breaks ties by stretch ID, not by re-sorting scores. The top 10% and top 20% sets do not depend on this.
