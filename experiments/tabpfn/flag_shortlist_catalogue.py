@@ -14,7 +14,7 @@ HERE = Path(__file__).resolve().parent
 D = HERE / "dataset/cafe-presence"; L = D / "sample-expansion-v1/labelling-v1"; O = D / "shortlist-v1"
 ASSIGN_M = 35.0
 sha = lambda p: hashlib.sha256(Path(p).read_bytes()).hexdigest()
-NEWEST_FIRST = ["test3-SEALED", "test2-SEALED", "round5-reserve-SEALED", "round4", "round3", "round2-reserve-SEALED", "round2", "reserve-SEALED"]
+NEWEST_FIRST = ["decisions-2026-12-08", "test3-SEALED", "test2-SEALED", "round5-reserve-SEALED", "round4", "round3", "round2-reserve-SEALED", "round2", "reserve-SEALED"]
 SCOPE = ("unlabelled", "unknown")
 FLAGS = ("catalogue_cafe", "catalogue_uncertain", "no_catalogue_cafe")
 sys.path.insert(0, str(HERE))
