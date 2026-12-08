@@ -54,9 +54,9 @@ function censusLayerPopup(p,key){
 }
 function censusPopup(p,key){
   const detail=censusLayerPopup(p,key);
-  const index=radiusSearch.result?.recommendations.findIndex(b=>b.geoid===p.geoid&&b.score!==null)??-1;
-  const score=computeComposite(radiusSearch.day,radiusSearch.weights,radiusSearch.cafePreference).byId.get(p.geoid)?.score;
-  const summary='<p class="selected-block-ranking">'+(index>=0?'Area rank '+(index+1):'Unranked in this search')+(key==='compositeScore'?'':' · Composite '+(score===null||score===undefined?'unavailable':num(score,1)+'/100'))+'</p>';
+  // SS-BK-17: name the group's best café-model block in this search; the area composite is no longer shown.
+  const best=radiusSearch.result?.recommendations.find(b=>b.geoid===p.geoid);
+  const summary='<p class="selected-block-ranking">'+(best?.cafe?'Highest café-model block here: '+esc(corridorLabel(best))+' · rank '+num(best.cafe.rank)+' of '+num(cafeModel.count):'No café-model block from this group in this search')+'</p>';
   return detail.replace('</strong>','</strong>'+summary);
 }
 function prepareMapNotes(legend) {
@@ -145,6 +145,11 @@ function scheduleLiveWeights(){
   weightFrame=requestAnimationFrame(()=>{weightFrame=null;applyLiveComponents();});
 }
 function bindCensusControls(){
+  // SS-BK-17 removed the area-composite weight controls from the Blocks map; bind them only if present.
+  if($('component-switches'))bindComponentSwitches();
+  bindMapLayerControls();
+}
+function bindComponentSwitches(){
   $('component-switches').onclick=e=>{
     const button=e.target.closest('[data-component-info]');
     if(button)showComponentInfo(button.dataset.componentInfo);
@@ -167,6 +172,8 @@ function bindCensusControls(){
     radiusSearch.weights=toggleCompositeComponent(radiusSearch.weights,key,e.target.checked,radiusSearch.rememberedWeights);
     scheduleLiveWeights();
   };
+}
+function bindMapLayerControls(){
   $('heatmap-layer').onchange=e=>{
     radiusSearch.heatmap=e.target.value;
     updateCensusOverlay();

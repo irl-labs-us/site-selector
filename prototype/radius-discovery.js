@@ -1,11 +1,13 @@
 // Search settings live in memory on this device. Only explicitly saved catalog IDs sync.
 const radiusSearch = {
-  heatmap:'compositeScore', heatOpacity:.6, center:null, miles:0.5, day:'weekday', weights:{...defaultCompositeWeights},
+  heatmap:'off', heatOpacity:.6, center:null, miles:0.5, day:'weekday', weights:{...defaultCompositeWeights},
+  cafeWeights:cafeModel.defaults(), cafeStatus:'all', cafeResetNotice:false,
   cafePreference:'more', compositeProfileVersion, rememberedWeights:{}, requireCommercial:false, showPlaces:false, moveCenter:false, limit:5, result:null, choices:[], request:0
 };
 const radiusLabels = Object.fromEntries(compositeScoringKeys.map(k=>[k,compositeLabels[k]]));
 let radiusPlaceGrid;
 let filterWeightDraft=null;
+let cafeWeightDraft=null;
 let filterRememberedWeights={};
 const radiusCafeCache = new Map();
 function placesAtBlock(pin) {
@@ -40,7 +42,8 @@ function radiusOptions(values,current) {
 }
 function radiusRanking(){
   const a=radiusSearch;
-  a.result=rankRadiusBlocks(a.center?.pin||[-73.95,40.65],a.center?a.miles:10,a.day,a.weights,a.cafePreference,{requireCommercial:a.requireCommercial});
+  // SS-BK-17: the café model ranks block faces; the area composite no longer orders Blocks.
+  a.result=cafeModel.search({center:a.center?.pin||null,miles:a.miles,day:a.day,weights:a.cafeWeights,status:a.cafeStatus});
   if(window.areaExplorer)a.result=areaExplorer.filterRanking(a.result);
   return a.result;
 }
@@ -74,16 +77,65 @@ function displayedRadiusRecommendations(result){
   if(selected&&!listed.some(b=>b.id===selected.id))listed.push(selected);
   return listed;
 }
+function cafeBandLabel(b){return b.cafe.band===1?'Top 10%':b.cafe.band===2?'Top 20%':'Below the top 20%'}
+function cafeRankLine(b){
+  return (radiusSearch.result?.adjusted?'Adjusted rank ':'Rank ')+num(b.cafe.rank)+' of '+num(cafeModel.count)+' · '+cafeBandLabel(b);
+}
+function cafeStatusChip(b){
+  return '<span class="cafe-status cafe-status-'+esc(b.cafe.status)+'">'+esc(cafeModel.statusLabels[b.cafe.status])+'</span>';
+}
+// For a listed or labelled block, name the cafés on the block itself; chains and places near a corner
+// are explained in the block detail. Unclear blocks name what makes them unclear.
+function cafeNames(b,limit=2){
+  const onBlock=b.cafe.cafes.filter(c=>c.kind==='assigned'&&c.class!=='chain');
+  const names=(['listed','cafe'].includes(b.cafe.status)&&onBlock.length?onBlock:b.cafe.cafes).map(c=>c.name);
+  return names.slice(0,limit).map(esc).join(', ')+(names.length>limit?' and '+(names.length-limit)+' more':'');
+}
+// One sentence: resemblance first, then what the catalogues say. Never a forecast.
+function cafeSentence(b){
+  const lead=b.cafe.band===1?'Looks like a café street: it is in the top 10% for resembling blocks with an independent café.':
+    b.cafe.band===2?'Looks like a café street: it is in the top 20% for resembling blocks with an independent café.':
+    'Below the top 20% for resembling blocks with an independent café.';
+  const status={
+    none:'Neither Overture places nor city inspection records list a café on it.',
+    no_cafe:'Checked by hand for the model’s training data: no independent café.',
+    cafe:'Checked by hand for the model’s training data: an independent café is here'+(b.cafe.cafes.length?' ('+cafeNames(b)+')':'')+'.',
+    listed:'A café is listed here: '+cafeNames(b)+'.',
+    unclear:'A listed place may be a café: '+cafeNames(b)+'. See the block for why it is unclear.'
+  }[b.cafe.status];
+  return lead+' '+status;
+}
 function radiusCards(result) {
   return displayedRadiusRecommendations(result).map(b=>{
     const i=result.recommendations.indexOf(b);
-    const active=Object.keys(radiusLabels).filter(k=>radiusSearch.weights[k]>0 && Number.isFinite(b.percentiles[k]));
-    active.sort((a,c)=>(b.percentiles[c]-50)*radiusSearch.weights[c]-(b.percentiles[a]-50)*radiusSearch.weights[a]);
-    const strongest=active[0];
-    const reason=b.score===null?'Listed by distance.':strongest && b.percentiles[strongest]>50?
-      radiusLabels[strongest]+' is above the Brooklyn midpoint for this area.':'No active signal is above the Brooklyn block-group midpoint for your preferences.';
-    return '<article class="radius-card" tabindex="0" data-block-id="'+esc(b.id)+'" data-group-id="'+esc(b.geoid)+'"><small>'+ (b.score===null?'Unranked':'Block '+(i+1))+(radiusSearch.center?' · '+num(b.distanceMiles,2)+' mi from '+esc(radiusSearch.center.label):'')+'</small><h4><button class="block-title" data-open-block="'+esc(b.id)+'">'+esc(corridorLabel(b))+'</button></h4><p>'+reason+'</p>'+commercialSiteSummary(b)+'<details><summary>Why this block?</summary>'+(b.score===null?'':'<p>Relative score for your priorities: '+num(b.score,1)+'/100. Area evidence is shared across streets in this block group.</p>')+radiusEvidence(b,result)+'</details>'+blockActions(b)+'</article>';
+    return '<article class="radius-card cafe-card" tabindex="0" data-block-id="'+esc(b.id)+'" data-group-id="'+esc(b.geoid||'')+'"><small>'+(i+1)+' in this search · '+cafeRankLine(b)+
+      (radiusSearch.center?' · '+num(b.distanceMiles,2)+' mi':'')+'</small><h4><button class="block-title" data-open-block="'+esc(b.id)+'">'+esc(corridorLabel(b))+'</button></h4>'+
+      '<p class="cafe-card-meta">CD '+esc(b.cafe.cd)+' · '+num(b.cafe.lengthM)+' m block face '+cafeStatusChip(b)+'</p><p>'+cafeSentence(b)+'</p>'+cafeCardActions(b)+'</article>';
   }).join('');
+}
+// A café block counts as saved when it, or the MIT stretch it links to (saved before SS-BK-17), is saved.
+// Returns the saved ID, so the Save button removes what was actually saved.
+function savedBlockId(b){
+  const saved=s.watchedBlocks||[];
+  if(saved.includes(b.id))return b.id;
+  const mit=b.cafe?.link?.mit.id;
+  return mit&&saved.includes(mit)?mit:null;
+}
+// Decided December 8: cards keep Save and listing leads, as before SS-BK-17; the rest is in the detail.
+function cafeCardActions(b){
+  const savedId=savedBlockId(b),watched=!!savedId;
+  const count=window.areaExplorer?areaExplorer.matchingListings([b],{blockScope:true}).length:0;
+  return '<div class="cafe-card-actions"><button type="button" '+(count?'class="primary" ':'')+'data-listings-block="'+esc(b.id)+'">'+(count?'View listing leads ('+count+')':'View block results')+'</button>'+
+    '<button type="button" class="secondary-save" aria-pressed="'+watched+'" data-watch="'+esc(savedId||b.id)+'">'+(watched?'Remove from saved blocks':'Save this block')+'</button></div>';
+}
+function cafeChips(){
+  return '<div class="cafe-chips" role="group" aria-label="Café status">'+cafeModel.chips.map(([key,label])=>
+    '<button type="button" data-cafe-chip="'+key+'" aria-pressed="'+(radiusSearch.cafeStatus===key)+'">'+esc(label)+'</button>').join('')+'</div>';
+}
+function cafeNotices(r){
+  const a=radiusSearch;
+  return (a.cafeResetNotice?'<div class="cafe-notice" role="status"><strong>Blocks now ranks by the café model</strong><span>Your earlier custom priorities were reset. Saved places, area, day and listing filters are unchanged.</span><button type="button" data-dismiss-cafe-notice>Dismiss</button></div>':'')+
+    (r.adjusted?'<div class="cafe-notice cafe-adjusted" role="status"><strong>Adjusted ranking</strong><span>'+esc(cafeModel.adjustedSummary(a.cafeWeights))+'</span><button type="button" data-restore-cafe-order>Restore the café model’s order</button></div>':'');
 }
 function recommendedAreas(){
   const names=['Greenpoint','Williamsburg','Bushwick','Bedford-Stuyvesant','Downtown Brooklyn','Fort Greene','Park Slope','Sunset Park','Bay Ridge','Crown Heights','Flatbush','Brighton Beach'];
@@ -97,9 +149,10 @@ function recommendedAreas(){
 }
 function radiusResults(){
   const a=radiusSearch, r=radiusRanking();
-  return '<div class="browse-layout"><section class="block-list"><div class="list-heading"><h3>'+(a.center?'Blocks near your search':'Blocks to explore')+'</h3><p>'+num(r.recommendations.length)+' block groups · '+num(r.count)+' measured stretches'+(a.center?' within '+num(a.miles,2)+' miles':' across Brooklyn')+'</p></div>'+
-    (!r.count?'<p>No measured stretches here. Try a wider radius or another location.</p>':'')+
-    (r.count&&!r.blocks.some(b=>b.score!==null)?'<p>Showing nearby blocks. Enable a priority to rank them; missing components use their Brooklyn median.</p>':'')+
+  const empty=!r.count?(a.center&&!r.covered?'<div class="cafe-empty"><p><strong>No commercial blocks are ranked here.</strong> The café model covers commercial block faces in Brooklyn community districts 301–318.</p>'+(a.miles<5?'<button type="button" data-widen-area>Widen the area to '+num(Math.min(5,a.miles*2),2)+' miles</button>':'')+'</div>':
+    '<p class="cafe-empty">No blocks match this café status and these filters here.</p>'):'';
+  return '<div class="browse-layout"><section class="block-list"><div class="list-heading"><h3>'+(a.center?'Blocks near your search':'Blocks ranked by the café model')+'</h3><p>'+num(r.count)+' commercial block faces'+(a.center?' within '+num(a.miles,2)+' miles':' across Brooklyn')+' · ranked by resemblance to blocks with an independent café</p></div>'+
+    cafeNotices(r)+cafeChips()+empty+
     radiusCards(r)+(r.recommendations.length>a.limit?'<button id="more-blocks">Show more blocks</button>':'')+'</section>'+
     blockMapPanel()+'</div>';
 }
@@ -117,9 +170,9 @@ function filterFields(){
   const weights=filterWeightDraft||a.weights;
   return '<label for="area-radius">Search radius <output id="radius-value">'+num(a.miles,2)+' miles</output></label><input id="area-radius" type="range" min=".1" max="5" step=".1" value="'+a.miles+'"><div class="range-ends"><span>0.1 mi</span><span>5 mi</span></div>'+
     '<fieldset><legend>Morning traffic · 8–9 a.m.</legend><div class="segmented">'+['weekday','weekend'].map(day=>'<label><input type="radio" name="day" value="'+day+'" '+(a.day===day?'checked':'')+'>'+day[0].toUpperCase()+day.slice(1)+'</label>').join('')+'</div></fieldset>'+
-    '<fieldset><legend>What matters for your business?</legend><p class="meta">Weights total 100%; adjusting one redistributes the rest.</p><p class="meta" data-demand-budget>'+compositeBudgetSummary(weights)+'</p>'+Object.entries(radiusLabels).map(([k,label])=>'<div class="priority-slider"><div class="priority-heading"><label for="weight-'+k+'"><input type="checkbox" data-filter-component="'+k+'" '+(weights[k]>0?'checked':'')+' aria-label="Enable '+label+'"> '+componentControlName(k)+'<output id="weight-value-'+k+'">'+(weights[k]===0?'Off':num(weights[k],1)+'%')+'</output></label><button type="button" class="component-info" data-component-info="'+k+'" aria-label="About '+label+'">i</button></div><input id="weight-'+k+'" data-weight="'+k+'" type="range" min="0" max="100" step=".1" '+(weightControlsLocked(weights,k)?'disabled ':'')+'value="'+weights[k]+'"><div class="range-ends"><span>0%</span><span>100%</span></div></div>').join('')+'</fieldset>'+
+    cafeSliderFields(cafeWeightDraft||a.cafeWeights)+
     '<label class="places-toggle"><input id="show-places" type="checkbox" '+(a.showPlaces?'checked':'')+'> Show cafés and destinations on the map</label>'+
-    '<details><summary>Sources and comparison method</summary><p>Weights are shares of a 100% budget. Adjusting one redistributes the rest proportionally. One percentage-point movement changes a score by at most one point when another component is enabled; near ties may still reorder. Disabled components stay off. A sole component holds 100% until another is enabled. Missing evidence uses the observed Brooklyn median and is labeled.</p><p>Household income is the ACS 2020–24 median in 2024 dollars. Foot traffic is modeled using homes, jobs, transit and amenities, including 2020 Census homes and 2019 business inputs; it was calibrated against 2018–19 pedestrian counts. Households, jobs and transit do not receive separate score weights. Retail properties add commercial-capacity context and overlap with inputs in the traffic model. Nearby café counts use candidate-centered 400 m straight-line areas, summarized by the lower median in each group; individual streets may differ. Walk to subway uses MTA 2024 entry-enabled entrances and the Census 2025 street network at 80 meters/minute, summarized across candidate midpoints. Buses, service frequency and live closures are excluded.</p><p>Subway access and the 2024 existing-lease rent benchmark are context only and never contribute points. Nearby retail properties describe commercial capacity, not active shops or available units. Café counts are context only. Overture Places '+esc(brooklynPlaces.release)+' records have confidence above 0.70. <a href="licenses/NOTICE.txt">Sources and licenses</a></p></details>';
+    '<details><summary>Sources and method</summary><p>Blocks are ranked by the café model validated in CAFE_AUTOFIT_VALIDATION_PLAN.md (Phases 10–13). It scores how much each of 9,463 commercial block faces in community districts 301–318 resembles blocks with an independent café. It is not a forecast of how a new café would do. Blocks the model was trained on show their cross-validated scores.</p><p>The sliders shift the model\u2019s score by each input group\u2019s share of a logistic regression fitted to the same blocks. At 1× the order is exactly the model\u2019s. Café status comes from Overture places and NYC DOHMH inspection records. Overture Places '+esc(brooklynPlaces.release)+' records shown on the map have confidence above 0.70. <a href="licenses/NOTICE.txt">Sources and licenses</a></p></details>';
 
 }
 function refreshRadius(){
@@ -186,13 +239,15 @@ function bindRadiusSearch(){
   };
   document.querySelectorAll('[data-close-dialog]').forEach(b=>b.onclick=()=>$ (b.dataset.closeDialog).close());
   $('location-dialog').addEventListener('close',()=>{++a.request;});
-  $('open-filters').onclick=()=>{filterWeightDraft={...a.weights};filterRememberedWeights={...a.rememberedWeights};$('filter-fields').innerHTML=filterFields();$('filter-dialog').showModal();};
+  $('open-filters').onclick=()=>{filterWeightDraft={...a.weights};filterRememberedWeights={...a.rememberedWeights};cafeWeightDraft={...a.cafeWeights};$('filter-fields').innerHTML=filterFields();$('filter-dialog').showModal();};
   $('filter-fields').onclick=e=>{
     const button=e.target.closest('[data-component-info]');
     if(button)showComponentInfo(button.dataset.componentInfo);
+    if(e.target.closest('[data-restore-cafe-draft]')){cafeWeightDraft=cafeModel.defaults();syncCafeSliders();}
   };
   $('filter-fields').oninput=e=>{
     if(e.target.id==='area-radius')$('radius-value').textContent=num(Number(e.target.value),2)+' miles';
+    if(e.target.dataset.cafeWeight){cafeWeightDraft={...cafeWeightDraft,[e.target.dataset.cafeWeight]:Number(e.target.value)};syncCafeSliders();}
     if(e.target.dataset.weight){
       const key=e.target.dataset.weight;
       if(Number(e.target.value)>0)filterRememberedWeights[key]=Number(e.target.value);
@@ -208,7 +263,7 @@ function bindRadiusSearch(){
     syncFilterWeights();
   };
   $('reset-filters').onclick=()=>{
-    filterWeightDraft={...defaultCompositeWeights};filterRememberedWeights={};
+    filterWeightDraft={...defaultCompositeWeights};filterRememberedWeights={};cafeWeightDraft=cafeModel.defaults();
     const draft={...a,weights:a.weights};
     Object.assign(a,{miles:.5,day:'weekday',weights:{...defaultCompositeWeights},cafePreference:'more',requireCommercial:false,showPlaces:false});
     $('filter-fields').innerHTML=filterFields();
@@ -219,7 +274,7 @@ function bindRadiusSearch(){
     a.miles=Number($('area-radius').value);
     a.day=document.querySelector('[name="day"]:checked').value;
     a.cafePreference='more';
-    a.weights={...filterWeightDraft};a.rememberedWeights={...filterRememberedWeights};
+    a.weights={...filterWeightDraft};a.rememberedWeights={...filterRememberedWeights};a.cafeWeights=cafeModel.cleanWeights(cafeWeightDraft);
     a.requireCommercial=false;
     a.showPlaces=$('show-places').checked;a.limit=5;
 
@@ -229,6 +284,11 @@ function bindRadiusSearch(){
     const block=e.target.closest('[data-open-block]');
     if(block)mapSelectedBlockId=block.dataset.openBlock;
     if(e.target.closest('#more-blocks')){a.limit+=10;refreshRadius();}
+    const chip=e.target.closest('[data-cafe-chip]');
+    if(chip){a.cafeStatus=chip.dataset.cafeChip;a.limit=5;refreshRadius();window.areaExplorer?.save();document.querySelector('[data-cafe-chip="'+a.cafeStatus+'"]')?.focus();}
+    if(e.target.closest('[data-restore-cafe-order]')){a.cafeWeights=cafeModel.defaults();a.limit=5;refreshRadius();window.areaExplorer?.save();$('status').textContent='The café model\u2019s order is restored.';}
+    if(e.target.closest('[data-dismiss-cafe-notice]')){a.cafeResetNotice=false;refreshRadius();window.areaExplorer?.save();}
+    if(e.target.closest('[data-widen-area]')){a.miles=Math.min(5,a.miles*2);a.limit=5;refreshRadius();window.areaExplorer?.save();}
   };
   $('area-results').onpointerover=e=>{
     const card=e.target.closest('.radius-card');
@@ -247,15 +307,32 @@ function bindRadiusSearch(){
 
 function blockMapPanel(){
   const a=radiusSearch;
-  return '<section class="browse-map"><div class="heat-controls"><label for="heatmap-layer">Map layer</label><select id="heatmap-layer">'+radiusOptions([['off','Off'],...Object.entries(censusLayers).map(([key,v])=>[key,v.label])],a.heatmap)+'</select><label for="heatmap-opacity">Opacity</label><input id="heatmap-opacity" aria-label="Heat map opacity" type="range" min=".1" max=".85" step=".05" value="'+a.heatOpacity+'"></div>'+componentSwitches()+comparisonControl()+'<div id="browse-map"  aria-label="Map of recommended Brooklyn blocks"></div><button id="search-map-area" class="map-search" hidden>Search this area</button><div id="census-legend" class="census-legend" hidden></div><p class="map-legend">One recommendation per block group · area clusters zoom in to nearby recommendations</p></section>';
+  return '<section class="browse-map"><div class="heat-controls"><label for="heatmap-layer">Map layer</label><select id="heatmap-layer">'+radiusOptions([['off','Off'],...Object.entries(censusLayers).filter(([key])=>key!=='compositeScore').map(([key,v])=>[key,v.label])],a.heatmap)+'</select><label for="heatmap-opacity">Opacity</label><input id="heatmap-opacity" aria-label="Heat map opacity" type="range" min=".1" max=".85" step=".05" value="'+a.heatOpacity+'"></div>'+comparisonControl()+'<div id="browse-map"  aria-label="Map of block faces ranked by the café model"></div><button id="search-map-area" class="map-search" hidden>Search this area</button><div id="census-legend" class="census-legend" hidden></div><p class="map-legend"><span class="cafe-line cafe-line-1"></span>Top 10% <span class="cafe-line cafe-line-2"></span>Top 20% <span class="cafe-line cafe-line-0"></span>Other ranked blocks (zoom in) · numbers follow the list</p></section>';
 }
 
 function blockExplorePage(block){
+  if(block.cafe)return cafeBlockPage(block);
   const group=censusHeatmap.features.find(f=>f.properties.geoid===block.signals.geoid);
   const census=group?'<details class="card"><summary>Census block group '+esc(group.properties.geoid)+'</summary>'+censusPopup(group.properties,radiusSearch.heatmap==='off'?'householdDensity':radiusSearch.heatmap)+'</details>':'';
   return '<div class="area-search block-exploration">'+blockOverview(block)+'<div class="browse-layout"><section class="block-list">'+blockPage(block)+census+'</section>'+blockMapPanel()+'</div></div>';
 }
 
+function cafeSliderFields(w){
+  return '<fieldset class="cafe-sliders"><legend>What the ranking weighs</legend><p class="meta">1× = the café model. Moving a slider changes the order, which then becomes yours, not the model\u2019s.</p>'+
+    '<div class="cafe-adjust-note" role="status">'+(cafeModel.adjusted(w)?'<strong>Adjusted ranking</strong> '+esc(cafeModel.adjustedSummary(w)):'')+'</div>'+
+    cafeModel.groups.map(g=>'<label class="cafe-slider" for="cafe-weight-'+g+'"><span>'+esc(cafeModel.groupLabels[g])+'<output id="cafe-weight-value-'+g+'">'+num(w[g],2)+'×</output></span>'+
+      '<input id="cafe-weight-'+g+'" data-cafe-weight="'+g+'" type="range" min="0" max="2" step=".25" value="'+w[g]+'"></label>').join('')+
+    '<button type="button" data-restore-cafe-draft>Restore the café model\u2019s order</button></fieldset>';
+}
+function syncCafeSliders(){
+  const w=cafeWeightDraft;
+  for(const g of cafeModel.groups){
+    const out=$('cafe-weight-value-'+g);if(out)out.textContent=num(w[g],2)+'×';
+    const input=$('cafe-weight-'+g);if(input)input.value=w[g];
+  }
+  const note=document.querySelector('#filter-fields .cafe-adjust-note');
+  if(note)note.innerHTML=cafeModel.adjusted(w)?'<strong>Adjusted ranking</strong> '+esc(cafeModel.adjustedSummary(w)):'';
+}
 function syncFilterWeights(){
   document.querySelectorAll('#filter-fields [data-demand-budget]').forEach(el=>{el.textContent=compositeBudgetSummary(filterWeightDraft);});
   document.querySelectorAll('#filter-fields [data-weight]').forEach(slider=>{

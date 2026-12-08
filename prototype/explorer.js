@@ -32,10 +32,13 @@ const areaExplorer = (() => {
       if(!validMapView(settings.mapView))settings.mapView=null;
       const a=saved.radius;
       if(a && ['weekday','weekend'].includes(a.day) && Number.isFinite(a.miles) && a.miles>=.1 && a.miles<=5) {
-        Object.assign(radiusSearch,{day:a.day,miles:a.miles,...restoredCompositeSettings(a),showPlaces:!!a.showPlaces});
+        Object.assign(radiusSearch,{day:a.day,miles:a.miles,...restoredCompositeSettings(a),showPlaces:!!a.showPlaces,
+          cafeStatus:cafeModel.chips.some(([k])=>k===a.cafeStatus)?a.cafeStatus:'all'});
         if(a.center && typeof a.center.label==='string' && Array.isArray(a.center.pin) &&
           a.center.pin.length===2 && a.center.pin.every(Number.isFinite))radiusSearch.center=a.center;
       }
+      // Write the café-model version back at once, so the reset notice is shown only once.
+      if(radiusSearch.cafeResetNotice)save();
     } catch { /* Existing workspace remains usable when browser storage is unavailable. */ }
   }
   function save() {
@@ -43,6 +46,7 @@ const areaExplorer = (() => {
     try {
       localStorage.setItem(storageKey,JSON.stringify({version:1,settings:{...settings,mapView:a.center?.googlePlaceId?null:settings.mapView},radius:{
         center:a.center?.googlePlaceId?null:a.center,miles:a.miles,day:a.day,weights:a.weights,cafePreference:a.cafePreference,compositeProfileVersion,rememberedWeights:a.rememberedWeights,
+        cafeWeights:a.cafeWeights,cafeStatus:a.cafeStatus,
         requireCommercial:a.requireCommercial,showPlaces:a.showPlaces}}));
     } catch { $('status').textContent='Search settings could not be saved. Keep this tab open.'; }
   }
@@ -80,7 +84,7 @@ const areaExplorer = (() => {
       !(Number.isFinite(block.values.traffic)&&block.values.traffic>=Number(config.minTraffic))))return false;
     if(config.minIncome!=='' && ((block.imputed||[]).includes('wealth') ||
       !(Number.isFinite(block.values.wealth)&&block.values.wealth>=Number(config.minIncome))))return false;
-    if(config.interestsOnly && !(s.watchedBlocks||[]).includes(block.id))return false;
+    if(config.interestsOnly && !(block.cafe?savedBlockId(block):(s.watchedBlocks||[]).includes(block.id)))return false;
     return !includeSelection || !config.block || config.block===block.id;
   }
   function leadMatchesBlock(item, block) {
@@ -103,7 +107,9 @@ const areaExplorer = (() => {
     searchBlocks=eligibleBlocks(result,settings,radiusSearch.miles,leads);
     const blocks=searchBlocks.filter(block=>!settings.block||settings.block===block.id),seen=new Set();
     matchingGroups=new Set(blocks.map(block=>block.geoid));
-    return {...result,blocks,count:blocks.length,recommendations:blocks.filter(b=>!seen.has(b.geoid)&&seen.add(b.geoid))};
+    // Café-model block faces are each their own recommendation; MIT stretches share one per block group.
+    const key=b=>b.cafe?b.id:b.geoid;
+    return {...result,blocks,count:blocks.length,recommendations:blocks.filter(b=>!seen.has(key(b))&&seen.add(key(b)))};
   }
   function inventory({includeStale=false}={}) {
     const source=includeStale?curatedStorefronts.reviewed():curatedStorefronts.active();
@@ -241,11 +247,11 @@ const areaExplorer = (() => {
   function resetControls(){
     const limited=['minTraffic','minIncome','maxRent','minArea','maxArea'].some(name=>settings[name]!=='')||
       !settings.includeUnknownRent||!settings.includeUnknownArea||settings.evidence!=='any'||settings.interestsOnly||settings.withLead||radiusSearch.requireCommercial;
-    const defaultPriorities=Object.keys(defaultCompositeWeights).every(name=>Math.abs(radiusSearch.weights[name]-defaultCompositeWeights[name])<.000001);
+    const defaultPriorities=!cafeModel.adjusted(radiusSearch.cafeWeights);
     return '<details class="search-reset"><summary>Reset</summary><div class="search-reset-menu" aria-label="Search reset options">'+
       '<button type="button" class="reset-entire-search" data-reset-search="all" aria-label="Reset all" aria-describedby="reset-all-help"><strong>Reset all</strong><small id="reset-all-help">Brooklyn with default filters and priorities.</small></button>'+
       '<button type="button" data-reset-search="filters" aria-label="Clear filters" aria-describedby="reset-filters-help" '+(!limited?'disabled':'')+'><strong>Clear filters</strong><small id="reset-filters-help">Remove requirements; keep area and priorities.</small></button>'+
-      '<button type="button" data-reset-search="priorities" aria-label="Reset priorities" aria-describedby="reset-priorities-help" '+(defaultPriorities?'disabled':'')+'><strong>Reset priorities</strong><small id="reset-priorities-help">Restore the default weights; keep filters and area.</small></button>'+
+      '<button type="button" data-reset-search="priorities" aria-label="Reset priorities" aria-describedby="reset-priorities-help" '+(defaultPriorities?'disabled':'')+'><strong>Reset priorities</strong><small id="reset-priorities-help">Restore the café model\u2019s order; keep filters and area.</small></button>'+
       '<button type="button" data-reset-search="area" aria-label="Clear area" aria-describedby="reset-area-help"><strong>Clear area</strong><small id="reset-area-help">Return to all Brooklyn; keep filters and priorities.</small></button></div></details>';
   }
   function resetSearchPart(part){
@@ -258,27 +264,27 @@ const areaExplorer = (() => {
     }
     if(part==='priorities'||part==='all'){
       radiusSearch.weights={...defaultCompositeWeights};radiusSearch.rememberedWeights={};radiusSearch.cafePreference='more';radiusSearch.compositeUpdated=false;
+      radiusSearch.cafeWeights=cafeModel.defaults();
     }
     if(part==='area'||part==='all'){
       ++radiusSearch.request;resetArea();radiusSearch.center=null;mapSelectedBlockId=null;
       selectedPrivateId=null;selectedCuratedId=null;investigationBlock=null;activeBlockId=null;selection=null;
     }
-    if(part==='all')Object.assign(radiusSearch,{miles:.5,day:'weekday',heatmap:'compositeScore',heatOpacity:.6,showPlaces:false,moveCenter:false});
+    if(part==='all')Object.assign(radiusSearch,{miles:.5,day:'weekday',heatmap:'off',heatOpacity:.6,showPlaces:false,moveCenter:false,cafeStatus:'all'});
     radiusSearch.limit=5;save();refreshRadius();saveNavigation(true);
     $('status').textContent=part==='all'?'Search reset to defaults. Saved places and shop figures are unchanged.':
       part==='filters'?'Filters cleared. Area and priorities are unchanged.':
-      part==='priorities'?'Default priorities restored. Filters and area are unchanged.':'Area cleared to all Brooklyn. Filters and priorities are unchanged.';
+      part==='priorities'?'The café model\u2019s order is restored. Filters and area are unchanged.':'Area cleared to all Brooklyn. Filters and priorities are unchanged.';
     document.querySelector('.search-reset>summary')?.focus({preventScroll:true});
   }
   function summary() {
-    const active=Object.entries(radiusSearch.weights).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]);
+    const moved=cafeModel.groups.filter(g=>radiusSearch.cafeWeights[g]!==1);
     return '<div class="explorer-summary"><span>'+
       (settings.minTraffic?num(+settings.minTraffic)+'+ pedestrians/hr':'Any traffic')+' · '+
       (settings.minIncome?money(+settings.minIncome)+'+ income':'Any income')+
-      (settings.maxRent?' · Base rent ≤ '+money(+settings.maxRent):'')+'</span><details><summary><strong>Composite priorities</strong> · '+
-      (active.length?active.slice(0,2).map(([k,v])=>esc(radiusLabels[k])+' '+num(v,0)+'%').join(' · '):'Off · sorted by distance')+
-      (active.length>2?' · '+(active.length-2)+' more':'')+'</summary><p>'+
-      active.map(([k,v])=>esc(radiusLabels[k])+' '+num(v,0)+'%').join(' · ')+'</p></details></div>'+
+      (settings.maxRent?' · Base rent ≤ '+money(+settings.maxRent):'')+'</span><details><summary><strong>'+(moved.length?'Adjusted ranking':'Café model ranking')+'</strong> · '+
+      (moved.length?moved.slice(0,2).map(g=>esc(cafeModel.groupLabels[g])+' '+num(radiusSearch.cafeWeights[g],2)+'×').join(' · ')+(moved.length>2?' · '+(moved.length-2)+' more':''):'looks like a café street')+
+      '</summary><p>'+(moved.length?esc(cafeModel.adjustedSummary(radiusSearch.cafeWeights)):'Blocks are ordered by resemblance to blocks with an independent café. This is not a forecast of how a new café would do.')+'</p></details></div>'+
       '<div class="explorer-tools"><button data-explorer-mode>'+(settings.mode==='map'?'Show results':'Show map')+'</button>'+
       (settings.block?'<button data-explorer-all>All matching blocks ×</button>':'')+
       '</div>';
@@ -354,10 +360,9 @@ const areaExplorer = (() => {
     const block=selected||radiusSearch.result?.recommendations[0];
     const visible=radiusSearch.result?displayedRadiusRecommendations(radiusSearch.result):[];
     const config=censusLayers[radiusSearch.heatmap];
-    const colors=radiusSearch.heatmap==='compositeScore'?opportunityColors:
-      radiusSearch.heatmap.startsWith('incomeTrend')?incomeTrendColors:censusColors;
-    const legend=config?(radiusSearch.heatmap==='compositeScore'?'Block fit':esc(config.label))+
-      ' · lower <i style="background:linear-gradient(to right,'+colors.join(',')+')"></i> higher':'Ranked block markers';
+    const colors=radiusSearch.heatmap.startsWith('incomeTrend')?incomeTrendColors:censusColors;
+    const legend=config&&radiusSearch.heatmap!=='compositeScore'?esc(config.label)+
+      ' · lower <i style="background:linear-gradient(to right,'+colors.join(',')+')"></i> higher':'Café model · lines show the top 10% and top 20%';
     key.innerHTML='<span>'+legend+'</span><small>'+
       (block?(selected&&selected!==radiusSearch.result?.recommendations[0]?'Selected · ':'Top fit · ')+esc(corridorLabel(block)):'No matching blocks')+
       (settings.block?'<br>Rent pins show listing leads for this block.':'')+'</small>'+
@@ -465,8 +470,8 @@ const areaExplorer = (() => {
     rentScenario.recalculate();
   }
   function searchSnapshot() {
-    const {center,miles,day,weights,cafePreference,requireCommercial,showPlaces,heatmap,heatOpacity,limit,moveCenter,rememberedWeights}=radiusSearch;
-    return JSON.parse(JSON.stringify({center,miles,day,weights,cafePreference,requireCommercial,showPlaces,compositeProfileVersion,
+    const {center,miles,day,weights,cafePreference,requireCommercial,showPlaces,heatmap,heatOpacity,limit,moveCenter,rememberedWeights,cafeWeights,cafeStatus}=radiusSearch;
+    return JSON.parse(JSON.stringify({center,miles,day,weights,cafePreference,requireCommercial,showPlaces,compositeProfileVersion,cafeWeights,cafeStatus,
       heatmap,heatOpacity,limit,moveCenter,rememberedWeights}));
   }
   function snapshot() {
@@ -484,7 +489,9 @@ const areaExplorer = (() => {
     if(!entry)return;
     restoring=true;
     if(entry.settings && ['map','list'].includes(entry.settings.mode))settings={...settings,...entry.settings};
-    if(entry.radius){Object.assign(radiusSearch,entry.radius,restoredCompositeSettings(entry.radius));++radiusSearch.request;disposeBrowseMap();}
+    if(entry.radius){Object.assign(radiusSearch,entry.radius,restoredCompositeSettings(entry.radius),{cafeResetNotice:radiusSearch.cafeResetNotice,
+      heatmap:entry.radius.heatmap==='compositeScore'?'off':entry.radius.heatmap,
+      cafeStatus:cafeModel.chips.some(([k])=>k===entry.radius.cafeStatus)?entry.radius.cafeStatus:'all'});++radiusSearch.request;disposeBrowseMap();}
     mapSelectedBlockId=entry.selectedMapBlock||null;
     activeLeadId=entry.lead||null;activeBlockId=entry.block||null;selection=entry.selection||null;
     selectedCuratedId=entry.curated||null;selectedPrivateId=entry.privateLead||null;
@@ -500,7 +507,11 @@ const areaExplorer = (() => {
   }
   function resetArea() {settings.areas=[];settings.block=null;settings.mapBounds=null;settings.mapView=null;resetMapPending=true;}
   function focusBlock(id){
+    // SS-BK-17: Blocks results are café-model block faces; an MIT stretch ID maps to its café block.
+    id=cafeModel.fromMit(id)||id;
     if(!lookupBrooklynBlock(id,journeyOptions()))return;
+    // A café-status chip must not hide the block being focused.
+    if(cafeModel.isId(id))radiusSearch.cafeStatus='all';
     settings.block=id;settings.mode='list';settings.mapView=null;resetMapPending=true;
     if(view!=='Listing leads')navigate('Listing leads');
     refresh();showListingLeads();
@@ -532,6 +543,8 @@ const areaExplorer = (() => {
         (settings.mapBounds?' mile radius (inactive while using map area) · ':' mile radius · ')+(scope.querySelector('[name="day"]:checked').value==='weekday'?'Weekday':'Weekend')+' 8–9 a.m.';
     };
     scope.oninput=describeScope;describeScope();
+    // SS-BK-17: the café-model sliders are the Priorities panel; their legend and note are already final.
+    root.querySelector('.cafe-sliders')?.classList.add('explorer-priorities');
     const priorities=root.querySelector('.priority-slider')?.closest('fieldset');
     if(priorities){
       priorities.classList.add('explorer-priorities');
@@ -579,12 +592,12 @@ const areaExplorer = (() => {
         try {
           const config=readDraft(), miles=Number($('area-radius').value), day=form.querySelector('[name=day]:checked').value;
           const candidates=candidateListings(config,miles);
-          const result=rankRadiusBlocks(radiusSearch.center?.pin||[-73.95,40.65],radiusSearch.center?miles:10,day,filterWeightDraft);
+          const result=cafeModel.search({center:radiusSearch.center?.pin||null,miles,day,weights:cafeWeightDraft||radiusSearch.cafeWeights,status:radiusSearch.cafeStatus});
           const blocks=eligibleBlocks(result,config,miles,candidates);
-          const groups=new Set(blocks.map(block=>block.geoid)).size;
+          const count=blocks.length;
           const constrained=config.minTraffic!==''||config.minIncome!==''||config.interestsOnly||config.withLead;
           const leads=constrained?candidates.filter(item=>blocks.some(block=>leadMatchesBlock(item,block))).length:candidates.length;
-          preview.textContent=num(groups)+' block '+(groups===1?'group':'groups')+' · '+num(leads)+' matching '+(leads===1?'lead':'leads');
+          preview.textContent=num(count)+' ranked '+(count===1?'block':'blocks')+' · '+num(leads)+' matching '+(leads===1?'lead':'leads');
           $('listing-filter-error').textContent='';
         } catch(error) {
           preview.textContent='Check your filter values.';

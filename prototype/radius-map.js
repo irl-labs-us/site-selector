@@ -1,5 +1,6 @@
 let browseMap=null;
 let recommendationMarkers=null;
+let cafeLineLayer=null;
 let focusedMapBlock=null;
 let mapSelectedBlockId=null,mapHoveredBlockId=null,mapFocusedBlockId=null;
 let highlightedCensusLayer=null,highlightLocation=null;
@@ -10,7 +11,7 @@ function disposeBrowseMap(){
   if(popupLayoutFrame!==null)cancelAnimationFrame(popupLayoutFrame);
   popupLayoutFrame=null;popupRevealRequested=false;activeBrowsePopup=null;highlightedCensusLayer=null;highlightLocation=null;mapHoveredBlockId=null;mapFocusedBlockId=null;
   if(browseMap){browseMap.remove();browseMap=null;}
-  censusOverlay=null;recommendationMarkers=null;comparisonMarkers=null;
+  censusOverlay=null;recommendationMarkers=null;comparisonMarkers=null;cafeLineLayer=null;
 }
 function scheduleMapPopupLayout(options={}){
   if(options.reveal===true)popupRevealRequested=true;
@@ -95,6 +96,7 @@ function initBrowseMap(focusBlock=null){
   }
   const renderer=L.canvas({padding:.5});
   if(focusBlock)map.setView([focusBlock.pin[1],focusBlock.pin[0]],17,{animate:false});
+  drawCafeLines();
   updateRecommendationMarkers();
   if(a.showPlaces&&typeof brooklynPlaces!=='undefined'){
     const bounds=map.getBounds();
@@ -113,15 +115,72 @@ function initBrowseMap(focusBlock=null){
   const action=$('search-map-area');
   map.on('dragend zoomend',()=>{if(!focusBlock&&action?.isConnected)action.hidden=false;});
   map.on('zoomend',updateRecommendationMarkers);
+  map.on('zoomend moveend',drawCafeLines);
   action.onclick=()=>{
     if(window.areaExplorer)return window.areaExplorer.searchMapArea(map.getBounds());
     const c=map.getCenter();
     setAreaCenter({label:'Selected map area',pin:[c.lng,c.lat]});
   };
   updateBlockComparison();
-  requestAnimationFrame(()=>{if(browseMap===map)map.invalidateSize({pan:false});});
+  requestAnimationFrame(()=>{
+    if(browseMap!==map)return;
+    map.invalidateSize({pan:false});
+    // The detail map is sized after first layout; centre it on the block once it has its final size.
+    if(focusBlock?.cafe)map.fitBounds(focusBlock.cafe.line.map(([lon,lat])=>[lat,lon]),{maxZoom:17,padding:[40,40],animate:false});
+  });
+}
+// SS-BK-17: café-model block faces as lines. Top 10% and top 20% always; other ranked faces from zoom 15.
+const cafeLineStyle={1:{color:'#225849',weight:6,opacity:.95},2:{color:'#7fa58c',weight:5,opacity:.95},0:{color:'#8a948f',weight:2,opacity:.7}};
+function drawCafeLines(){
+  if(!browseMap)return;
+  const map=browseMap,r=radiusSearch.result;
+  if(cafeLineLayer)map.removeLayer(cafeLineLayer);
+  cafeLineLayer=null;
+  if(!r?.cafe||view==='Listing leads')return;
+  cafeLineLayer=L.layerGroup().addTo(map);
+  const renderer=L.canvas({padding:.3,tolerance:8}),bounds=map.getBounds().pad(.2),detail=map.getZoom()>=15;
+  r.blocks.forEach((b,index)=>{
+    const band=b.cafe.band;
+    if(!band&&!detail)return;
+    if(!bounds.contains([b.pin[1],b.pin[0]]))return;
+    const focused=focusedMapBlock?.id===b.id;
+    const zoom=map.getZoom(),scale=zoom>=15?1:zoom>=13?.6:.35;
+    const style=focused?{color:'#b4541f',weight:8,opacity:1}:{...cafeLineStyle[band],weight:Math.max(1.5,cafeLineStyle[band].weight*scale)};
+    L.polyline(b.cafe.line.map(([lon,lat])=>[lat,lon]),{...style,renderer,interactive:!focusedMapBlock})
+      .on('click',event=>{L.DomEvent.stopPropagation(event);selectMapBlock(b,r.recommendations.indexOf(b));})
+      .addTo(cafeLineLayer);
+  });
+  if(focusedMapBlock?.cafe&&!r.blocks.some(b=>b.id===focusedMapBlock.id))
+    L.polyline(focusedMapBlock.cafe.line.map(([lon,lat])=>[lat,lon]),{color:'#b4541f',weight:8,opacity:1,renderer,interactive:false}).addTo(cafeLineLayer);
+}
+function selectCafeMapBlock(block,index){
+  selectRecommendationFromMap(block);
+  const content=document.createElement('div');
+  const title=document.createElement('strong');title.textContent=corridorLabel(block);
+  const explanation=document.createElement('p');
+  explanation.textContent=(index>=0?'#'+(index+1)+' in this search · ':'')+cafeRankLine(block)+' · '+cafeModel.statusLabels[block.cafe.status];
+  // The same actions as the map popup before SS-BK-17; comparison needs the linked block group.
+  const listings=document.createElement('button');listings.className='primary';listings.textContent='View listing leads';
+  listings.onclick=()=>areaExplorer.focusBlock(block.id);
+  const open=document.createElement('button');open.textContent='Explore this block';
+  open.onclick=()=>{activeBlockId=block.id;navigate('Block detail');};
+  const actions=document.createElement('div');actions.className='popup-block-actions';actions.append(listings,open);
+  if(block.geoid){
+    const compare=document.createElement('button');
+    const label=()=>blockComparison.selections.some(s=>s.id===block.id)?'Remove from comparison':'Add to comparison';
+    compare.textContent=label();
+    compare.onclick=()=>{toggleBlockComparison({id:block.id,geoid:block.geoid,label:corridorLabel(block),pin:block.pin});compare.textContent=label();};
+    actions.append(compare);
+  }
+  if(block.cafe.link){
+    const rent=document.createElement('button');rent.textContent='Compare with my figures';
+    rent.onclick=()=>rentScenario.openMapBlock(block.id);actions.append(rent);
+  }
+  content.append(title,explanation,actions);
+  L.popup({keepInView:true,autoPanPaddingTopLeft:[16,90],autoPanPaddingBottomRight:[16,16]}).setLatLng([block.pin[1],block.pin[0]]).setContent(content).openOn(browseMap);
 }
 function selectMapBlock(block,index){
+  if(block.cafe)return selectCafeMapBlock(block,index);
   selectRecommendationFromMap(block);
   const content=document.createElement('div');
   const title=document.createElement('strong');

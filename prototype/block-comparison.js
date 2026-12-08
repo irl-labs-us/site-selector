@@ -62,10 +62,9 @@ function renderBlockComparison(dialog){
   const previousArea=dialog.querySelector('#comparison-area')?.value||'750';
   const rows=currentComparisonRows();
   if(rows.some(row=>!row.data)){dialog.close();return;}
-  const activeTotal=Object.values(radiusSearch.weights).reduce((sum,w)=>sum+w,0);
   dialog.innerHTML='<div class="dialog-heading"><h3>Compare blocks</h3><button type="button" aria-label="Close block comparison">×</button></div>'+
-    '<div class="comparison-table-wrap"><table class="block-comparison-table"><thead><tr><th scope="col">Measure</th>'+rows.map((row,i)=>'<th scope="col"><span>'+String.fromCharCode(65+i)+'</span> '+esc(row.label)+'</th>').join('')+'</tr></thead><tbody><tr><th scope="row">Composite score</th>'+rows.map(row=>'<td><strong class="metric-value">'+(row.data.score===null?'Off':num(row.data.score,1)+'/100')+'</strong></td>').join('')+'</tr>'+
-    [...compositeScoringKeys,...compositeContextKeys].map(key=>'<tr><th scope="row">'+componentName(key)+'<small>'+(compositeContextKeys.includes(key)?'Context only':num(activeTotal?100*radiusSearch.weights[key]/activeTotal:0,1)+'% weight')+'</small></th>'+rows.map(row=>'<td>'+componentValueAndChange(row.data.values[key],computeComposite(radiusSearch.day,radiusSearch.weights,radiusSearch.cafePreference).stats[key].median,key,row.data.imputed.includes(key))+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'+
+    '<div class="comparison-table-wrap"><table class="block-comparison-table"><thead><tr><th scope="col">Measure</th>'+rows.map((row,i)=>'<th scope="col"><span>'+String.fromCharCode(65+i)+'</span> '+esc(row.label)+'</th>').join('')+'</tr></thead><tbody>'+
+    [...compositeScoringKeys,...compositeContextKeys].map(key=>'<tr><th scope="row">'+componentName(key)+'<small>Block-group value</small></th>'+rows.map(row=>'<td>'+componentValueAndChange(row.data.values[key],computeComposite(radiusSearch.day,radiusSearch.weights,radiusSearch.cafePreference).stats[key].median,key,row.data.imputed.includes(key))+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'+
     '<section class="comparison-tradeoff"><h4>Rent and foot traffic</h4>'+rentTrafficTradeoff(rows)+'</section>';
   dialog.querySelector('.dialog-heading button').onclick=()=>dialog.close();
   const area=dialog.querySelector('#comparison-area');

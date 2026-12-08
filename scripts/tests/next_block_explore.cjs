@@ -13,7 +13,8 @@ const assert = require('node:assert/strict');
 
     const listToggle = page.locator('button[data-explorer-mode]');
     if(await listToggle.isVisible() && (await listToggle.textContent()).includes('Show results'))await listToggle.click();
-    await page.locator('.radius-card [data-other-leads]').first().click();
+    // SS-BK-17: café-model cards no longer carry "Explore other leads"; the Listing leads tab opens the same unscoped list.
+    await page.locator('button[data-route="Listing leads"]').click();
     assert.equal(await page.evaluate(() => areaExplorer.snapshot().settings.block),null);
     assert(await page.locator('.explorer-listings [data-explorer-listing]').count()>0);
     await page.goBack();
@@ -37,7 +38,8 @@ const assert = require('node:assert/strict');
       active:areaExplorer.snapshot().settings.withLead
     }));
     assert(applied.active);
-    assert.equal(projected,applied.groups.toLocaleString('en-US')+' block '+(applied.groups===1?'group':'groups')+
+    // SS-BK-17: each café-model block face is its own result, so the preview counts ranked blocks.
+    assert.equal(projected,applied.groups.toLocaleString('en-US')+' ranked '+(applied.groups===1?'block':'blocks')+
       ' · '+applied.leads+' matching '+(applied.leads===1?'lead':'leads'));
 
     if((await listToggle.textContent()).includes('Show map'))await listToggle.click();

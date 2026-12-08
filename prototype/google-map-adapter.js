@@ -100,6 +100,19 @@
     setLatLng(point){this.point=ll(point);this.native?.setPosition(nativePoint(this.point));return this;}
     detach(){this.native?.setMap(null);super.detach();}
   }
+  // SS-BK-17: café-model block faces are drawn as lines.
+  class Polyline extends Layer {
+    constructor(points,style={}){super();this.points=points.map(ll);this.style=style;}
+    attach(map){
+      super.attach(map);
+      this.native=new gm.Polyline({map:map.native,path:this.points.map(nativePoint),strokeColor:this.style.color,strokeWeight:this.style.weight||2,
+        strokeOpacity:this.style.opacity??1,clickable:this.style.interactive!==false,zIndex:Math.round(this.style.weight||1)});
+      this.native.addListener('click',event=>{this.emit('click',{originalEvent:event.domEvent});this.openPopup(event.latLng?fromNative(event.latLng):undefined);});
+    }
+    getBounds(){return geometry.latLngBounds(this.points);}
+    setStyle(style){this.style={...this.style,...style};this.native?.setOptions({strokeColor:this.style.color,strokeWeight:this.style.weight,strokeOpacity:this.style.opacity});return this;}
+    detach(){this.native?.setMap(null);this.native=null;super.detach();}
+  }
   class Popup {
     constructor(options={}){this.options=options;this.open=false;this.native=new gm.InfoWindow();this.native.addListener('closeclick',()=>this.close());}
     setLatLng(point){this.point=ll(point);return this;}
@@ -128,7 +141,7 @@
     return group;
   }
   window.L={...geometry,map:target=>new MapView(target),marker:(point,options)=>new Marker(point,options),
-    circleMarker:(point,options)=>new Circle(point,options),layerGroup:()=>new Group(),geoJSON,
+    circleMarker:(point,options)=>new Circle(point,options),polyline:(points,options)=>new Polyline(points,options),layerGroup:()=>new Group(),geoJSON,
     divIcon:options=>options,popup:options=>new Popup(options),canvas:()=>null,
     tileLayer:()=>({addTo(){return this;},on(){return this;}})};
   window.siteGoogleMapsEnabled=true;
