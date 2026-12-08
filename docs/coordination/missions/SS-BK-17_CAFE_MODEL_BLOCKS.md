@@ -10,8 +10,8 @@
   - an implementation plan that Angela can approve or change.
 - **Not in this mission:** product code, a deployment, or new model work. Each needs its own approval after this design is accepted.
 - **Priority rationale:**
-  - **Why now:** the validation work is finished and the score is ready. Angela asked on December 8 that Blocks use the café model's criteria, rather than sit beside it as a second ranking.
-  - **Why this score:** the model ranked held-out streets at AUC 0.80. Today's composite, by its own record, is an owner-weighted profile and was not fitted to outcomes.
+  - **Why now:** the validation plan's phases are all recorded and merged, and the ranked shortlist exists. Angela asked on December 8 that Blocks use the café model's criteria, rather than sit beside it as a second ranking.
+  - **Why this score:** the same inputs, in the version trained on 737 development stretches, ranked the sealed test3 stretches at AUC 0.802. Today's composite, by its own record, is an owner-weighted profile and was not fitted to outcomes.
   - **Revisit if:** owners read the ranking as a forecast of how a new café will do, or the pilot shows the adjustable weights are not used.
 - **Non-goals:**
   - a forecast of sales or survival;
@@ -36,7 +36,7 @@ Decisions, December 8, 2026 (chat):
 | 6 | Blocks ranks the model's own units: 9,463 commercial block faces between two intersections in districts 301–318. Today's 9,700 three-edge MIT stretches are replaced, and stretches without commercial frontage leave Blocks. | Angela / accepted |
 | 7 | Layout A (map first, with a pull-up ranked list) is chosen. A block opens to a detail screen that shows the model's inputs. | Angela / accepted |
 | 8 | The detail screen names the café behind a "café listed" or "unclear" flag, from the catalogues. | Angela / accepted |
-| 9 | This replaces the 60/20/20 composite (traffic, income, nearby retail) accepted on November 29 in `THREE_FACTOR_COMPOSITE.md`. Owners' saved custom weights for that composite need a migration (see Open items). | Angela / accepted (consequence stated by the agent before the decision) |
+| 9 | This replaces the 60/20/20 composite in `THREE_FACTOR_COMPOSITE.md`: accepted on November 29 with café clusters as the third factor; on November 30, nearby retail replaced that factor (traffic 60, income 20, retail 20). Owners' saved custom weights for that composite need a migration (see Open items). | Angela / accepted (consequence stated by the agent before the decision) |
 | 10 | Blank Street Coffee counts as a chain; 311 and the compact score check are dropped. | Angela / accepted (recorded in `CAFE_AUTOFIT_VALIDATION_PLAN.md`) |
 
 ## Design
@@ -98,7 +98,8 @@ Size estimate: about 2 MB uncompressed with simplified lines. The prototype alre
 2. Accept or change the export rule above: out-of-fold scores for the training stretches.
 3. **Saved custom weights.** Owners who saved custom 60/20/20 weights can either have them reset to the café model, with a one-time notice, or have them kept as an old profile they can switch back to. The agent recommends a reset, because the old weights are on a different scale and different units.
 4. **Coverage.** Areas outside districts 301–318, or blocks with no commercial frontage, will show no ranked blocks. Either show an empty-state line for them, or keep today's composite for them only. The agent recommends the empty-state line, because two scoring systems in one tab would confuse owners.
-5. The go-ahead for implementation: the export script, the prototype changes and tests. That will be a separate approval and its own PR.
+5. **What moving a slider does.** Moving any slider off 1× switches the order from the café model to the regression, so even a small move can reorder many blocks at once. Stretch length, one of the 14 inputs, has no slider and keeps its fitted weight. Either accept this, with the "Adjusted ranking" notice explaining it, or change it, for example by blending the two orders.
+6. The go-ahead for implementation: the export script, the prototype changes and tests. That will be a separate approval and its own PR.
 
 ## Budget and stop limits
 
@@ -115,8 +116,11 @@ Size estimate: about 2 MB uncompressed with simplified lines. The prototype alre
 ## Evidence and acceptance
 
 - **Model evidence:** `CAFE_AUTOFIT_VALIDATION_PLAN.md`.
-  - Cross-validated AUC is 0.808. The top 10% held 42 of 96 cafés and the top 20% held 63.
-  - On test3, the model's held-out set, AUC was 0.802: the top 10% held 18 of 39 cafés and the top 20% held 23. The test3 labels came from blind labelling and a web check.
+  - **The model that ships** is the refit on all 2,756 labelled stretches (session `089e28`). Its cross-validated AUC is 0.808; the top 10% held 42 of 96 cafés and the top 20% held 63. The plan records that this refit has no untouched test.
+  - **Held-out evidence for the same inputs** comes from test3. It was scored once by the version trained on the 737 development stretches (session `8cad95`):
+    - with the labels as first set (776 stretches, 39 cafés): AUC 0.802, with 18 cafés in the top 10% and 23 in the top 20%;
+    - after Angela's coffee-shop decision (775 stretches, 41 cafés): AUC 0.787, with 18 and 23.
+  - The test3 labels came from blind labelling and a web check.
 - **What it measures:** resemblance to blocks with an independent café, not café success. The design's wording and the "not a forecast" line carry this.
 - **Acceptance owner:** Angela.
 
@@ -124,7 +128,7 @@ Size estimate: about 2 MB uncompressed with simplified lines. The prototype alre
 
 - **Risk tier:** medium for the product change, because it changes what owners see as the main ranking.
 - **This PR:** documentation only, with independent exact-head review, as a draft to `staging`. The agent does not merge it or mark it ready.
-- **Data:** café names come from Overture places (CDLA-Permissive-2.0, already shipped in `prototype/brooklyn-places.js`) and NYC DOHMH inspections (NYC Open Data). No private data, no Google sources, no outreach.
+- **Data:** café names come from Overture places, already shipped in `prototype/brooklyn-places.js` under the terms and notices in `prototype/licenses/` (CDLA-Permissive-2.0, CC0 and the Foursquare notice), and from NYC DOHMH inspections (NYC Open Data). No private data, no Google sources, no outreach.
 
 ## Handoff
 
