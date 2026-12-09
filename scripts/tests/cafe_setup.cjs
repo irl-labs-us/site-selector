@@ -77,3 +77,65 @@ test('legacy mapping never invents a cost split or owner compensation',()=>{
 test('profile size uses UTF-8 and JSONB separators',()=>{
   assert.equal(M.jsonBytes({a:[1,2],b:'😀'}),new TextEncoder().encode('{"a": [1, 2], "b": "😀"}').length);
 });
+
+test('copy uses complete visible hours without mutating other schedules or erasing targets on failure',()=>{
+  const hours=M.blank().hours;
+  hours[0]=[true,null,null];hours[1]=[true,480,1020];
+  const before=structuredClone(hours);
+  for(const [opening,closing] of [['',''],['07:00',''],['7:00','16:00'],['24:00','16:00'],['17:00','16:00'],['07:00','07:00']]){
+    assert.equal(M.copyHours(hours,0,[1],opening,closing),null);
+    assert.deepEqual(hours,before);
+  }
+  assert.equal(M.copyHours(hours,0,[],'07:00','16:00'),null);
+  const copied=M.copyHours(hours,0,[1,2],'07:00','16:00');
+  assert.deepEqual(copied.slice(0,3),Array.from({length:3},()=>[true,420,960]));
+  assert.deepEqual(copied.slice(3),hours.slice(3));
+  copied[1][1]=600;assert.equal(copied[0][1],420);
+  assert.deepEqual(hours,before);
+});
+
+test('real copy controller reads live inputs, rejects incomplete source and scopes destination choices',()=>{
+  const vm=require('node:vm'),fs=require('node:fs');
+  const listeners={},nodes=new Map(),storage=new Map();
+  const get=selector=>{
+    if(!nodes.has(selector))nodes.set(selector,{value:'',textContent:'',innerHTML:'',focus(){},querySelectorAll(){return [];}});
+    return nodes.get(selector);
+  };
+  const shell={hidden:false,innerHTML:'',querySelector:get,addEventListener(type,fn){(listeners[type]??=[]).push(fn);}};
+  const document={documentElement:{dataset:{}},body:{children:[shell],style:{}},
+    getElementById:id=>id==='cafe-setup'?shell:null,querySelector:()=>null,addEventListener(){}};
+  const window={cafeSetupModel:M};
+  vm.runInNewContext(fs.readFileSync(require.resolve('../../prototype/cafe-setup.js'),'utf8'),{
+    window,document,discoveryCorridors:[],sessionStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},requestAnimationFrame(){}
+  });
+  const click=dataset=>listeners.click.forEach(fn=>fn({target:{closest:selector=>selector==='button'?{dataset}:null},preventDefault(){}}));
+  const snapshot=()=>JSON.parse(JSON.stringify(window.cafeSetup.snapshot()));
+  click({open:'0'});
+  get('[data-time="0-1"]').value='07:00';get('[data-time="0-2"]').value='16:00';
+  // No input/change event: a native time control may commit only when it loses focus.
+  assert.equal(snapshot().hours[0][1],null);
+  click({copy:'0'});
+  get('#setup-copy-0').querySelectorAll=()=>[{id:'setup-copy-day-1'}];
+  click({applyCopy:'0'});
+  assert.deepEqual(snapshot().hours.slice(0,2),[[true,420,960],[true,420,960]]);
+  const before=snapshot();
+  get('[data-time="0-2"]').value='';
+  click({applyCopy:'0'});
+  assert.deepEqual(snapshot(),before);
+  assert.match(get('#setup-error').textContent,/complete opening and closing/);
+  click({copy:'0'});assert.deepEqual(snapshot(),before);
+  get('[data-time="0-2"]').value='17:00';
+  get('#setup-copy-0').querySelectorAll=()=>[];
+  click({applyCopy:'0'});assert.deepEqual(snapshot(),before);
+  assert.match(get('#setup-error').textContent,/Select at least one day/);
+  // Change-only commits are retained too.
+  listeners.change[0]({target:{dataset:{time:'0-2'},value:'17:00'}});
+  assert.equal(snapshot().hours[0][2],1020);
+  listeners.change[0]({target:{dataset:{},name:'future-mode',value:'different'}});
+  click({open:'0'});
+  get('[data-time="0-1"]').value='09:00';get('[data-time="0-2"]').value='18:00';
+  get('#setup-copy-0').querySelectorAll=()=>[{id:'setup-copy-day-2'}];
+  click({copy:'0'});click({applyCopy:'0'});
+  assert.deepEqual(snapshot().futureHours[2],[true,540,1080]);
+  assert.deepEqual(snapshot().hours[1],[true,420,960]);
+});

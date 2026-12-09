@@ -196,6 +196,23 @@
     const hours=copy(futureTab?data.futureHours:data.hours);hours[i][0]=open;
     update({[futureTab?'futureHours':'hours']:hours});render(false);
   }
+  function saveTime(el){
+    const [day,which]=el.dataset.time.split('-').map(Number),hours=copy(futureTab?data.futureHours:data.hours);
+    hours[day][which]=M.parseTime(el.value);
+    update({[futureTab?'futureHours':'hours']:hours});
+    shell.querySelector('#setup-coverage').innerHTML=coverageContent();
+  }
+  function copySource(from){
+    const opening=shell.querySelector('[data-time="'+from+'-1"]'),closing=shell.querySelector('[data-time="'+from+'-2"]');
+    const start=M.parseTime(opening.value),end=M.parseTime(closing.value);
+    if(start===null || end===null || end<=start){
+      fail(start===null || end===null?'Enter complete opening and closing times, including AM or PM, before copying. Existing hours have not been changed.':
+        'Closing time must be later than opening time on the same day before copying. Existing hours have not been changed.');
+      (start===null?opening:closing).focus();return null;
+    }
+    shell.querySelector('#setup-error').textContent='';
+    return [opening.value,closing.value];
+  }
   shell.addEventListener('input',event=>{
     const el=event.target;
     if(el.id.startsWith('setup-money-')){
@@ -212,14 +229,12 @@
       update({space:{...data.space,area:el.value===''?null:Number(el.value)}});
     }
     else if(el.dataset.time){
-      const [day,which]=el.dataset.time.split('-').map(Number), hours=copy(futureTab?data.futureHours:data.hours);
-      const parts=el.value.split(':').map(Number);hours[day][which]=el.value?parts[0]*60+parts[1]:null;
-      update({[futureTab?'futureHours':'hours']:hours});
-      shell.querySelector('#setup-coverage').innerHTML=coverageContent();
+      saveTime(el);
     }
   });
   shell.addEventListener('change',event=>{
     const el=event.target;
+    if(el.dataset.time){saveTime(el);return;}
     if(el.name==='future-mode'){update({futureMode:el.value});futureTab=el.value==='different';render(false);}
     else if(el.name==='owner-pay'){update({ownerInStaffing:el.value==='yes'});shell.querySelector('#setup-owner-pay').hidden=data.ownerInStaffing!==false;}
     else if(el.name==='setup-format'){update({format:el.value});render(false);}
@@ -241,13 +256,19 @@
     if(button.dataset.closed!==undefined)return changeHours(Number(button.dataset.closed),false);
     if(button.dataset.copy!==undefined){
       const from=Number(button.dataset.copy),slot=shell.querySelector('#setup-copy-'+from);
+      if(!copySource(from))return;
       slot.innerHTML='<fieldset><legend>Copy '+M.days[from]+' to selected days</legend>'+
         M.days.map((d,i)=>i===from?'':check('setup-copy-day-'+i,d,false)).join('')+
         '<button data-apply-copy="'+from+'">Apply to selected days</button></fieldset>';return;
     }
     if(button.dataset.applyCopy!==undefined){
-      const from=Number(button.dataset.applyCopy),hours=copy(futureTab?data.futureHours:data.hours);
-      shell.querySelectorAll('[id^="setup-copy-day-"]:checked').forEach(el=>{hours[Number(el.id.slice(15))]=[...hours[from]];});
+      const from=Number(button.dataset.applyCopy),source=copySource(from);
+      if(!source)return;
+      const slot=shell.querySelector('#setup-copy-'+from);
+      const targets=Array.from(slot.querySelectorAll('[id^="setup-copy-day-"]:checked'),el=>Number(el.id.slice(15)));
+      if(!targets.length){fail('Select at least one day to copy these hours to.');return;}
+      const hours=M.copyHours(futureTab?data.futureHours:data.hours,from,targets,...source);
+      if(!hours)return;
       update({[futureTab?'futureHours':'hours']:hours});render(false);return;
     }
     if(button.dataset.info){info=info===button.dataset.info?null:button.dataset.info;render(false);shell.querySelector('[data-info="'+button.dataset.info+'"]').focus();return;}

@@ -32,6 +32,20 @@
     return Array.isArray(x) && x.length===7 && x.every(row=>Array.isArray(row) && row.length===3 &&
       [null,true,false].includes(row[0]) && row.slice(1).every(v=>v===null || Number.isInteger(v) && v>=0 && v<1440));
   }
+  function parseTime(value) {
+    if(typeof value!=='string' || !/^([01]\d|2[0-3]):[0-5]\d$/.test(value))return null;
+    const [hour,minute]=value.split(':').map(Number);return hour*60+minute;
+  }
+  function copyHours(hours,from,targets,opening,closing) {
+    const start=parseTime(opening),end=parseTime(closing);
+    if(!validHours(hours) || !Number.isInteger(from) || from<0 || from>6 || hours[from][0]!==true ||
+      start===null || end===null || end<=start || !Array.isArray(targets) || !targets.length ||
+      !targets.every(i=>Number.isInteger(i) && i>=0 && i<7 && i!==from))return null;
+    const result=hours.map(row=>[...row]);
+    result[from]=[true,start,end];
+    targets.forEach(i=>{result[i]=[true,start,end];});
+    return result;
+  }
   function validDraft(x) {
     const keys=Object.keys(blank());
     return only(x,keys) && x.version===1 && typeof x.address==='string' && x.address.length<=160 &&
@@ -86,5 +100,5 @@
       '{'+Object.entries(value).map(([k,v])=>JSON.stringify(k)+': '+text(v)).join(', ')+'}':JSON.stringify(value);
     return new TextEncoder().encode(text(x)).length;
   }
-  return {days,goals,moneyKeys,profileRemoval,blank,valid,validDraft,validHours,intervalErrors,baseline,coverage,steps,fromLegacy,jsonBytes};
+  return {parseTime,copyHours,days,goals,moneyKeys,profileRemoval,blank,valid,validDraft,validHours,intervalErrors,baseline,coverage,steps,fromLegacy,jsonBytes};
 });
