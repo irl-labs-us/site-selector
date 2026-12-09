@@ -60,10 +60,14 @@ async function handleWorksheet({req, res, body, reply, endpoint, apiKey, token, 
   const records=saved.status===204?[]:await saved.json();
   if(!Array.isArray(records) || records.length>1)return reply(res,502);
   const prior=records[0]?.scenario || {};
-  if(Object.keys(prior).length && (!validScenario(prior,ids) || Object.keys(prior).some(k=>!shopKeys.has(k))))return reply(res,409);
+  if(Object.keys(prior).length && !validScenario(prior,ids))return reply(res,409);
+  // Older saved profiles also held candidate/day/projection values. These are
+  // understood by the legacy reader, but only reusable shop inputs belong in a
+  // refreshed profile. Admit the known historical shape; reject unknown data.
+  const reusable=Object.fromEntries(Object.entries(prior).filter(([k])=>shopKeys.has(k)));
   const hasSetup=Object.hasOwn(input.scenario,'setup');
   const onlySetup=hasSetup && Object.keys(input.scenario).length===1;
-  const scenario=onlySetup?{...prior,setup:input.scenario.setup}:
+  const scenario=onlySetup?{...reusable,setup:input.scenario.setup}:
     {...(prior.setup?{setup:prior.setup}:{}),...input.scenario};
   // Database limit is jsonb::text bytes including its separator spacing.
   if(cafeSetupModel.jsonBytes(scenario)>2048)return reply(res,413);

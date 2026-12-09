@@ -86,3 +86,31 @@ test('overlapping setup and calculator writes retain both sections for the same 
   assert.deepEqual(stored.setup,model.blank());
   assert.equal(stored.labor,12000);
 });
+
+test('known historical candidate and projection fields do not block refreshed profiles',async t=>{
+  const {default:model}=await import('../../prototype/cafe-setup-model.js');
+  let stored={origin:'shop',candidate:'candidate',day:'weekday',ticket:5,transactions:1000,newLabor:12000,profit:3000};
+  let status;
+  t.mock.method(globalThis,'fetch',async(url,options)=>{
+    if(!options.method)return Response.json([{scenario:stored}]);
+    stored=JSON.parse(options.body).scenario;
+    return new Response(null,{status:204});
+  });
+  const send=scenario=>worksheetRequest({req:{method:'PUT'},res:{},body:async()=>JSON.stringify({scenario}),
+    reply:(_,code)=>{status=code;},ids:new Set(['shop','candidate']),token:'test',owner:'legacy-owner',
+    endpoint:'https://example.invalid',apiKey:'test'});
+  await send({setup:model.blank()});
+  assert.equal(status,204);
+  assert.equal(stored.origin,'shop');
+  assert.equal(stored.transactions,1000);
+  assert.equal(stored.candidate,undefined);
+  assert.equal(stored.newLabor,undefined);
+  stored={origin:'shop',candidate:'candidate',day:'weekday',ticket:5,transactions:1000};
+  await send({origin:'shop',ticket:6});
+  assert.equal(status,204);
+  assert.deepEqual(stored,{origin:'shop',ticket:6});
+  stored={origin:'shop',unknown:'not a recognized historical field'};
+  await send({setup:model.blank()});
+  assert.equal(status,409);
+  assert.equal(stored.unknown,'not a recognized historical field');
+});
