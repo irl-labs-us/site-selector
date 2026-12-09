@@ -150,3 +150,141 @@ test('real copy controller reads live inputs, rejects incomplete source and scop
   assert.deepEqual(snapshot().futureHours[2],[true,540,1080]);
   assert.deepEqual(snapshot().hours[1],[true,420,960]);
 });
+
+test('location scenarios scale variable costs, separate rent capacity from asking rent, and deduct owner pay once',()=>{
+  const x=M.blank();x.ownerInStaffing=false;
+  x.money={sales:44000,variable:13200,staffing:14000,ownerPay:2000,other:3000,rent:5400,extras:500,target:5000};
+  assert.equal(M.baseline(x).profit,5900);
+  const draft=M.scenarioDefaults(x);
+  assert.equal(draft.extras,null);assert.equal(draft.askingRent,null);
+  assert.equal(M.financialScenario(x,draft).central,null);
+  draft.extras=500;
+  let result=M.financialScenario(x,draft);
+  assert.equal(result.central.capacity,6300);assert.equal(result.central.profit,null);assert.equal(result.breakEven,null);
+  draft.askingRent=5200;draft.lowerSales=35000;draft.higherSales=55000;
+  result=M.financialScenario(x,draft);
+  assert.equal(result.central.profit,6100);assert.equal(result.rentHeadroom,1100);
+  assert.equal(result.central.changeFromCurrent,200);assert.equal(result.central.targetGap,1100);
+  assert.equal(result.lower.variable,10500);assert.equal(result.higher.variable,16500);
+  assert.equal(result.breakEven,35285.71);assert.equal(result.targetSales,42428.57);
+  x.money.rent=9999;assert.equal(M.financialScenario(x,draft).central.capacity,6300);
+  x.ownerInStaffing=true;x.money.staffing=16000;
+  assert.equal(M.scenarioDefaults(x).ownerPay,0);
+  const included={...M.scenarioDefaults(x),extras:500,askingRent:5200};
+  assert.equal(M.financialScenario(x,included).central.profit,6100);
+});
+
+test('scenario missing values, explicit zeros and nonpositive margins stay distinct',()=>{
+  const x=M.blank();x.money.sales=0;x.money.variable=0;
+  assert.equal(M.scenarioDefaults(x).variableRate,null);
+  const d={sales:100,variableRate:1,staffing:20,ownerPay:0,other:0,target:10,extras:0,askingRent:0,lowerSales:null,higherSales:null};
+  let r=M.financialScenario(x,d);
+  assert.equal(r.central.capacity,-30);assert.equal(r.central.profit,-20);
+  assert.equal(r.breakEven,null);assert(r.noFiniteBreakEven);assert.equal(r.lower,null);
+  d.variableRate=1.2;r=M.financialScenario(x,d);
+  assert.equal(r.central.capacity,-50);assert.equal(r.breakEven,null);
+  d.variableRate=0;d.sales=0;r=M.financialScenario(x,d);
+  assert.equal(r.central.profit,-20);assert.equal(r.breakEven,20);
+  d.extras=null;assert(M.financialScenario(x,d).missing.includes('extras'));
+  d.extras=Infinity;assert(M.financialScenario(x,d).missing.includes('extras'));
+});
+
+test('ranked priorities balance evidence, change order, and never turn traffic into financial profit',()=>{
+  const x=M.blank();x.hours=Array.from({length:7},(_,i)=>i<5?[true,420,960]:[false,null,null]);
+  x.goals=['sales','customers','profit'];x.order=['profit','sales','customers','risk','staffing','space'];x.customers=['workers'];
+  const candidates=[{id:'a',modelRank:2,weekday:200,weekend:10,households:100,jobs:10},
+    {id:'b',modelRank:1,weekday:100,weekend:200,households:10,jobs:100}];
+  let result=M.rankOpportunities(x,candidates);
+  assert.equal(result.groups[0][0].candidate.id,'a');assert.equal(result.rows[0].components.profit,null);
+  assert(result.rows.every(r=>r.partial));
+  assert.equal(result.rows[0].shares.sales,2/3);assert.equal(result.rows[0].shares.customers,1/3);
+  x.order=['profit','customers','sales','risk','staffing','space'];
+  result=M.rankOpportunities(x,candidates);assert.equal(result.groups[0][0].candidate.id,'b');
+  x.futureMode='unknown';result=M.rankOpportunities(x,candidates);
+  assert(result.rows.every(r=>r.components.sales===null));
+  x.goals=['profit','risk','staffing','space'];
+  result=M.rankOpportunities(x,candidates);assert(result.rows.every(r=>r.score===null));
+  assert.equal(result.groups[0][0].candidate.id,'b'); // Café model order, explicitly not personalized.
+});
+
+test('weekend schedules and selected customer groups change evidence; missing groups are never imputed',()=>{
+  const x=M.blank();x.hours=Array.from({length:7},(_,i)=>i>=5?[true,420,960]:[false,null,null]);
+  x.goals=['sales','customers'];x.customers=['residents','workers','commuters'];
+  const candidates=[{id:'a',modelRank:1,weekday:200,weekend:10,households:100,jobs:10},
+    {id:'b',modelRank:2,weekday:100,weekend:200,households:10,jobs:null}];
+  const result=M.rankOpportunities(x,candidates);
+  assert.equal(result.rows[1].components.sales,100);assert.equal(result.groups.length,2);
+  assert.equal(result.rows[0].states.customers,'partial');assert.equal(result.rows[1].states.customers,'partial');
+  assert.notEqual(result.rows[0].signature,result.rows[1].signature);
+  x.customers=['commuters'];assert(M.rankOpportunities(x,candidates).rows.every(r=>r.components.customers===null));
+  x.hours[0]=[null,null,null];assert.equal(M.morningWeights(x),null);
+});
+
+test('financial priorities compare only reviewed complete scenarios and maintain separate coverage groups',()=>{
+  const x=M.blank();x.ownerInStaffing=false;x.goals=['profit','risk'];
+  x.money={sales:44000,variable:13200,staffing:14000,ownerPay:2000,other:3000,rent:5400,extras:500,target:5000};
+  const candidates=[{id:'a',modelRank:2},{id:'b',modelRank:1},{id:'c',modelRank:3}];
+  const a={...M.scenarioDefaults(x),extras:500,askingRent:5200,reviewed:true};
+  const b={...a,askingRent:6200};
+  let result=M.rankOpportunities(x,candidates,{a,b});
+  assert.equal(result.groups.length,2);assert.equal(result.groups[0][0].candidate.id,'a');
+  assert.equal(result.rows[0].components.profit,100);assert.equal(result.rows[1].components.profit,0);
+  assert.equal(result.rows[2].score,null);
+  b.reviewed=false;result=M.rankOpportunities(x,candidates,{a,b});
+  assert.equal(result.rows[1].components.profit,null);assert.equal(result.rows[1].components.risk,null);
+  a.askingRent=null;assert.equal(M.rankOpportunities(x,candidates,{a}).rows[0].components.profit,null);
+});
+
+test('zero fixed costs and nonpositive margin distinguish operating break-even from an unreachable profit target',()=>{
+  const x=M.blank(),d={sales:100,variableRate:1,staffing:0,ownerPay:0,other:0,target:0,extras:0,askingRent:0,lowerSales:null,higherSales:null};
+  let r=M.financialScenario(x,d);assert.equal(r.central.profit,0);assert.equal(r.breakEven,0);assert.equal(r.targetSales,0);assert.equal(r.noFiniteBreakEven,false);
+  d.target=10;r=M.financialScenario(x,d);assert.equal(r.breakEven,0);assert.equal(r.targetSales,null);assert.equal(r.noFiniteBreakEven,false);
+  d.variableRate=1.2;r=M.financialScenario(x,d);assert.equal(r.breakEven,0);assert.equal(r.noFiniteBreakEven,false);
+  x.goals=['risk'];assert.equal(M.rankOpportunities(x,[{id:'a',modelRank:1}],{a:{...d,reviewed:true}}).rows[0].components.risk,null);
+});
+
+test('opportunity controller retains separate tab drafts, invalidates review after worksheet edits, and clears financial state',()=>{
+  const vm=require('node:vm'),fs=require('node:fs'),storage=new Map();
+  const profile=M.blank();profile.address='Synthetic café';profile.ownerInStaffing=false;
+  profile.money={sales:44000,variable:13200,staffing:14000,ownerPay:2000,other:3000,rent:5400,extras:500,target:5000};
+  profile.goals=['profit'];
+  const block=id=>({id,name:id,bounds:['A','B'],pin:[-73.9,40.6],cafe:{modelRank:id==='one'?1:2,link:null}});
+  function controller(scope){
+    const listeners={},nodes=new Map(),body={children:[],style:{},dataset:{explorerMode:'list'}};let route=null,toggled=false;
+    const node=selector=>{
+      if(selector==='input:invalid')return null;
+      if(!nodes.has(selector))nodes.set(selector,{innerHTML:'',textContent:'',focus(){},checked:false});return nodes.get(selector);
+    };
+    const shell={hidden:true,innerHTML:'',setAttribute(){},querySelector:node,addEventListener(type,fn){listeners[type]=fn;},replaceChildren(){this.innerHTML='';}};
+    body.append=el=>body.children.push(el);
+    const document={documentElement:{dataset:{scope}},body,createElement:()=>shell,
+      querySelector:s=>s==='button[data-explorer-mode]'?{click(){toggled=true;body.dataset.explorerMode='map';}}:null,addEventListener(){}};
+    const window={cafeSetupModel:M,cafeSetup:{snapshot:()=>structuredClone(profile)}};
+    vm.runInNewContext(fs.readFileSync(require.resolve('../../prototype/cafe-opportunities.js'),'utf8'),{window,document,
+      cafeModel:{search:()=>({blocks:['one','two','three','four','five','six'].map(block)}),defaults:()=>({})},radiusRanking:()=>({blocks:['one','two','three','four','five','six'].map(block)}),
+      discoveryEvidence:{lookup:()=>null},requestAnimationFrame(){},navigate:value=>{route=value;},
+      sessionStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)}});
+    const click=dataset=>listeners.click({target:{closest:()=>({dataset})},preventDefault(){}});
+    const field=(key,value)=>listeners.input({target:{dataset:{opField:key},value,checkValidity:()=>true}});
+    const review=()=>listeners.change({target:{id:'op-reviewed',checked:true}});
+    return {window,shell,node,click,field,review,get route(){return route;},get toggled(){return toggled;}};
+  }
+  let app=controller('alpha');app.window.cafeOpportunities.open('one');
+  app.field('extras','500');app.field('askingRent','5200');app.review();
+  assert.match(app.node('#op-results').innerHTML,/\$6,300/);assert.match(app.node('#op-results').innerHTML,/\$6,100/);
+  app.click({op:'list'});assert.equal((app.shell.innerHTML.match(/data-op-scenario=/g)||[]).length,4);
+  app.click({opMore:'1'});assert.equal((app.shell.innerHTML.match(/data-op-scenario=/g)||[]).length,6);
+  app.window.cafeOpportunities.open('two');assert.match(app.shell.innerHTML,/id="op-extras"[^>]*value=""/);
+  app.window.cafeOpportunities.open('one');assert.match(app.shell.innerHTML,/id="op-extras"[^>]*value="500"/);
+  app=controller('alpha');app.window.cafeOpportunities.open('one');
+  assert.match(app.shell.innerHTML,/\$6,300/); // Same-tab reload restores reviewed scenario.
+  profile.money.staffing=15000;app.window.cafeOpportunities.open('one');
+  assert.match(app.shell.innerHTML,/Review the assumptions above/);
+  assert.match(app.shell.innerHTML,/id="op-staffing"[^>]*value="14000"/); // Preserve deliberate site edits.
+  app.click({op:'map'});assert.equal(app.route,'Discovery');assert(app.toggled);
+  const other=controller('beta');other.window.cafeOpportunities.open('one');
+  assert.match(other.shell.innerHTML,/id="op-extras"[^>]*value=""/); // No cross-scope financial restore.
+  app.window.cafeOpportunities.clear();assert.equal(storage.has('site-selector-opportunity-session-v1'),false);
+  app.window.cafeOpportunities.open('one');assert.match(app.shell.innerHTML,/id="op-extras"[^>]*value=""/);
+  app.window.endCafeSetupSession();assert.equal(storage.has('site-selector-opportunity-session-v1'),false);assert.equal(app.shell.hidden,true);
+});

@@ -52,7 +52,7 @@
       '<div class="setup-content">'+(at>=0?'<div class="setup-progress" aria-label="Step '+(at+1)+' of '+steps.length+'">'+steps.map((_,i)=>'<i class="'+(i<=at?'done':'')+'"></i>').join('')+'</div>':'')+
       '<h1 tabindex="-1">'+escape(titles[step] || 'Do you have a current café location?')+'</h1>'+content()+
       '<p id="setup-error" class="setup-error" role="alert"></p><p id="setup-status" role="status">'+escape(message)+'</p>'+
-      (step!=='entry'?'<div class="setup-footer"><button class="setup-primary" data-action="next">'+(editing?'Return to review':step==='review'?'Explore locations':'Next')+'</button>'+
+      (step!=='entry'?'<div class="setup-footer"><button class="setup-primary" data-action="next">'+(editing?'Return to review':step==='review'?'Find opportunities':'Next')+'</button>'+
         '<button class="setup-secondary" data-action="explore">Explore without finishing</button><small>Unsaved entries stay in this tab. Save a private profile copy where available.</small></div>':'')+'</div>';
     if(storageError)status('Tab saving is unavailable. Keep this page open; your entries are still here.');
     if(focus){shell.scrollTop=0;shell.querySelector('h1').focus();}
@@ -85,7 +85,7 @@
       case 'goals':return goalsContent();
       case 'customers':return '<p>Choose the groups you want to serve. Their presence does not establish café demand.</p>'+
         Object.entries(customers).map(([k,v])=>check('setup-customer-'+k,v,data.customers.includes(k))).join('')+
-        note('These choices are saved for comparison. The current map does not yet use your customer preferences to rank locations.');
+        note('Your opportunities use supported customer evidence. Commuters remain unassessed; the map’s café-model rank stays separate.');
       case 'space':return '<p>These needs will become questions to check against actual storefront facts. Unknown details are not assumed to match.</p>'+
         input('setup-area','Minimum usable indoor area (sq ft)',data.space.area,'Optional; this is a requirement, not a verified listing size.','number')+
         check('setup-space-kitchen','Kitchen ventilation',data.space.kitchen)+check('setup-space-restroom','Customer restroom',data.space.restroom)+check('setup-space-stepFree','Step-free entrance',data.space.stepFree);
@@ -144,7 +144,7 @@
       '<details '+(data.otherGoal?'open':'')+'><summary>Something else matters?</summary><label for="setup-other-goal">Your own goal</label>'+
       '<textarea id="setup-other-goal" maxlength="240" rows="3">'+escape(data.otherGoal)+'</textarea><small>Kept privately with this setup. It does not affect recommendations yet.</small>'+
       '<button data-action="feedback">Preview a separate feedback note</button><div id="setup-feedback"></div></details>'+
-      note('Your preferences are saved. Personalized goal weighting is not available yet; the current map keeps its existing ranking.');
+      note('Your opportunities balance the priorities with supported evidence. Missing goals stay unassessed; the map keeps its separate café-model ranking.');
   }
   function reviewSection(key,text){return '<section class="setup-review"><div class="setup-review-head"><h2>'+titles[key]+'</h2><button data-edit="'+key+'">Edit</button></div><p>'+text+'</p></section>';}
   function reviewContent(){
@@ -161,8 +161,8 @@
       coverageContent()+'<div class="setup-actions">'+(personal?'<button data-action="save">Save setup to my private profile</button><button data-action="load">Open saved setup</button>':
       root.scope && root.profileFigures==='enabled'?'<a id="setup-signin" href="/account">Sign in to save to a private profile</a>':'<small>Private profile saving is not enabled here. Entries remain in this tab.</small>')+
       '</div>'+(personal?'<button class="setup-secondary" data-action="delete-profile">'+M.profileRemoval.label+'</button>':'')+
-      '<button data-action="clear">Clear this tab’s setup</button>'+
-      note('This worksheet describes your current café. It does not yet project revenue or rent capacity at a new location.');
+      '<button data-action="clear">Clear this tab’s setup and scenarios</button>'+
+      note('Use this baseline to compare location evidence and editable sales and rent scenarios.');
   }
   function validateStep(){
     const form=shell.querySelector('.setup-content');
@@ -286,7 +286,7 @@
       else{const steps=M.steps(data),i=steps.indexOf(step);moveTo(i>0?steps[i-1]:'entry');}
     }else if(action==='next'){
       if(!validateStep())return;
-      if(step==='review'){data.complete=true;remember();explore();return;}
+      if(step==='review'){data.complete=true;remember();explore();window.cafeOpportunities?.open();return;}
       if(editing){editing=false;moveTo('review');}
       else{const steps=M.steps(data);moveTo(steps[steps.indexOf(step)+1]||'review');}
     }else if(action==='current-hours'){futureTab=false;render(false);}
@@ -297,7 +297,7 @@
       remember();status('Existing sales, staffing and rent copied where available. Review them; the cost split and owner pay remain unanswered. Your selected location has not changed.');
     }else if(action==='save'||action==='load')profile(action);
     else if(action==='delete-profile')profile('delete');
-    else if(action==='clear'&&confirm('Clear this tab’s café setup? Your profile copy and saved places will remain.')){data=M.blank();remember();moveTo('entry');}
+    else if(action==='clear'&&confirm('Clear this tab’s café setup and location scenarios? Your profile copy and saved places will remain.')){data=M.blank();window.cafeOpportunities?.clear();remember();moveTo('entry');}
     else if(action==='feedback'){
       const slot=shell.querySelector('#setup-feedback');
       slot.replaceChildren();const p=document.createElement('p');p.textContent=data.otherGoal||'Enter your goal first.';slot.append(p);

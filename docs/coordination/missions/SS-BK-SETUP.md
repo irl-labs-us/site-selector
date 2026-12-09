@@ -1,4 +1,4 @@
-# Café setup · Milestone 2
+# Café setup and personalized opportunities · Milestones 2–3
 
 ## Outcome and non-goals
 
@@ -38,7 +38,7 @@ Risk class high: private-profile payload handling and coordination documentation
 
 ## Handoff
 
-Draft PR against current staging, local preview, test evidence and limitations. Keep the draft state. Angela alone merges. Milestone 3 remains unstarted. Record actual verification and review results here before handoff.
+Draft PR against current staging, local preview, test evidence and limitations. Keep the draft state. Angela alone merges. Milestone 3 was subsequently authorized below; Milestone 4 remains unstarted. Record actual verification and review results here before handoff.
 
 ## Implementation and verification · December 9
 
@@ -66,3 +66,27 @@ The mandatory post-push review of 21f1b69 returned needs-work for deletion discl
 ## Profit target placement · December 9
 
 Angela requested the desired monthly business profit beneath the estimated current-café profit before Milestone 3. Accepted: reorder the existing Profit target screen so the current result (or missing-input explanation) appears immediately before the desired-profit input. Existing labels, calculations and saved values remain unchanged. Integration owns this small layout adjustment; independent review covers the exact commit. No new controls or design tool are needed.
+
+## Milestone 3 · authorized December 9
+
+- Source/status: Angela authorized moving to Milestone 3 after the profit-field adjustment. Milestone 2 remains in draft PR #71 with passing exact-head checks; merge remains Angela's decision. Continue in the current isolated checkout and carry the existing approvals forward.
+- Outcome: connect the accepted worksheet to a compact opportunities shortlist, evidence comparisons, editable location sales/cost scenarios, profit after owner pay and base-rent capacity. Use the existing accepted phone flow and styling; no new design tool or visual direction.
+- Team: integration owns code/UI and this mission; economics_contract audits economics and evidence read-only; an independent reviewer checks the exact completed commit. Maximum three concurrent agents, zero new paid services, no outreach/merge/deployment.
+- Scope: setup model/controller/style and existing browser entry, plus bounded opportunity UI/model/test files if needed. Preserve exploration without a worksheet, original café-model ordering as a distinct option, map actions and saved places. No new source data or database schema.
+- Agreed calculations: variable costs rise with entered scenario sales; current rent is baseline only; separate owner pay is deducted once; target profit is after owner pay. Asking rent and occupancy extras stay unknown until entered. Sales scenarios are editable assumptions, never validated revenue predictions. No default percentage uplift/downside range.
+- Owner ranking decision: Angela accepted transparent descending weights and unassessed evidence exclusions in this chat. Financial goals require candidate assumptions; no proxy from traffic to profit.
+- Gates: meaningful arithmetic/missingness and recovery tests, source linkage/coverage checks, phone/browser verification, independent exact-head review and hosted governance. Hand off for Angela's milestone acceptance before Milestone 4. Stop after two distinct failed approaches to one blocker or a material evidence/scope conflict.
+
+- Ranking decisions accepted by Angela in this chat: descending linear goal weights; unavailable goals remain unassessed; financial goals require location assumptions. Weekday/weekend shares follow planned full 8–9 a.m. mornings, selected supported customer categories have equal influence, weekend traffic is a visitor proxy only, and commuters remain unassessed. Partial/missing schedules are not treated as all-day traffic coverage.
+- Implementation paths within the authorized journey: existing prototype/cafe-setup-model.js, cafe-setup.js, cafe-setup.css, index.html, cafe-detail.js and scripts/tests/cafe_setup.cjs; new bounded prototype/cafe-opportunities.js; existing mission and normalized feedback. Adding a contextual scenario action on block details is part of the accepted worksheet-to-location journey. No governance or API schema changes.
+
+## Milestone 3 verification and limits
+
+- Implemented a separate personalized opportunities view using the existing map area/filters, a compact three-per-group shortlist with Show more, and contextual entry from block detail. The map's café-presence model remains a distinct exploration order. Scores never replace missing evidence with medians and never compare different goal-coverage groups as one global rank.
+- Sales comparisons use only fully covered 8–9 a.m. mornings; incomplete/unknown schedules and partial-hour coverage remain gaps. Customer groups use supported nearby-household/job counts and the disclosed weekend-traffic proxy; commuters remain unassessed. Income is context only. Staffing feasibility and actual space/build-out facts remain checks, not invented scores.
+- Reviewed location scenarios explicitly copy current figures as starting assumptions, with no inferred sales uplift. Owners edit sales, variable share, staffing, separate owner pay, other costs, profit target and occupancy extras. Asking rent and its owner-reported source are separate. Lower/higher sales start blank. Capacity, profit after owner pay, operating break-even, target sales and rent headroom are calculated when the required values exist.
+- Scenario drafts are per location in scoped sessionStorage (up to 100), retained across reload and map/worksheet navigation. They are explicitly excluded from the current private-profile save. Worksheet/format/hours changes invalidate scenario review without erasing deliberate location edits. Clear-tab and session-end clear financial scenario drafts.
+- Nineteen Node model/controller/API tests pass, including ranking tradeoffs, unknown evidence, schedule effects, separate coverage groups, variable costs, owner-pay accounting, zero-sales and nonpositive-margin edges, two location drafts, reload, scope isolation, review invalidation, map navigation and cleanup. All 39 prototype JS syntax checks, the café-model regression and local-preview integration test pass. No browser tests were run through a separate automation driver.
+- CUA local browser rehearsal at 390×844: actual worksheet with synthetic figures, confirmed baseline street, complete copied hours, goals, opportunities, scenario, rent capacity before asking rent, hypothetical rent source, financial comparison, lower/higher inputs, reload retention, block inspection, contextual reopening, and Map returning to the map. The prior requested profit-field placement is visibly correct. Compact cards keep their primary actions visible on a phone.
+- Review fixes: economics review found zero fixed costs with a nonpositive margin was mislabeled as no finite break-even; corrected and regression-covered, with risk still unassessed. UX review found Map could reveal block detail and clearing setup left scenario copies; corrected and controller-covered. The real browser caught a map-toggle selector matching the body instead of the button; the selector is now button-qualified and contextual Map was reverified.
+- Remaining limits: no physical phone or live authenticated profile roundtrip. No revenue model has been validated. Asking rent, availability and storefront features are not independently verified. Financial rankings compare owner-entered assumptions; absent evidence remains unassessed. Other-goal feedback delivery is still disconnected. No new paid service, database schema, merge or deployment; Angela owns milestone and visual acceptance.

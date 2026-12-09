@@ -67,6 +67,34 @@
     if(x.ownerInStaffing===null)missing.push('ownerPayIncluded');
     return missing.length ? {missing,profit:null} : {missing,profit:x.money.sales-needed.filter(k=>k!=='sales').reduce((n,k)=>n+x.money[k],0)};
   }
+  // Repeating current figures is a starting assumption, never a location forecast.
+  function scenarioDefaults(x) {
+    return {sales:x.money.sales,variableRate:x.money.sales>0 && x.money.variable!==null?x.money.variable/x.money.sales:null,
+      staffing:x.money.staffing,ownerPay:x.ownerInStaffing===null?null:x.ownerInStaffing?0:x.money.ownerPay,
+      other:x.money.other,target:x.money.target,extras:null,askingRent:null,lowerSales:null,higherSales:null};
+  }
+  function financialScenario(x,draft) {
+    const keys=['sales','variableRate','staffing','ownerPay','other','target','extras','askingRent','lowerSales','higherSales'];
+    const values=Object.fromEntries(keys.map(k=>[k,typeof draft?.[k]==='number' && Number.isFinite(draft[k]) && draft[k]>=0?draft[k]:null]));
+    const missing=keys.filter(k=>!['askingRent','lowerSales','higherSales'].includes(k) && values[k]===null);
+    const round=n=>Number.isFinite(n)?Math.round((n+Number.EPSILON)*100)/100:null;
+    const calculate=sales=>{
+      if(missing.length || sales===null)return null;
+      const variable=sales*values.variableRate,fixed=values.staffing+values.ownerPay+values.other+values.extras;
+      const capacity=round(sales-variable-fixed-values.target);
+      const profit=values.askingRent===null?null:round(sales-variable-fixed-values.askingRent);
+      return {sales,variable:round(variable),fixed:round(fixed),capacity,profit,
+        targetGap:profit===null?null:round(profit-values.target),
+        changeFromCurrent:profit===null || baseline(x).profit===null?null:round(profit-baseline(x).profit)};
+    };
+    const central=calculate(values.sales),margin=values.variableRate===null?null:1-values.variableRate;
+    const fixed=central===null || values.askingRent===null?null:central.fixed+values.askingRent;
+    return {values,missing,central,lower:calculate(values.lowerSales),higher:calculate(values.higherSales),
+      margin,breakEven:fixed===null?null:margin>0?round(fixed/margin):fixed===0?0:null,
+      targetSales:fixed===null?null:margin>0?round((fixed+values.target)/margin):fixed===0 && values.target===0?0:null,
+      noFiniteBreakEven:fixed!==null && margin<=0 && fixed>0,
+      rentHeadroom:central===null || values.askingRent===null?null:round(central.capacity-values.askingRent)};
+  }
   function coverage(x) {
     if(x.futureMode==='unknown') return {status:'unknown',full:[],partial:[],outside:[],unentered:[]};
     const hours=x.futureMode==='same'?x.hours:x.futureHours;
@@ -80,6 +108,57 @@
       }
     });
     return result;
+  }
+  function morningWeights(x) {
+    const c=coverage(x);
+    if(c.status==='unknown' || c.unentered.length)return null;
+    const weekday=c.full.filter(i=>i<5).length,weekend=c.full.filter(i=>i>=5).length;
+    return weekday+weekend?{weekday,weekend,partial:c.partial}:null;
+  }
+  function rankOpportunities(x,candidates,drafts={}) {
+    const selected=x.order.filter(g=>x.goals.includes(g)),weights=Object.fromEntries(selected.map((g,i)=>[g,selected.length-i]));
+    const mornings=morningWeights(x);
+    const rows=candidates.map(c=>{
+      const scenario=drafts[c.id],f=scenario?.reviewed?financialScenario(x,scenario):null;
+      const morning=mornings && (!mornings.weekday || Number.isFinite(c.weekday)) && (!mornings.weekend || Number.isFinite(c.weekend))?
+        ((mornings.weekday?c.weekday*mornings.weekday:0)+(mornings.weekend?c.weekend*mornings.weekend:0))/(mornings.weekday+mornings.weekend):null;
+      const raw={sales:morning,residents:c.households,workers:c.jobs,weekend:c.weekend,
+        profit:f?.central?.profit??null,risk:f?.margin>0 && f.breakEven!==null && f.values.sales>0?
+          (f.values.sales-f.breakEven)/f.values.sales:null};
+      return {candidate:c,raw,financial:f,components:{},states:{}};
+    });
+    const percentile={};
+    for(const metric of ['sales','residents','workers','weekend','profit','risk']){
+      const sorted=rows.map(r=>r.raw[metric]).filter(Number.isFinite).sort((a,b)=>a-b),values=new Map();
+      for(let i=0;i<sorted.length;){let end=i+1;while(end<sorted.length && sorted[end]===sorted[i])end++;
+        values.set(sorted[i],sorted.length===1?50:100*(i+end-1)/(2*(sorted.length-1)));i=end;}
+      percentile[metric]=values;
+    }
+    for(const row of rows){
+      for(const goal of selected){
+        let value=null,state='not assessed';
+        if(['sales','profit','risk'].includes(goal))value=percentile[goal].get(row.raw[goal])??null;
+        if(goal==='customers'){
+          const observed=x.customers.filter(k=>k!=='commuters' && Number.isFinite(row.raw[k]));
+          if(observed.length){value=observed.reduce((n,k)=>n+percentile[k].get(row.raw[k]),0)/observed.length;
+            state=observed.length===x.customers.length?'assessed':'partial';}
+        }
+        if(value!==null && state==='not assessed')state='assessed';
+        row.components[goal]=value;row.states[goal]=state;
+      }
+      row.assessed=selected.filter(g=>row.components[g]!==null);
+      // Coverage signatures prevent scores with different evidence from being directly compared.
+      row.signature=selected.map(g=>g+':'+row.states[g]+(g==='customers'?':'+x.customers.filter(k=>k!=='commuters'&&Number.isFinite(row.raw[k])).join(','):'')).join('|');
+      const total=row.assessed.reduce((n,g)=>n+weights[g],0);
+      row.shares=Object.fromEntries(row.assessed.map(g=>[g,weights[g]/total]));
+      row.score=total?row.assessed.reduce((n,g)=>n+row.shares[g]*row.components[g],0):null;
+      row.partial=selected.some(g=>row.states[g]!=='assessed');
+    }
+    const groups=new Map();
+    for(const row of rows){if(!groups.has(row.signature))groups.set(row.signature,[]);groups.get(row.signature).push(row);}
+    return {weights,mornings,groups:[...groups.values()].map(group=>group.sort((a,b)=>
+      (b.score??0)-(a.score??0) || a.candidate.modelRank-b.candidate.modelRank || a.candidate.id.localeCompare(b.candidate.id)))
+      .sort((a,b)=>b[0].assessed.length-a[0].assessed.length || b.length-a.length),rows};
   }
   const steps = x => ['location','hours','sales','costs','target','goals',
     ...(x.goals.includes('customers')?['customers']:[]),...(x.goals.includes('space')?['space']:[]),'review'];
@@ -100,5 +179,5 @@
       '{'+Object.entries(value).map(([k,v])=>JSON.stringify(k)+': '+text(v)).join(', ')+'}':JSON.stringify(value);
     return new TextEncoder().encode(text(x)).length;
   }
-  return {parseTime,copyHours,days,goals,moneyKeys,profileRemoval,blank,valid,validDraft,validHours,intervalErrors,baseline,coverage,steps,fromLegacy,jsonBytes};
+  return {morningWeights,rankOpportunities,scenarioDefaults,financialScenario,parseTime,copyHours,days,goals,moneyKeys,profileRemoval,blank,valid,validDraft,validHours,intervalErrors,baseline,coverage,steps,fromLegacy,jsonBytes};
 });
