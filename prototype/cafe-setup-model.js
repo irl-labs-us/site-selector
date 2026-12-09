@@ -15,6 +15,11 @@
     space:['Space that fits','Check space and build-out requirements against confirmed storefront details.']
   };
   const moneyKeys = ['sales','variable','staffing','ownerPay','other','rent','extras','target'];
+  const profileRemoval={
+    label:'Delete saved café setup and calculator figures',
+    confirmation:'Delete your saved café setup (including its address, hours, goals and financial inputs) and all saved calculator figures from your private profile? This tab will keep its current entries.',
+    success:'Saved café setup and calculator figures deleted. This tab still has its current entries.'
+  };
   const schedule = () => days.map(() => [null,null,null]);
   const blank = () => ({version:1,address:'',origin:'',hours:schedule(),futureMode:'same',futureHours:schedule(),
     money:Object.fromEntries(moneyKeys.map(k=>[k,null])),ownerInStaffing:null,goals:[],order:Object.keys(goals),
@@ -81,5 +86,5 @@
       '{'+Object.entries(value).map(([k,v])=>JSON.stringify(k)+': '+text(v)).join(', ')+'}':JSON.stringify(value);
     return new TextEncoder().encode(text(x)).length;
   }
-  return {days,goals,moneyKeys,blank,valid,validDraft,validHours,intervalErrors,baseline,coverage,steps,fromLegacy,jsonBytes};
+  return {days,goals,moneyKeys,profileRemoval,blank,valid,validDraft,validHours,intervalErrors,baseline,coverage,steps,fromLegacy,jsonBytes};
 });

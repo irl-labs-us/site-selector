@@ -114,3 +114,23 @@ test('known historical candidate and projection fields do not block refreshed pr
   assert.equal(status,409);
   assert.equal(stored.unknown,'not a recognized historical field');
 });
+
+test('the explicitly disclosed profile deletion clears setup and calculator data together',async t=>{
+  const {default:model}=await import('../../prototype/cafe-setup-model.js');
+  let stored={scenario:{origin:'shop',setup:model.blank()},rent:4000};
+  let status;
+  t.mock.method(globalThis,'fetch',async(url,options)=>{
+    assert.equal(options.method,'PATCH');
+    stored=JSON.parse(options.body);
+    return new Response(null,{status:204});
+  });
+  await worksheetRequest({req:{method:'DELETE'},res:{},body:async()=>'',reply:(_,code)=>{status=code;},
+    ids:new Set(['shop']),token:'test',owner:'same-owner',endpoint:'https://example.invalid',apiKey:'test'});
+  assert.equal(status,204);
+  assert.equal(stored.scenario,null);
+  assert.equal(stored.rent,null);
+  for(const text of Object.values(model.profileRemoval)){
+    assert.match(text,/café setup/);
+    assert.match(text,/calculator figures/);
+  }
+});

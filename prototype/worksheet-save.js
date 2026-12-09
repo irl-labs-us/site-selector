@@ -10,7 +10,7 @@
   const inputs=Array.from(form.elements);
   const controls=document.createElement('section');
   controls.innerHTML='<p>Figures stay in this tab for this session. '+(personal?'Save to your profile to use them next time.':'')+'</p>'+
-    '<div class="workspace-actions">'+(personal?'<button type="button" id="save-figures">Save to my profile</button><button type="button" id="load-figures">Open saved figures</button><button type="button" id="delete-figures">Delete saved figures</button>':
+    '<div class="workspace-actions">'+(personal?'<button type="button" id="save-figures">Save to my profile</button><button type="button" id="load-figures">Open saved figures</button><button type="button" id="delete-figures">'+cafeSetupModel.profileRemoval.label+'</button>':
     hosted && profileEnabled?'<a href="/account" id="profile-signin">Sign in to save to a profile</a>':'')+'</div><p id="worksheet-status" role="status"></p>';
   $('rent-help').textContent='Enter your own figures or try a scenario.';
   window.positionWorksheetControls=()=>{
@@ -104,7 +104,7 @@
         remember();
         message('Saved profile figures opened.');
       }else if(method==='DELETE'){
-        message('Your profile copy was deleted. This tab still has its current figures.');
+        message(cafeSetupModel.profileRemoval.success);
       }else if(figures.scenario && $('shop-setup').open && editStart===editRevision){
         if(rentScenario.closeSetup(true)===false) message('Previous figures saved. Confirm or cancel your latest location search.');
         else message('Figures saved to your profile.');
@@ -123,7 +123,7 @@
     }).join('\n')))request('PUT',{scenario});
   };
   $('delete-figures').onclick=()=>{
-    if(confirm('Delete all saved calculator figures from your profile? Your current tab will keep its figures.'))request('DELETE');
+    if(confirm(cafeSetupModel.profileRemoval.confirmation))request('DELETE');
   };
   $('load-figures').onclick=()=>{
     if((rentScenario.hasFigures() || inputs.some(el=>el.value)) && !confirm('Open your saved profile figures in this tab?'))return;

@@ -160,7 +160,8 @@
       (data.format==='change'?note('Review sales, staffing and operating costs for the changed format before relying on a location scenario.'):'')+
       coverageContent()+'<div class="setup-actions">'+(personal?'<button data-action="save">Save setup to my private profile</button><button data-action="load">Open saved setup</button>':
       root.scope && root.profileFigures==='enabled'?'<a id="setup-signin" href="/account">Sign in to save to a private profile</a>':'<small>Private profile saving is not enabled here. Entries remain in this tab.</small>')+
-      '</div><button data-action="clear">Clear this tab’s setup</button>'+
+      '</div>'+(personal?'<button class="setup-secondary" data-action="delete-profile">'+M.profileRemoval.label+'</button>':'')+
+      '<button data-action="clear">Clear this tab’s setup</button>'+
       note('This worksheet describes your current café. It does not yet project revenue or rent capacity at a new location.');
   }
   function validateStep(){
@@ -274,6 +275,7 @@
       for(const k of M.moneyKeys)if(data.money[k]===null&&imported.money[k]!==null)data.money[k]=imported.money[k];
       remember();status('Existing sales, staffing and rent copied where available. Review them; the cost split and owner pay remain unanswered. Your selected location has not changed.');
     }else if(action==='save'||action==='load')profile(action);
+    else if(action==='delete-profile')profile('delete');
     else if(action==='clear'&&confirm('Clear this tab’s café setup? Your profile copy and saved places will remain.')){data=M.blank();remember();moveTo('entry');}
     else if(action==='feedback'){
       const slot=shell.querySelector('#setup-feedback');
@@ -292,9 +294,10 @@
     if(action==='save' && M.intervalErrors(data).length){status('Review opening and closing times before saving: '+M.intervalErrors(data).join(', '));return;}
     if(action==='save'&&!confirm('Save your café setup and financial inputs to your private profile? This does not share your Other goal as feedback.'))return;
     if(action==='load'&&!confirm('Open your saved profile setup? This will replace this tab’s setup, unless you edit while it loads.'))return;
-    const start=revision, snapshot=copy(data);busy=true;status(action==='save'?'Saving private setup…':'Opening saved setup…');
+    if(action==='delete'&&!confirm(M.profileRemoval.confirmation))return;
+    const start=revision, snapshot=copy(data);busy=true;status(action==='save'?'Saving private setup…':action==='delete'?'Deleting saved profile copy…':'Opening saved setup…');
     try{
-      const response=await fetch('/api/worksheet',{method:action==='save'?'PUT':'GET',cache:'no-store',
+      const response=await fetch('/api/worksheet',{method:action==='save'?'PUT':action==='delete'?'DELETE':'GET',cache:'no-store',
         headers:{'Content-Type':'application/json','X-Preview-Scope':scope},
         body:action==='save'?JSON.stringify({scenario:{setup:snapshot}}):undefined});
       if(ended)return;
@@ -309,7 +312,8 @@
         else if(row.scenario){loadedLegacy=row.scenario;data=M.fromLegacy(row.scenario);status('Older calculator figures opened. Review the imported sales, staffing and rent; complete the cost split and owner pay.');}
         else {status('No saved setup found.');return;}
         remember();editing=false;step='review';render();
-      }else status(revision===start?'Setup saved to your private profile.':'The earlier setup was saved. Your newer edits remain in this tab.');
+      }else if(action==='delete')status(M.profileRemoval.success);
+      else status(revision===start?'Setup saved to your private profile.':'The earlier setup was saved. Your newer edits remain in this tab.');
     }catch(error){status(error instanceof TypeError?'Connection unavailable. Your setup remains in this tab.':error.message);}
     finally{busy=false;}
   }
