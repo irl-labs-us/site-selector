@@ -258,14 +258,14 @@
       const from=Number(button.dataset.copy),slot=shell.querySelector('#setup-copy-'+from);
       if(!copySource(from))return;
       slot.innerHTML='<fieldset><legend>Copy '+M.days[from]+' to selected days</legend>'+
-        M.days.map((d,i)=>i===from?'':check('setup-copy-day-'+i,d,false)).join('')+
+        M.days.map((d,i)=>i===from?'':check('setup-copy-day-'+from+'-'+i,d,false)).join('')+
         '<button data-apply-copy="'+from+'">Apply to selected days</button></fieldset>';return;
     }
     if(button.dataset.applyCopy!==undefined){
       const from=Number(button.dataset.applyCopy),source=copySource(from);
       if(!source)return;
       const slot=shell.querySelector('#setup-copy-'+from);
-      const targets=Array.from(slot.querySelectorAll('[id^="setup-copy-day-"]:checked'),el=>Number(el.id.slice(15)));
+      const targets=Array.from(slot.querySelectorAll('[id^="setup-copy-day-"]:checked'),el=>Number(el.id.split('-').at(-1)));
       if(!targets.length){fail('Select at least one day to copy these hours to.');return;}
       const hours=M.copyHours(futureTab?data.futureHours:data.hours,from,targets,...source);
       if(!hours)return;

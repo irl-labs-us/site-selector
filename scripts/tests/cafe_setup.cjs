@@ -115,9 +115,20 @@ test('real copy controller reads live inputs, rejects incomplete source and scop
   // No input/change event: a native time control may commit only when it loses focus.
   assert.equal(snapshot().hours[0][1],null);
   click({copy:'0'});
-  get('#setup-copy-0').querySelectorAll=()=>[{id:'setup-copy-day-1'}];
+  get('#setup-copy-0').querySelectorAll=()=>[{id:'setup-copy-day-0-1'}];
   click({applyCopy:'0'});
   assert.deepEqual(snapshot().hours.slice(0,2),[[true,420,960],[true,420,960]]);
+  // Multiple panels must not share checkbox IDs: labels must target their own day.
+  click({open:'2'});
+  get('[data-time="2-1"]').value='10:00';get('[data-time="2-2"]').value='19:00';
+  click({copy:'2'});
+  const ids=selector=>[...get(selector).innerHTML.matchAll(/id="(setup-copy-day-[^"]+)"/g)].map(match=>match[1]);
+  const allIds=[...ids('#setup-copy-0'),...ids('#setup-copy-2')];
+  assert.equal(allIds.length,12);assert.equal(new Set(allIds).size,12);
+  get('#setup-copy-2').querySelectorAll=()=>[{id:'setup-copy-day-2-3'}];
+  click({applyCopy:'2'});
+  assert.deepEqual(snapshot().hours[3],[true,600,1140]);
+  assert.deepEqual(snapshot().hours[1],[true,420,960]);
   const before=snapshot();
   get('[data-time="0-2"]').value='';
   click({applyCopy:'0'});
@@ -134,7 +145,7 @@ test('real copy controller reads live inputs, rejects incomplete source and scop
   listeners.change[0]({target:{dataset:{},name:'future-mode',value:'different'}});
   click({open:'0'});
   get('[data-time="0-1"]').value='09:00';get('[data-time="0-2"]').value='18:00';
-  get('#setup-copy-0').querySelectorAll=()=>[{id:'setup-copy-day-2'}];
+  get('#setup-copy-0').querySelectorAll=()=>[{id:'setup-copy-day-0-2'}];
   click({copy:'0'});click({applyCopy:'0'});
   assert.deepEqual(snapshot().futureHours[2],[true,540,1080]);
   assert.deepEqual(snapshot().hours[1],[true,420,960]);
