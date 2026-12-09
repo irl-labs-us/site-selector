@@ -20,10 +20,69 @@ test('profile accepts reusable shop figures, rejects candidate and projection da
     await send('PUT',input);
     assert.equal(statuses.at(-1),400);
   }
-  assert.equal(requests.length,1);
+  assert.equal(requests.length,2); // Read/merge protects the other profile editor's data.
   await send('DELETE');
   assert.equal(statuses.at(-1),204);
   assert.match(requests.at(-1).url,/owner_id=eq.mock-owner$/);
   assert.equal(requests.at(-1).method,'PATCH');
   assert.deepEqual(JSON.parse(requests.at(-1).body),{rent:null,extras:null,other:null,days:null,margin:null,scenario:null});
+});
+
+test('setup and legacy saves preserve each other, enforce the schema and bound UTF-8 JSONB bytes', async t => {
+  const {default:model}=await import('../../prototype/cafe-setup-model.js');
+  let stored={origin:'shop',labor:12000};
+  const statuses=[];
+  t.mock.method(globalThis,'fetch',async(url,options)=>{
+    if(!options.method)return Response.json([{scenario:stored}]);
+    stored=JSON.parse(options.body).scenario;
+    return new Response(null,{status:204});
+  });
+  const send=payload=>worksheetRequest({
+    req:{method:'PUT'},res:{},body:async()=>JSON.stringify(payload),reply:(_,status)=>statuses.push(status),
+    ids:new Set(['shop']),token:'test',owner:'mock-owner',endpoint:'https://example.invalid',apiKey:'test'
+  });
+  const setup=model.blank();setup.address='A current café';setup.otherGoal='A quiet workspace';
+  await send({scenario:{setup}});
+  assert.equal(statuses.at(-1),204);
+  assert.equal(stored.labor,12000);
+  assert.deepEqual(stored.setup,setup);
+  await send({scenario:{origin:'shop',labor:14000}});
+  assert.equal(statuses.at(-1),204);
+  assert.deepEqual(stored.setup,setup);
+  assert.equal(stored.labor,14000);
+  const previous=structuredClone(stored);
+  for(const bad of [{...setup,extra:'rejected'},{...setup,origin:'unknown'},{...setup,money:{...setup.money,sales:-1}},
+    {...setup,order:['profit','profit']},{...setup,futureMode:'invented'}]){
+    await send({scenario:{setup:bad}});
+    assert.equal(statuses.at(-1),400);
+    assert.deepEqual(stored,previous);
+  }
+  const large={...setup,address:'界'.repeat(160),otherGoal:'界'.repeat(240),origin:'shop',
+    money:Object.fromEntries(model.moneyKeys.map(k=>[k,1000000000]))};
+  assert(model.jsonBytes({...stored,setup:large})>2048);
+  await send({scenario:{setup:large}});
+  assert.equal(statuses.at(-1),413);
+  assert.deepEqual(stored,previous);
+});
+
+test('overlapping setup and calculator writes retain both sections for the same owner',async t=>{
+  const {default:model}=await import('../../prototype/cafe-setup-model.js');
+  let stored=null;
+  t.mock.method(globalThis,'fetch',async(url,options)=>{
+    if(!options.method){
+      const snapshot=structuredClone(stored);
+      await new Promise(resolve=>setTimeout(resolve,10));
+      return Response.json(snapshot?[{scenario:snapshot}]:[]);
+    }
+    stored=JSON.parse(options.body).scenario;
+    return new Response(null,{status:204});
+  });
+  const statuses=[];
+  const send=scenario=>worksheetRequest({req:{method:'PUT'},res:{},body:async()=>JSON.stringify({scenario}),
+    reply:(_,status)=>statuses.push(status),ids:new Set(['shop']),token:'test',owner:'same-owner',
+    endpoint:'https://example.invalid',apiKey:'test'});
+  await Promise.all([send({setup:model.blank()}),send({origin:'shop',labor:12000})]);
+  assert.deepEqual(statuses,[204,204]);
+  assert.deepEqual(stored.setup,model.blank());
+  assert.equal(stored.labor,12000);
 });

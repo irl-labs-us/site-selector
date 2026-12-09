@@ -52,6 +52,7 @@
   window.resetRentAccess=()=>{revision++;rentScenario.restore();message('');};
   function endSession(){
     ended=true;
+    window.endCafeSetupSession?.();
     try{sessionStorage.removeItem(draftKey);}catch{}
     document.body.hidden=true;
   }
