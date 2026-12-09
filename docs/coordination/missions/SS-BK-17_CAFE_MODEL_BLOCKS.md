@@ -193,3 +193,62 @@ These were taken after Angela merged PR #68, in answer to one question each.
 
   Their percentiles are empty, and the regression imputes the training median.
 - **Ties:** 5,857 blocks share their score, as rounded to 5 decimals, with another block. The interface must order blocks by the exported `rank` field, which breaks ties by stretch ID, not by re-sorting scores. The top 10% and top 20% sets do not depend on this.
+
+## Interface decisions (Angela, December 8, 2026, chat)
+
+These were taken after Angela merged PR #69 and asked for the interface build.
+
+| # | Decision | Source / status |
+| --- | --- | --- |
+| 7 | Build the interface once #69 is merged; after Angela merges it, ask before updating the private preview; accept it from the PR's screenshots, then on her phone. | Angela / accepted (agent recommendation) |
+| 8 | Café blocks reach the features keyed to MIT stretches (listing leads, rent comparison, saved-block context) through a precomputed link to an MIT stretch on the same street. Unlinked blocks keep Save and detail, and say why rent comparison is unavailable. The traffic filter uses the model's own foot-traffic input. | Angela / accepted (agent recommendation) |
+| 9 | The map shows block faces as lines (top 10% dark green, top 20% light green, the rest thin grey from zoom 15). The block-group "Block fit" shading is removed; the census layers stay under Map display. | Angela / accepted (agent recommendation) |
+| 10 | The Claude Doc gets a short "In the product" section now. | Angela / accepted; done |
+
+## Interface (built December 8, 2026)
+
+- **Link file:** `scripts/build_cafe_block_links.cjs` writes `prototype/cafe-block-links.js` from committed prototype files only.
+  - The prototype holds no MIT line geometry, only each stretch's midpoint and its two cross-street names. The link therefore uses the street name, the cross streets and the distance from the MIT midpoint to the café block's line. It does not overlap two lines, as first described to Angela.
+  - Rules, on the same street only: a shared cross street within 400 m ("cross"), else the nearest midpoint within 250 m ("nearest"), else none.
+  - Result: 7,830 cross, 349 nearest, 1,284 unlinked. Of the 946 top-10% blocks, 846 are linked.
+- **Ranking:** `prototype/cafe-model.js` ranks the 9,463 block faces from `cafe-blocks.js`.
+  - At 1× the order is the exported rank, with ties broken as exported.
+  - The sliders (0× to 2× in steps of 0.25) add (w − 1) × each group's regression contribution to the model's logit. Bands follow the adjusted rank.
+- **Blocks list:** heading "Blocks ranked by the café model", the chips All / No listed café / Unclear / Café listed, one card per block face, an "Adjusted ranking" notice with "Restore the café model's order", and the empty state with "Widen the area".
+  - "No listed café" includes blocks labelled as having no café; "Café listed" includes blocks labelled as having one.
+  - A card names the café on the block itself. Chains and places near a corner are explained in the block detail.
+- **Block detail** (`prototype/cafe-detail.js`):
+  - the rank and band, the café status and the one-sentence summary;
+  - Save, listing leads, and rent comparison where the block is linked;
+  - the cafés behind the status, with source and the reason each is unclear;
+  - "What the model sees": 13 inputs with percentile bars, grouped like the sliders, with length shown separately;
+  - commercial sites, the census block group, and the line "not how a new café would do".
+- **Saved settings:** `compositeProfileVersion` is now 4. A saved search from version 3 or earlier with custom 60/20/20 weights is reset to the café model and shows the reset notice once. Saved places, area, day and listing filters are kept.
+- **Removed from view:**
+  - the "Block fit" map layer;
+  - the map's composite weight sliders;
+  - the composite score row and "% weight" labels in Compare;
+  - "Composite x/100" in census popups, which now name the group's highest café-model block in the search.
+- **Unchanged:** the legacy area composite code (`composite-model.js`, `rankRadiusBlocks`) stays for the MIT stretch views and its own tests. It no longer orders Blocks.
+- **Neighbourhood names:** not shown, because no neighbourhood field is on disk. Blocks show the community district.
+- **Cards:** Angela decided on December 8 (chat, agent recommendation) that cards keep "Save this block" and the listing-leads button, as before SS-BK-17. The block detail uses the same actions as the block page before SS-BK-17: "View listing leads", "Estimate rent here" (linked blocks only), "Investigate a location" and Save. The overview stays above the map, so the actions are in the first screen. The sketch put a small map first.
+- **Map popup:** a café block's popup keeps the earlier actions: "View listing leads", "Explore this block", "Add to comparison" (blocks with a linked block group) and "Compare with my figures" (linked blocks). Compare shows the two linked block groups' values.
+- **Saved blocks from before SS-BK-17:** an owner's saved MIT stretches stay saved. A café block shows as saved, and appears under "Saved blocks only", when its linked MIT stretch is saved. Its Save button then removes that stretch. Several café blocks can link to one saved three-block stretch.
+- **Hosted preview:**
+  - `prototype/google-map-adapter.js` gains a polyline layer, so the café lines draw under the Google Maps provider.
+  - `preview/server.mjs` accepts café block IDs for saved-block sync, as well as MIT stretch IDs.
+  - The independent review found both gaps before this was pushed; the local preview uses Leaflet without sync, so the existing tests could not show them.
+- **Older views:** a listing's "Explore block and listings" and other MIT-keyed entries open the café block linked to that MIT stretch (the highest-ranked one), else the nearest café block within 300 m.
+
+## Tests (December 8, 2026)
+
+- **New:**
+  - `scripts/tests/cafe_blocks.cjs` covers the mapping from MIT stretch IDs, and the order at 1×, bands, the nudge arithmetic and tie-breaking, the chips, area membership, the empty coverage, the links, and the one-time reset.
+  - `scripts/tests/cafe_blocks_journey.cjs` covers the phone (390×844) and desktop (1280×900) journeys, plus the Google adapter drawing a café line against a stand-in `google.maps`, with screenshots in `docs/coordination/evidence/ss-bk-17/`.
+- **Updated for the new design:**
+  - `explorer_journey.cjs`: the café sliders replace the composite sliders; model inputs replace composite evidence; no census overlay by default. All 29 steps pass on phone, iPad and laptop.
+  - `next_block_explore.cjs`: the Listing leads tab replaces "Explore other leads", and the preview counts ranked blocks.
+  - `radius_discovery.cjs`: loads the café files.
+- **Unchanged and passing:** `composite_metric`, `curated_storefronts`, `inventory_facts`, `listing_search`, `local_preview`, `parcel_review`, `dynamic_listings_journey`, `inventory_journey` and `shop_location`.
+- **Not run:** `google_maps.cjs` needs a live key. Its popup expectations ("Explore this block", "Add to comparison") match the café popup.
+- **Failing the same way on `staging` 0657284/aab139d, and so not caused by this PR:** `three_factor_journey`, `queue_controls`, `research_queue_saved`, `local_research_journey` and `listing_streetview`.

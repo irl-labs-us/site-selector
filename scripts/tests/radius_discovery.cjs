@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const context = vm.createContext({assert});
-for (const name of ['component-definitions','discovery-data','land-eligibility','commercial-sites','census-data','composite-model','brooklyn-places','radius-streets','radius-location','radius-model','radius-discovery']) {
+for (const name of ['component-definitions','discovery-data','land-eligibility','commercial-sites','census-data','composite-model','cafe-blocks','cafe-block-links','cafe-model','brooklyn-places','radius-streets','radius-location','radius-model','radius-discovery']) {
   const file = path.join(__dirname,'../../prototype',name+'.js');
   vm.runInContext(fs.readFileSync(file,'utf8'),context,{filename:file});
 }

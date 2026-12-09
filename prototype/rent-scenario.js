@@ -179,14 +179,17 @@ const rentScenario = (() => {
     // A storefront can acquire or change its traffic stretch without changing its costs.
     if (!leadSite()) switchSite(id);
   }
+  // Café-model blocks reach the worksheet through their linked MIT stretch (cafe-block-links.js).
+  const mitId=id=>typeof cafeModel!=='undefined'&&cafeModel.isId(id)?cafeBlockLinks.links[id]?.[0]??null:id;
   function refreshRecommendations() {
     if(!originReady){
       originReady=true;
       options('origin',catalog,fields.origin.value);
     }
     const ranked=radiusSearch.result || radiusRanking();
-    const choices=ranked.recommendations.filter(block=>
-      block.score!==null && block.id!==fields.origin.value && byId.has(block.id) &&
+    const seen=new Set();
+    const choices=ranked.recommendations.map(block=>({...block,id:mitId(block.id)})).filter(block=>
+      block.score!==null && block.id && block.id!==fields.origin.value && byId.has(block.id) && !seen.has(block.id) && seen.add(block.id) &&
       Number.isFinite(byId.get(block.id).group[fields.day.value==='weekend'?'weekendTraffic':'weekdayTraffic'])
     ).slice(0,3);
     recommendations.replaceChildren(new Option('Choose a map recommendation',''));
@@ -205,6 +208,7 @@ const rentScenario = (() => {
     activeSite=id;
   }
   function chooseCandidate(id,leadId) {
+    id=mitId(id);
     const key=leadId?'lead:'+leadId:id || '';
     const previousStreet=key===activeSite?fields.candidate.value:siteDrafts.get(key)?.candidate;
     const street=byId.get(leadId && previousStreet || id);
@@ -220,6 +224,7 @@ const rentScenario = (() => {
     render();
   }
   function openMapBlock(id) {
+    id=mitId(id);
     if(!byId.has(id))return;
     if(!isScoutView())navigate('Discovery');
     chooseCandidate(id);
@@ -231,7 +236,7 @@ const rentScenario = (() => {
   }
   function groupStreet(geoid) {
     const ranked=radiusSearch.result?.recommendations.find(block=>block.geoid===geoid);
-    return byId.get(ranked?.id) || streets.find(street=>street.group.geoid===geoid);
+    return byId.get(mitId(ranked?.id)) || streets.find(street=>street.group.geoid===geoid);
   }
   recommendations.onchange=()=>{if(recommendations.value)chooseCandidate(recommendations.value);};
   $('rent-pick-map').onclick=()=>navigate('Discovery');

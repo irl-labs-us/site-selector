@@ -13,6 +13,8 @@ const root = fileURLToPath(new URL('../prototype/', import.meta.url));
 const login = await readFile(new URL('./login.html', import.meta.url));
 const catalog = await readFile(resolve(root, 'discovery-data.js'), 'utf8');
 const ids = new Set(runInNewContext(catalog + '\ndiscoveryCorridors.map(row => row.slice(0,5).join("|"))'));
+// SS-BK-17: café-model block faces can be saved too.
+for (const id of runInNewContext(await readFile(resolve(root, 'cafe-blocks.js'), 'utf8') + '\ncafeBlocks.rows.map(row => row[0])')) ids.add(id);
 const endpoint = 'https://litjpqnsbwnkwswdzfil.supabase.co';
 const apiKey = 'sb_publishable_pVU2G_MnrqF4ySokee-dwg_8-rA1h96';
 const email = process.env.PREVIEW_OWNER_EMAIL;

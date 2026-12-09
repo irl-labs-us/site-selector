@@ -68,4 +68,8 @@ const discoveryEvidence = (() => {
 })();
 function rankBrooklynBlocks(options){return discoveryEvidence.rank(options)}
 function nearestBrooklynBlock(pin,options){return discoveryEvidence.nearest(pin,options)}
-function lookupBrooklynBlock(id,options){return eligibleBlockIds.has(id)?discoveryEvidence.lookup(id,options):null}
+// Café-model block faces (SS-BK-17) are looked up by their stretch ID; MIT stretches as before.
+function lookupBrooklynBlock(id,options){
+  if(typeof cafeModel!=='undefined'&&cafeModel.isId(id))return cafeModel.block(id,radiusSearch.cafeWeights,radiusSearch.day);
+  return eligibleBlockIds.has(id)?discoveryEvidence.lookup(id,options):null;
+}

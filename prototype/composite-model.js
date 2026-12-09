@@ -1,7 +1,8 @@
 // Owner-approved area-fit profile; not a survival-fitted model.
 const compositeScoringKeys=['traffic','wealth','retail'];
 const compositeContextKeys=['transit','rent','cafes'];
-const compositeProfileVersion=3;
+// 4: Blocks ranks by the café model (SS-BK-17); saved 60/20/20 weights reset with a one-time notice.
+const compositeProfileVersion=4;
 const compositeDemandKeys=['traffic'];
 const defaultCompositeWeights={traffic:60,households:0,jobs:0,wealth:20,destinations:0,transit:0,cafes:0,trend:0,rent:0,retail:20};
 function compositeDemandShare(weights){
@@ -17,7 +18,8 @@ function restoredCompositeSettings(saved={}){
     weights:updated?{...defaultCompositeWeights}:normalizedCompositeWeights(saved.weights||defaultCompositeWeights),
     rememberedWeights:updated?{}:Object.fromEntries(compositeScoringKeys.filter(k=>Number.isFinite(saved.rememberedWeights?.[k])&&saved.rememberedWeights[k]>0).map(k=>[k,saved.rememberedWeights[k]])),
     // Legacy navigation field only; café direction cannot affect the score.
-    cafePreference:'more',requireCommercial:false};
+    cafePreference:'more',requireCommercial:false,
+    ...(typeof cafeModel!=='undefined'?cafeModel.restored(saved):{})};
 }
 // UI weights share a fixed 100% budget. Scoring also accepts other positive weights.
 function normalizedCompositeWeights(weights){
