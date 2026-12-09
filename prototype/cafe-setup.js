@@ -80,7 +80,7 @@
         cash('other','Insurance, utilities and repairs. Exclude costs already entered.')+
         '<div class="setup-pair"><div>'+cash('rent')+'</div><div>'+cash('extras','Charges on top of base rent.')+'</div></div>'+legacyNote();
       case 'target':return '<p>What would you like the new café to earn after paying operating costs, rent and your own pay?</p>'+
-        cash('target','Monthly business profit after owner pay. This is a target, not predicted revenue.')+baselineContent()+
+        baselineContent()+cash('target','Monthly business profit after owner pay. This is a target, not predicted revenue.')+
         note('A higher-rent location may still be worth investigating. No rent ceiling is applied during setup.');
       case 'goals':return goalsContent();
       case 'customers':return '<p>Choose the groups you want to serve. Their presence does not establish café demand.</p>'+
