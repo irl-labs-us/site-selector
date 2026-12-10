@@ -314,3 +314,7 @@ body .brand{font-size:23px;white-space:nowrap}
   .filter-context .explorer-summary{grid-row:2;padding-right:82px;min-height:44px}
   .search-reset>summary{font-size:12px;padding:8px 10px}
 }
+
+/* Sign-out belongs to Settings, outside the map overlay footer. */
+.app-tools .session-signout{margin:0;border-top:1px solid var(--line);padding-top:6px}.app-tools .session-signout button{width:100%}.app-tools .session-signout [role=status]{font-size:14px;line-height:1.4;margin:8px 0 0}.app-tools .session-signout [role=status]:empty{display:none}
+.app-tools>div{max-height:calc(100dvh - 80px - env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain}

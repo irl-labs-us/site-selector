@@ -352,9 +352,6 @@
   window.cafeSetup={open:()=>{if(!ended){hoursReturn=null;startupPending=false;step=data.address.trim()?'review':'entry';editing=false;render();}},
     editHours:onReturn=>{if(!ended){startupPending=false;step='hours';editing=true;futureTab=false;hoursReturn=typeof onReturn==='function'?onReturn:null;render();}},
     snapshot:()=>copy(data),hasDraft:()=>!!data.address||M.moneyKeys.some(k=>data.money[k]!==null)};
-  document.addEventListener('click',event=>{
-    if(event.target.closest('form[action="/logout"] button'))endSession();
-  },true);
   const tools=document.querySelector('.app-tools>div');
   if(tools){settingsButton=document.createElement('button');settingsButton.type='button';settingsButton.textContent=data.address.trim()?'Edit my café':'Add my café';settingsButton.onclick=()=>window.cafeSetup.open();tools.prepend(settingsButton);tools.parentElement.querySelector('summary').textContent='Settings';}
   const oldEdit=document.getElementById('edit-shop');

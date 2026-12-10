@@ -89,7 +89,9 @@ async function handle(req, res) {
   if(path==='/account' && req.method==='GET')return reply(res,200,accountPage('',guest),'text/html');
   if(path==='/logout' && req.method==='POST'){
     sessions.delete(cookie);
-    res.writeHead(303,{Location:'/','Set-Cookie':'preview=; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=0'});
+    res.setHeader('Set-Cookie','preview=; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=0');
+    if(req.headers.accept==='application/json')return reply(res,204);
+    res.writeHead(303,{Location:'/'});
     return res.end();
   }
   if(['/login','/guest','/register'].includes(path) && req.method==='POST'){
