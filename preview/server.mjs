@@ -80,6 +80,13 @@ async function handle(req, res) {
   res.setHeader('X-Frame-Options','DENY');
   if(await recovery.handle(req,res,new URL(req.url,'https://'+req.headers.host)))return;
   if (path === '/healthz') return reply(res,200,'OK');
+  // Only these brand assets are public; application and private API gates stay below.
+  if (['GET','HEAD'].includes(req.method) &&
+      ['/visual-foundation.css','/fonts/source-sans-3.ttf','/fonts/newsreader.ttf'].includes(path)) {
+    const asset=await readFile(resolve(root,'.'+path));
+    res.writeHead(200,{'Content-Type':path.endsWith('.css')?'text/css; charset=utf-8':'font/ttf','Content-Length':asset.length});
+    return res.end(req.method==='HEAD'?undefined:asset);
+  }
   if (!['GET','HEAD'].includes(req.method) && req.headers.origin !== 'https://' + req.headers.host)
     return reply(res,403);
   const cookie = /(?:^|;\s*)preview=([a-f0-9]{64})(?:;|$)/.exec(req.headers.cookie || '')?.[1];

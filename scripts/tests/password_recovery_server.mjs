@@ -11,7 +11,16 @@ test('deployed server exposes recovery from sign-in, exchanges cookie-bound code
  try{
   await import('../../preview/server.mjs');if(!server.listening)await new Promise(r=>server.once('listening',r));const port=server.address().port;
   const request=(path,{method='GET',cookie='',values={},origin='https://127.0.0.1:'+port}={})=>new Promise((resolve,reject)=>{const req=http.request({host:'127.0.0.1',port,path,method,headers:{origin,cookie,'Content-Type':'application/x-www-form-urlencoded'}},res=>{let text='';res.on('data',x=>text+=x);res.on('end',()=>resolve({status:res.statusCode,headers:res.headers,body:text}));});req.on('error',reject);req.end(method==='POST'?new URLSearchParams(values).toString():undefined);});
-  const account=await request('/account');assert.equal(account.status,200);assert(account.body.includes('href="/forgot-password"'));assert.equal((await request('/forgot-password')).headers['referrer-policy'],'origin');
+  // Public branding is an exact asset allowlist, never a public application route.
+  for(const [asset,type] of [['/visual-foundation.css','text/css'],['/fonts/source-sans-3.ttf','font/ttf'],['/fonts/newsreader.ttf','font/ttf']]){
+   const get=await request(asset);assert.equal(get.status,200);assert(get.headers['content-type'].startsWith(type));
+   const head=await request(asset,{method:'HEAD'});assert.equal(head.status,200);assert.equal(head.body,'');assert.equal(head.headers['content-length'],get.headers['content-length']);
+  }
+  assert.equal((await request('/api/worksheet')).status,401);
+  assert.equal((await request('/api/cafe-confirmations')).status,401);
+  for(const privatePath of ['/cafe-setup.js','/session-signout.js','/fonts/not-public.ttf','/next-block.css']){const result=await request(privatePath);assert.equal(result.status,401,privatePath);assert.equal(result.body,'Open the preview and sign in again.');assert(result.headers['content-type'].startsWith('text/plain'));}
+  assert.equal((await request('/visual-foundation.css',{method:'POST',origin:'https://evil.invalid'})).status,403);
+  const account=await request('/account');assert.equal(account.status,200);assert(account.body.includes('href="/forgot-password"'));assert.equal((await request('/forgot-password')).headers['referrer-policy'],'origin');const policy=(await request('/forgot-password')).headers['content-security-policy'];assert(policy.includes("font-src 'self'"));assert(policy.includes("default-src 'none'"));assert(policy.includes("form-action 'self'"));
   const signed=await request('/login',{method:'POST',values:{email:'owner@example.invalid',password:'fixture-original-password'}});assert.equal(signed.status,303);const appCookie=signed.headers['set-cookie'][0].split(';')[0];assert((await request('/',{cookie:appCookie})).body.includes('data-owner="fixture-profile"'));
   const sent=await request('/forgot-password',{method:'POST',values:{email:'owner@example.invalid'}});assert.equal(sent.status,303);const cookie=appCookie+'; preference=fixture; '+sent.headers['set-cookie'][0].split(';')[0];assert(sent.headers['set-cookie'][0].includes('HttpOnly; Secure; SameSite=Lax'));
   const cb=await request('/account?code=fixture-code',{cookie});assert.equal(cb.status,303);assert.equal(cb.headers.location,'/reset-password');assert.equal(cb.headers['referrer-policy'],'no-referrer');

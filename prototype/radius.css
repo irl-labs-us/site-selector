@@ -13,10 +13,10 @@ body:has(.area-search) footer{margin-top:24px}
 #browse-map{height:calc(100dvh - 220px);min-height:440px;z-index:0}
 .map-legend{margin:0;padding:8px 14px;font-size:12px;background:white}
 .block-list{min-width:0;padding:6px 8px 20px 0}
-.list-heading h3{font:600 23px/1.2 "Helvetica Neue",Arial,sans-serif;margin-bottom:6px}
+.list-heading h3{font:600 23px/1.2 var(--ui);margin-bottom:6px}
 .list-heading p{color:var(--muted);font-size:14px;margin:0 0 18px}
 .radius-card{padding:18px 0;border-top:1px solid var(--line)}
-.radius-card h4{font:500 21px/1.2 "Helvetica Neue",Arial,sans-serif;margin:7px 0}
+.radius-card h4{font:500 21px/1.2 var(--ui);margin:7px 0}
 .radius-card p{margin:8px 0;font-size:15px}
 .radius-card details{font-size:14px;margin:12px 0}
 .radius-card ul{padding-left:20px}
@@ -29,7 +29,7 @@ body:has(.area-search) footer{margin-top:24px}
 .search-dialog{width:min(590px,96vw);padding:24px;border-radius:24px;border:1px solid #ddd;background:white;max-height:88dvh}
 .search-dialog::backdrop{background:#15261f70}
 .dialog-heading{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:20px}
-.dialog-heading h3{font:600 22px/1.2 "Helvetica Neue",Arial,sans-serif;margin:0}
+.dialog-heading h3{font:600 22px/1.2 var(--ui);margin:0}
 .dialog-heading button{border:none;background:transparent;padding:4px 12px;font-size:26px}
 .address-row{display:flex;gap:8px}
 .address-row input{min-width:0}
@@ -53,7 +53,7 @@ body:has(.area-search) footer{margin-top:24px}
 .places-toggle input{width:auto}
 .filter-footer{display:flex;justify-content:space-between;position:sticky;bottom:-24px;background:white;padding:16px 0;margin-top:24px;border-top:1px solid var(--line)}
 .area-search [hidden]{display:none!important}
-.leaflet-container{font-family:"Helvetica Neue",Arial,sans-serif}
+.leaflet-container{font-family:var(--ui)}
 @media(max-width:720px){
 body:has(.area-search) main{padding:0 14px 20px}
 .search-toolbar{gap:8px;justify-content:space-between;padding-bottom:16px}
@@ -114,7 +114,7 @@ body:has(.area-search) main{padding:0 14px 20px}
 .map-weight-accordion .component-switches{padding:12px 0 0}
 .map-weight-control{display:grid;grid-template-columns:minmax(0,1fr) 28px;align-items:center;gap:4px}
 .map-weight-control input[type=range]{grid-column:1/-1}
-.component-info{border-radius:50%;padding:0;width:26px;height:26px;font:600 13px Georgia;border-color:#b9c6bc;background:white}
+.component-info{border-radius:50%;padding:0;width:26px;height:26px;font:600 13px var(--heading);border-color:#b9c6bc;background:white}
 .block-comparison-controls{background:white;padding:8px 12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-top:1px solid var(--line)}
 .comparison-selection-list{display:flex;gap:6px;flex:1;flex-wrap:wrap;font-size:12px;color:var(--muted)}
 .comparison-selection-list button{font-size:12px;padding:4px 8px;max-width:100%;text-align:left}
@@ -150,7 +150,7 @@ body:has(.area-search) main{padding:0 14px 20px}
 
 
 .radius-card{scroll-margin-top:24px;border-radius:8px}
-.radius-card.is-map-selected{outline:2px solid #245f98;outline-offset:4px;background:#eef5fb}
+.radius-card.is-map-selected{outline:2px solid var(--green);outline-offset:4px;background:var(--selected)}
 .radius-card.is-map-hovered{background:#f0f6fa}
 .block-pin button.is-linked-highlight{background:#245f98;color:white;border-color:white;box-shadow:0 0 0 3px #245f9855}
 .block-pin .recommendation-cluster{height:32px;min-width:76px;font-size:13px;font-weight:600;white-space:nowrap}

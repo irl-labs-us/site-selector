@@ -1,6 +1,6 @@
 .scout-title,.scout-tabs{display:flex;align-items:center;gap:.5rem}
 .scout-title{justify-content:space-between;margin:1.25rem 0 .75rem}
-.scout-title h1{font:normal clamp(2rem,4vw,3rem)/1.1 Georgia,serif;letter-spacing:-.035em;margin:0}
+.scout-title h1{font:normal clamp(2rem,4vw,3rem)/1.1 var(--heading);letter-spacing:-.035em;margin:0}
 .scout-tabs{width:fit-content;background:#e9eee6;border-radius:10px;padding:4px}
 .scout-tabs button{border:0;background:transparent;min-width:7rem}
 .scout-tabs button[aria-pressed=true]{background:var(--green);color:white}
@@ -15,7 +15,7 @@
   }
 }
 .location-row{padding:1rem 0;border-bottom:1px solid var(--line)}
-.choose-location{padding:0;background:transparent;border:0;text-align:left;font:1.25rem Georgia,serif}
+.choose-location{padding:0;background:transparent;border:0;text-align:left;font:1.25rem var(--heading)}
 .choose-location[aria-pressed=true]{text-decoration:underline;text-underline-offset:.2em}
 .location-row small{display:block;margin-top:.35rem}
 .grid.home #rent-panel{margin-top:1.5rem;padding:clamp(1rem,2.5vw,2rem);background:white}
@@ -25,16 +25,16 @@
 #scenario-heading+p{color:var(--muted);max-width:66ch}
 #scenario-form{grid-column:1;grid-row:3/span 2}
 #rent-scenario fieldset{border:0;border-top:1px solid var(--line);padding:1rem 0;margin:.75rem 0 1.25rem}
-#rent-scenario legend{padding:0 .6rem 0 0;font:1.4rem Georgia,serif}
+#rent-scenario legend{padding:0 .6rem 0 0;font:1.4rem var(--heading)}
 #rent-scenario .rent-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem 1.2rem}
 #rent-scenario .rent-fields label{display:grid;grid-template-rows:subgrid;grid-row:span 3;gap:.25rem;margin:0;align-content:start}
 #rent-scenario label{font-size:.93rem}
 #rent-scenario input,#rent-scenario select{font-size:1rem;font-weight:400}
 #rent-scenario .rent-fields input{align-self:start;margin:0}
-#rent-scenario fieldset h3{font:600 1rem Arial,sans-serif;margin:1rem 0 .75rem}
+#rent-scenario fieldset h3{font:600 1rem var(--ui);margin:1rem 0 .75rem}
 .rent-summary{grid-column:2;grid-row:3;background:#eaf1e6;border-radius:10px;padding:1.25rem;margin:.75rem 0 0}
-.rent-summary h3{font:600 .95rem Arial,sans-serif;margin-bottom:.75rem}
-#scenario-results strong{display:block;font:normal 1.7rem/1.15 Georgia,serif;margin-bottom:.65rem}
+.rent-summary h3{font:600 .95rem var(--ui);margin-bottom:.75rem}
+#scenario-results strong{display:block;font:normal 1.7rem/1.15 var(--heading);margin-bottom:.65rem}
 #rent-scenario>details{grid-column:2;margin:0}
 @media(max-width:760px){
   #rent-scenario{display:block}
@@ -61,7 +61,7 @@
 .lease-metrics {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem 1rem;background:#eaf1e8;border-radius:8px;padding:.85rem 1rem}
 .lease-metrics div:first-child {grid-column:1/-1}
 .lease-metrics dt,.lease-facts dt {color:var(--muted);font-size:.85rem;font-weight:600}
-.lease-metrics dd {font:1.25rem/1.25 Georgia,serif;margin-top:.2rem}
+.lease-metrics dd {font:1.25rem/1.25 var(--heading);margin-top:.2rem}
 .lease-facts>div {padding:.6rem 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:minmax(6rem, .85fr) minmax(0,1.35fr);gap:.75rem}
 .lease-review summary {font-weight:600}
 .lease-fields {display:grid;gap:.75rem;margin-top:1rem}
@@ -85,13 +85,13 @@
 .city-content input,.city-content select {width:100%;min-width:0}
 .city-addresses {display:grid;gap:.75rem;background:#eaf1e8;border-radius:8px;padding:.9rem 1rem}
 .city-addresses dt {color:var(--muted);font-size:.82rem;font-weight:600}
-.city-addresses dd {font:1.15rem/1.35 Georgia,serif}
-.city-addresses small {font:normal .82rem/1.45 Arial,sans-serif;margin-top:.25rem}
+.city-addresses dd {font:1.15rem/1.35 var(--heading)}
+.city-addresses small {font:normal .82rem/1.45 var(--ui);margin-top:.25rem}
 .city-status,.city-next {font-size:.92rem}
 .city-choice {display:grid;justify-items:start;gap:.35rem;border-left:3px solid var(--green);padding:.25rem .75rem}
 .city-report {border-top:1px solid var(--line);padding:.85rem 0 0}
 .city-report-title {display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.3rem .6rem}
-.city-report-title h4 {font:600 1rem/1.4 Arial,sans-serif}
+.city-report-title h4 {font:600 1rem/1.4 var(--ui)}
 .city-tally {font-size:.82rem;color:var(--muted)}
 .city-unavailable {color:#854a20;font-weight:600}
 .city-report>small {margin:.25rem 0 .5rem}
@@ -102,7 +102,7 @@
 }
 
 .location-summary {overflow-wrap:anywhere}
-.location-summary h3 {font:normal 1.65rem/1.15 Georgia,serif;margin:0}
+.location-summary h3 {font:normal 1.65rem/1.15 var(--heading);margin:0}
 .location-summary .location-unit {margin:.35rem 0 1rem;color:var(--muted)}
 .location-availability {display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.25rem .8rem;padding:.7rem .85rem;background:#eaf1e8;border-radius:8px}
 .location-availability span {font-size:.88rem}
@@ -133,4 +133,4 @@
 .local-research-controls li small { display: block; font-size: .875rem; color: var(--muted); font-weight: 400; }
 .local-research-pin button { border: 2px dashed #8a5a0b; color: #61400c; background: #fff7df; width: 64px; height: 40px; padding: 5px; }
 .listing-preview.local-research-preview { max-height: 55dvh; overflow-y: auto; padding: 10px; }
-.local-research-map-key { position: absolute; top: 12px; left: 60px; max-width: calc(100% - 200px); z-index: 450; padding: 6px 9px; border: 1px dashed #8a5a0b; border-radius: 6px; color: #61400c; background: #fff7df; font: 14px/1.4 "Helvetica Neue",Arial,sans-serif; pointer-events: none; }
+.local-research-map-key { position: absolute; top: 12px; left: 60px; max-width: calc(100% - 200px); z-index: 450; padding: 6px 9px; border: 1px dashed #8a5a0b; border-radius: 6px; color: #61400c; background: #fff7df; font: 14px/1.4 var(--ui); pointer-events: none; }
