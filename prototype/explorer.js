@@ -475,8 +475,8 @@ const areaExplorer = (() => {
     if(!item)return;
     const block=item.pin&&nearestBrooklynBlock(item.pin,journeyOptions());
     if(!block){$('status').textContent='Confirm a location pin to compare its traffic.';return;}
-    calculator=true;
     navigate('Discovery');
+    calculator=true;
     rentScenario.chooseCandidate(block.id,item.id);
     if(item.sf!=null)$('scenario-form').elements.area.value=item.sf;
     document.body.classList.add('calculator-open');
@@ -489,7 +489,7 @@ const areaExplorer = (() => {
       heatmap,heatOpacity,limit,moveCenter,rememberedWeights}));
   }
   function snapshot() {
-    return {radius:searchSnapshot(),selectedMapBlock:mapSelectedBlockId,view,lead:activeLeadId,block:activeBlockId,selection,settings:{...settings},scroll:window.scrollY,
+    return {radius:searchSnapshot(),selectedMapBlock:mapSelectedBlockId,view,lead:activeLeadId,block:activeBlockId,selection,settings:{...settings},scroll:window.scrollY,workspaceScroll:view==='Shortlist'?(document.querySelector('main>.grid')?.scrollTop||0):0,
       curated:selectedCuratedId,privateLead:selectedPrivateId,investigation:investigationBlock?.id||null,pairs:[...pairIds]};
   }
   function saveNavigation(push=true) {
@@ -514,8 +514,13 @@ const areaExplorer = (() => {
     const routes=['Discovery','Listing leads','Locations','Listing detail','Assessment','Shortlist','Block detail','Compare','Storefronts','Field counts'];
     view=entry.view==='Listing leads'?'Discovery':routes.includes(entry.view)?entry.view:'Discovery';
     if(entry.view==='Listing leads'){settings.showLeads=true;settings.mode='map';}
+    if(['Discovery','Shortlist'].includes(view)){calculator=false;document.body.classList.remove('calculator-open');}
     render();restoring=false;save();
-    requestAnimationFrame(()=>window.scrollTo(0,entry.scroll||0));
+    requestAnimationFrame(()=>{
+      const workspace=['Discovery','Shortlist'].includes(view);
+      window.scrollTo(0,workspace?0:entry.scroll||0);
+      if(view==='Shortlist'){const content=document.querySelector('main>.grid');if(content)content.scrollTop=Number.isFinite(entry.workspaceScroll)&&entry.workspaceScroll>0?entry.workspaceScroll:0;}
+    });
   }
   function refresh() {
     save();refreshRadius();saveNavigation(false);
@@ -861,6 +866,7 @@ const areaExplorer = (() => {
   return {listingsHTML,setLeadLayer,previewMapFilters,applyMapFilters,inventory,init,afterRender,filterRanking,matchesBlock,resetArea,bindFilters,blockButtons,save,
     saveButton,toggleSaved,focusBlock,refreshMapKey,showListingLeads,captureViewport,searchMapArea,listingQuery,matchingListings,
     openCalculator:()=>{calculator=true;document.body.classList.add('calculator-open');},
+    closeCalculator:()=>{calculator=false;document.body.classList.remove('calculator-open');},
     showGroup:id=>!isScoutView()||matchingGroups.has(id),
     saveNavigation,snapshot,renderListingDetail,refresh,openListing};
 })();

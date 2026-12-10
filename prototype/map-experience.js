@@ -1,6 +1,16 @@
 // Approved Map First experience. Uses the existing explorer, Leaflet, saved blocks and public sources.
 const mapExperience = (() => {
   const M=mapDiscoveryModel, areas=neighborhoodBoundaries.features;
+  let previousView=null,toolsObserver=null,observedTools=null;
+  function observeToolbar(active){
+    const toolbar=active?document.getElementById('block-search-toolbar'):null;
+    if(toolbar===observedTools)return;
+    toolsObserver?.disconnect();toolsObserver=null;observedTools=toolbar;
+    if(toolbar&&typeof ResizeObserver!=='undefined'){
+      toolsObserver=new ResizeObserver(()=>{document.body.style.setProperty('--workspace-tools-height',toolbar.getBoundingClientRect().height+'px');});
+      toolsObserver.observe(toolbar);
+    }
+  }
   const locate=M.index(areas), membership=new Map();
   const traffic=M.histogram(cafeBlocks.rows.map(r=>r[cafeModel.field.inputs][cafeModel.input.weekdayTrafficContext]));
   let selected=null,expanded=false,returnFocus=null,records=new Map(),busy=false,areaLayer=null,areaMap=null,areaKey=null;
@@ -22,7 +32,12 @@ const mapExperience = (() => {
     if(busy)return;busy=true;
     try{
       const active=view==='Discovery'||view==='Listing leads';
+      const workspace=active||view==='Shortlist';
+      document.body.classList.toggle('workspace-shell',workspace);
       document.body.classList.toggle('map-first',active);
+      if(workspace&&previousView!==view)window.scrollTo?.(0,0);
+      previousView=view;observeToolbar(active);
+      if(view==='Shortlist')$('crumbs').hidden=true;
       document.body.classList.toggle('map-saved',view==='Shortlist');
       const persistentTabs=document.querySelector('.scout-tabs');if(persistentTabs&&persistentTabs.parentElement!==document.querySelector('main'))document.querySelector('main').append(persistentTabs);
       if(persistentTabs){persistentTabs.hidden=!(active||view==='Shortlist');persistentTabs.onclick=e=>handleJourney(e);}

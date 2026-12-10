@@ -10,6 +10,7 @@ function isListingExploreView(){return view==='Discovery'||view==='Listing leads
 function isScoutView(){return isListingExploreView()||view==='Locations';}
 function navigate(route){
   if(route==='Listing leads'&&window.areaExplorer){areaExplorer.showListingLeads();return;}
+  if(['Discovery','Home','Shortlist'].includes(route))window.areaExplorer?.closeCalculator();
   window.areaExplorer?.saveNavigation(false);
   document.querySelector('.listing-preview')?.remove();
   const withinMap=isScoutView() && ['Discovery','Listing leads','Locations','Home'].includes(route);

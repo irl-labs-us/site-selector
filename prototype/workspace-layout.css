@@ -1,0 +1,60 @@
+/* A2 shared geometry. Header, workspace, status and navigation own real rows. */
+body.workspace-shell{height:100dvh;min-height:0;overflow:hidden;display:flex;flex-direction:column}
+.workspace-shell>header{flex:none;position:relative;z-index:1100;padding-top:env(safe-area-inset-top)}
+.workspace-shell>header>div{height:auto;min-height:60px;padding:8px 16px;max-width:none;gap:12px}
+.workspace-shell>header .brand{font-size:25px;min-width:0;white-space:nowrap}
+.workspace-shell>header .brand svg{flex:none;width:26px;height:26px}
+.workspace-shell>header .app-tools{flex:none}
+.workspace-shell>header .app-tools>summary{min-height:44px;padding:8px 12px}
+.workspace-shell main{flex:1;min-height:0;width:100%;max-width:none;margin:0;padding:0!important;height:auto!important;display:grid;grid-template-rows:minmax(0,1fr) auto auto;position:relative}
+.workspace-shell main>.grid{grid-row:1;min-height:0;margin:0;height:auto;position:relative}
+.workspace-shell main>.scout-tabs{grid-row:3;position:static!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));width:100%!important;min-height:60px;margin:0!important;padding:0 max(12px,env(safe-area-inset-left)) env(safe-area-inset-bottom)!important;border-radius:0;border:0!important;border-top:1px solid var(--line)!important;gap:0;background:white;z-index:800}
+.workspace-shell main>.scout-tabs button{width:100%;min-width:0!important;min-height:60px;margin:0;padding:12px 4px!important;border:0;border-radius:0;background:white;color:var(--muted);font:600 15px/1.3 var(--ui);white-space:normal}
+.workspace-shell main>.scout-tabs button[aria-pressed=true]{box-shadow:inset 0 3px var(--green);background:#edf1eb;color:var(--ink)}
+.workspace-shell main>footer{grid-row:2;position:static!important;margin:0;padding:0;border:0;pointer-events:auto;background:var(--paper);z-index:800}
+.workspace-shell main>footer .bar{display:none}
+.workspace-shell #status{display:block;max-height:72px;overflow:auto;margin:0;padding:8px 16px;border-radius:0;box-shadow:none;background:white}
+.workspace-shell #status:empty{display:none}
+/* Saved content scrolls within the same header and full-width footer. */
+.map-saved main>.grid{display:block;overflow:auto;overscroll-behavior:contain;padding:20px max(16px,calc((100% - 900px)/2)) 24px}
+.map-saved .grid>section{min-width:0}
+.map-saved #heading{margin:0;font-size:28px}
+.map-saved #cards>.empty{margin:20px 0}
+.map-saved .saved-block-sync{margin-top:20px}
+/* Consistent Settings rows, including nested route actions and Sign out. */
+.app-tools>div{top:calc(100% + 8px);width:min(280px,calc(100vw - 32px));max-height:calc(100dvh - 92px - env(safe-area-inset-top) - env(safe-area-inset-bottom));padding:10px;gap:8px;overflow:auto;overscroll-behavior:contain}
+.app-tools [data-map-tools]{display:grid;gap:8px;min-width:0}
+.app-tools>div button,.app-tools>div #edit{width:100%;min-height:44px;margin:0;padding:10px 12px;text-align:left;font:600 16px/1.3 var(--ui);white-space:normal;overflow-wrap:anywhere}
+.app-tools .session-signout{margin:0;padding-top:8px}
+/* Map content ends at its own row; no guessed footer offset. */
+.workspace-shell.map-first .grid.home,.workspace-shell.map-first .grid.home>section{height:100%;min-height:0}
+.workspace-shell.map-first .browse-map{bottom:0!important}
+.workspace-shell.map-first .block-list{bottom:0}
+.workspace-shell.map-first .search-toolbar{padding:12px!important;align-items:center}
+.workspace-shell.map-first .location-pill{min-width:0;flex:1;max-width:560px;min-height:52px!important}
+.workspace-shell.map-first .location-pill>span:last-child{min-width:0}
+.workspace-shell.map-first .location-pill strong{max-width:none}
+.workspace-shell.map-first .location-pill small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.workspace-shell.map-first #open-filters{flex:none;min-height:48px}
+.workspace-shell.map-first .map-search{top:calc(var(--workspace-tools-height,76px) + 8px)!important;max-width:calc(100% - 116px);font-size:14px}
+.workspace-shell.map-first .mapboxgl-ctrl-top-left,.workspace-shell.map-first .leaflet-top{top:calc(var(--workspace-tools-height,76px) + 8px)}
+.workspace-shell.map-first #ranked-list-toggle{bottom:48px;left:12px;transform:none;max-width:calc(100% - 118px);overflow:hidden;text-overflow:ellipsis;min-height:44px;padding:10px 14px}
+.workspace-shell.map-first #map-layers{bottom:48px;right:12px;border-radius:14px}
+.workspace-shell.map-first #map-layers>div{width:min(225px,calc(100vw - 32px));max-height:calc(100dvh - 280px);overflow:auto}
+.workspace-shell.map-first .visit-drawer,.workspace-shell.map-first .listing-preview{bottom:108px;max-height:calc(100% - var(--workspace-tools-height,76px) - 124px)}
+.workspace-shell.map-first .visit-drawer.expanded{top:calc(var(--workspace-tools-height,76px) + 8px);bottom:108px}
+.workspace-shell.map-first .map-provider-notice{top:144px;max-width:calc(100% - 32px);white-space:normal;text-align:center}
+@media(max-width:750px){
+ .workspace-shell>header>div{min-height:56px;padding:6px 12px}
+ .workspace-shell>header .brand{font-size:23px;letter-spacing:-.5px;gap:7px}
+ .workspace-shell.map-first .block-list{height:66%;max-height:calc(100% - var(--workspace-tools-height,76px) - 8px);border-radius:16px 16px 0 0}
+ .workspace-shell.map-first .map-list-close{min-height:44px}
+}
+@media(max-width:350px){.workspace-shell>header .brand{font-size:21px}.workspace-shell>header .brand svg{width:23px}.workspace-shell>header .app-tools>summary{padding:8px}.workspace-shell.map-first .location-pill{gap:6px;padding:8px 10px!important}}
+@media(max-height:500px){
+ .workspace-shell.map-first .visit-drawer,.workspace-shell.map-first .visit-drawer.expanded{top:0;bottom:0;max-height:none;z-index:750;border-radius:0}
+ .workspace-shell.map-first:has(.visit-drawer) .search-toolbar{visibility:hidden}
+ .visit-drawer .block-summary-metrics{display:none}
+}
+/* Older desktop rules add a collapsing margin to the map's ancestor. */
+.workspace-shell.map-first .area-search .browse-layout{margin:0!important}

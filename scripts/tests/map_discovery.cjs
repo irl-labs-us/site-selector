@@ -44,7 +44,8 @@ test('live public-record queries retain exact BBL, dates, caps and pending inspe
  assert(calls[1].searchParams.get('$where').includes('2024-12-09'));assert(calls[2].searchParams.get('$where').includes('2021-12-09'));assert.equal(calls[1].searchParams.get('$limit'),'6');
 });
 test('explorer filters agree, and listing-layer toggles and legacy history preserve map state',()=>{
- const ctx={assert,URL,console,window:{handlers:{},addEventListener(n,f){this.handlers[n]=f},scrollY:0},document:{handlers:{},addEventListener(n,f){this.handlers[n]=f},querySelector:selector=>selector==='.listing-preview'?ctx.preview:null},requestAnimationFrame(){},localStorage:{setItem(){}},history:{state:{},replaceState(){}},$:()=>({textContent:''}),brooklynLocationSearch:{resolve:()=>[]}};vm.createContext(ctx);
+ const classes=new Set();
+ const ctx={assert,URL,console,window:{handlers:{},addEventListener(n,f){this.handlers[n]=f},scrollTo(x,y){this.scrollY=y;},scrollY:0},document:{body:{classList:{add:x=>classes.add(x),remove:x=>classes.delete(x),contains:x=>classes.has(x)}},handlers:{},addEventListener(n,f){this.handlers[n]=f},querySelector:selector=>selector==='.listing-preview'?ctx.preview:null},requestAnimationFrame(fn){fn()},localStorage:{setItem(){}},history:{state:{},replaceState(){}},$:()=>({textContent:''}),brooklynLocationSearch:{resolve:()=>[]}};vm.createContext(ctx);
  for(const name of ['cafe-blocks','cafe-model','neighborhood-boundaries','map-discovery-model','curated-storefronts'])vm.runInContext(fs.readFileSync('prototype/'+name+'.js','utf8'),ctx);
  vm.runInContext(`
  const key='test',s={leads:[{id:'fixture',kind:'Storefronts',name:'Synthetic regression lead',monthly:4000,sf:800,pin:[-73.977235,40.68117]}],saved:[],watchedBlocks:[]},catalog=[];
@@ -114,5 +115,11 @@ test('explorer filters agree, and listing-layer toggles and legacy history prese
  assert.equal(areaExplorer.snapshot().settings.band,'top10');
  window.handlers.popstate({state:{siteSelector:{view:'Discovery',settings:{...defaults,band:'all',bandScopeVersion:2}}}});assert.equal(areaExplorer.snapshot().settings.band,'all');
 
+ areaExplorer.openCalculator();assert(document.body.classList.contains('calculator-open'));
+ window.handlers.popstate({state:{siteSelector:{view:'Discovery',scroll:640}}});
+ assert(!document.body.classList.contains('calculator-open'));assert.equal(window.scrollY,0);
+ const savedContent={scrollTop:0};document.querySelector=selector=>selector==='main>.grid'?savedContent:null;
+ window.handlers.popstate({state:{siteSelector:{view:'Shortlist',scroll:640,workspaceScroll:120}}});
+ assert.equal(window.scrollY,0);assert.equal(savedContent.scrollTop,120);
  }`,ctx);
 });
