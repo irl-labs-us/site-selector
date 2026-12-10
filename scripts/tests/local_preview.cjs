@@ -7,7 +7,7 @@ const root=path.resolve(__dirname,'../..');
 const port=18977,base='http://127.0.0.1:'+port;
 async function withServer(extra,check){
   const env={...process.env,PORT:String(port)};
-  delete env.GOOGLE_MAPS_BROWSER_KEY;delete env.GOOGLE_MAPS_ENABLED;delete env.PROTOTYPE_ROOT;
+  delete env.MAPBOX_PUBLIC_TOKEN;delete env.MAPBOX_ACCESS_TOKEN;delete env.GOOGLE_MAPS_BROWSER_KEY;delete env.GOOGLE_MAPS_ENABLED;delete env.PROTOTYPE_ROOT;
   Object.assign(env,extra);
   const child=spawn(process.execPath,['preview/local.mjs'],{cwd:root,env,stdio:['ignore','pipe','pipe']});
   try{
@@ -25,26 +25,26 @@ async function withServer(extra,check){
   }
 }
 (async()=>{
-  await withServer({GOOGLE_MAPS_BROWSER_KEY:'synthetic-browser-key',GOOGLE_API_KEY:'server-private-value'},async()=>{
+  await withServer({MAPBOX_PUBLIC_TOKEN:'pk.synthetic-browser-token',GOOGLE_API_KEY:'server-private-value'},async()=>{
     const response=await fetch(base),html=await response.text();
     assert.equal(response.status,200);
-    for(const name of ['maps.googleapis.com/maps/api/js','google-map-adapter.js','google-locations.js'])assert(html.includes(name));
-    assert(html.indexOf('vendor/leaflet.js')<html.indexOf('google-map-adapter.js'));
-    assert(html.indexOf('google-map-adapter.js')<html.indexOf('radius-map.js'));
+    for(const name of ['api.mapbox.com/mapbox-gl-js','mapbox-map-adapter.js'])assert(html.includes(name));
+    assert(html.indexOf('vendor/leaflet.js')<html.indexOf('mapbox-map-adapter.js'));
+    assert(html.indexOf('mapbox-map-adapter.js')<html.indexOf('radius-map.js'));
     assert(!html.includes('server-private-value'));
     assert.equal(response.headers.get('referrer-policy'),'strict-origin-when-cross-origin');
     assert.equal(response.headers.get('cache-control'),'no-store');
-    assert.equal((await fetch(base+'/google-locations.js')).status,200);
+    assert.equal((await fetch(base+'/mapbox-map-adapter.js')).status,200);
     assert.equal((await fetch(base,{method:'POST'})).status,405);
     assert.equal((await fetch(base+'/%2e%2e%2fpreview/server.mjs')).status,404);
     assert.equal((await fetch(base+'/api/local-research')).status,404);
     assert(!html.includes('<script src="local-research.js"></script>'));
   });
   await withServer({GOOGLE_API_KEY:'server-private-value'},async()=>{
-    assert(!(await (await fetch(base)).text()).includes('maps.googleapis.com/maps/api/js'));
+    const html=await (await fetch(base)).text();assert(!html.includes('api.mapbox.com/mapbox-gl-js'));assert(!html.includes('secret-server-token'));assert(!html.includes('maps.googleapis.com/maps/api/js'));
   });
-  await withServer({GOOGLE_MAPS_BROWSER_KEY:'synthetic-browser-key',GOOGLE_MAPS_ENABLED:'false'},async()=>{
-    assert(!(await (await fetch(base)).text()).includes('maps.googleapis.com/maps/api/js'));
+  await withServer({MAPBOX_PUBLIC_TOKEN:'sk.secret-server-token'},async()=>{
+    const html=await (await fetch(base)).text();assert(!html.includes('api.mapbox.com/mapbox-gl-js'));assert(!html.includes('secret-server-token'));assert(!html.includes('maps.googleapis.com/maps/api/js'));
   });
   const fixture=await fs.mkdtemp(path.join(os.tmpdir(),'local-preview-'));
   try{
@@ -56,5 +56,5 @@ async function withServer(extra,check){
       assert.equal((await fetch(base+'/escape.js')).status,404);
     });
   }finally{await fs.rm(fixture,{recursive:true,force:true});}
-  console.log('PASS startup-failure rejection, local Google script order, browser-key separation, disable, asset serving, request methods, traversal and symlink boundaries.');
+  console.log('PASS startup-failure rejection, local Mapbox script order, public-token separation, secret-token rejection, asset serving, request methods, traversal and symlink boundaries.');
 })().catch(error=>{console.error(error);process.exitCode=1;});

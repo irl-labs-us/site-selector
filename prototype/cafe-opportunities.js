@@ -6,12 +6,13 @@
   const shell=document.createElement('section');shell.className='setup-app opportunity-app';shell.hidden=true;
   shell.setAttribute('aria-label','Your location opportunities');document.body.append(shell);
   const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const cash=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0}).format(n);
+  const cash=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',minimumFractionDigits:Math.round(Math.abs(Number(n))*100)%100===0?0:2,maximumFractionDigits:2}).format(n);
   const number=n=>Number.isFinite(n)?new Intl.NumberFormat('en-US',{maximumFractionDigits:0}).format(n):'Unknown';
   const names={sales:'Monthly sales',variableRate:'Variable costs (% of sales)',staffing:'Monthly staffing costs',ownerPay:'Owner pay, separate from staffing',other:'Other monthly operating costs',target:'Desired monthly business profit',extras:'Monthly occupancy extras',askingRent:'Monthly asking base rent',lowerSales:'Lower-sales scenario',higherSales:'Higher-sales scenario'};
   let profile,universe=null,byId=new Map(),drafts={},active=null,page='list',ended=false,storageError=false;
   const backgrounds=new Map(),limits=new Map();
-  const stamp=()=>JSON.stringify([profile.money,profile.ownerInStaffing,profile.format,profile.futureMode,profile.hours,profile.futureHours]);
+  const stamp=()=>JSON.stringify([profile.money,profile.ownerInStaffing,profile.format,profile.futureMode,profile.hours,profile.futureHours,
+    ...(profile.futureMode==='unknown'?['current-hours-fallback-v2']:[])]);
   function lock(on){
     for(const node of document.body.children){if(node===shell||node.tagName==='SCRIPT')continue;
       if(on){if(!backgrounds.has(node))backgrounds.set(node,{inert:node.inert,hidden:node.getAttribute('aria-hidden')});node.inert=true;node.setAttribute('aria-hidden','true');}
@@ -53,7 +54,14 @@
   }
   const ready=d=>!!d?.reviewed && d.reviewStamp===stamp();
   const ranked=()=>M.rankOpportunities(profile,universe,Object.fromEntries(Object.entries(drafts).map(([id,d])=>[id,{...d,reviewed:ready(d)}])));
-  function close(){shell.hidden=true;document.body.style.overflow='';lock(false);requestAnimationFrame(()=>{if(typeof browseMap!=='undefined'&&browseMap)browseMap.invalidateSize?.();});}
+  function scopedRanking(){
+    const result=ranked(),selection=window.mapRecommendations?.selection(result);
+    if(selection)return {result,groups:[...selection.groups.map(g=>g.rows),...selection.contextGroups],count:selection.eligibleCount};
+    // Standalone/older hosts can still open the worksheet without the map module.
+    const visible=new Set((radiusRanking().blocks||[]).map(b=>b.id));
+    return {result,groups:result.groups.map(g=>g.filter(r=>visible.has(r.candidate.id))).filter(g=>g.length),count:visible.size};
+  }
+  function close(){shell.hidden=true;document.body.style.overflow='';lock(false);requestAnimationFrame(()=>{if(typeof browseMap!=='undefined'&&browseMap)browseMap.invalidateSize?.();});document.dispatchEvent?.(new Event('cafe-opportunities-change'));}
   function open(id){
     if(ended)return;
     profile=window.cafeSetup.snapshot();
@@ -62,33 +70,40 @@
     shell.hidden=false;document.body.style.overflow='hidden';lock(true);render();
   }
   function render(focus=true){
-    shell.innerHTML='<div class="setup-bar"><button data-op="back" aria-label="Back">←</button><strong>Next Block</strong><button data-op="map">Map</button></div><div class="setup-content">'+
+    shell.innerHTML='<div class="setup-bar"><button data-op="'+(page==='list'?'map':'back')+'" aria-label="'+(page==='list'?'Back to map':'Back to opportunities')+'">←</button><strong>Next Block</strong>'+(page==='scenario'?'<button data-op="map">Map</button>':'')+'</div><div class="setup-content">'+
       (page==='list'?listContent():scenarioContent())+'<p id="op-status" role="status">'+(storageError?'Tab saving is unavailable. Keep this page open to retain your edits.':'')+'</p></div>';
     if(focus){shell.scrollTop=0;shell.querySelector('h1').focus();}
   }
   function coverageText(){
     const c=M.coverage(profile),weights=M.morningWeights(profile);
-    if(c.status==='unknown')return 'New-location hours are unknown. Morning traffic is not used for the sales-opportunity order.';
-    if(c.unentered.length)return 'Finish entering the new-location schedule to assess morning evidence. Blank days are not treated as closed.';
+    const assumption=profile.futureMode==='unknown'?'Using your current café hours for now. ':'';
+    if(c.unentered.length)return assumption+'Add the missing '+(profile.futureMode==='different'?'new-location':'current café')+' hours to compare morning traffic. Blank days are not treated as closed.';
     if(!weights)return 'The 8–9 a.m. model does not cover a full open hour in this schedule. Sales opportunity is not assessed.';
-    return weights.weekday+' weekday and '+weights.weekend+' weekend mornings cover 8–9 a.m. These set the traffic shares.'+
+    return assumption+weights.weekday+' weekday and '+weights.weekend+' weekend mornings cover 8–9 a.m. These set the traffic shares.'+
       (c.partial.length?' Partial mornings are shown as gaps and excluded from this calculation.':'')+' All other hours are unmeasured.';
   }
+  function scheduleAssumption(){
+    const missing=M.coverage(profile).unentered.length;
+    if(profile.futureMode!=='unknown'&&!missing)return '';
+    return '<div class="setup-note op-hours"><span>'+(profile.futureMode==='unknown'?'Using your current café hours for now.':'')+
+      (missing?' '+(profile.futureMode==='different'?'Add the missing new-location hours':'Add your current café hours')+' to compare morning traffic.':'')+
+      '</span><button data-op="hours">Edit hours</button></div>';
+  }
   function listContent(){
-    const result=ranked(),visible=new Set((radiusRanking().blocks||[]).map(b=>b.id));
-    const groups=result.groups.map(g=>g.filter(r=>visible.has(r.candidate.id))).filter(g=>g.length);
+    const {result,groups,count}=scopedRanking();
     const chosen=profile.order.filter(g=>profile.goals.includes(g)),total=Object.values(result.weights).reduce((a,b)=>a+b,0);
     return '<h1 tabindex="-1">Your opportunities</h1><p>Look for improvements on your current café. Your address is a reference, not a similarity target.</p>'+
-      '<div class="setup-actions"><button data-op="worksheet">Edit café worksheet</button><button data-op="map">Explore map</button></div>'+
+      scheduleAssumption()+
+      '<div class="setup-actions"><button data-op="worksheet">Edit café worksheet</button></div>'+
       '<details><summary>How your priorities affect this list</summary><ol>'+chosen.map(g=>'<li>'+esc(M.goals[g][0])+' · '+Math.round(100*result.weights[g]/total)+'% preference</li>').join('')+'</ol>'+
       '<p>Provisional descending weights, not a calibrated business-success model. Scores use tied evidence percentiles among the '+number(universe.length)+' café-model block faces, where data exists. Missing evidence is never replaced with an average.</p>'+
-      '<p>Only locations with the same assessed priorities are ordered together. Within a partial group, weights are redistributed over its assessed priorities. Groups are separate comparisons, not a single overall rank. Scenario percentiles use only reviewed scenarios.</p><p>'+esc(coverageText())+'</p>'+
+      '<p>Only locations with the same assessed priorities are ordered together. Within a partial group, weights are redistributed over its assessed priorities. Groups are separate comparisons, not a single overall rank. Your selected share is shown within each evidence group. Scenario percentiles use only reviewed scenarios.</p><p>'+esc(coverageText())+'</p>'+
       '<p>Selected customer groups have equal influence. Weekend traffic is a proxy, not an identified visitor count. Commuters, staffing feasibility and storefront fit stay unassessed without evidence. Household income is context, never automatically “better”.</p></details>'+
       (profile.otherGoal?'<p class="setup-note">Your Other goal is saved privately in the worksheet and does not affect this order.</p>':'')+
-      '<p class="muted">Using your current map area and filters. '+number(visible.size)+' block '+(visible.size===1?'face':'faces')+'. No setup rent ceiling is applied.</p>'+
+      '<p class="muted">'+number(count)+' eligible block '+(count===1?'face':'faces')+' in the current map area and filters. No setup rent ceiling is applied.</p>'+
       (!groups.length?'<p>No locations match the current filters. Open the map to adjust them.</p>':groups.map((group,i)=>{
-        const first=group[0],label=!first.assessed.length?'Not personalized yet':first.partial?'Partial evidence order':'Priorities assessed';
-        return '<section><h2>'+label+'</h2><p class="muted">'+(first.assessed.length?'Ordered by '+first.assessed.map(g=>esc(M.goals[g][0])).join(', ')+'.':'Existing café-model exploration order; add evidence or scenarios to compare your goals.')+'</p>'+
+        const first=group[0],label=!first.assessed.length?'More places to explore':'Places to explore';
+        return '<section><h2>'+label+'</h2><p class="muted">'+(first.assessed.length?'Based on: '+first.assessed.map(g=>esc(M.goals[g][0])).join(', ')+'.':'Café-model order; your priorities still need checking.')+'</p>'+
           group.slice(0,limits.get(first.signature)||3).map(row=>card(row)).join('')+(group.length>(limits.get(first.signature)||3)?'<button data-op-more="'+i+'">Show 3 more in this evidence group</button><p class="muted">Showing '+(limits.get(first.signature)||3)+' of '+number(group.length)+'.</p>':'')+'</section>';
       }).join(''));
   }
@@ -97,13 +112,12 @@
     const reason=first==='profit'?'Scenario profit '+cash(f.central.profit)+'/month after owner pay.':
       first==='risk'?'Operating break-even sales cushion: '+Math.round(row.raw.risk*100)+'%.':
       first==='sales'?'Modeled morning activity: '+number(row.raw.sales)+'/hour across your fully covered mornings.':
-      first==='customers'?'Compare evidence for '+profile.customers.filter(k=>k!=='commuters').join(', ')+'.':
+      first==='customers'?'Customer signals: '+profile.customers.filter(k=>k!=='commuters'&&Number.isFinite(row.raw[k])).map(k=>({residents:'nearby residents',workers:'nearby workers',weekend:'weekend activity (traffic proxy)'}[k])).join(', ')+'.':
       'Add evidence or a reviewed scenario to assess your priorities.';
     const pending=profile.order.filter(g=>profile.goals.includes(g)&&row.states[g]!=='assessed');
     return '<article class="op-card"><h3>'+esc(c.label)+'</h3><p>'+esc(reason)+'</p>'+
-      (pending.length?'<small>Still to assess: '+pending.map(g=>esc(M.goals[g][0])).join(', ')+'.</small>':'')+
-      '<div class="setup-actions"><button data-op-scenario="'+esc(c.id)+'">Sales & rent scenario</button><button data-op-block="'+esc(c.id)+'">Inspect block</button></div>'+
-      '<details><summary>Evidence and priority details</summary>'+goalLines(row)+'</details></article>';
+      '<div class="setup-actions"><button class="primary" data-op-block="'+esc(c.id)+'">Inspect block</button><button data-op-scenario="'+esc(c.id)+'">Sales & rent scenario</button></div>'+
+      '<details><summary>Evidence and priority details</summary>'+(pending.length?'<p>Still to check: '+pending.map(g=>esc(M.goals[g][0])).join(', ')+'.</p>':'')+goalLines(row)+'</details></article>';
   }
   function goalLines(row){
     const c=row.candidate,origin=discoveryEvidence.lookup(profile.origin,{});
@@ -127,13 +141,13 @@
   }
   function field(key,d){
     const val=d[key]===null?'':key==='variableRate'?d[key]*100:d[key];
-    return '<label for="op-'+key+'">'+esc(names[key])+'</label><input id="op-'+key+'" data-op-field="'+key+'" type="number" min="0" max="1000000000" step="'+(key==='variableRate'?'any':'0.01')+'" inputmode="decimal" value="'+esc(val)+'">';
+    return '<label for="op-'+key+'">'+esc(names[key])+'</label><div class="money-input"><span id="op-'+key+'-unit">'+(key==='variableRate'?'%':'$/month')+'</span><input id="op-'+key+'" aria-describedby="op-'+key+'-unit" data-op-field="'+key+'" type="number" min="0" max="1000000000" step="'+(key==='variableRate'?'any':'0.01')+'" inputmode="decimal" value="'+esc(val)+'"></div>';
   }
   function scenarioContent(){
     const c=byId.get(active),d=draft(active);
     if(!d)return '<h1 tabindex="-1">Scenario limit reached</h1><p>This tab holds up to 100 location drafts. Existing drafts are preserved.</p><button data-op="list">Back to opportunities</button>';
     const origin=discoveryEvidence.lookup(profile.origin,{}),income=c.income===null?'Unknown':cash(c.income)+(Number.isFinite(c.incomeMoe)?' ± '+cash(c.incomeMoe)+' (90% margin of error)':'');
-    return '<h1 tabindex="-1">Sales & rent scenario</h1><p>'+esc(c.label)+'</p><p class="setup-note">An editable what-if, not a revenue forecast. Starting figures repeat your current café as an assumption. No sales uplift is inferred from traffic or household income.</p>'+
+    return '<h1 tabindex="-1">Sales & rent scenario</h1><p>'+esc(c.label)+'</p>'+scheduleAssumption()+'<p class="setup-note">An editable what-if, not a revenue forecast. Starting figures repeat your current café as an assumption. No sales uplift is inferred from traffic or household income.</p>'+
       '<details><summary>Compare location evidence</summary><p>'+esc(coverageText())+'</p>'+goalLines(ranked().rows.find(r=>r.candidate.id===active))+
       '<p>Median household income: '+esc(income)+'. Resident income is not café spending.</p>'+evidenceSource(c)+
       '<p>Actual rent, availability, usable space and build-out remain unverified. '+esc(spaceText())+'</p></details>'+
@@ -147,7 +161,7 @@
       '<div id="op-results" aria-live="polite">'+results(d)+'</div>'+
       '<details><summary>Try lower and higher sales</summary><p>Enter your own what-ifs. These are not confidence bounds; no percentage range is assumed.</p>'+field('lowerSales',d)+field('higherSales',d)+'<div id="op-range">'+rangeResults(d)+'</div></details>'+
       '<p class="muted">Scenario edits stay in this tab, including on reload. They are not included in the private café-profile save. Taxes, debt, reserves and fit-out recovery are excluded unless entered in costs.</p>'+
-      '<div class="setup-actions"><button data-op="list">Compare opportunities</button><button data-op-block="'+esc(c.id)+'">Inspect block</button></div>';
+      '<div class="setup-actions"><button class="primary" data-op-block="'+esc(c.id)+'">Inspect block</button></div>';
   }
   function evidenceSource(c){return '<p class="muted">'+(c.link?'Same-street modeled stretch, approximately '+number(c.link.metres)+' m from the café-model face; it is not an entrance count. Catchments describe that stretch midpoint.':'No linked same-street traffic stretch; evidence not assessed.')+
     ' Traffic: MIT NYCWalks model, 2018–19, 8–9 a.m. Households: ACS 2020–24, area allocation within 400 straight-line meters. Jobs: LODES 2023 primary jobs within 400 m, not people present at a given hour. Income: ACS 2020–24 containing block group, 2024 dollars. Café-presence rank is not a business-success forecast.</p>';}
@@ -160,7 +174,7 @@
       '<p>Sales '+cash(c.sales)+' − variable costs '+cash(c.variable)+' − staffing, owner pay, other costs and extras '+cash(c.fixed)+' − target '+cash(d.target)+'.</p>'+
       (d.askingRent===null?'<p>Enter an asking rent to compare profit, rent headroom and operating break-even.</p>':
         '<p>Asking base rent: '+cash(d.askingRent)+' ('+esc(d.rentSource==='quote'?'owner-reported listing/quote':d.rentSource==='assumption'?'your assumption':'source unspecified')+'). Scenario business profit after owner pay: <strong>'+cash(c.profit)+'/month</strong>.'+
-        (base===null?' Current-café profit is incomplete.':' Current café: '+cash(base)+'/month; change '+cash(c.changeFromCurrent)+'.')+'</p><p>Above/below desired profit: '+cash(c.targetGap)+'. Rent headroom: '+cash(f.rentHeadroom)+'.</p>'+
+        (base===null?' Current-café profit is incomplete.':' Current café: '+cash(base)+'/month; change '+cash(c.changeFromCurrent)+'/month.')+'</p><p>Above/below desired profit: '+cash(c.targetGap)+'/month. Rent headroom: '+cash(f.rentHeadroom)+'/month.</p>'+
         (f.noFiniteBreakEven?'<p class="setup-note">No finite operating break-even with this nonpositive contribution margin. More sales do not cover fixed costs under these assumptions.</p>':
           '<p>Operating break-even sales: '+cash(f.breakEven)+'/month. '+(f.targetSales===null?'No sales level meets the positive profit target with this contribution margin.':'Sales needed to also meet your profit target: '+cash(f.targetSales)+'/month.')+(f.margin<=0?' With no fixed costs, zero sales breaks even; positive sales do not generate a contribution toward profit.':'')+'</p>'));
   }
@@ -173,7 +187,7 @@
       const row=f[key];
       if(!row)continue;
       const invalid=key==='lower'?row.sales>f.central.sales:row.sales<f.central.sales;
-      out+='<p>'+label+': '+(invalid?'Check that this is '+(key==='lower'?'below':'above')+' the central sales assumption.':cash(row.sales)+' sales; '+(row.capacity<0?'shortfall before base rent ':'base-rent capacity ')+cash(Math.abs(row.capacity))+(row.profit===null?'':'; profit at entered rent '+cash(row.profit)))+'</p>';
+      out+='<p>'+label+': '+(invalid?'Check that this is '+(key==='lower'?'below':'above')+' the central sales assumption.':cash(row.sales)+'/month sales; '+(row.capacity<0?'shortfall before base rent ':'base-rent capacity ')+cash(Math.abs(row.capacity))+'/month'+(row.profit===null?'':'; profit at entered rent '+cash(row.profit)+'/month'))+'</p>';
     }
     return out||'<p>No lower/higher sales assumptions entered.</p>';
   }
@@ -194,10 +208,11 @@
   });
   shell.addEventListener('click',event=>{
     const button=event.target.closest('button');if(!button)return;event.preventDefault();
-    if(button.dataset.opMore!==undefined){const visible=new Set(radiusRanking().blocks.map(b=>b.id)),group=ranked().groups.map(g=>g.filter(r=>visible.has(r.candidate.id))).filter(g=>g.length)[Number(button.dataset.opMore)];if(group){limits.set(group[0].signature,(limits.get(group[0].signature)||3)+3);render(false);}return;}
+    if(button.dataset.opMore!==undefined){const group=scopedRanking().groups[Number(button.dataset.opMore)];if(group){limits.set(group[0].signature,(limits.get(group[0].signature)||3)+3);render(false);}return;}
     if(button.dataset.opScenario){active=button.dataset.opScenario;page='scenario';render();return;}
     if(button.dataset.opBlock){const id=button.dataset.opBlock;close();activeBlockId=id;navigate('Block detail');return;}
     if(button.dataset.op==='worksheet'){close();window.cafeSetup.open();return;}
+    if(button.dataset.op==='hours'){const id=page==='scenario'?active:null;close();window.cafeSetup.editHours(()=>open(id));return;}
     if(button.dataset.op==='map'){close();navigate('Discovery');if(document.body.dataset.explorerMode!=='map')document.querySelector('button[data-explorer-mode]')?.click();return;}
     if(button.dataset.op==='list'||button.dataset.op==='back'&&page==='scenario'){page='list';render();return;}
     if(button.dataset.op==='back')close();
@@ -207,5 +222,8 @@
   if(tools){const button=document.createElement('button');button.textContent='My opportunities';button.onclick=()=>open();tools.prepend(button);}
   const previousEnd=window.endCafeSetupSession;
   window.endCafeSetupSession=()=>{ended=true;drafts={};try{sessionStorage.removeItem(storageKey);}catch{}close();shell.replaceChildren();previousEnd?.();};
-  window.cafeOpportunities={open,clear:()=>{drafts={};try{sessionStorage.removeItem(storageKey);}catch{}if(!shell.hidden){page='list';render();}}};
+  // Read the same reviewed scenarios and evidence groups as the opportunities view.
+  // Consumers get a fresh profile/result; no second ranking or financial store.
+  function mapSnapshot(){if(ended)return null;profile=window.cafeSetup.snapshot();catalog();return {profile,result:ranked()};}
+  window.cafeOpportunities={open,mapSnapshot,clear:()=>{drafts={};try{sessionStorage.removeItem(storageKey);}catch{}if(!shell.hidden){page='list';render();}document.dispatchEvent?.(new Event('cafe-opportunities-change'));}};
 })();

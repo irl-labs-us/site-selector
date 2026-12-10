@@ -57,11 +57,7 @@
     document.body.hidden=true;
   }
   if(hosted){
-    const signout=document.createElement('form');
-    signout.method='post';signout.action='/logout';
-    signout.innerHTML='<button type="submit">Sign out</button>';
-    document.querySelector('footer').append(signout);
-    signout.onsubmit=()=>{endSession();try{localStorage.removeItem(activeKey);}catch{}};
+    window.endPreviewSession=endSession;
     try{localStorage.setItem(activeKey,scope);}catch{}
     window.addEventListener('storage',e=>{
       if(e.key===activeKey && e.newValue!==scope){endSession();location.replace('/');}

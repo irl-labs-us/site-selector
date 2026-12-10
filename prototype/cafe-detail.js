@@ -41,10 +41,10 @@ function cafeListHTML(b){
   if(!b.cafe.cafes.length)return '';
   const source=c=>c.source==='dohmh'?'city inspection records':'Overture places';
   const labelled=b.cafe.status==='cafe';
-  return '<section class="card cafe-places"><h3>'+(labelled?'Café on this block':'Places that may be cafés')+'</h3><ul>'+b.cafe.cafes.map(c=>{
+  return '<section class="card cafe-places"><h3>'+(labelled?'Café on this block':b.cafe.status==='confirmed'?'Cafés and source records':'Places that may be cafés')+'</h3><ul>'+b.cafe.cafes.map(c=>{
     const why=labelled?[]:cafeWhyUnclear(c);
     return '<li><strong>'+esc(c.name)+'</strong><small>'+esc(source(c))+(c.latest_inspection?' · inspected '+esc(c.latest_inspection):'')+
-      (why.length?' · unclear: '+esc(why.join('; ')):labelled?' · checked by hand for the training data':c.class==='independent'?' · independent café':'')+'</small></li>';
+      (why.length?' · unclear: '+esc(why.join('; ')):labelled?' · checked by hand for the training data':c.class==='independent'?' · independent café':'')+'</small>'+(window.cafeConfirmations?.controls(b,c)||'')+'</li>';
   }).join('')+'</ul><p class="meta">Names appear as the source records them. A listing is not proof the café is open today.</p></section>';
 }
 // The same actions as the block overview before SS-BK-17. Rent needs a linked MIT stretch.

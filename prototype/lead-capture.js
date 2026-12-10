@@ -80,6 +80,7 @@ function leadCaptureDetails(lead){
     row('Description',c.description)+row('Contact phone',c.phone)+row('Sign text',c.signText)+
     (c.photo?'<img style="display:block;max-width:100%;max-height:240px;object-fit:contain" alt="Saved storefront sign" src="'+esc(c.photo)+'">':'')+'</details>';
 }
+function storefrontDraftKey(prior,area,corridor){return JSON.stringify(['capture',prior?.id||null,prior?null:[area,corridor]]);}
 function openStorefrontLead({area='',corridor='',leadId}={}){
   const prior=leadId?s.leads.find(item=>item.id===leadId&&item.kind==='Storefronts'):null;
   const original=prior?.capture;
@@ -114,6 +115,10 @@ function openStorefrontLead({area='',corridor='',leadId}={}){
     return quote;
   }
   for(const id of ['lead-ask','lead-size','lead-unit'])$(id).oninput=previewRent;
+  const draft=workspaceDialogDrafts.begin(storefrontDraftKey(prior,area,corridor),{
+    extra:()=>({photo}),
+    restoreExtra:value=>{photo=value?.photo||'';if(photo){$('lead-preview').src=photo;$('lead-preview').hidden=false;$('lead-remove').hidden=false;}else{$('lead-preview').hidden=true;$('lead-preview').removeAttribute('src');$('lead-remove').hidden=true;}}
+  });
   previewRent();
   const updateSubmit=()=>{submit.disabled=reading||locating};
   const suggested=new Map();
@@ -199,7 +204,7 @@ function openStorefrontLead({area='',corridor='',leadId}={}){
       next.modelPins={...s.modelPins};delete next.modelPins[id];
     }
     try{localStorage.setItem(key,JSON.stringify(deviceWorkspace(next)))}catch{return fail('Browser storage is full or unavailable. Your lead is still here. Remove the photo to reduce its size or save after freeing space.')}
-    s=next;view='Storefronts';dlg.close();render();
+    s=next;draft.saved();view='Storefronts';dlg.close();render();
     if(typeof afterStorefrontLeadSaved==='function')afterStorefrontLeadSaved(lead);
   };
   dlg.addEventListener('close',()=>{closed=true;submit.disabled=false;submit.textContent='Save'},{once:true});

@@ -123,7 +123,7 @@
     update(){const node=document.createElement('div');node.style.cssText='max-width:360px;overflow:auto;';node.style.maxHeight=(this.options.maxHeight||360)+'px';if(this.content instanceof Node)node.append(this.content);else node.innerHTML=this.content||'';this.native.setOptions({content:node,position:nativePoint(this.point),maxWidth:this.options.maxWidth||360});return this;}
     close(){if(!this.open)return;this.open=false;this.native.close();if(this.map?.currentPopup===this)this.map.currentPopup=null;this.map?.emit('popupclose',{popup:this});}
   }
-  const googleStyle=style=>({strokeColor:style.color,strokeWeight:style.weight,fillColor:style.fillColor,fillOpacity:style.fillOpacity,zIndex:style.weight>1?10:0});
+  const googleStyle=style=>({strokeColor:style.color,strokeWeight:style.weight,fillColor:style.fillColor,fillOpacity:style.fillOpacity,clickable:style.interactive!==false,zIndex:style.interactive===false?-1:style.weight>1?10:0});
   class FeatureLayer extends Layer {
     constructor(feature,data,native,style){super();this.feature=feature;this.data=data;this.native=native;this.style=style;}
     setStyle(style){this.style={...this.style,...style};this.data.overrideStyle(this.native,googleStyle(this.style));return this;}

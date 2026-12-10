@@ -88,7 +88,7 @@ function cafeStatusChip(b){
 // are explained in the block detail. Unclear blocks name what makes them unclear.
 function cafeNames(b,limit=2){
   const onBlock=b.cafe.cafes.filter(c=>c.kind==='assigned'&&c.class!=='chain');
-  const names=(['listed','cafe'].includes(b.cafe.status)&&onBlock.length?onBlock:b.cafe.cafes).map(c=>c.name);
+  const names=(['listed','cafe','confirmed'].includes(b.cafe.status)&&onBlock.length?onBlock:b.cafe.cafes).map(c=>c.name);
   return names.slice(0,limit).map(esc).join(', ')+(names.length>limit?' and '+(names.length-limit)+' more':'');
 }
 // One sentence: resemblance first, then what the catalogues say. Never a forecast.
@@ -97,6 +97,7 @@ function cafeSentence(b){
     b.cafe.band===2?'Looks like a café street: it is in the top 20% for resembling blocks with an independent café.':
     'Below the top 20% for resembling blocks with an independent café.';
   const status={
+    confirmed:'A user confirmed a café on this block. See its dated observation in the block records.',
     none:'Neither Overture places nor city inspection records list a café on it.',
     no_cafe:'Checked by hand for the model’s training data: no independent café.',
     cafe:'Checked by hand for the model’s training data: an independent café is here'+(b.cafe.cafes.length?' ('+cafeNames(b)+')':'')+'.',
@@ -106,6 +107,7 @@ function cafeSentence(b){
   return lead+' '+status;
 }
 function radiusCards(result) {
+  if(window.mapExperience)return mapExperience.cards(result);
   return displayedRadiusRecommendations(result).map(b=>{
     const i=result.recommendations.indexOf(b);
     return '<article class="radius-card cafe-card" tabindex="0" data-block-id="'+esc(b.id)+'" data-group-id="'+esc(b.geoid||'')+'"><small>'+(i+1)+' in this search · '+cafeRankLine(b)+
@@ -129,10 +131,12 @@ function cafeCardActions(b){
     '<button type="button" class="secondary-save" aria-pressed="'+watched+'" data-watch="'+esc(savedId||b.id)+'">'+(watched?'Remove from saved blocks':'Save this block')+'</button></div>';
 }
 function cafeChips(){
+  if(window.mapExperience)return '';
   return '<div class="cafe-chips" role="group" aria-label="Café status">'+cafeModel.chips.map(([key,label])=>
     '<button type="button" data-cafe-chip="'+key+'" aria-pressed="'+(radiusSearch.cafeStatus===key)+'">'+esc(label)+'</button>').join('')+'</div>';
 }
 function cafeNotices(r){
+  if(window.mapExperience)return '';
   const a=radiusSearch;
   return (a.cafeResetNotice?'<div class="cafe-notice" role="status"><strong>Blocks now ranks by the café model</strong><span>Your earlier custom priorities were reset. Saved places, area, day and listing filters are unchanged.</span><button type="button" data-dismiss-cafe-notice>Dismiss</button></div>':'')+
     (r.adjusted?'<div class="cafe-notice cafe-adjusted" role="status"><strong>Adjusted ranking</strong><span>'+esc(cafeModel.adjustedSummary(a.cafeWeights))+'</span><button type="button" data-restore-cafe-order>Restore the café model’s order</button></div>':'');

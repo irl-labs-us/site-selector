@@ -1,23 +1,5 @@
-@font-face {
-  font-family: "Source Sans 3";
-  src: url("fonts/source-sans-3.ttf") format("truetype");
-  font-weight: 200 900;
-  font-display: swap;
-}
-@font-face {
-  font-family: Newsreader;
-  src: url("fonts/newsreader.ttf") format("truetype");
-  font-weight: 200 800;
-  font-display: swap;
-}
-:root {
-  --paper: #f7f5ef;
-  --ink: #163d35;
-  --muted: #52625b;
-  --green: #225849;
-  --ui: "Source Sans 3", Arial, sans-serif;
-  --heading: Newsreader, Georgia, serif;
-}
+@import url("visual-foundation.css");
+
 body, input, button, select, textarea, .locations-panel .location-row button, #rent-scenario fieldset h3 { font-family: var(--ui); }
 body .brand { display: inline-flex; align-items: center; gap: .55rem; font: 600 27px/1 var(--heading); }
 body :is(h1,h2,h3,h4), .explorer-home .scout-title h1, .explorer-home .radius-card h4,
@@ -52,3 +34,28 @@ input[type=number], .metric, .rent-summary, .lease-metrics { font-variant-numeri
   .explorer-home .storefront-entry { margin-bottom:5px; }
   .explorer-home #cards { min-width:0; }
 }
+
+/* Shared application controls; workspace-layout.css continues to own geometry. */
+body :is(button, input, select, textarea) { font-family: var(--ui); }
+body :is(button, input, select, textarea, summary, a):focus-visible {
+  outline: 3px solid var(--focus); outline-offset: 3px;
+}
+body button:disabled { opacity: .55; cursor: not-allowed; }
+body .workspace-actions button, body .setup-app button, body .visit-actions button {
+  border-radius: var(--control-radius);
+}
+body.workspace-shell main>.scout-tabs button { border-radius: 0; }
+body .setup-app :is(button, input, select, textarea):focus-visible {
+  outline-color: var(--focus);
+}
+body .setup-app .setup-choice:has(input:checked), body .setup-app .setup-goal.selected {
+  background: var(--selected); border-color: var(--green);
+}
+body .setup-app .setup-actions { gap: var(--space-2); }
+body .app-tools>div button { border-radius: var(--control-radius); }
+body .visit-drawer .visit-actions button, body .visit-drawer .visit-scroll button,
+body .workspace-actions button, body .workspace-crumbs button,
+body .setup-app .setup-back, body .setup-app .setup-day-head button,
+body .setup-app .setup-goal-row button { min-height: var(--control-height); }
+body .setup-app button:disabled { opacity: .55; cursor: not-allowed; }
+body .visit-heading button { min-width: var(--control-height); min-height: var(--control-height); }

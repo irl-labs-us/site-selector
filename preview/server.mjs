@@ -1,6 +1,10 @@
 import http from 'node:http';
+import {passwordFieldEnhancement} from './password-fields.mjs';
+import {createPasswordRecovery} from './password-recovery.mjs';
+import {admitProfile} from './profile-registration.mjs';
+import {confirmationCandidates,confirmationRequest} from './cafe-confirmations.mjs';
 import {researchRequest} from './listing-research.mjs';
-import { googleMapsScripts } from './google-maps.mjs';
+import { mapboxScripts } from './mapbox.mjs';
 import { worksheetRequest } from './worksheet.mjs';
 import { readFile, stat } from 'node:fs/promises';
 import { createReadStream } from 'node:fs';
@@ -15,12 +19,14 @@ const catalog = await readFile(resolve(root, 'discovery-data.js'), 'utf8');
 const ids = new Set(runInNewContext(catalog + '\ndiscoveryCorridors.map(row => row.slice(0,5).join("|"))'));
 // SS-BK-17: café-model block faces can be saved too.
 for (const id of runInNewContext(await readFile(resolve(root, 'cafe-blocks.js'), 'utf8') + '\ncafeBlocks.rows.map(row => row[0])')) ids.add(id);
+const cafeCandidates=confirmationCandidates(runInNewContext(await readFile(resolve(root,'cafe-blocks.js'),'utf8')+';cafeBlocks'));
 const endpoint = 'https://litjpqnsbwnkwswdzfil.supabase.co';
 const apiKey = 'sb_publishable_pVU2G_MnrqF4ySokee-dwg_8-rA1h96';
 const email = process.env.PREVIEW_OWNER_EMAIL;
 if (!email) throw new Error('Configure PREVIEW_OWNER_EMAIL');
 const sessions = new Map();
 const sharedEmail=email.trim().toLowerCase();
+const recovery=createPasswordRecovery({endpoint,apiKey,sharedEmail,body:req=>body(req,32768),onPasswordReset:owner=>{for(const [id,session] of sessions)if(session.owner===owner)sessions.delete(id);}});
 function accountPage(message='',guest=false,entry='profile'){
   const invite='<label for="invite">Shared preview password</label><input id="invite" type="password" name="invite" autocomplete="off" required>';
   const shared=entry==='shared';
@@ -28,7 +34,8 @@ function accountPage(message='',guest=false,entry='profile'){
     .replace('<!--guest-hidden-->',shared?'':' hidden')
     .replace('<!--profile-hidden-->',shared?' hidden':'')
     .replace('<!--message-->',message || (shared?'Enter the shared preview password to try Next Block.':'Sign in to your Next Block profile.'))
-    .replace('<!--invite-->',guest?'':invite);
+    .replace('<!--invite-->',guest?'':invite)
+    .replace('<!--password-controls-->',passwordFieldEnhancement);
 }
 async function passwordLogin(email,password){
   const response=await fetch(endpoint+'/auth/v1/token?grant_type=password',{method:'POST',
@@ -51,12 +58,12 @@ setInterval(() => {
   for (const [id, value] of sessions) if (Date.now() >= value.until) sessions.delete(id);
 }, 60000).unref();
 
-async function body(req) {
+async function body(req,limit=2048) {
   const chunks = [];
   let size = 0;
   for await (const chunk of req) {
     size += chunk.length;
-    if (size > 2048) throw new Error('Input too long');
+    if (size > limit) throw new Error('Input too long');
     chunks.push(chunk);
   }
   return Buffer.concat(chunks).toString();
@@ -71,7 +78,15 @@ async function handle(req, res) {
   res.setHeader('Referrer-Policy','strict-origin-when-cross-origin');
   res.setHeader('X-Content-Type-Options','nosniff');
   res.setHeader('X-Frame-Options','DENY');
+  if(await recovery.handle(req,res,new URL(req.url,'https://'+req.headers.host)))return;
   if (path === '/healthz') return reply(res,200,'OK');
+  // Only these brand assets are public; application and private API gates stay below.
+  if (['GET','HEAD'].includes(req.method) &&
+      ['/visual-foundation.css','/fonts/source-sans-3.ttf','/fonts/newsreader.ttf'].includes(path)) {
+    const asset=await readFile(resolve(root,'.'+path));
+    res.writeHead(200,{'Content-Type':path.endsWith('.css')?'text/css; charset=utf-8':'font/ttf','Content-Length':asset.length});
+    return res.end(req.method==='HEAD'?undefined:asset);
+  }
   if (!['GET','HEAD'].includes(req.method) && req.headers.origin !== 'https://' + req.headers.host)
     return reply(res,403);
   const cookie = /(?:^|;\s*)preview=([a-f0-9]{64})(?:;|$)/.exec(req.headers.cookie || '')?.[1];
@@ -81,7 +96,9 @@ async function handle(req, res) {
   if(path==='/account' && req.method==='GET')return reply(res,200,accountPage('',guest),'text/html');
   if(path==='/logout' && req.method==='POST'){
     sessions.delete(cookie);
-    res.writeHead(303,{Location:'/','Set-Cookie':'preview=; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=0'});
+    res.setHeader('Set-Cookie','preview=; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=0');
+    if(req.headers.accept==='application/json')return reply(res,204);
+    res.writeHead(303,{Location:'/'});
     return res.end();
   }
   if(['/login','/guest','/register'].includes(path) && req.method==='POST'){
@@ -98,9 +115,8 @@ async function handle(req, res) {
       const grant=guest ? session.token : (await passwordLogin(sharedEmail,values.get('invite')||''))?.access_token;
       if(!grant)return show(403,'Enter the shared preview password to create a profile.');
       if(password.length<10)return show(400,'Choose a password with at least ten characters.');
-      const admit=await fetch(endpoint+'/rest/v1/preview_profile_invitations',{method:'POST',
-        headers:{...authHeaders(grant),Prefer:'resolution=ignore-duplicates,return=minimal'},body:JSON.stringify({email:address})});
-      if(!admit.ok)return show(503,'Profile registration is unavailable. Try again later.');
+      const admitted=await admitProfile({endpoint,apiKey,token:grant,email:address});
+      if(!admitted)return show(503,'Profile registration is unavailable. Try again later.');
       const signupUrl=new URL('/auth/v1/signup',endpoint);
       signupUrl.searchParams.set('redirect_to','https://phone-preview-phone-preview-a71260df.up.railway.app/account');
       const signup=await fetch(signupUrl,{method:'POST',headers:{apikey:apiKey,'Content-Type':'application/json'},
@@ -126,6 +142,7 @@ async function handle(req, res) {
   if (path === '/api/listing-research') {
     return researchRequest({req,res,body,reply,session});
   }
+  if(path==='/api/cafe-confirmations')return confirmationRequest({req,res,body,reply,candidates:cafeCandidates,token:session.token,personal:session.personal});
   if (path === '/api/worksheet') {
     if(!session.personal || process.env.NEXT_BLOCK_PROFILE_FIGURES!=='enabled')return reply(res,403);
     return worksheetRequest({req,res,body,reply,endpoint,apiKey,ids,owner:session.owner,token:session.token});
@@ -167,7 +184,7 @@ async function handle(req, res) {
   if (!info?.isFile()) return reply(res,404);
   if (file === resolve(root,'index.html')) {
     const html = (await readFile(file,'utf8')).replace('<html lang="en">',`<html lang="en" data-private-preview data-profile-figures="${process.env.NEXT_BLOCK_PROFILE_FIGURES==='enabled'?'enabled':'session'}" data-owner="${session.personal?session.owner:'guest'}" data-scope="${session.scope}" data-until="${session.until}" data-carry="${session.carryScope||''}">`).replace('</body>','<script src="/block-sync.js"></script></body>');
-    return reply(res,200,html.replace('<script src="vendor/leaflet.js"></script>', '<script src="vendor/leaflet.js"></script>'+googleMapsScripts()),'text/html');
+    return reply(res,200,html.replace('<script src="vendor/leaflet.js"></script>', '<script src="vendor/leaflet.js"></script>'+mapboxScripts().replace('<script src="/mapbox-map-adapter.js"></script>', '')),'text/html');
   }
   res.writeHead(200,{'Content-Type':mime[extname(file)],'Content-Length':info.size});
   if (req.method==='HEAD') return res.end();

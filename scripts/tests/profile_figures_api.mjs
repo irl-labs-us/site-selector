@@ -46,6 +46,8 @@ test('setup and legacy saves preserve each other, enforce the schema and bound U
   assert.equal(statuses.at(-1),204);
   assert.equal(stored.labor,12000);
   assert.deepEqual(stored.setup,setup);
+  setup.location={pin:[-73.99,40.68],confirmed:true};await send({scenario:{setup}});assert.equal(statuses.at(-1),204);assert.deepEqual(stored.setup.location,setup.location);assert.equal(stored.labor,12000);
+
   await send({scenario:{origin:'shop',labor:14000}});
   assert.equal(statuses.at(-1),204);
   assert.deepEqual(stored.setup,setup);

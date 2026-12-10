@@ -9,6 +9,8 @@ function routeButton(label,route,primary=false){
 function isListingExploreView(){return view==='Discovery'||view==='Listing leads';}
 function isScoutView(){return isListingExploreView()||view==='Locations';}
 function navigate(route){
+  window.areaExplorer?.closeCalculator();
+  if(route==='Listing leads'&&window.areaExplorer){areaExplorer.showListingLeads();return;}
   window.areaExplorer?.saveNavigation(false);
   document.querySelector('.listing-preview')?.remove();
   const withinMap=isScoutView() && ['Discovery','Listing leads','Locations','Home'].includes(route);
@@ -76,6 +78,7 @@ function assessmentPage(l){
 function afterStorefrontLeadSaved(lead){activeLeadId=lead.id;navigate('Assessment')}
 function layoutJourney(){
   document.body.classList.toggle('explorer-locations',view==='Locations');
+  document.body.classList.toggle('secondary-workspace',!['Discovery','Listing leads','Shortlist'].includes(view));
   const home=isScoutView(), tool=['Compare','Assessment','Field counts'].includes(view);
   document.querySelector('.grid').className='grid '+(home?'home':tool?'':'single');
   document.querySelector('aside').hidden=!(home || tool);$('crumbs').hidden=home;$('heading').parentElement.hidden=home;
@@ -85,7 +88,7 @@ function layoutJourney(){
   window.positionWorksheetControls?.();
   $('add').hidden=!['Storefronts','Blocks'].includes(view);
   $('add').textContent=view==='Blocks'?'Add a block':'Add a storefront lead';
-  $('heading').textContent=({Discovery:'Find a block',Storefronts:'Your storefronts',Assessment:'Assess a storefront',Shortlist:'Saved places','Block detail':'Explore a block'})[view]||view;
+  $('heading').textContent=({Discovery:'Find a block',Storefronts:'Your storefronts',Assessment:'Assess a storefront',Shortlist:'Saved places','Block detail':'Explore a block',Compare:'Compare storefronts'})[view]||view;
   $('home-panel').hidden=!home;
   $('block-search-toolbar').hidden=!home;
   if(home){
@@ -94,7 +97,8 @@ function layoutJourney(){
   }
   document.querySelectorAll('.scout-tabs button').forEach(button=>button.setAttribute('aria-pressed',String(view===button.dataset.route)));
   const back=['Assessment','Compare','Field counts'].includes(view)?'Storefronts':view==='Block detail'?'Discovery':'';
-  $('crumbs').innerHTML=routeButton('Scout map','Discovery')+(back?' / '+routeButton(back==='Discovery'?'Find a block':'Storefronts',back):'');
+  if(view==='Locations')$('crumbs').hidden=false;
+  $('crumbs').innerHTML=routeButton('← Back to map','Discovery')+(back&&back!=='Discovery'?routeButton('Storefronts',back):'');
 }
 function handleJourney(e){
   const t=e.target.closest('button');if(!t)return false;
@@ -139,3 +143,31 @@ function handleJourney(e){
   if(t.dataset.editCapture){openStorefrontLead({leadId:t.dataset.editCapture});return true}
   return false;
 }
+
+// B2: only unfinished dialog entries live in memory, until saved or the session ends.
+const workspaceDialogDrafts=(()=>{
+  const drafts=new Map();let generation=0,active=null,bound=null;
+  function controls(){return [...$('fields').querySelectorAll('input,select,textarea')].filter(el=>el.id&&el.type!=='file');}
+  function begin(key,{extra=()=>null,restoreExtra=()=>{}}={}){
+    // Flush a replaced form from its original nodes, never from the new #fields.
+    active?.capture();
+    const dialog=$('dlg'),elements=controls(),details=[...$('fields').querySelectorAll('details')];
+    if(bound!==dialog){dialog.addEventListener('close',()=>{if(!dialog.open)active?.capture();});bound=dialog;}
+    const previous=drafts.get(key);
+    if(previous){
+      for(const saved of previous.controls){const el=elements.find(el=>el.id===saved.id);if(!el)continue;if(['checkbox','radio'].includes(el.type))el.checked=saved.checked;else el.value=saved.value;}
+      details.forEach((el,i)=>{el.open=!!previous.details[i];});restoreExtra(previous.extra);
+    }
+    let saved=false,closed=false;const epoch=generation;
+    const entry={capture(){
+      if(closed)return;closed=true;if(active===entry)active=null;
+      if(saved||epoch!==generation)return;
+      drafts.set(key,{controls:elements.map(el=>({id:el.id,value:el.value,checked:el.checked})),details:details.map(el=>el.open),extra:extra()});
+      const status=document.getElementById('status');if(status)status.textContent='Draft kept in this tab.';
+    },saved(){saved=true;drafts.delete(key);}};
+    active=entry;return entry;
+  }
+  const previousEnd=window.endCafeSetupSession;
+  window.endCafeSetupSession=()=>{++generation;drafts.clear();active=null;previousEnd?.();};
+  return {begin};
+})();

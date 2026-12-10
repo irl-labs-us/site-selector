@@ -84,10 +84,6 @@ function initBrowseMap(focusBlock=null){
   map.on('popupopen',event=>{activeBrowsePopup=event.popup;scheduleMapPopupLayout();});
   map.on('popupclose',event=>{if(activeBrowsePopup===event.popup)activeBrowsePopup=null;});
   mapLayoutObserver=new ResizeObserver(scheduleMapPopupLayout);mapLayoutObserver.observe(target.parentElement);
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{
-    maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-    referrerPolicy:'strict-origin-when-cross-origin'
-  }).addTo(map).on('tileerror',()=>{target.setAttribute('aria-label','Map tiles unavailable. Block markers and the results list remain available.');});
   if(a.center){
     const [lon,lat]=a.center.pin;
     const bounds=L.latLng(lat,lon).toBounds(a.miles*1609.344*2);
@@ -129,7 +125,7 @@ function initBrowseMap(focusBlock=null){
     if(focusBlock?.cafe)map.fitBounds(focusBlock.cafe.line.map(([lon,lat])=>[lat,lon]),{maxZoom:17,padding:[40,40],animate:false});
   });
 }
-// SS-BK-17: café-model block faces as lines. Top 10% and top 20% always; other ranked faces from zoom 15.
+// Draw the selected search-relative rank coverage at every zoom.
 const cafeLineStyle={1:{color:'#225849',weight:6,opacity:.95},2:{color:'#7fa58c',weight:5,opacity:.95},0:{color:'#8a948f',weight:2,opacity:.7}};
 function drawCafeLines(){
   if(!browseMap)return;
@@ -138,10 +134,9 @@ function drawCafeLines(){
   cafeLineLayer=null;
   if(!r?.cafe||view==='Listing leads')return;
   cafeLineLayer=L.layerGroup().addTo(map);
-  const renderer=L.canvas({padding:.3,tolerance:8}),bounds=map.getBounds().pad(.2),detail=map.getZoom()>=15;
+  const renderer=L.canvas({padding:.3,tolerance:8}),bounds=map.getBounds().pad(.2);
   r.blocks.forEach((b,index)=>{
     const band=b.cafe.band;
-    if(!band&&!detail)return;
     if(!bounds.contains([b.pin[1],b.pin[0]]))return;
     const focused=focusedMapBlock?.id===b.id;
     const zoom=map.getZoom(),scale=zoom>=15?1:zoom>=13?.6:.35;
@@ -154,6 +149,7 @@ function drawCafeLines(){
     L.polyline(focusedMapBlock.cafe.line.map(([lon,lat])=>[lat,lon]),{color:'#b4541f',weight:8,opacity:1,renderer,interactive:false}).addTo(cafeLineLayer);
 }
 function selectCafeMapBlock(block,index){
+  if(window.mapExperience){mapSelectedBlockId=block.id;syncRecommendationHighlights();mapExperience.inspect(block);return;}
   selectRecommendationFromMap(block);
   const content=document.createElement('div');
   const title=document.createElement('strong');title.textContent=corridorLabel(block);

@@ -5,7 +5,8 @@
   const refresh = document.createElement('button');
   refresh.textContent = 'Refresh saved blocks';
   const footer = document.querySelector('footer');
-  footer.prepend(status, refresh);
+  const syncTools=document.createElement('section');syncTools.className='saved-block-sync';syncTools.append(status,refresh);
+  (document.querySelector('.app-tools>div')||footer).append(syncTools);
   const canSaveFigures = document.documentElement.dataset.profileFigures === 'enabled'
     && document.documentElement.dataset.owner !== 'guest';
   $('storage').textContent = 'Saved blocks sync across your devices. Leads and backups stay in this browser. ' +

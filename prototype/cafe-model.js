@@ -8,9 +8,10 @@ const cafeModel=(()=>{
   const groups=meta.groups;
   const groupLabels={restaurants_bakeries:'Restaurants and bakeries nearby',income:'Household income',
     foot_traffic:'Foot traffic',density_access:'Households, jobs and subway access',retail:'Nearby retail'};
-  const statusLabels={cafe:'Café here',listed:'Café listed',unclear:'Unclear',none:'No listed café',no_cafe:'No listed café'};
+  const statusLabels={confirmed:'User-confirmed café',cafe:'Café here',listed:'Café listed',unclear:'Unclear',none:'No listed café',no_cafe:'No listed café'};
   const chips=[['all','All'],['none','No listed café'],['unclear','Unclear'],['listed','Café listed']];
-  const chipStatuses={all:null,none:['none','no_cafe'],unclear:['unclear'],listed:['listed','cafe']};
+  const effectiveStatus=(id,status)=>typeof window!=='undefined'&&window.cafeConfirmations?.hasBlock(id)?'confirmed':status;
+  const chipStatuses={all:null,none:['none','no_cafe'],unclear:['unclear'],listed:['listed','cafe','confirmed']};
   const steps=[0,.25,.5,.75,1,1.25,1.5,1.75,2];
   const defaults=()=>Object.fromEntries(groups.map(g=>[g,1]));
   const links=typeof cafeBlockLinks==='undefined'?{}:cafeBlockLinks.links;
@@ -77,7 +78,7 @@ const cafeModel=(()=>{
       score:100*o.score[i],values:{traffic,wealth:income},imputed:[...(traffic==null?['traffic']:[]),...(income==null?['wealth']:[])],
       percentiles:{},
       cafe:{rank:o.rank[i],modelRank:r[field.rank],band:band(o.rank[i]),modelBand:r[field.band],modelScore:r[field.score],
-        status:r[field.status],cafes:r[field.cafes].map(c=>Object.fromEntries(meta.cafe_fields.map((f,k)=>[f,c[k]]))),
+        status:effectiveStatus(id,r[field.status]),catalogueStatus:r[field.status],cafes:r[field.cafes].map(c=>Object.fromEntries(meta.cafe_fields.map((f,k)=>[f,c[k]]))),
         cd:r[field.cd],lengthM:x[input.length_m],line:r[field.line],inputs:x,inputPercentiles:r[field.percentiles],
         contributions:r[field.group_contributions],link}};
   }
@@ -87,7 +88,7 @@ const cafeModel=(()=>{
     const o=order(weights),allowed=chipStatuses[status]||null;
     const inArea=[];
     rows.forEach((r,i)=>{
-      if(allowed&&!allowed.includes(r[field.status]))return;
+      if(allowed&&!allowed.includes(effectiveStatus(r[field.stretch_id],r[field.status])))return;
       inArea.push(i);
     });
     const limit=miles*1609.344;

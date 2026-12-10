@@ -47,7 +47,7 @@ const leaseReviewPanel = (() => {
   function panel(lead) {
     subjects.set(lead.id, lead);
     const data=details(lead);
-    const price=data.monthly===''?'Unknown':'$'+Number(data.monthly).toLocaleString('en-US')+' per month';
+    const price=data.monthly===''?'Unknown':money(Number(data.monthly))+'/month';
     const area=data.sf===''?'Unknown':esc(data.sf)+' sq ft';
     const row=([label,value])=>'<div><dt>'+label+'</dt><dd>'+value+'</dd></div>';
     return '<section class="card lease-review"><h3>Lease details</h3><dl class="lease-metrics">'+

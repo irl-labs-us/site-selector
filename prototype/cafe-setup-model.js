@@ -48,13 +48,16 @@
   }
   function validDraft(x) {
     const keys=Object.keys(blank());
+    if(plain(x)&&Object.hasOwn(x,'location'))keys.push('location');
     return only(x,keys) && x.version===1 && typeof x.address==='string' && x.address.length<=160 &&
       typeof x.origin==='string' && x.origin.length<=240 && validHours(x.hours) && validHours(x.futureHours) &&
       ['same','different','unknown'].includes(x.futureMode) && only(x.money,moneyKeys) && Object.values(x.money).every(number) &&
       [null,true,false].includes(x.ownerInStaffing) && list(x.goals,Object.keys(goals)) && list(x.order,Object.keys(goals)) && x.order.length===6 &&
       list(x.customers,['residents','workers','commuters','weekend']) && only(x.space,['area','kitchen','restroom','stepFree']) &&
       number(x.space.area) && ['kitchen','restroom','stepFree'].every(k=>typeof x.space[k]==='boolean') &&
-      ['same','change'].includes(x.format) && typeof x.otherGoal==='string' && x.otherGoal.length<=240 && typeof x.complete==='boolean';
+      ['same','change'].includes(x.format) && typeof x.otherGoal==='string' && x.otherGoal.length<=240 && typeof x.complete==='boolean' && (!Object.hasOwn(x,'location') || x.location===null ||
+        only(x.location,['pin','confirmed']) && typeof x.location.confirmed==='boolean' && Array.isArray(x.location.pin) && x.location.pin.length===2 &&
+        x.location.pin.every(v=>typeof v==='number'&&Number.isFinite(v)) && Math.abs(x.location.pin[0])<=180 && Math.abs(x.location.pin[1])<=90);
   }
   function intervalErrors(x) {
     return [['Current café',x.hours],['New location',x.futureHours]].flatMap(([label,hours])=>
@@ -96,8 +99,8 @@
       rentHeadroom:central===null || values.askingRent===null?null:round(central.capacity-values.askingRent)};
   }
   function coverage(x) {
-    if(x.futureMode==='unknown') return {status:'unknown',full:[],partial:[],outside:[],unentered:[]};
-    const hours=x.futureMode==='same'?x.hours:x.futureHours;
+    // Unknown future hours provisionally reuse current hours; keep the answer unchanged.
+    const hours=x.futureMode==='different'?x.futureHours:x.hours;
     const result={status:'assessed',full:[],partial:[],outside:[],unentered:[]};
     hours.forEach(([open,from,to],i)=>{
       if(open===null || open && (from===null || to===null || to<=from))result.unentered.push(i);

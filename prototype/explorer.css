@@ -18,7 +18,7 @@ body.explorer-home main{max-width:1440px;padding:0 28px 30px}
 .explorer-home .grid.home #rent-panel{display:none}
 .explorer-home.calculator-open .grid.home #rent-panel{display:block}
 .explorer-home .radius-card,.explorer-listing{background:white;border:1px solid var(--line);border-radius:12px;padding:20px;margin:12px 0}
-.explorer-home .radius-card h4{font:normal 25px/1.2 Georgia,serif}
+.explorer-home .radius-card h4{font:normal 25px/1.2 var(--heading)}
 .explorer-home .radius-card .workspace-actions{display:flex;gap:8px;flex-wrap:wrap}
 .explorer-home .radius-card button{border-radius:8px;min-height:44px}
 .explorer-listings>h3{margin-top:24px}
@@ -30,7 +30,7 @@ body.explorer-home main{max-width:1440px;padding:0 28px 30px}
 .listing-preview .card+.card{margin-top:10px}
 .listing-detail{max-width:1000px;margin:20px auto}
 .listing-detail .card{margin:16px 0}
-.listing-detail h2{font:normal 32px/1.15 Georgia,serif}
+.listing-detail h2{font:normal 32px/1.15 var(--heading)}
 .listing-detail button{margin:4px;min-height:44px}
 #filter-dialog{width:min(920px,96vw)}
 #filter-fields{display:grid;grid-template-columns:1fr 1fr;gap:0 28px;align-items:start}
@@ -114,7 +114,7 @@ body .brand{font-size:23px;white-space:nowrap}
 .explorer-summary summary{font-size:13px}
 .explorer-tools{display:flex;gap:6px}
 .explorer-home .area-search{margin:4px 0}
-.explorer-home .list-heading h3{font:normal 25px/1.2 Georgia,serif}
+.explorer-home .list-heading h3{font:normal 25px/1.2 var(--heading)}
 .explorer-home .list-heading p{font-size:13px;margin:5px 0 10px}
 .explorer-home .radius-card{margin:0 0 12px;padding:18px}
 .explorer-home .radius-card h4{margin:5px 0 10px}
@@ -194,8 +194,8 @@ body .brand{font-size:23px;white-space:nowrap}
 }
 /* Locations follows lookup → selected property → saved places → shared inventory. */
 .locations-panel{display:grid;gap:16px;min-width:0}
-.locations-panel h2{font:normal 27px/1.2 Georgia,serif;margin:0 0 8px}
-.locations-panel h3{font:600 17px/1.35 Arial,sans-serif;margin:0;display:flex;align-items:center;gap:8px}
+.locations-panel h2{font:normal 27px/1.2 var(--heading);margin:0 0 8px}
+.locations-panel h3{font:600 17px/1.35 var(--ui);margin:0;display:flex;align-items:center;gap:8px}
 .location-search-card,.location-collection{padding:20px;background:white;border:1px solid var(--line);border-radius:12px}
 .locations-panel .meta,.location-empty{font-size:14px;line-height:1.5;color:var(--muted);margin:8px 0 16px}
 .locations-panel label{font-size:14px;margin:16px 0 6px}
@@ -206,10 +206,10 @@ body .brand{font-size:23px;white-space:nowrap}
 .locations-panel #spot-pin{margin-top:10px;background:transparent;border-color:transparent;text-decoration:underline;text-underline-offset:3px;padding-left:0}
 .locations-panel #spot-pin[aria-pressed=true]{background:var(--green);color:white;padding-left:12px}
 .locations-section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.location-count{font:400 12px/1.4 Arial,sans-serif;background:#edf1eb;border-radius:20px;padding:3px 8px;color:var(--muted)}
+.location-count{font:400 12px/1.4 var(--ui);background:#edf1eb;border-radius:20px;padding:3px 8px;color:var(--muted)}
 .locations-panel .location-row{padding:14px 0}
 .locations-panel .location-row:last-child{border-bottom:0;padding-bottom:0}
-.locations-panel .location-row button{text-align:left;font:600 16px/1.4 Arial,sans-serif;background:transparent;border:0;padding:4px 0}
+.locations-panel .location-row button{text-align:left;font:600 16px/1.4 var(--ui);background:transparent;border:0;padding:4px 0}
 .locations-panel .location-row small{font-size:13px;color:var(--muted)}
 .locations-panel .location-empty{margin:12px 0 0}
 .locations-secondary{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
@@ -251,7 +251,7 @@ body .brand{font-size:23px;white-space:nowrap}
 
 /* Selected-block actions precede supporting map and evidence. */
 .block-overview{margin:0 0 16px;padding:20px}
-.block-overview h3{font:normal 27px/1.2 Georgia,serif;margin:0 0 8px}
+.block-overview h3{font:normal 27px/1.2 var(--heading);margin:0 0 8px}
 .block-overview .selected-block-ranking{font-size:14px;color:var(--muted);margin:0}
 .block-overview .workspace-actions{margin:16px 0 0;gap:8px}
 .block-overview button{min-height:44px;border-radius:8px}
@@ -314,3 +314,7 @@ body .brand{font-size:23px;white-space:nowrap}
   .filter-context .explorer-summary{grid-row:2;padding-right:82px;min-height:44px}
   .search-reset>summary{font-size:12px;padding:8px 10px}
 }
+
+/* Sign-out belongs to Settings, outside the map overlay footer. */
+.app-tools .session-signout{margin:0;border-top:1px solid var(--line);padding-top:6px}.app-tools .session-signout button{width:100%}.app-tools .session-signout [role=status]{font-size:14px;line-height:1.4;margin:8px 0 0}.app-tools .session-signout [role=status]:empty{display:none}
+.app-tools>div{max-height:calc(100dvh - 80px - env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain}
