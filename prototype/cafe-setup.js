@@ -16,6 +16,7 @@
   const streets=discoveryCorridors.map(([name,start,end,lon,lat])=>({id:[name,start,end,lon,lat].join('|'),name,bounds:[start,end],pin:[lon,lat]}));
   const streetsById=new Map(streets.map(c=>[c.id,c]));
   let data=M.blank(), step='entry', editing=false, revision=0, busy=false, ended=false, message='', storageError=false;
+  let hoursReturn=null;
   let info=null, futureTab=false, suggestions=[], loadedLegacy=null, settingsButton=null, startupPending=false;
   const backgrounds=new Map();
   function active(on){
@@ -56,7 +57,7 @@
       '<div class="setup-content">'+(at>=0?'<div class="setup-progress" aria-label="Step '+(at+1)+' of '+steps.length+'">'+steps.map((_,i)=>'<i class="'+(i<=at?'done':'')+'"></i>').join('')+'</div>':'')+
       '<h1 tabindex="-1">'+escape(titles[step] || 'Do you have a current café location?')+'</h1>'+content()+
       '<p id="setup-error" class="setup-error" role="alert"></p><p id="setup-status" role="status">'+escape(message)+'</p>'+
-      (step!=='entry'?'<div class="setup-footer"><button class="setup-primary" data-action="next">'+(editing?'Return to review':step==='review'?'Find opportunities':'Next')+'</button>'+
+      (step!=='entry'?'<div class="setup-footer"><button class="setup-primary" data-action="next">'+(hoursReturn?'Return to opportunities':editing?'Return to review':step==='review'?'Find opportunities':'Next')+'</button>'+
         '<button class="setup-secondary" data-action="explore">Explore without finishing</button><small>Unsaved entries stay in this tab. Save a private profile copy where available.</small></div>':'')+'</div>';
     if(storageError)status('Tab saving is unavailable. Keep this page open; your entries are still here.');
     if(focus){shell.scrollTop=0;shell.querySelector('h1').focus();}
@@ -124,9 +125,9 @@
   }
   function coverageContent(){
     const c=M.coverage(data);
-    if(c.status==='unknown')return note('New-location hours are unknown. We won’t assess whether traffic evidence fits those hours until you choose them.');
-    if(c.unentered.length)return note('Some hours are not entered. Traffic coverage is not fully assessed.');
-    return note('Available modeled traffic covers weekday/weekend 8–9 a.m. Full overlap: '+(c.full.map(i=>M.days[i].slice(0,3)).join(', ')||'none')+
+    const assumption=data.futureMode==='unknown'?'Using your current café hours for now. ':'';
+    if(c.unentered.length)return note(assumption+'Some '+(data.futureMode==='different'?'new-location':'current café')+' hours are not entered. Add them to compare morning traffic.');
+    return note(assumption+'Available modeled traffic covers weekday/weekend 8–9 a.m. Full overlap: '+(c.full.map(i=>M.days[i].slice(0,3)).join(', ')||'none')+
       '. Partial: '+(c.partial.map(i=>M.days[i].slice(0,3)).join(', ')||'none')+'. Other open hours are unmeasured, not zero demand.');
   }
   function time(n){return n===null?'':String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');}
@@ -183,9 +184,10 @@
   function fail(text){shell.querySelector('#setup-error').textContent=text;return false;}
   function moveTo(next){step=next;message='';render();}
   function explore(){
-    startupPending=false;entrySeen=true;try{localStorage.setItem(entryKey,'1');}catch{};remember();shell.hidden=true;document.body.style.overflow='';active(false);
+    hoursReturn=null;startupPending=false;entrySeen=true;try{localStorage.setItem(entryKey,'1');}catch{};remember();shell.hidden=true;document.body.style.overflow='';active(false);
     requestAnimationFrame(()=>{if(typeof browseMap!=='undefined'&&browseMap)browseMap.invalidateSize?.();});
   }
+  function returnFromHours(){const resume=hoursReturn;editing=false;explore();resume?.();}
   function lookup(){
     const q=data.address.trim();
     let rows=streets.filter(c=>(c.name+' '+c.bounds.join(' ')).toLowerCase().includes(q.toLowerCase()));
@@ -286,10 +288,12 @@
     else if(action==='explore')explore();
     else if(action==='lookup')lookup();
     else if(action==='back'){
+      if(hoursReturn){returnFromHours();return;}
       if(editing){editing=false;moveTo('review');}
       else{const steps=M.steps(data),i=steps.indexOf(step);moveTo(i>0?steps[i-1]:'entry');}
     }else if(action==='next'){
       if(!validateStep())return;
+      if(hoursReturn){returnFromHours();return;}
       if(step==='review'){data.complete=true;remember();explore();window.cafeOpportunities?.open();return;}
       if(editing){editing=false;moveTo('review');}
       else{const steps=M.steps(data);moveTo(steps[steps.indexOf(step)+1]||'review');}
@@ -301,7 +305,7 @@
       remember();status('Existing sales, staffing and rent copied where available. Review them; the cost split and owner pay remain unanswered. Your selected location has not changed.');
     }else if(action==='save'||action==='load')profile(action);
     else if(action==='delete-profile')profile('delete');
-    else if(action==='clear'&&confirm('Clear this tab’s café setup and location scenarios? Your profile copy and saved places will remain.')){data=M.blank();entrySeen=false;try{localStorage.removeItem(entryKey);}catch{};window.cafeOpportunities?.clear();remember();moveTo('entry');}
+    else if(action==='clear'&&confirm('Clear this tab’s café setup and location scenarios? Your profile copy and saved places will remain.')){hoursReturn=null;data=M.blank();entrySeen=false;try{localStorage.removeItem(entryKey);}catch{};window.cafeOpportunities?.clear();remember();moveTo('entry');}
     else if(action==='feedback'){
       const slot=shell.querySelector('#setup-feedback');
       slot.replaceChildren();const p=document.createElement('p');p.textContent=data.otherGoal||'Enter your goal first.';slot.append(p);
@@ -342,10 +346,11 @@
     }catch(error){status(error instanceof TypeError?'Connection unavailable. Your setup remains in this tab.':error.message);}
     finally{busy=false;}
   }
-  function endSession(){ended=true;data=M.blank();try{sessionStorage.removeItem(draftKey);}catch{};shell.replaceChildren();}
+  function endSession(){hoursReturn=null;ended=true;data=M.blank();try{sessionStorage.removeItem(draftKey);}catch{};shell.replaceChildren();}
   const previousEnd=window.endCafeSetupSession;
   window.endCafeSetupSession=()=>{previousEnd?.();endSession();};
-  window.cafeSetup={open:()=>{if(!ended){startupPending=false;step=data.address.trim()?'review':'entry';editing=false;render();}},
+  window.cafeSetup={open:()=>{if(!ended){hoursReturn=null;startupPending=false;step=data.address.trim()?'review':'entry';editing=false;render();}},
+    editHours:onReturn=>{if(!ended){startupPending=false;step='hours';editing=true;futureTab=false;hoursReturn=typeof onReturn==='function'?onReturn:null;render();}},
     snapshot:()=>copy(data),hasDraft:()=>!!data.address||M.moneyKeys.some(k=>data.money[k]!==null)};
   document.addEventListener('click',event=>{
     if(event.target.closest('form[action="/logout"] button'))endSession();

@@ -1,0 +1,86 @@
+# Plan A · Finish the worksheet and explore locations
+
+**Status: plan accepted by Angela; A1 authorized and implemented locally for review. A2–A4 await stage approval.** December 10, 2026. This plan is separate from [Plan B](SS-BK-APP-VISUAL-REPAIRS_PLAN.md). Existing source: `85e73b0a95006b38b990c85af5eee69f5b9d0b95`; planning/review documents are currently uncommitted. No product files changed during planning.
+
+## Outcome and scope
+
+Continue the approved Brooklyn strategy v1.0 and SS-BK-SETUP owner journey (HP-001). After completing the worksheet, an owner should understand the opportunities, reach an unclipped Explore view and move between map/results/saved places without controls moving or covering each other.
+
+Angela requested: replace “Partial evidence order”; use current café hours when future hours are unknown; improve Explore; move Sign out into Settings; prevent clipped headers and overlapping buttons; keep footer buttons in place; move filter explanation into individual disclosures. Her three phone screenshots are direct evidence. The exact wording, layout details and missing-current-hours boundary below are proposals for review, not accepted product decisions.
+
+## Assigned Team A
+
+| Person/agent | Assignment | Activation |
+|---|---|---|
+| Angela Orthmeyer | Accountable owner; wording, assumptions, phone acceptance and stage approval | Human decision owner |
+| `journey_repair_planning` | Assigned journey/UX lead; prepared this plan; proposed sole implementation writer after approval | Planning only now |
+| `economics_contract` | Assigned independent schedule/evidence and phone assurance reviewer; inspect calculations, rendered states and exact final revision read-only | Implementation review not started |
+| Root Codex | Coordinate scope, integrate reviewed work, keep evidence and hand off to Team B | Planning and documentation only now |
+
+Team A and Team B have different leads/reviewers. At most three agents active including root; each implementation writer uses an isolated checkout, with one writer per file scope. Team B implementation waits for Team A's accepted shared-layout handoff. Planning agents have been instructed not to implement.
+
+## Proposed behavior
+
+### Recommendations and hours
+
+- Replace **Partial evidence order** with **Places to explore**. Add a short **Based on: …** caption naming the priorities actually compared. Keep separate evidence groups and the existing ranking rules; the title must not imply one globally comparable order or that every goal was assessed.
+- Keep missing priorities accessible as **Still to check** within each card's details. Avoid repeating model explanations before the first useful result.
+- If **hours at a new location = I don't know yet**, use the **current café's entered hours** provisionally. Display **Using your current café hours for now**, with an Edit hours action. Preserve the stored unknown choice; do not silently rewrite it to a confirmed same-hours answer.
+- Continue the agreed weekday/weekend morning weighting based on full planned 8–9 a.m. openings. Honor explicit different hours, partial-hour gaps and closed days. Do not extrapolate into unmeasured hours or infer sales/revenue uplift.
+- **Proposed boundary for review:** if the current schedule is also incomplete, show the available modeled weekday/weekend traffic as context and ask for the missing current hours. Do not invent a seven-day schedule or numerical weighting. Selecting unknown future hours alone must no longer exclude traffic when a usable current schedule exists.
+- Existing saved profiles must work without losing their intent or figures. Schedule edits rerank the list; any affected financial scenario review must be invalidated without erasing deliberately entered values. Include calculation-revision handling if old review stamps could otherwise remain valid under changed schedule semantics.
+
+### Explore, Settings and footer
+
+- Keep the accepted Map First design and Mapbox. Allocate real layout space for header, content and footer rather than stacking unrelated fixed offsets. Keep the logo, Settings, search and filters entirely visible.
+- Treat the clipped header's root cause as unconfirmed until reproduced: test returning from a deeply scrolled worksheet/opportunities/Saved view, scroll restoration, browser bars expanded/collapsed and viewport resizing. Do not assume padding alone solves it.
+- Keep Blocks and Saved places in the same full-width footer slots on map, ranked-list and Saved views, including empty Saved places. Keep consistent header/back placement in opportunities/scenarios; these should not resurrect older panels. Wizard step actions and dialog footers receive consistent treatment under Plan B.
+- Reserve nonoverlapping map-control zones: search/filters at the top; Search this area only after a viewport change and below the search row; Ranked list and Layers above the footer. Keep the selected block, drawers and Mapbox attribution usable and unobscured.
+- Move the existing Sign out form from the global footer into Settings, once. Preserve its POST `/logout`, draft/session cleanup, session-expiry and cross-tab behavior. No GET logout link or auth redesign. Sign out should not cover Ranked list, Layers, provider controls or navigation.
+- Standardize the Settings row geometry needed for Sign out and existing actions. Hand that foundation to Team B for app-wide typography/control styling.
+
+### Compact filters
+
+- Default view: filter names, current values, selection controls and necessary units only. Keep the histogram, average/median indication, minimum threshold, modeled 8–9 a.m. period, monthly base-rent units and Include undisclosed rent choice visible.
+- Give each filter a keyboard-accessible **Source** disclosure for actual data provenance, or **Details** for selection logic. Move explanatory paragraphs, boundary methodology and interpretation there. Disclosure controls do not submit, reset or change filters.
+- Retain selected state, Apply/Reset, ranking accordion and all existing filtering behavior. This is a presentation change; it does not alter neighborhood boundaries, evidence, inclusion rules or the default top 10%.
+
+## Reviewable stages
+
+| Stage | Deliverable | Evidence before Angela approves the next stage |
+|---|---|---|
+| A1 · Opportunities and hours | New title/captions, current-hours fallback, visible assumption, existing-profile compatibility | Before/after phone opportunity view; same/unknown/different schedule examples; tests for weighting, missing/closed/partial days and scenario review invalidation |
+| A2 · Map, Settings and navigation | Unclipped shell, correct scroll restoration, stable footer, nonoverlapping map controls, Sign out in Settings | Matched phone screenshots of map/list/Saved; empty/populated Saved; signed-in/guest Settings; footer/control measurements and logout cleanup verification |
+| A3 · Compact filters | Individual Source/Details disclosures; compact collapsed view | All filters collapsed and individually expanded; labels/units/selected values remain clear; selections survive disclosure toggles and reopening |
+| A4 · Full journey verification | Worksheet → opportunities → map → list → saved → back; handoff to Team B | Independent exact-head review, relevant regression results, browser evidence and Angela's actual-phone acceptance |
+
+Stages are delivered one at a time. Start A1 only after Angela explicitly approves it; pause for her review before A2 and subsequent stages. Deployment follows the existing preview/release authority and review gates, separately from local implementation completion.
+
+## Acceptance criteria
+
+1. Unknown future hours and a complete current schedule yield the same morning weights as Same as now. For example, current Mon–Fri 7 a.m.–3 p.m., weekends closed, yields five weekday and zero weekend mornings under either choice. This example is synthetic.
+2. Explicit future hours override the fallback; closed remains closed; missing source traffic stays missing. Revenue/profit goals still require financial assumptions rather than traffic standing in for profit.
+3. The owner can see and edit the schedule assumption. No profile answer, worksheet value, priority, map filter or bookmark is silently erased.
+4. Scrolled route transitions, browser-bar changes, orientation and larger text do not clip the header or overlap actions. The last content row remains reachable above the footer.
+5. Footer button positions, dimensions and active-state treatment match between map/list/Saved. Provider attribution and controls remain clear.
+6. Signed-in Sign out appears once inside Settings and preserves cleanup; shared/guest behavior remains correct.
+7. Each filter's collapsed view is concise, with source/methodology/behavior accessible on demand and meaningful labels/units still visible.
+8. Tests cover supported profiles and schedule edges, navigation/overlay state and logout cleanup. Visual verification covers 390 × 844, a narrower phone, representative desktop, and actual phone browser chrome/keyboard. Emulation is not recorded as real-phone acceptance.
+
+## Boundaries, risk and handoff
+
+Planning only is currently funded; zero new paid services, maximum three concurrent agents including root, no numeric time allocation supplied. Stop after two materially different failed attempts on one blocker or an evidence/privacy/decision conflict. Angela approves scope/stages and retains merge/release authority. Risk is high for ranking assumptions, auth-control placement and coordination documentation; independent exact-head review and the existing Git/release checks remain required. Do not bypass the previously recorded readiness gate or change governance to publish.
+
+Likely touchpoints after approval: `prototype/cafe-setup-model.js`, `cafe-opportunities.js`, `cafe-setup.js`, `map-experience.js`, `map-experience.css`, `worksheet-save.js`, related shared styles and focused tests. The sign-out form is created in `prototype/worksheet-save.js:59–65`; server logout semantics remain unchanged unless a separately scoped defect is found.
+
+No DB migration, new data source, price/revenue forecast, replacement map provider, new design tool or new visual direction. Do not merge evidence groups, change goal weights, retire financial tools or introduce a default opening schedule for a café without usable current hours. Team A hands Team B the accepted header/menu/footer/filter contract, files changed, before/after states, measurements, tests and unresolved limits. Plan B consumes and regression-checks that foundation.
+
+## A1 execution and handoff status · December 10
+
+Angela: “Both plans look good. Let's start with Plan A, stage A1, and show me the changes before moving on to A2.” This accepts both plans and activates only A1 here. To reuse the current isolated checkout without concurrent writers, root implements/integrates; journey_repair_planning advises read-only and economics_contract independently reviews read-only. No additional writer checkout, paid service or concurrent shared-file writing.
+
+A1 implementation: effective future schedule reuses current hours for unknown mode without changing the stored answer/schema; explicit different hours remain authoritative. Places to explore/Based on captions replace jargon; Still to check is under each card's evidence details. The visible assumption and contextual Edit hours appear on opportunities and scenarios. Editing returns to the originating list/location; callback state is not stored and clears on dismissal/session end. Unknown-hours scenario stamps carry a revision marker to require fresh review while retaining numerical drafts. Customer copy names only categories with candidate evidence. Other ranking weights, separate coverage groups and financial arithmetic are unchanged.
+
+Evidence:38focused model/controller/startup/profileAPI/map tests pass at /private/tmp/site-selector-a1-regressions.txt; café-model regression also passes. Economics reviewer independently reran24setup/startup checks and found no blocking working-diff findings. Actual CUA390x844 uses only synthetic café inputs at localhost8996. Verified unknown answer retained, morning traffic included, direct hours return from list/scenario, retained occupancy extra after an hours edit and review checkbox reset, new caption and expandable gaps. Tab18 is a synthetic review deliverable; viewport override reset. Local basemap credentials absent; this stage does not change or certify map rendering or actual phone acceptance.
+
+Layout handoff: NOT ACCEPTED/NOT RELEASED. A1 review is pending Angela; A2 header/menu/footer work and A3 filter work have not started. No shared-layout contract is released to Team B. The separate Plan B lead reports its isolated receiving checkout at85e73b0 and conditional B1 start after accepted layout handoff. That receiving chat has not changed product files. Exact reviewed revision and rollout evidence will be recorded below when available; do not infer authorization to start A2 or B1 from A1 technical checks.

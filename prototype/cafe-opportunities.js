@@ -11,7 +11,8 @@
   const names={sales:'Monthly sales',variableRate:'Variable costs (% of sales)',staffing:'Monthly staffing costs',ownerPay:'Owner pay, separate from staffing',other:'Other monthly operating costs',target:'Desired monthly business profit',extras:'Monthly occupancy extras',askingRent:'Monthly asking base rent',lowerSales:'Lower-sales scenario',higherSales:'Higher-sales scenario'};
   let profile,universe=null,byId=new Map(),drafts={},active=null,page='list',ended=false,storageError=false;
   const backgrounds=new Map(),limits=new Map();
-  const stamp=()=>JSON.stringify([profile.money,profile.ownerInStaffing,profile.format,profile.futureMode,profile.hours,profile.futureHours]);
+  const stamp=()=>JSON.stringify([profile.money,profile.ownerInStaffing,profile.format,profile.futureMode,profile.hours,profile.futureHours,
+    ...(profile.futureMode==='unknown'?['current-hours-fallback-v2']:[])]);
   function lock(on){
     for(const node of document.body.children){if(node===shell||node.tagName==='SCRIPT')continue;
       if(on){if(!backgrounds.has(node))backgrounds.set(node,{inert:node.inert,hidden:node.getAttribute('aria-hidden')});node.inert=true;node.setAttribute('aria-hidden','true');}
@@ -68,17 +69,25 @@
   }
   function coverageText(){
     const c=M.coverage(profile),weights=M.morningWeights(profile);
-    if(c.status==='unknown')return 'New-location hours are unknown. Morning traffic is not used for the sales-opportunity order.';
-    if(c.unentered.length)return 'Finish entering the new-location schedule to assess morning evidence. Blank days are not treated as closed.';
+    const assumption=profile.futureMode==='unknown'?'Using your current café hours for now. ':'';
+    if(c.unentered.length)return assumption+'Add the missing '+(profile.futureMode==='different'?'new-location':'current café')+' hours to compare morning traffic. Blank days are not treated as closed.';
     if(!weights)return 'The 8–9 a.m. model does not cover a full open hour in this schedule. Sales opportunity is not assessed.';
-    return weights.weekday+' weekday and '+weights.weekend+' weekend mornings cover 8–9 a.m. These set the traffic shares.'+
+    return assumption+weights.weekday+' weekday and '+weights.weekend+' weekend mornings cover 8–9 a.m. These set the traffic shares.'+
       (c.partial.length?' Partial mornings are shown as gaps and excluded from this calculation.':'')+' All other hours are unmeasured.';
+  }
+  function scheduleAssumption(){
+    const missing=M.coverage(profile).unentered.length;
+    if(profile.futureMode!=='unknown'&&!missing)return '';
+    return '<div class="setup-note op-hours"><span>'+(profile.futureMode==='unknown'?'Using your current café hours for now.':'')+
+      (missing?' '+(profile.futureMode==='different'?'Add the missing new-location hours':'Add your current café hours')+' to compare morning traffic.':'')+
+      '</span><button data-op="hours">Edit hours</button></div>';
   }
   function listContent(){
     const result=ranked(),visible=new Set((radiusRanking().blocks||[]).map(b=>b.id));
     const groups=result.groups.map(g=>g.filter(r=>visible.has(r.candidate.id))).filter(g=>g.length);
     const chosen=profile.order.filter(g=>profile.goals.includes(g)),total=Object.values(result.weights).reduce((a,b)=>a+b,0);
     return '<h1 tabindex="-1">Your opportunities</h1><p>Look for improvements on your current café. Your address is a reference, not a similarity target.</p>'+
+      scheduleAssumption()+
       '<div class="setup-actions"><button data-op="worksheet">Edit café worksheet</button><button data-op="map">Explore map</button></div>'+
       '<details><summary>How your priorities affect this list</summary><ol>'+chosen.map(g=>'<li>'+esc(M.goals[g][0])+' · '+Math.round(100*result.weights[g]/total)+'% preference</li>').join('')+'</ol>'+
       '<p>Provisional descending weights, not a calibrated business-success model. Scores use tied evidence percentiles among the '+number(universe.length)+' café-model block faces, where data exists. Missing evidence is never replaced with an average.</p>'+
@@ -87,8 +96,8 @@
       (profile.otherGoal?'<p class="setup-note">Your Other goal is saved privately in the worksheet and does not affect this order.</p>':'')+
       '<p class="muted">Using your current map area and filters. '+number(visible.size)+' block '+(visible.size===1?'face':'faces')+'. No setup rent ceiling is applied.</p>'+
       (!groups.length?'<p>No locations match the current filters. Open the map to adjust them.</p>':groups.map((group,i)=>{
-        const first=group[0],label=!first.assessed.length?'Not personalized yet':first.partial?'Partial evidence order':'Priorities assessed';
-        return '<section><h2>'+label+'</h2><p class="muted">'+(first.assessed.length?'Ordered by '+first.assessed.map(g=>esc(M.goals[g][0])).join(', ')+'.':'Existing café-model exploration order; add evidence or scenarios to compare your goals.')+'</p>'+
+        const first=group[0],label=!first.assessed.length?'More places to explore':'Places to explore';
+        return '<section><h2>'+label+'</h2><p class="muted">'+(first.assessed.length?'Based on: '+first.assessed.map(g=>esc(M.goals[g][0])).join(', ')+'.':'Café-model order; your priorities still need checking.')+'</p>'+
           group.slice(0,limits.get(first.signature)||3).map(row=>card(row)).join('')+(group.length>(limits.get(first.signature)||3)?'<button data-op-more="'+i+'">Show 3 more in this evidence group</button><p class="muted">Showing '+(limits.get(first.signature)||3)+' of '+number(group.length)+'.</p>':'')+'</section>';
       }).join(''));
   }
@@ -97,13 +106,12 @@
     const reason=first==='profit'?'Scenario profit '+cash(f.central.profit)+'/month after owner pay.':
       first==='risk'?'Operating break-even sales cushion: '+Math.round(row.raw.risk*100)+'%.':
       first==='sales'?'Modeled morning activity: '+number(row.raw.sales)+'/hour across your fully covered mornings.':
-      first==='customers'?'Compare evidence for '+profile.customers.filter(k=>k!=='commuters').join(', ')+'.':
+      first==='customers'?'Customer signals: '+profile.customers.filter(k=>k!=='commuters'&&Number.isFinite(row.raw[k])).map(k=>({residents:'nearby residents',workers:'nearby workers',weekend:'weekend activity (traffic proxy)'}[k])).join(', ')+'.':
       'Add evidence or a reviewed scenario to assess your priorities.';
     const pending=profile.order.filter(g=>profile.goals.includes(g)&&row.states[g]!=='assessed');
     return '<article class="op-card"><h3>'+esc(c.label)+'</h3><p>'+esc(reason)+'</p>'+
-      (pending.length?'<small>Still to assess: '+pending.map(g=>esc(M.goals[g][0])).join(', ')+'.</small>':'')+
       '<div class="setup-actions"><button data-op-scenario="'+esc(c.id)+'">Sales & rent scenario</button><button data-op-block="'+esc(c.id)+'">Inspect block</button></div>'+
-      '<details><summary>Evidence and priority details</summary>'+goalLines(row)+'</details></article>';
+      '<details><summary>Evidence and priority details</summary>'+(pending.length?'<p>Still to check: '+pending.map(g=>esc(M.goals[g][0])).join(', ')+'.</p>':'')+goalLines(row)+'</details></article>';
   }
   function goalLines(row){
     const c=row.candidate,origin=discoveryEvidence.lookup(profile.origin,{});
@@ -133,7 +141,7 @@
     const c=byId.get(active),d=draft(active);
     if(!d)return '<h1 tabindex="-1">Scenario limit reached</h1><p>This tab holds up to 100 location drafts. Existing drafts are preserved.</p><button data-op="list">Back to opportunities</button>';
     const origin=discoveryEvidence.lookup(profile.origin,{}),income=c.income===null?'Unknown':cash(c.income)+(Number.isFinite(c.incomeMoe)?' ± '+cash(c.incomeMoe)+' (90% margin of error)':'');
-    return '<h1 tabindex="-1">Sales & rent scenario</h1><p>'+esc(c.label)+'</p><p class="setup-note">An editable what-if, not a revenue forecast. Starting figures repeat your current café as an assumption. No sales uplift is inferred from traffic or household income.</p>'+
+    return '<h1 tabindex="-1">Sales & rent scenario</h1><p>'+esc(c.label)+'</p>'+scheduleAssumption()+'<p class="setup-note">An editable what-if, not a revenue forecast. Starting figures repeat your current café as an assumption. No sales uplift is inferred from traffic or household income.</p>'+
       '<details><summary>Compare location evidence</summary><p>'+esc(coverageText())+'</p>'+goalLines(ranked().rows.find(r=>r.candidate.id===active))+
       '<p>Median household income: '+esc(income)+'. Resident income is not café spending.</p>'+evidenceSource(c)+
       '<p>Actual rent, availability, usable space and build-out remain unverified. '+esc(spaceText())+'</p></details>'+
@@ -198,6 +206,7 @@
     if(button.dataset.opScenario){active=button.dataset.opScenario;page='scenario';render();return;}
     if(button.dataset.opBlock){const id=button.dataset.opBlock;close();activeBlockId=id;navigate('Block detail');return;}
     if(button.dataset.op==='worksheet'){close();window.cafeSetup.open();return;}
+    if(button.dataset.op==='hours'){const id=page==='scenario'?active:null;close();window.cafeSetup.editHours(()=>open(id));return;}
     if(button.dataset.op==='map'){close();navigate('Discovery');if(document.body.dataset.explorerMode!=='map')document.querySelector('button[data-explorer-mode]')?.click();return;}
     if(button.dataset.op==='list'||button.dataset.op==='back'&&page==='scenario'){page='list';render();return;}
     if(button.dataset.op==='back')close();

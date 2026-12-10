@@ -32,7 +32,7 @@ test('future hours distinguish unknown, closed, incomplete, and actual overlap w
   x.futureMode='different';x.futureHours[0]=[true,600,1080];
   assert.deepEqual(M.coverage(x).outside,[0]);
   x.futureMode='unknown';
-  assert.equal(M.coverage(x).status,'unknown');
+  assert.deepEqual(M.coverage(x).full,[0]);assert.equal(x.futureMode,'unknown');
   x.futureMode='same';
   assert.deepEqual(M.coverage(x).full,[0]);
   x.futureMode='different';
@@ -201,7 +201,7 @@ test('ranked priorities balance evidence, change order, and never turn traffic i
   x.order=['profit','customers','sales','risk','staffing','space'];
   result=M.rankOpportunities(x,candidates);assert.equal(result.groups[0][0].candidate.id,'b');
   x.futureMode='unknown';result=M.rankOpportunities(x,candidates);
-  assert(result.rows.every(r=>r.components.sales===null));
+  assert.equal(result.rows[0].raw.sales,200);assert.equal(result.rows[1].raw.sales,100);assert.equal(x.futureMode,'unknown');
   x.goals=['profit','risk','staffing','space'];
   result=M.rankOpportunities(x,candidates);assert(result.rows.every(r=>r.score===null));
   assert.equal(result.groups[0][0].candidate.id,'b'); // Café model order, explicitly not personalized.
@@ -247,7 +247,7 @@ test('opportunity controller retains separate tab drafts, invalidates review aft
   const vm=require('node:vm'),fs=require('node:fs'),storage=new Map();
   const profile=M.blank();profile.address='Synthetic café';profile.ownerInStaffing=false;
   profile.money={sales:44000,variable:13200,staffing:14000,ownerPay:2000,other:3000,rent:5400,extras:500,target:5000};
-  profile.goals=['profit'];
+  profile.goals=['profit'];profile.futureMode='unknown';profile.hours=Array.from({length:7},(_,i)=>i<5?[true,420,960]:[false,null,null]);
   const block=id=>({id,name:id,bounds:['A','B'],pin:[-73.9,40.6],cafe:{modelRank:id==='one'?1:2,link:null}});
   function controller(scope){
     const listeners={},nodes=new Map(),body={children:[],style:{},dataset:{explorerMode:'list'}};let route=null,toggled=false;
@@ -259,7 +259,7 @@ test('opportunity controller retains separate tab drafts, invalidates review aft
     body.append=el=>body.children.push(el);
     const document={documentElement:{dataset:{scope}},body,createElement:()=>shell,
       querySelector:s=>s==='button[data-explorer-mode]'?{click(){toggled=true;body.dataset.explorerMode='map';}}:null,addEventListener(){}};
-    const window={cafeSetupModel:M,cafeSetup:{snapshot:()=>structuredClone(profile)}};
+    let resumeHours;const window={cafeSetupModel:M,cafeSetup:{snapshot:()=>structuredClone(profile),editHours:fn=>{resumeHours=fn;}}};
     vm.runInNewContext(fs.readFileSync(require.resolve('../../prototype/cafe-opportunities.js'),'utf8'),{window,document,
       cafeModel:{search:()=>({blocks:['one','two','three','four','five','six'].map(block)}),defaults:()=>({})},radiusRanking:()=>({blocks:['one','two','three','four','five','six'].map(block)}),
       discoveryEvidence:{lookup:()=>null},requestAnimationFrame(){},navigate:value=>{route=value;},
@@ -267,17 +267,24 @@ test('opportunity controller retains separate tab drafts, invalidates review aft
     const click=dataset=>listeners.click({target:{closest:()=>({dataset})},preventDefault(){}});
     const field=(key,value)=>listeners.input({target:{dataset:{opField:key},value,checkValidity:()=>true}});
     const review=()=>listeners.change({target:{id:'op-reviewed',checked:true}});
-    return {window,shell,node,click,field,review,get route(){return route;},get toggled(){return toggled;}};
+    return {window,shell,node,click,field,review,get route(){return route;},get toggled(){return toggled;},get resumeHours(){return resumeHours;}};
   }
+  const legacy={...M.scenarioDefaults(profile),extras:500,askingRent:5200,reviewed:true,rentSource:'assumption',reviewStamp:JSON.stringify([profile.money,profile.ownerInStaffing,profile.format,profile.futureMode,profile.hours,profile.futureHours])};
+  storage.set('site-selector-opportunity-session-v1',JSON.stringify({scope:'alpha',drafts:{one:legacy}}));
   let app=controller('alpha');app.window.cafeOpportunities.open('one');
+  assert.match(app.shell.innerHTML,/Review the assumptions above/);assert.match(app.shell.innerHTML,/id="op-askingRent"[^>]*value="5200"/);
+  assert.match(app.shell.innerHTML,/Using your current café hours for now/);
+  app.click({op:'hours'});assert(app.shell.hidden);assert.equal(typeof app.resumeHours,'function');app.resumeHours();assert.match(app.shell.innerHTML,/Sales &amp; rent scenario|Sales & rent scenario/);
+
   app.field('extras','500');app.field('askingRent','5200');app.review();
   assert.match(app.node('#op-results').innerHTML,/\$6,300/);assert.match(app.node('#op-results').innerHTML,/\$6,100/);
-  app.click({op:'list'});assert.equal((app.shell.innerHTML.match(/data-op-scenario=/g)||[]).length,4);
+  app.click({op:'list'});assert.match(app.shell.innerHTML,/Places to explore/);assert.match(app.shell.innerHTML,/Based on: More profit/);assert(!app.shell.innerHTML.includes('Partial evidence order'));assert.match(app.shell.innerHTML,/<details><summary>Evidence and priority details<\/summary><p>Still to check:/);assert.equal((app.shell.innerHTML.match(/data-op-scenario=/g)||[]).length,4);
   app.click({opMore:'1'});assert.equal((app.shell.innerHTML.match(/data-op-scenario=/g)||[]).length,6);
   app.window.cafeOpportunities.open('two');assert.match(app.shell.innerHTML,/id="op-extras"[^>]*value=""/);
   app.window.cafeOpportunities.open('one');assert.match(app.shell.innerHTML,/id="op-extras"[^>]*value="500"/);
   app=controller('alpha');app.window.cafeOpportunities.open('one');
   assert.match(app.shell.innerHTML,/\$6,300/); // Same-tab reload restores reviewed scenario.
+  profile.hours[0]=[false,null,null];app.window.cafeOpportunities.open('one');assert.match(app.shell.innerHTML,/Review the assumptions above/);assert.match(app.shell.innerHTML,/id="op-extras"[^>]*value="500"/);
   profile.money.staffing=15000;app.window.cafeOpportunities.open('one');
   assert.match(app.shell.innerHTML,/Review the assumptions above/);
   assert.match(app.shell.innerHTML,/id="op-staffing"[^>]*value="14000"/); // Preserve deliberate site edits.
@@ -287,4 +294,23 @@ test('opportunity controller retains separate tab drafts, invalidates review aft
   app.window.cafeOpportunities.clear();assert.equal(storage.has('site-selector-opportunity-session-v1'),false);
   app.window.cafeOpportunities.open('one');assert.match(app.shell.innerHTML,/id="op-extras"[^>]*value=""/);
   app.window.endCafeSetupSession();assert.equal(storage.has('site-selector-opportunity-session-v1'),false);assert.equal(app.shell.hidden,true);
+});
+
+test('unknown future hours reuse current hours without rewriting the profile or inventing evidence',()=>{
+  const x=M.blank();x.hours=[[true,420,960],[true,480,540],[false,null,null],[true,510,600],[true,600,960],[true,450,570],[false,null,null]];
+  x.goals=['sales','customers'];x.customers=['residents'];
+  const candidates=[{id:'a',modelRank:2,weekday:200,weekend:50,households:10},{id:'b',modelRank:1,weekday:100,weekend:250,households:20},
+    {id:'missing-weekend',modelRank:3,weekday:300,weekend:null,households:null}];
+  const expected=M.rankOpportunities(x,candidates),before=structuredClone(x);x.futureMode='unknown';
+  assert.deepEqual(M.morningWeights(x),{weekday:2,weekend:1,partial:[3]});
+  assert.deepEqual(M.rankOpportunities(x,candidates),expected);
+  assert.deepEqual(x,{...before,futureMode:'unknown'});assert(M.valid(x));
+  assert.equal(expected.rows[2].components.sales,null); // No invented weekend observations.
+  x.futureMode='different';x.futureHours=Array.from({length:7},(_,i)=>i>=5?[true,420,960]:[false,null,null]);
+  assert.deepEqual(M.morningWeights(x),{weekday:0,weekend:2,partial:[]});
+  x.futureMode='unknown';x.hours[0]=[null,null,null];assert.equal(M.morningWeights(x),null);
+  const incomplete=M.rankOpportunities(x,candidates);assert(incomplete.rows.every(r=>r.components.sales===null));
+  assert.equal(incomplete.rows[0].candidate.weekday,200); // Still available as context.
+  x.hours=Array.from({length:7},()=>[false,null,null]);assert.equal(M.morningWeights(x),null);
+  x.hours[0]=[true,510,540];assert.equal(M.morningWeights(x),null);assert.deepEqual(M.coverage(x).partial,[0]);
 });

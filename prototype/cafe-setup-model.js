@@ -96,8 +96,8 @@
       rentHeadroom:central===null || values.askingRent===null?null:round(central.capacity-values.askingRent)};
   }
   function coverage(x) {
-    if(x.futureMode==='unknown') return {status:'unknown',full:[],partial:[],outside:[],unentered:[]};
-    const hours=x.futureMode==='same'?x.hours:x.futureHours;
+    // Unknown future hours provisionally reuse current hours; keep the answer unchanged.
+    const hours=x.futureMode==='different'?x.futureHours:x.hours;
     const result={status:'assessed',full:[],partial:[],outside:[],unentered:[]};
     hours.forEach(([open,from,to],i)=>{
       if(open===null || open && (from===null || to===null || to<=from))result.unentered.push(i);

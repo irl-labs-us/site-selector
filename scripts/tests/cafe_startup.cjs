@@ -65,3 +65,16 @@ test('entry preference is isolated by personal owner and guest session',async()=
  const guest=app({prefs,dataset:{scope:'guest-one',owner:'guest'}});assert(!guest.shell.hidden);guest.action('explore');
  assert(!app({prefs,dataset:{scope:'guest-two',owner:'guest'}}).shell.hidden);
 });
+
+test('contextual hours editing returns to its caller and clears return context on dismissal, reload and session end',()=>{
+ const data=café();data.futureMode='unknown';data.hours=Array.from({length:7},(_,i)=>i<5?[true,420,960]:[false,null,null]);data.money.sales=30000;
+ const a=app({data});let returns=0;
+ a.window.cafeSetup.editHours(()=>returns++);assert.match(a.shell.innerHTML,/Opening hours/);assert.match(a.shell.innerHTML,/Return to opportunities/);assert.match(a.shell.innerHTML,/Using your current café hours for now/);
+ a.action('next');assert(a.shell.hidden);assert.equal(returns,1);assert.equal(a.window.cafeSetup.snapshot().futureMode,'unknown');assert.equal(a.window.cafeSetup.snapshot().money.sales,30000);
+ a.window.cafeSetup.editHours(()=>returns++);a.action('back');assert.equal(returns,2);assert(a.shell.hidden);
+ a.window.cafeSetup.editHours(()=>returns++);a.action('explore');a.window.cafeSetup.open();assert(!a.shell.innerHTML.includes('Return to opportunities'));assert.equal(returns,2);
+ a.window.cafeSetup.editHours(()=>returns++);a.window.cafeSetup.open();assert(!a.shell.innerHTML.includes('Return to opportunities'));
+ const stored=JSON.parse(a.storage.get(key)).data,b=app({data:stored});b.window.cafeSetup.open();assert(!b.shell.innerHTML.includes('Return to opportunities'));
+ const invalid=café();invalid.hours[0]=[true,600,500];const c=app({data:invalid});c.window.cafeSetup.editHours(()=>returns++);c.action('next');assert(!c.shell.hidden);assert.equal(returns,2);assert.match(c.get('#setup-error').textContent,/Closing time/);
+ a.window.cafeSetup.editHours(()=>returns++);a.window.endCafeSetupSession();a.action('back');assert.equal(returns,2);assert.equal(a.window.cafeSetup.snapshot().address,'');
+});
