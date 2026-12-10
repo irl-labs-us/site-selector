@@ -26,7 +26,7 @@ window.cafeConfirmations=(()=>{
   if(!model.eligible(b.cafe.catalogueStatus||b.cafe.status,c))return '';
   const k=pair(b.id,c),saved=records.get(k),disabled=pending.has(k),attrs=' data-cafe-block="'+esc(b.id)+'" data-cafe-key="'+esc(model.key(c))+'"';
   return '<div class="cafe-confirmation">'+(saved?'<small>User-confirmed café on this block · '+esc(new Date(saved.confirmed_at).toLocaleDateString('en-US',{timeZone:'America/New_York'}))+'</small>':'')+
-   (personal?'<button type="button" data-cafe-confirm'+attrs+(disabled?' disabled':'')+'>'+(disabled?'Saving…':saved?'Confirm this café too':'Confirm café on this block')+'</button>'+(saved?'<button type="button" data-cafe-undo'+attrs+(disabled?' disabled':'')+'>Undo my confirmation</button>':''):'<small>'+(scope?'<a href="/profile">Sign in with your own profile</a> to confirm.':'Use the signed-in preview to share a confirmation.')+'</small>')+
+   (personal?'<button type="button" data-cafe-confirm'+attrs+(disabled?' disabled':'')+'>'+(disabled?'Saving…':saved?'Confirm this café too':'Confirm café on this block')+'</button>'+(saved?'<button type="button" data-cafe-undo'+attrs+(disabled?' disabled':'')+'>Undo my confirmation</button>':''):'<small>'+(scope?'<a href="/account">Sign in with your own profile</a> to confirm.':'Use the signed-in preview to share a confirmation.')+'</small>')+
    (!ready||stale?'<button type="button" data-cafe-reload>Retry shared status</button>':'')+'<small role="status">'+esc(messages.get(k)||(!ready?'Shared confirmation status unavailable.':''))+'</small></div>';
  }
  async function act(button,undo){

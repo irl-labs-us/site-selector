@@ -1,7 +1,7 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
 const model=require('../../prototype/cafe-confirmation-model.js'),tick=()=>new Promise(r=>setImmediate(r));
-function app(fetcher,{personal=true}={}){
- const handlers={},status={textContent:''},cafe={name:'Synthetic café',source:'overture',class:'review',kind:'ambiguous'},block={id:'block',name:'Street',bounds:['A','B'],cafe:{status:'unclear',cafes:[cafe]}},ctx={window:{areaExplorer:{captureViewport(){},refresh(){}}},document:{documentElement:{dataset:personal?{scope:'one',owner:'owner'}:{}},addEventListener(n,f){handlers[n]=f},getElementById:()=>status},cafeConfirmationModel:model,cafeModel:{block:()=>block},esc:String,AbortController,setTimeout,clearTimeout,Date,confirm:()=>true,fetch:fetcher};vm.createContext(ctx);vm.runInContext(fs.readFileSync('prototype/cafe-confirmations.js','utf8'),ctx);
+function app(fetcher,{personal=true,guest=false}={}){
+ const handlers={},status={textContent:''},cafe={name:'Synthetic café',source:'overture',class:'review',kind:'ambiguous'},block={id:'block',name:'Street',bounds:['A','B'],cafe:{status:'unclear',cafes:[cafe]}},ctx={window:{areaExplorer:{captureViewport(){},refresh(){}}},document:{documentElement:{dataset:personal?{scope:'one',owner:guest?'guest':'owner'}:{}},addEventListener(n,f){handlers[n]=f},getElementById:()=>status},cafeConfirmationModel:model,cafeModel:{block:()=>block},esc:String,AbortController,setTimeout,clearTimeout,Date,confirm:()=>true,fetch:fetcher};vm.createContext(ctx);vm.runInContext(fs.readFileSync('prototype/cafe-confirmations.js','utf8'),ctx);
  const click=undo=>handlers.click({target:{closest:()=>({dataset:{cafeBlock:'block',cafeKey:model.key(cafe)},hasAttribute:k=>k===(undo?'data-cafe-undo':'data-cafe-confirm')})}});
  return {ctx,api:ctx.window.cafeConfirmations,cafe,block,status,click,retry:()=>handlers.click({target:{closest:()=>({hasAttribute:k=>k==='data-cafe-reload'})}})};
 }
@@ -28,4 +28,9 @@ test('successful save followed by refresh failure exposes retry and preserves la
   return {ok:true,json:async()=>reads>2?[{block_id:'block',cafe_key:'overture|Synthetic café',confirmed_at:'2026-12-10T12:00:00Z'}]:[]};
  });await tick();a.click();await tick();assert(a.status.textContent.includes('Saved, but status'));assert(a.api.controls(a.block,a.cafe).includes('data-cafe-reload'));
  a.retry();await tick();assert(a.api.hasBlock('block'));assert(!a.api.controls(a.block,a.cafe).includes('data-cafe-reload'));assert(a.api.controls(a.block,a.cafe).includes('Shared status refreshed.'));
+});
+
+test('shared-preview guests get the implemented personal-account sign-in route',async()=>{
+ const a=app(async()=>({ok:true,json:async()=>[]}),{guest:true});await tick();
+ const html=a.api.controls(a.block,a.cafe);assert(html.includes('href="/account"'));assert(!html.includes('href="/profile"'));
 });
