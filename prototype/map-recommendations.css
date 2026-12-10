@@ -24,6 +24,7 @@
 .map-first #block-visit-drawer:not(.expanded) .owner-recommendation-summary ul{margin:2px 0 4px}
 .map-first #block-visit-drawer:not(.expanded) .owner-recommendation-summary li{margin:2px 0}
 .map-first #block-visit-drawer:not(.expanded) .visit-actions{margin-top:4px;padding-top:8px}
+.map-first.owner-model-hidden .block-pin{display:none!important}
 /* Plan A reserves the lower control zone above its grid footer. */
 .workspace-shell.map-first #block-visit-drawer.expanded{bottom:var(--owner-card-bottom,108px)}
 @media(max-height:500px){
@@ -32,8 +33,6 @@
 .owner-recommendation-summary button{min-height:44px;padding:8px 10px;font-size:13px}
 .owner-priority-line{font-size:11px;color:var(--muted)}
 .owner-tap-scroll{min-height:0;overflow:auto;overscroll-behavior:contain}
-.owner-layer-key{display:block;margin:4px 0 8px}
-#owner-layer-status{font:400 11px/1.4 Arial,sans-serif;margin:8px 0}
 [data-owner-priority-section]{margin:0 0 20px;padding-bottom:16px;border-bottom:1px solid var(--line)}
 [data-owner-priority-section] h3{margin:0;font-size:16px}
 [data-owner-priority-section] button{min-height:44px}

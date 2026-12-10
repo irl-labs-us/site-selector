@@ -5,22 +5,16 @@
   else root.mapRecommendationsModel=api;
 })(typeof globalThis==='object'?globalThis:this,function(){
   'use strict';
-  const fractions={top10:.1,top20:.2,top50:.5,all:1};
-  function project(result,eligible,band='top10'){
-    const ids=new Set(eligible.map(b=>b.id)), fraction=fractions[band]??.1;
-    // Filter before taking the requested fraction, separately within each evidence group.
-    // Keep the worksheet's full-universe percentiles and group order intact.
-    const eligibleGroups=result.groups.map(group=>group.filter(r=>ids.has(r.candidate.id))).filter(group=>group.length);
-    const groups=eligibleGroups
-      .filter(group=>group.length&&group[0].assessed.length)
-      .map(group=>({signature:group[0].signature,total:group.length,
-        rows:group.slice(0,Math.max(1,Math.ceil(group.length*fraction)))}));
-    // Keep the worksheet's no-evidence alternate path, explicitly as context.
-    // These rows never become blue recommendations or mix with assessed groups.
-    const contextGroups=eligibleGroups.filter(group=>!group[0].assessed.length)
-      .map(group=>group.slice(0,Math.max(1,Math.ceil(group.length*fraction))));
-    return {groups,contextGroups,rows:groups.flatMap(g=>g.rows),eligibleCount:eligible.length,
-      unassessed:result.rows.filter(r=>ids.has(r.candidate.id)&&!r.assessed.length).length};
+  // The model's filtered top band is the candidate pool. Priorities only
+  // reorder that pool; missing evidence never silently removes a candidate.
+  function shortlist(result,blocks){
+    const ids=new Set(blocks.map(b=>b.id)),order=new Map(blocks.map((b,i)=>[b.id,i]));
+    const groups=result.groups.map(g=>g.filter(r=>ids.has(r.candidate.id)).sort((a,b)=>
+      (b.score??0)-(a.score??0)||order.get(a.candidate.id)-order.get(b.candidate.id)))
+      .filter(g=>g.length);
+    return {groups:groups.filter(g=>g[0].assessed.length).map(g=>({signature:g[0].signature,total:g.length,rows:g})),
+      contextGroups:groups.filter(g=>!g[0].assessed.length),rows:groups.flat(),eligibleCount:blocks.length,
+      unassessed:groups.flat().filter(r=>!r.assessed.length).length};
   }
   function explain(row,profile,labels){
     const ordered=profile.order.filter(g=>profile.goals.includes(g));
@@ -38,5 +32,5 @@
     if(c.status==='unclear')return {label:'Café status unclear',detail:names.join(', ')||'Records need checking.'};
     return {label:c.status==='no_cafe'?'No café found in model labelling':'No café listed',detail:'This does not confirm that no café operates here.'};
   }
-  return {project,explain,cafeStatus};
+  return {shortlist,explain,cafeStatus};
 });
