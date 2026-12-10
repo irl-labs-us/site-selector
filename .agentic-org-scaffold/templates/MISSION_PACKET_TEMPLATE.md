@@ -2,6 +2,8 @@
 
 Copy this template for every new build or user-facing agent assignment. Register the assignment in `ACTIVE_TEAM.md` before work begins.
 
+**For a new app’s first interface**, record the target user task and device, first artifact, design reference, tool or model, and destination. Mark consequential choices with their source and whether they are proposed, accepted or delegated. Link the owner’s direction or name the next review before building out the UI. See “First interface for a new application” in `FRAMEWORK.md` §III.12.
+
 **For a client proposal:** What has the recipient already decided, and what decision should this document enable next? Use their original request and the “Proposal assignments” guidance in `FRAMEWORK.md` §III.5 to frame the offer and choose its length.
 
 ## Identity and ownership
@@ -173,6 +175,21 @@ handoff does not authorize more spending or waive any gate.
 - **CLI publication method:** Complete a temporary copy of `.github/pull_request_template.md` and use `gh pr create --body-file <completed-file>`; do not substitute `--body` or `--fill`
 - **Update rule:** A changed head or file set requires refreshed head SHA, manifest, risk class, tests, and evidence before another gate
 - **Persistent release exception:** For `staging` → `main`/`master`, record a separate release lease and use `scripts/create_release_pr.py`; do not apply the feature-only ancestry/readiness command or open the release PR manually
+
+## Context and participation contract
+
+Use existing role/mission fields; one compact reference may cover this contract.
+See `FRAMEWORK.md` §III.14 and `OPERATIONS.md` for semantics.
+
+- **Logical context scope ID, purpose and mission/strategy alignment:**
+- **Members/roles, authorized sources and excluded information:**
+- **Permitted tools/actions and access enforcement owner:** A scope label grants no access
+- **Knowledge authority, effective/as-of date, freshness and review owner:**
+- **Responsibilities and non-responsibilities:**
+- **Activation, participation and silence conditions:** No new evidence/request means remain quiet; silence never means approval
+- **One writer per artifact/scope, contributors and independent verifier:** Reuse the existing writer registry and transfer rules
+- **Execution pattern and simpler alternative:** Automation / single agent / parallel specialists / sequential workflow / human decision
+- **Cross-scope handoff, receiving owner, visited route and stop condition:** Repeated routes without new evidence stop at the driver; delegation preserves gates, attempts and parent budget
 
 ## Inputs
 

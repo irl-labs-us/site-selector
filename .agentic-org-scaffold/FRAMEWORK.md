@@ -354,7 +354,7 @@ The distinction prevents coordination machinery from turning into ceremony when 
 - **The pull request carries machine-checkable proof of the lease and the diff**, not just a description. A required-sections contract (outcome, scope, the lease ID plus a link to the live ledger, and a changed-file manifest that must exactly equal the base-to-head diff) lets CI reject a PR that is missing traceability rather than relying on a human to notice. This is Part IV's "don't reward hidden problems" principle applied to the integration boundary itself.
 - **A completed task does not imply merge authorization.** "Tests pass locally" or "the mission packet says done" is not a merge gate; green CI against the *current* target head plus a recorded steward decision is. Any advance of the target branch after a PR's evidence was gathered makes that evidence stale — re-verify against the new head rather than merging on a prior green run.
 - **Classify high-risk scope explicitly and require independent evidence for it**, using roughly RoleWise's list as a starting point: auth/authorization, security boundaries, migrations/schema, deletion or data custody, billing, CI/governance itself, shared persistence, production configuration, and any change large enough (RoleWise: >20 files or >1,000 lines) that a single reviewer's read is unreliable. High-risk work needs a named independent reviewer's evidence in addition to green CI — this is the repository-scale form of Part V's Reviewer role, which cannot approve its own unreviewed implementation.
-- **Automate multi-human controls from a trusted base.** The governance workflow runs on `pull_request_target`, checks out the exact base policy and candidate separately, and executes only the base's checker and configuration. Candidate content is data. The candidate imports the base commit from the local trusted checkout, so private repositories need no persisted credential. First adoption requires two stages: land and independently review the policy under existing protections, then verify a deliberate failing and passing test PR before making the check required. Candidate code cannot securely bootstrap its own required check.
+- **Automate multi-human controls from a trusted base.** The governance workflow runs on `pull_request_target`, checks out the exact base policy and candidate separately, and executes only the base's checker and configuration. Candidate content is data. The candidate imports the base commit from the local trusted checkout, so private repositories need no persisted credential. First adoption requires two stages: land and independently review the policy under existing protections, then verify a deliberate failing and passing test PR before making the check required. Require both the `Git operations covenant` check and the `Independent review` status: the covenant passes while review is pending, and only the status shows that the current head is approved. Candidate code cannot securely bootstrap its own required check.
 - **A rule copied from the common case will break the one path that's structurally different — find it before it fails in production, not after.** RoleWise's first governance checker required the merge target to be a strict ancestor of the PR head for every integration, which is correct for feature branches but wrong for the one persistent-branch path: after a GitHub release merge, `main` gets a commit that never lands on `staging`, so the *next* release PR fails the same ancestry check that correctly protects every feature PR. The fix wasn't a looser rule everywhere — it was recognizing the release path as a distinct case (common-ancestor scope, not strict-ancestor scope) and keeping the strict rule for everything else. When a governance/CI rule "keeps failing" after it clearly worked at first, look for the one workflow shape it was never designed for rather than weakening the rule for everyone. A companion helper script that atomically renders the release PR's required metadata (RoleWise's `create_release_pr.py`) also closed a second, independent failure mode: authors hand-editing an empty release PR body one section at a time, which the machine-checkable contract in the previous bullet correctly rejected every time.
 - **A CI check that reads the triggering event's payload instead of live state races against the very thing it's checking.** RoleWise's governance workflow read `github.event.pull_request.body` — a snapshot taken when the webhook fired — and evaluated it against that same event's head SHA. Push twice quickly, or edit the PR body and push in close succession, and GitHub queues multiple runs; an older run's stale event snapshot could fail (or wrongly pass) a PR that was already correct at its *current* head, because the body and head it evaluated together never actually coexisted. The fix has two independent parts, and both matter: (1) `concurrency: cancel-in-progress` so a superseded run stops before wasting a result on stale input, and (2) fetching body and head SHA *together, live, at execution time* (one API call), then skipping enforcement — not failing — when the live head no longer matches the event that triggered this run, leaving the newer run responsible. The general rule: any CI gate keyed off "what did the trigger say" rather than "what is true right now" is a latent race the moment more than one event can fire for the same unit of work in quick succession.
 
@@ -577,6 +577,16 @@ existing Build organization, not a new department or permanent agent role.
 | **Launch** | Product coordinates; designated release owner makes the operational go/no-go decision | Required release gates passed, rollout and rollback plans, and named monitoring owners |
 | **Iterate** | Lead follows the problem: Product for priorities, Design for usability, Engineering for reliability or performance | Observed results against success criteria and a recorded decision to improve, investigate, expand, or stop |
 
+#### First interface for a new application
+
+At kickoff, establish what the owner wants to see next. Research, a sketch, a clickable walkthrough and working software answer different questions. Read the request, mission and existing design files first. Carry forward an explicit choice or delegation with its source. Ask only about unresolved decisions that could change the user's journey, the look of the product, the build destination or what the prototype can prove.
+
+Before invoking a design or site-building skill, name the proposed artifact, tool or model, where its output will live, and why it fits this decision. Identify any host-imposed workflow as such. The framework prescribes this conversation and leaves the tool selection open. If the owner has yet to choose or delegate the route, present the recommendation and wait for their choice before using it. A request for a web app alone leaves the design tool and publishing destination open.
+
+For the first design review, use one representative task on the intended device. Ask for an existing design or an example the owner likes or dislikes and what to take from it. If the owner is undecided, offer two materially different sketches of that same task within the agreed medium. Show what the user sees, does and learns. Identify simulated behavior and assumptions that affect the result. Let the owner pick, revise, or delegate the direction before extending it across the app. An existing approved design or explicit delegation can satisfy this step immediately.
+
+In the mission or current context, record each consequential choice in a line: **decision · source · status · evidence**. Cite the framework section for a requirement, the owner's message or design for a preference, the host for a tool constraint, or the agent's reasoning for a recommendation. Distinguish proposed, accepted and delegated choices. Carry the accepted reference and open questions into the build handoff. Routine implementation details stay with the builder.
+
 **Lead means accountable for moving the phase forward within approved scope.**
 Product, Design, Engineering, and independent Assurance contribute throughout;
 the table does not create exclusive work silos. The phase lead coordinates
@@ -671,6 +681,64 @@ enforcement. In the control matrix, distinguish **policy documented**,
 consistency; it does not certify runtime security.
 
 ---
+
+### III.14 Scoped context, role contracts and execution selection
+
+Use the existing mission overlay (§III.5) and communication bus (§III.6) to
+define logical context domains. A domain may be an organization, team, mission
+or task scope; it does not require another department, platform or storage
+service. Record its identifier/purpose, strategy/mission alignment, members and
+roles, allowed sources/artifacts, excluded data, permitted tools/actions,
+artifact owner, freshness rules, handoff boundary and human decision gates in
+the mission or its referenced owner-maintained document. Shared organizational
+policy and narrower task evidence may coexist. Include only authorized,
+relevant context; membership alone does not authorize every organizational read.
+The trusted executor under §III.13 enforces reads, writes, exports and background
+access. A mission declaration or startup summary cannot enforce or expand access.
+
+Complete each assigned role's existing mission contract with responsibilities
+and non-responsibilities, activation trigger, participation and silence rules,
+authorized context/tools, stopping conditions, delegation/escalation owner,
+writer scope, evaluation and budget. Remain silent when no new evidence or
+requested expertise is available; stop or escalate when authority, context or
+ownership is uncertain. Never interpret silence as approval. Many contributors
+and reviewers may advise, but exactly one writer owns each artifact/change scope
+under §V.4. Transfer ownership explicitly; reuse existing work control rather
+than adding a competing lock or registry.
+
+Start with the simplest execution pattern that can meet the acceptance criteria:
+
+| Task | Starting pattern | Required check |
+|---|---|---|
+| Deterministic, repeatable | Conventional automation | Assertions and bounded failure handling |
+| Bounded judgment | Single agent | Explicit tools, outcome and stop criteria |
+| Independent decomposable work | Parallel specialists only if useful | Disjoint writer scopes, shared authorized context, independent verification |
+| Tightly dependent steps | Controlled sequential workflow | Explicit predecessor evidence and receiving-owner acceptance |
+| Consequential/high-risk decision | Human decision and independent verification | Existing risk gates apply regardless of agent count |
+
+Route arithmetic/validation to deterministic tools, evidence discovery to
+authorized retrieval, synthesis to generative reasoning, and prediction to a
+validated predictive capability only when it has an evidenced advantage. A
+model need not perform every step. Models may judge within an authorized path;
+the executor constrains allowed transitions and side effects.
+
+For coordinated work, the existing driver coordinates and verifies completion;
+it does not replace required independent Assurance. Record dependencies,
+handoff IDs and visited owners/stages, remaining budget and attempts, recovery
+owner and end condition. A repeated handoff without new evidence, a circular
+route, missing recipient acceptance or unclear ownership stops at the driver
+for reconciliation; it never resets §II.3's attempts or grants new authority.
+All delegation, messaging, evaluation and recovery cost belongs to the parent
+allocation. Compare quality and whole-workflow cost before expanding agent count.
+These are orchestration requirements; the reference kit does not implement a
+message router, context authorization engine or circular-handoff detector.
+
+Knowledge authority/effective dates, failure-to-regression learning, evaluation
+protocols and operational measurement conventions are defined in
+[OPERATIONS.md](OPERATIONS.md). Use its optional evidence/finding extensions
+when needed; small missions may express the same guidance in existing fields.
+Learning may propose a constitutional change, never approve it or enlarge an
+agent's permissions. Human decision rights and non-compensable gates remain intact.
 
 ## Part IV — Agent Evaluation
 

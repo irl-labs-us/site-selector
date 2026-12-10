@@ -7,6 +7,7 @@ import argparse
 import hashlib
 import json
 import re
+import subprocess
 import sys
 from dataclasses import dataclass
 from pathlib import Path
@@ -23,10 +24,15 @@ SEED_ONCE = {
     "docs/operations/review-config.json",
 }
 
+# Files an adopter commonly has already. An existing copy is kept, not a conflict;
+# framework_doctor reports when it lacks the framework's entries.
+ADOPTER_MERGED = {".claude/settings.json"}
+
 BUNDLE_SOURCES = (
     "MIGRATIONS.md",
     "examples/operations/README.md",
     "examples/operations/approved-records.json",
+    "examples/operations/learning-records.json",
     'ASSESS.md',
     'OPERATIONS.md',
     'scripts/operating_records.py',
@@ -64,6 +70,10 @@ BUNDLE_SOURCES = (
     "scripts/create_feature_worktree.py",
     "scripts/create_release_pr.py",
     "scripts/sync_pr_manifest.py",
+    "scripts/refresh_pr_review.py",
+    "scripts/governance_preflight.py",
+    ".githooks/pre-push",
+    ".claude/settings.json",
     "scripts/customer_feedback_harness.py",
     "scripts/build_weekly_feedback_review.py",
     "scripts/tests/test_agentic_org_framework.py",
@@ -234,9 +244,44 @@ Before substantive work, read:
 - `docs/CONTROL_MATRIX.md`
 - `docs/coordination/AGENT_STARTUP.md`
 
+For a new app's first interface, follow “First interface for a new application”
+in `FRAMEWORK.md` §III.12. Carry forward the owner's design and tool choices.
+Confirm or obtain delegation for open choices before invoking a prototyping
+skill, and record the source of each consequential decision in the mission.
+
 Use `{mission}` for assignments. Follow the configured Git governance checks
 for repository work. Treat human approval and evidence quality as human
 decisions even when a record is mechanically validated.
+
+## Before every push to a feature PR
+
+Each push resets review. An `approve` decision counts only for the exact head SHA it names, so every new head needs a fresh review. While that review is outstanding, the `Git operations covenant` check still validates the PR's structure, scope, manifest and declared risk class. If those pass, the check is green and a separate `Independent review` status stays pending (yellow). That status turns green once a complete, valid approval for the current head is published. A red covenant check is a real defect: a missing or malformed section, a missing or wrong risk class on high-risk scope, a malformed `Reviewed head SHA`, a scope or manifest mismatch, an invalid review record for the current head, or a `needs-work` or `block` decision for the current head.
+
+1. Finish the work locally first. Run the project's tests and `python3 scripts/check_pr_readiness.py --target-ref <remote>/<integration branch> --recorded-base <full fetched base SHA>`, and fix every problem you already know about before pushing. Push once per review round, not once per fix. Keep the branch linear: to pick up new integration-branch commits, rebase onto it and push with `--force-with-lease`; never merge the integration branch into a feature branch, because the covenant rejects merge commits. Declare `Risk class: high` before the first push when the change is high risk: it touches a policy file (`AGENTS.md`, `CLAUDE.md`, `FRAMEWORK.md`, `.agentic-org.json`, `.github/`, the governance scripts, `docs/governance/`, `docs/strategy/`, `docs/operations/`, `docs/coordination/GIT_OPERATIONS_COVENANT.md` or `docs/coordination/GIT_WORK_REGISTRY.md`) or a path in the project's own list. The full list is `MANDATORY_HIGH_RISK_PATHS` in `scripts/framework_config.py` plus `git_governance.high_risk_paths` in `.agentic-org.json`; the `lightweight` profile defaults that key to `DEFAULT_HIGH_RISK_PATHS`, which adds the other `docs/coordination/` files. Also high risk: any file whose path contains `auth`, `security`, `billing` or `delete` (case-insensitive, e.g. `prototype/author-notes.js`), more than 20 files or more than 1,000 changed lines, or it is a release PR. When this check fails, its message names which rule applied.
+2. Get the independent review before you push when you can. Commit the work, then have the reviewer review that exact local commit against the fetched base. If it returns `needs-work` or `block`, address all of the findings in local commits, re-verify, and request one fresh review of the new commit. Push only a head the reviewer has approved, then publish that approval right away ("After every agent push" below). A `needs-work` or `block` recorded on the PR shows as a red check; one fixed locally never does.
+3. A pending `Independent review` status is not a failure; wait for review as described below. Before acting on a covenant failure, compare the PR's recorded `Reviewed head SHA` with the current head. If no review is recorded, or the SHAs differ, review is pending. (Older checkers reported a stale `needs-work` or `block` decision before the SHA mismatch; that is still pending.) A pending review is not a defect. Do not push again, reuse an earlier approval, or manually rerun checks before an approval is published. Follow the steps below. Only a `needs-work` or `block` recorded for the current head is a real finding; handle it as in item 2.
+4. Do not change governance scripts, workflows, `.agentic-org.json` or the covenant to make a failing check pass. If the gate itself seems wrong, report the exact failure and your proposed change to the owner and wait for approval. Policy changes go in their own PR.
+5. The local governance preflight runs the trusted base's covenant checker before GitHub does. Run `python3 scripts/governance_preflight.py install` once per clone (Claude Code does this at session start); after that, `git push` is blocked when the covenant would fail: merge commits, a branch behind its base, forbidden files, a reused branch, or an open PR whose scope or risk class no longer matches the branch. Write every PR body to a file and check it with `python3 scripts/governance_preflight.py check-body --body-file <file>` before `gh pr create` or `gh pr edit` (Claude Code's hook does this automatically and rejects `--fill` or shell-substituted bodies). When the preflight blocks you, fix the branch, or fix the PR body's scope or risk class with `gh pr edit` (keep its manifest for the head GitHub already has; the publisher refreshes it after the push), then push. Never bypass it with `--no-verify`.
+
+## After every agent push to a feature PR
+
+The pushing agent owns the following steps on PR creation and every subsequent push, including rebases, amendments and pushes to drafts. Finish them in the same task without waiting for the owner to ask.
+
+1. Read the owner's approved scope. Load the publisher from the PR's trusted base into a temporary file outside the candidate tree. Run it from the repository checkout using isolated Python. The shell example uses a numeric PR number in `pr` and the repository's configured remote in `remote` (normally `origin`).
+
+   ```sh
+   base=$(gh pr view "$pr" --json baseRefOid --jq .baseRefOid) &&
+   git fetch --no-tags "$remote" "$base" &&
+   publisher=$(mktemp) &&
+   git show "$base:scripts/refresh_pr_review.py" > "$publisher" &&
+   pushed=$(git rev-parse HEAD) &&
+   python3 -I "$publisher" "$pr" --remote "$remote" --base "$base" --head "$pushed"
+   ```
+
+   If installing the helper for the first time, use the independently inspected rollout copy after its review, or refresh the manifest directly with trusted Git and GitHub CLI commands. If the branch is behind its target, reconcile the base safely first.
+2. Dispatch a fresh, read-only independent reviewer for the exact base and head printed by the command. Provide the authorized scope, full diff, prior findings and test evidence. Request an explicit decision, evidence and remaining limitations. The pushing agent must obtain this review even for drafts. When the head changes, restart at step 1. When the reviewer is unavailable, report the pending review.
+3. Record the reviewer's actual result in a temporary Markdown file using the covenant's review fields: risk class, reviewer, reviewer independence, decision, reviewed head SHA, policy/config version from the trusted base, evidence references, decision timestamp and expiry. Publish with `python3 -I "$publisher" "$pr" --remote "$remote" --base "$base" --head "$pushed" --review FILE`. Leave blocked findings visible and resolve them before requesting another review. A new file outside the authorized scope needs a scope decision.
+4. After an approval, the publisher waits for the current covenant to pass, reruns older failed covenant checks on that head one at a time, and verifies the results. A repeat failure needs diagnosis. Watch the remaining GitHub checks for the published head. Diagnose failures, repair stale metadata, and verify the final check result. Preserve the PR's draft state and existing merge authority throughout.
 """
 
 
@@ -291,6 +336,7 @@ def _file_mapping(config: FrameworkConfig) -> dict[str, str]:
         "MIGRATIONS.md": "MIGRATIONS.md",
         "examples/operations/README.md": "examples/operations/README.md",
         "examples/operations/approved-records.json": "examples/operations/approved-records.json",
+        "examples/operations/learning-records.json": "examples/operations/learning-records.json",
         'ASSESS.md': 'ASSESS.md',
         'OPERATIONS.md': 'OPERATIONS.md',
         'scripts/operating_records.py': 'scripts/operating_records.py',
@@ -316,6 +362,7 @@ def _file_mapping(config: FrameworkConfig) -> dict[str, str]:
         "scripts/framework_config.py": "scripts/framework_config.py",
         "scripts/scaffold_framework.py": "scripts/scaffold_framework.py",
         "scripts/framework_doctor.py": "scripts/framework_doctor.py",
+        "scripts/refresh_pr_review.py": "scripts/refresh_pr_review.py",
         "scripts/check_pr_readiness.py": "scripts/check_pr_readiness.py",
         "scripts/tests/test_agentic_org_framework.py": "scripts/tests/test_agentic_org_framework.py",
     }
@@ -357,6 +404,11 @@ def _file_mapping(config: FrameworkConfig) -> dict[str, str]:
                 "scripts/check_git_governance.py": "scripts/check_git_governance.py",
                 "scripts/create_feature_worktree.py": "scripts/create_feature_worktree.py",
                 "scripts/create_release_pr.py": "scripts/create_release_pr.py",
+                # Local preflight: the pre-push hook and Claude Code hook run the
+                # trusted checker before GitHub does (governance_preflight.py).
+                "scripts/governance_preflight.py": "scripts/governance_preflight.py",
+                ".githooks/pre-push": ".githooks/pre-push",
+                ".claude/settings.json": ".claude/settings.json",
             }
         )
     if config.modules.manifest_sync:
@@ -474,6 +526,9 @@ def plan_changes(
             changes.append(PlannedChange("create", relative, content))
         elif relative in preserve_existing or relative in SEED_ONCE:
             changes.append(PlannedChange("preserve", relative))
+        elif relative in ADOPTER_MERGED and path.read_bytes() != content and owned.get(relative) != _hash(path.read_bytes()):
+            # The adopter's own file: keep it; MIGRATIONS.md explains the entries to merge.
+            changes.append(PlannedChange("preserve", relative))
         else:
             current = path.read_bytes()
             if current == content:
@@ -504,6 +559,30 @@ def plan_changes(
     }
 
 
+def install_hooks(target: Path) -> None:
+    """Point the target clone at its tracked governance hooks, when it has them."""
+    if not (target / ".githooks/pre-push").exists():
+        return
+
+    def git(*args: str) -> subprocess.CompletedProcess[str]:
+        return subprocess.run(["git", "-C", str(target), *args], capture_output=True, text=True)
+
+    top = git("rev-parse", "--show-toplevel")
+    # Only configure the target's own repository, never a parent repository.
+    if top.returncode or Path(top.stdout.strip()).resolve() != target.resolve():
+        print("HOOKS     not a Git clone yet; run python3 scripts/governance_preflight.py install")
+        return
+    current = git("config", "--get", "core.hooksPath").stdout.strip()
+    if current == ".githooks":
+        return
+    if current:
+        print(f"HOOKS     core.hooksPath is already {current!r}; call "
+              "scripts/governance_preflight.py pre-push from that hook")
+        return
+    git("config", "core.hooksPath", ".githooks")
+    print("HOOKS     core.hooksPath set to .githooks (governance preflight)")
+
+
 def apply_changes(target: Path, changes: list[PlannedChange], hashes: dict[str, str]) -> None:
     conflicts = [change.path for change in changes if change.action == "conflict"]
     if conflicts:
@@ -515,6 +594,8 @@ def apply_changes(target: Path, changes: list[PlannedChange], hashes: dict[str, 
         if change.action in {"create", "update"}:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(change.content or b"")
+            if change.path.startswith(".githooks/"):
+                path.chmod(0o755)
         elif change.action == "remove":
             path.unlink()
     preserved = sorted(change.path for change in changes if change.action == "preserve")
@@ -560,6 +641,7 @@ def main() -> None:
         if args.apply:
             apply_changes(target, changes, hashes)
             print(f"APPLIED: {sum(c.action in {'create', 'update', 'remove'} for c in changes)} change(s)")
+            install_hooks(target)
         else:
             print("DRY RUN: rerun with --apply to write these changes")
     except (FrameworkConfigError, OSError) as exc:

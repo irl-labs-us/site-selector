@@ -577,6 +577,16 @@ existing Build organization, not a new department or permanent agent role.
 | **Launch** | Product coordinates; designated release owner makes the operational go/no-go decision | Required release gates passed, rollout and rollback plans, and named monitoring owners |
 | **Iterate** | Lead follows the problem: Product for priorities, Design for usability, Engineering for reliability or performance | Observed results against success criteria and a recorded decision to improve, investigate, expand, or stop |
 
+#### First interface for a new application
+
+At kickoff, establish what the owner wants to see next. Research, a sketch, a clickable walkthrough and working software answer different questions. Read the request, mission and existing design files first. Carry forward an explicit choice or delegation with its source. Ask only about unresolved decisions that could change the user's journey, the look of the product, the build destination or what the prototype can prove.
+
+Before invoking a design or site-building skill, name the proposed artifact, tool or model, where its output will live, and why it fits this decision. Identify any host-imposed workflow as such. The framework prescribes this conversation and leaves the tool selection open. If the owner has yet to choose or delegate the route, present the recommendation and wait for their choice before using it. A request for a web app alone leaves the design tool and publishing destination open.
+
+For the first design review, use one representative task on the intended device. Ask for an existing design or an example the owner likes or dislikes and what to take from it. If the owner is undecided, offer two materially different sketches of that same task within the agreed medium. Show what the user sees, does and learns. Identify simulated behavior and assumptions that affect the result. Let the owner pick, revise, or delegate the direction before extending it across the app. An existing approved design or explicit delegation can satisfy this step immediately.
+
+In the mission or current context, record each consequential choice in a line: **decision · source · status · evidence**. Cite the framework section for a requirement, the owner's message or design for a preference, the host for a tool constraint, or the agent's reasoning for a recommendation. Distinguish proposed, accepted and delegated choices. Carry the accepted reference and open questions into the build handoff. Routine implementation details stay with the builder.
+
 **Lead means accountable for moving the phase forward within approved scope.**
 Product, Design, Engineering, and independent Assurance contribute throughout;
 the table does not create exclusive work silos. The phase lead coordinates
@@ -671,6 +681,64 @@ enforcement. In the control matrix, distinguish **policy documented**,
 consistency; it does not certify runtime security.
 
 ---
+
+### III.14 Scoped context, role contracts and execution selection
+
+Use the existing mission overlay (§III.5) and communication bus (§III.6) to
+define logical context domains. A domain may be an organization, team, mission
+or task scope; it does not require another department, platform or storage
+service. Record its identifier/purpose, strategy/mission alignment, members and
+roles, allowed sources/artifacts, excluded data, permitted tools/actions,
+artifact owner, freshness rules, handoff boundary and human decision gates in
+the mission or its referenced owner-maintained document. Shared organizational
+policy and narrower task evidence may coexist. Include only authorized,
+relevant context; membership alone does not authorize every organizational read.
+The trusted executor under §III.13 enforces reads, writes, exports and background
+access. A mission declaration or startup summary cannot enforce or expand access.
+
+Complete each assigned role's existing mission contract with responsibilities
+and non-responsibilities, activation trigger, participation and silence rules,
+authorized context/tools, stopping conditions, delegation/escalation owner,
+writer scope, evaluation and budget. Remain silent when no new evidence or
+requested expertise is available; stop or escalate when authority, context or
+ownership is uncertain. Never interpret silence as approval. Many contributors
+and reviewers may advise, but exactly one writer owns each artifact/change scope
+under §V.4. Transfer ownership explicitly; reuse existing work control rather
+than adding a competing lock or registry.
+
+Start with the simplest execution pattern that can meet the acceptance criteria:
+
+| Task | Starting pattern | Required check |
+|---|---|---|
+| Deterministic, repeatable | Conventional automation | Assertions and bounded failure handling |
+| Bounded judgment | Single agent | Explicit tools, outcome and stop criteria |
+| Independent decomposable work | Parallel specialists only if useful | Disjoint writer scopes, shared authorized context, independent verification |
+| Tightly dependent steps | Controlled sequential workflow | Explicit predecessor evidence and receiving-owner acceptance |
+| Consequential/high-risk decision | Human decision and independent verification | Existing risk gates apply regardless of agent count |
+
+Route arithmetic/validation to deterministic tools, evidence discovery to
+authorized retrieval, synthesis to generative reasoning, and prediction to a
+validated predictive capability only when it has an evidenced advantage. A
+model need not perform every step. Models may judge within an authorized path;
+the executor constrains allowed transitions and side effects.
+
+For coordinated work, the existing driver coordinates and verifies completion;
+it does not replace required independent Assurance. Record dependencies,
+handoff IDs and visited owners/stages, remaining budget and attempts, recovery
+owner and end condition. A repeated handoff without new evidence, a circular
+route, missing recipient acceptance or unclear ownership stops at the driver
+for reconciliation; it never resets §II.3's attempts or grants new authority.
+All delegation, messaging, evaluation and recovery cost belongs to the parent
+allocation. Compare quality and whole-workflow cost before expanding agent count.
+These are orchestration requirements; the reference kit does not implement a
+message router, context authorization engine or circular-handoff detector.
+
+Knowledge authority/effective dates, failure-to-regression learning, evaluation
+protocols and operational measurement conventions are defined in
+[OPERATIONS.md](OPERATIONS.md). Use its optional evidence/finding extensions
+when needed; small missions may express the same guidance in existing fields.
+Learning may propose a constitutional change, never approve it or enlarge an
+agent's permissions. Human decision rights and non-compensable gates remain intact.
 
 ## Part IV — Agent Evaluation
 
