@@ -1,6 +1,6 @@
 # Plan B1 · Shared visual foundation
 
-**Current status, December 10, 2026:** B1 accepted by Angela after independent approval of 998e435. B2 is accepted; B3 is authorized and tracked in SS-BK-PLAN-B3.md. B4 remains held. The B1 implementation/review evidence below is historical. No deployment, push or merge.
+**Current status, December 10, 2026:** Angela accepted B1, B2 and B3 (5ae887c), then authorized B4 in the Plan A chat. B4 local verification is tracked in SS-BK-PLAN-B4.md; full acceptance remains open for physical-phone, larger-text, count-header and live-provider evidence. The B1 implementation/review evidence below is historical. No deployment, push or merge.
 
 ## Outcome and non-goals
 
