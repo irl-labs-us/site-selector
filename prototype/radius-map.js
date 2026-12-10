@@ -84,10 +84,6 @@ function initBrowseMap(focusBlock=null){
   map.on('popupopen',event=>{activeBrowsePopup=event.popup;scheduleMapPopupLayout();});
   map.on('popupclose',event=>{if(activeBrowsePopup===event.popup)activeBrowsePopup=null;});
   mapLayoutObserver=new ResizeObserver(scheduleMapPopupLayout);mapLayoutObserver.observe(target.parentElement);
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{
-    maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-    referrerPolicy:'strict-origin-when-cross-origin'
-  }).addTo(map).on('tileerror',()=>{target.setAttribute('aria-label','Map tiles unavailable. Block markers and the results list remain available.');});
   if(a.center){
     const [lon,lat]=a.center.pin;
     const bounds=L.latLng(lat,lon).toBounds(a.miles*1609.344*2);

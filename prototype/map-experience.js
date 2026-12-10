@@ -11,7 +11,7 @@ const mapExperience = (() => {
   const state=b=>{if(!records.has(b.id))records.set(b.id,{parcels:[],selected:new Map(),message:'',queried:false});return records.get(b.id)};
   const h=esc;
   function cards(r){
-    return displayedRadiusRecommendations(r).map(b=>'<article class="radius-card map-result" data-block-id="'+h(b.id)+'"><small>#'+num(r.recommendations.indexOf(b)+1)+' in this search · '+(r.adjusted?'Adjusted':'Model')+' rank '+num(b.cafe.rank)+'</small><h4><button class="block-title" data-open-block="'+h(b.id)+'">'+h(b.name)+'</button></h4><p>'+h(b.bounds.join(' to '))+'</p><small>'+h(areaNames(neighborhoodsFor(b)).join(' / ')||'Neighborhood not matched')+' · '+cafeInputValue(b.cafe.inputs[cafeModel.input.weekdayTrafficContext],'count')+' modeled ped/hr</small><div class="workspace-actions"><button class="primary" data-open-block="'+h(b.id)+'">Before you visit</button><button data-watch="'+h(savedBlockId(b)||b.id)+'" aria-pressed="'+!!savedBlockId(b)+'">'+(savedBlockId(b)?'Saved':'Save')+'</button></div></article>').join('');
+    return displayedRadiusRecommendations(r).map(b=>'<article class="radius-card map-result" data-block-id="'+h(b.id)+'"><small>#'+num(r.recommendations.indexOf(b)+1)+(r.adjusted?' · Adjusted':'')+'</small><h4><button class="block-title" data-open-block="'+h(b.id)+'">'+h(b.name)+'</button></h4><p>'+h(b.bounds.join(' to '))+'</p><small>'+cafeInputValue(b.cafe.inputs[cafeModel.input.weekdayTrafficContext],'count')+' weekday ped/hr</small><div class="workspace-actions"><button class="primary" data-open-block="'+h(b.id)+'">Before you visit</button><button data-watch="'+h(savedBlockId(b)||b.id)+'" aria-pressed="'+!!savedBlockId(b)+'">'+(savedBlockId(b)?'Saved':'Save')+'</button></div></article>').join('');
   }
   function afterRender(){
     if(busy)return;busy=true;
@@ -32,12 +32,14 @@ const mapExperience = (() => {
       const label=c.neighborhoods.length?areaNames(c.neighborhoods).join(' + '):c.mapBounds?'Selected map area':radiusSearch.center?.label||'Brooklyn';
       $('choose-area').innerHTML='<span aria-hidden="true">⌕</span><span><strong>'+h(label)+'</strong><small>'+(cafeModel.adjusted(radiusSearch.cafeWeights)?'Adjusted ranking':'Café model order')+' · '+num(count)+' blocks</small></span>';
       const n=c.neighborhoods.length+(c.presence.length?1:0)+(c.band!=='all'?1:0)+(c.minTraffic!==''?1:0)+(c.maxRent!==''?1:0);
-      $('open-filters').innerHTML='<span aria-hidden="true">☷</span><span class="sr-only">Filters and ranking</span>'+(n?'<sup>'+n+'</sup>':'');
+      $('open-filters').innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h6m4 0h8M3 12h11m4 0h3M3 18h3m4 0h11"/><circle cx="11" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></svg><span class="sr-only">Filters and ranking</span>'+(n?'<sup>'+n+'</sup>':'');
       $('open-filters').setAttribute('aria-label','Filters and ranking'+(n?', '+n+' active':''));
       $('open-filters').onclick=openFilters;
       document.querySelectorAll('.explorer-map-key').forEach(x=>x.remove());
       const tabs=document.querySelector('.scout-tabs');if(tabs&&!tabs.querySelector('[data-route="Shortlist"]'))tabs.insertAdjacentHTML('beforeend','<button data-route="Shortlist">Saved places</button>');
       tabs?.querySelector('[data-show-listing-leads]')?.replaceChildren(document.createTextNode('Listing leads'));
+      const heading=document.querySelector('.block-list .list-heading');if(heading){heading.querySelector('h3').textContent=num(count)+' blocks';heading.querySelector('p').textContent=cafeModel.adjusted(radiusSearch.cafeWeights)?'Your adjusted order':'Café model order';}
+      const leads=document.querySelector('.explorer-listings');if(leads){const n=leads.querySelector('.queue-counts')?.textContent.trim()||'';leads.querySelector('h3').textContent='Listing leads'+(n?' · '+n.replace(' matching',''):'');}
       drawAreas();
       const map=document.querySelector('.browse-map');
       if(map){

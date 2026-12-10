@@ -3,12 +3,12 @@ import http from 'node:http';
 import { readFile, realpath } from 'node:fs/promises';
 import { resolve, sep, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { googleMapsScripts } from './google-maps.mjs';
+import { mapboxScripts } from './mapbox.mjs';
 import { projectResearch } from './local-research.mjs';
 
 const root = await realpath(resolve(process.env.PROTOTYPE_ROOT || fileURLToPath(new URL('../prototype/', import.meta.url))));
 const integrationRoot = await realpath(fileURLToPath(new URL('../prototype/', import.meta.url)));
-const googleAssets = new Set(['/google-map-adapter.js','/google-locations.js']);
+const mapAssets = new Set(['/mapbox-map-adapter.js']);
 const port = Number(process.env.PORT || 8977);
 const researchEnabled=process.env.LOCAL_RESEARCH_ENABLED==='true' && root===integrationRoot;
 const researchPath=fileURLToPath(new URL('../.inventory-local/storefront-inventory.json',import.meta.url));
@@ -35,16 +35,16 @@ const server = http.createServer(async (req, res) => {
       return res.end(JSON.stringify({records}));
     }
     if (pathname.split('/').some(part => part.startsWith('.'))) throw Error('Invalid path');
-    const assetRoot = googleAssets.has(pathname) ? integrationRoot : root;
+    const assetRoot = mapAssets.has(pathname) ? integrationRoot : root;
     const file = await realpath(resolve(assetRoot, '.' + (pathname === '/' ? '/index.html' : pathname)));
     if (!file.startsWith(assetRoot + sep) || !types[extname(file)]) throw Error('Invalid path');
     let body = await readFile(file);
     if (file === resolve(root, 'index.html')) {
-      body = Buffer.from(body.toString().replace('<script src="vendor/leaflet.js"></script>', '<script src="vendor/leaflet.js"></script>' + googleMapsScripts()));
+      body = Buffer.from(body.toString().replace('<script src="vendor/leaflet.js"></script>', '<script src="vendor/leaflet.js"></script>' + mapboxScripts().replace('<script src="/mapbox-map-adapter.js"></script>', '')));
       if(researchEnabled)body=Buffer.from(body.toString().replace('</body>','<script src="local-research.js"></script></body>'));
     }
     res.writeHead(200, {'Content-Type':types[extname(file)]});
     res.end(req.method === 'HEAD' ? undefined : body);
   } catch { res.writeHead(404); res.end('Not found'); }
 });
-server.listen(port, '127.0.0.1', () => console.log('Next Block local prototype: http://127.0.0.1:' + port + ' · ' + (googleMapsScripts() ? 'Google Maps enabled' : 'Google key not configured; local map fallback')));
+server.listen(port, '127.0.0.1', () => console.log('Next Block local prototype: http://127.0.0.1:' + port + ' · ' + (process.env.MAPBOX_PUBLIC_TOKEN?.startsWith('pk.') ? 'Mapbox configured' : 'Mapbox needs MAPBOX_PUBLIC_TOKEN')));

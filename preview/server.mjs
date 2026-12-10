@@ -1,6 +1,6 @@
 import http from 'node:http';
 import {researchRequest} from './listing-research.mjs';
-import { googleMapsScripts } from './google-maps.mjs';
+import { mapboxScripts } from './mapbox.mjs';
 import { worksheetRequest } from './worksheet.mjs';
 import { readFile, stat } from 'node:fs/promises';
 import { createReadStream } from 'node:fs';
@@ -167,7 +167,7 @@ async function handle(req, res) {
   if (!info?.isFile()) return reply(res,404);
   if (file === resolve(root,'index.html')) {
     const html = (await readFile(file,'utf8')).replace('<html lang="en">',`<html lang="en" data-private-preview data-profile-figures="${process.env.NEXT_BLOCK_PROFILE_FIGURES==='enabled'?'enabled':'session'}" data-owner="${session.personal?session.owner:'guest'}" data-scope="${session.scope}" data-until="${session.until}" data-carry="${session.carryScope||''}">`).replace('</body>','<script src="/block-sync.js"></script></body>');
-    return reply(res,200,html.replace('<script src="vendor/leaflet.js"></script>', '<script src="vendor/leaflet.js"></script>'+googleMapsScripts()),'text/html');
+    return reply(res,200,html.replace('<script src="vendor/leaflet.js"></script>', '<script src="vendor/leaflet.js"></script>'+mapboxScripts().replace('<script src="/mapbox-map-adapter.js"></script>', '')),'text/html');
   }
   res.writeHead(200,{'Content-Type':mime[extname(file)],'Content-Length':info.size});
   if (req.method==='HEAD') return res.end();
