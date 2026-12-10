@@ -117,7 +117,7 @@ function openStorefrontLead({area='',corridor='',leadId}={}){
   for(const id of ['lead-ask','lead-size','lead-unit'])$(id).oninput=previewRent;
   const draft=workspaceDialogDrafts.begin(storefrontDraftKey(prior,area,corridor),{
     extra:()=>({photo}),
-    restoreExtra:value=>{photo=value?.photo||'';if(photo){$('lead-preview').src=photo;$('lead-preview').hidden=false;$('lead-remove').hidden=false;}}
+    restoreExtra:value=>{photo=value?.photo||'';if(photo){$('lead-preview').src=photo;$('lead-preview').hidden=false;$('lead-remove').hidden=false;}else{$('lead-preview').hidden=true;$('lead-preview').removeAttribute('src');$('lead-remove').hidden=true;}}
   });
   previewRent();
   const updateSubmit=()=>{submit.disabled=reading||locating};
