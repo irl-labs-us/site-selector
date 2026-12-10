@@ -24,6 +24,12 @@
 .map-first #block-visit-drawer:not(.expanded) .owner-recommendation-summary ul{margin:2px 0 4px}
 .map-first #block-visit-drawer:not(.expanded) .owner-recommendation-summary li{margin:2px 0}
 .map-first #block-visit-drawer:not(.expanded) .visit-actions{margin-top:4px;padding-top:8px}
+.owner-comparison-key{position:absolute;z-index:440;left:12px;max-width:calc(100% - 24px);display:flex;flex-wrap:wrap;gap:8px 12px;padding:7px 10px;background:#fffffff2;border:1px solid var(--line);border-radius:10px;box-shadow:0 2px 6px #173f3915;font:400 11px/1.4 Arial,sans-serif;pointer-events:none}
+.owner-comparison-key span{display:flex;align-items:center;gap:5px;white-space:nowrap}
+.owner-comparison-key i{display:inline-block;width:14px;height:5px;border-radius:3px}
+.owner-comparison-key .personal{background:#245f98}.owner-comparison-key .model{background:#225849}.owner-comparison-key .both{background:#7a5195}
+.owner-comparison-key .muted{opacity:.4}
+.map-first.owner-model-hidden .block-pin{display:none!important}
 /* Plan A reserves the lower control zone above its grid footer. */
 .workspace-shell.map-first #block-visit-drawer.expanded{bottom:var(--owner-card-bottom,108px)}
 @media(max-height:500px){

@@ -38,5 +38,13 @@
     if(c.status==='unclear')return {label:'Café status unclear',detail:names.join(', ')||'Records need checking.'};
     return {label:c.status==='no_cafe'?'No café found in model labelling':'No café listed',detail:'This does not confirm that no café operates here.'};
   }
-  return {project,explain,cafeStatus};
+  function compare(blocks,personalRows,modelBlocks,{personal=true,model=true}={}){
+    const yours=new Set(personalRows.map(r=>r.candidate.id)),generic=new Set(modelBlocks.map(b=>b.id)),seen=new Set();
+    return blocks.flatMap(block=>{
+      if(seen.has(block.id))return [];seen.add(block.id);
+      const p=personal&&yours.has(block.id),m=model&&generic.has(block.id);
+      return p||m?[{block,kind:p&&m?'both':p?'personal':'model'}]:[];
+    });
+  }
+  return {project,explain,cafeStatus,compare};
 });

@@ -129,6 +129,9 @@ function initBrowseMap(focusBlock=null){
 const cafeLineStyle={1:{color:'#225849',weight:6,opacity:.95},2:{color:'#7fa58c',weight:5,opacity:.95},0:{color:'#8a948f',weight:2,opacity:.7}};
 function drawCafeLines(){
   if(!browseMap)return;
+  // The comparison renderer owns both rankings in Discovery so later redraws
+  // cannot paint one ranking over the other. Other map views retain their path.
+  if(view==='Discovery'&&!focusedMapBlock&&window.mapRecommendations?.drawComparison){mapRecommendations.drawComparison();return;}
   const map=browseMap,r=radiusSearch.result;
   if(cafeLineLayer)map.removeLayer(cafeLineLayer);
   cafeLineLayer=null;

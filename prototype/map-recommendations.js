@@ -3,6 +3,8 @@
   'use strict';
   const M=window.mapRecommendationsModel,h=esc;
   let enabled=true,layer=null,attachedMap=null,selectedId=null,snapshot=null,projection=null,listClosePending=false,framedId=null,ended=false;
+  let modelEnabled=true,eligibleBlocks=[],modelBlocks=[],rankingSource=null,comparisonSignature='',drawnKey=null,renderer=null,rendererMap=null;
+  const comparisonStyle={personal:{color:'#245f98',weight:5,opacity:.95},model:{color:'#225849',weight:5,opacity:.95},both:{color:'#7a5195',weight:6,opacity:1}};
   const settings=()=>areaExplorer.snapshot().settings;
   function selection(result){
     const c=settings(),eligible=areaExplorer.previewMapFilters({...c,band:'all',block:null},cafeModel.defaults());
@@ -10,12 +12,16 @@
   }
   function refreshData(){
     snapshot=window.cafeOpportunities.mapSnapshot();
-    if(!snapshot){projection={groups:[],rows:[],unassessed:0};return [];}
-    projection=selection(snapshot.result);
+    const c=settings();
+    rankingSource=radiusSearch.result;
+    eligibleBlocks=areaExplorer.previewMapFilters({...c,band:'all',block:null},cafeModel.defaults());
+    modelBlocks=areaExplorer.previewMapFilters({...c,block:null},radiusSearch.cafeWeights);
+    projection=snapshot?M.project(snapshot.result,eligibleBlocks,c.band):{groups:[],rows:[],unassessed:0};
+    comparisonSignature=M.compare(eligibleBlocks,projection.rows,modelBlocks).map(e=>e.block.id+':'+e.kind).join('|');
   }
   function render(){
     if(ended)return;
-    if(view!=='Discovery'){layer?.remove();layer=null;return;}
+    if(view!=='Discovery'){document.body.classList.remove('owner-model-hidden');layer?.remove();layer=null;return;}
     refreshData();
     const caption=document.querySelector('#choose-area small');if(caption)caption.textContent=projection.rows.length+' suggested stretches';
     $('open-filters')?.setAttribute('aria-label','Filters & priorities');
@@ -24,31 +30,47 @@
     if(selectedId&&!$('block-visit-drawer')){const b=cafeModel.block(selectedId,cafeModel.defaults());if(b)mapExperience.inspect(b);}
     const layers=$('map-layers');
     if(layers&&!layers.querySelector('[data-owner-recommendations]')){
-      layers.querySelector('div').insertAdjacentHTML('afterbegin','<label><input type="checkbox" data-owner-recommendations> Recommended stretches</label><small class="owner-layer-key">Blue · worksheet goals<br>Green · café-model context</small><p id="owner-layer-status" role="status"></p>');
+      layers.querySelector('div').insertAdjacentHTML('afterbegin','<label><input type="checkbox" data-owner-recommendations> Your recommendations</label><label><input type="checkbox" data-owner-model-context> Café-model blocks</label><small class="owner-layer-key">Purple means both rankings select the same stretch.</small><p id="owner-layer-status" role="status"></p>');
     }
     const input=document.querySelector('[data-owner-recommendations]');if(input)input.checked=enabled;
+    const modelInput=document.querySelector('[data-owner-model-context]');if(modelInput)modelInput.checked=modelEnabled;
+    const map=document.querySelector('.browse-map');
+    if(map&&!map.querySelector('.owner-comparison-key'))map.insertAdjacentHTML('beforeend','<div class="owner-comparison-key" aria-label="Street comparison legend"><span><i class="personal" aria-hidden="true"></i>Your priorities</span><span><i class="model" aria-hidden="true"></i>Café model</span><span><i class="both" aria-hidden="true"></i>Both</span></div>');
     const status=$('owner-layer-status');
     if(status)status.textContent=!snapshot?.profile.goals.length?'Set your priorities in Filters & priorities.':
       !projection.rows.length?'No assessed recommendations here. Your priorities still need evidence.':
       projection.rows.length+' stretches across '+projection.groups.length+' evidence '+(projection.groups.length===1?'group':'groups')+'. Compared within each group.';
-    if(browseMap!==attachedMap){attachedMap?.off?.('moveend zoomend',drawLayer);attachedMap=browseMap;attachedMap?.on('moveend zoomend',drawLayer);}
     drawLayer();
     decorateDrawer();
   }
   function drawLayer(){
-    layer?.remove();layer=null;
-    if(ended||!enabled||view!=='Discovery'||!browseMap||!projection)return;
-    layer=L.layerGroup().addTo(browseMap);
-    // SVG avoids queued canvas redraws outliving a removed recommendation layer.
-    // Polyline hit targets remain usable when toggling or reranking rapidly.
-    const renderer=typeof L.svg==='function'?L.svg({padding:.3}):null,bounds=browseMap.getBounds().pad(.2);
-    const ids=new Set(projection.rows.map(r=>r.candidate.id));
-    // Use the full filtered set, not the café-model shortlist, for goal recommendations.
-    const c=settings(),blocks=areaExplorer.previewMapFilters({...c,band:'all',block:null},cafeModel.defaults());
-    blocks.filter(b=>ids.has(b.id)&&bounds.contains([b.pin[1],b.pin[0]])).forEach(b=>{
-      L.polyline(b.cafe.line.map(([lon,lat])=>[lat,lon]),{color:'#245f98',weight:b.id===selectedId?8:6,opacity:.95,renderer})
-        .on('click',event=>{L.DomEvent.stopPropagation(event);mapExperience.inspect(b);}).addTo(layer);
+    if(ended||view!=='Discovery'||!browseMap)return;
+    document.body.classList.toggle('owner-model-hidden',!modelEnabled);
+    if(rankingSource!==radiusSearch.result||!projection)refreshData();
+    positionLegend();
+    const key=comparisonSignature+';'+enabled+';'+modelEnabled+';'+selectedId;
+    // Panning/zooming does not change membership. Let the map clip the complete
+    // geometry, rather than dropping stretches by their midpoint at the edge.
+    if(layer&&attachedMap===browseMap&&drawnKey===key)return;
+    if(rendererMap!==browseMap){renderer=typeof L.svg==='function'?L.svg({padding:.3}):null;rendererMap=browseMap;}
+    const next=L.layerGroup();
+    M.compare(eligibleBlocks,projection.rows,modelBlocks,{personal:enabled,model:modelEnabled}).forEach(({block:b,kind})=>{
+      L.polyline(b.cafe.line.map(([lon,lat])=>[lat,lon]),{...comparisonStyle[kind],weight:b.id===selectedId?8:comparisonStyle[kind].weight,renderer})
+        .on('click',event=>{L.DomEvent.stopPropagation(event);mapExperience.inspect(b);}).addTo(next);
     });
+    next.addTo(browseMap);
+    layer?.remove();layer=next;attachedMap=browseMap;drawnKey=key;
+    if(cafeLineLayer){cafeLineLayer.remove();cafeLineLayer=null;}
+  }
+  function positionLegend(){
+    const legend=document.querySelector('.owner-comparison-key'),map=document.querySelector('.browse-map'),toolbar=document.querySelector('.search-toolbar');
+    if(!legend||!map||!toolbar)return;
+    const bounds=map.getBoundingClientRect();
+    const obstacles=[toolbar,map.querySelector('.mapboxgl-ctrl-top-left'),map.querySelector('.leaflet-top.leaflet-left'),$('search-map-area')].filter(e=>e&&!e.hidden);
+    legend.style.top=(Math.max(...obstacles.map(e=>e.getBoundingClientRect().bottom))-bounds.top+8)+'px';
+    legend.querySelector('.personal').parentElement.classList.toggle('muted',!enabled);
+    legend.querySelector('.model').parentElement.classList.toggle('muted',!modelEnabled);
+    legend.querySelector('.both').parentElement.classList.toggle('muted',!enabled||!modelEnabled);
   }
   function recommendationHTML(b){
     const row=snapshot?.result.rows.find(r=>r.candidate.id===b.id),p=snapshot?.profile;
@@ -77,7 +99,7 @@
       '<p class="owner-unknown-line"><strong>Still to check:</strong> '+h([...pending,'availability','rent','current foot traffic'].join(', '))+'.</p>'+
       '<details><summary>Recommendation evidence</summary><p>'+h(cafeRankLine(b))+'. Resemblance to streets with cafés; not a forecast of success.</p>'+
       '<p>Priorities: '+h(goals.join(' · ')||'None selected')+'.</p><ul>'+x.drivers.map(d=>'<li>'+h(d.label)+': '+num(d.share*100)+'% of this evidence group’s comparison.</li>').join('')+'</ul>'+
-      '<p>Your worksheet goals determine the blue recommendations. Green lines show the separate café-model context.</p>'+cafeListHTML(b)+
+      '<p>Blue: your priorities only. Green: café model only. Purple: selected by both.</p>'+cafeListHTML(b)+
       '<p>Modeled traffic is from 2018–19, 8–9 a.m. Nearby households and jobs describe an area, not customers at this door.</p></details>':'')+'</div>';
   }
   function decorateDrawer(){
@@ -128,10 +150,11 @@
     drawer.style.setProperty('--owner-card-bottom',bottom+'px');
     drawer.style.setProperty('--owner-card-max',Math.max(0,bounds.height-top-bottom)+'px');
   }
-  const geometryObserver=new ResizeObserver(positionDrawer);
+  const positionOverlays=()=>{positionDrawer();positionLegend();};
+  const geometryObserver=new ResizeObserver(positionOverlays);
   const toolbar=document.querySelector('.search-toolbar');if(toolbar)geometryObserver.observe(toolbar);
-  window.addEventListener('resize',positionDrawer);
-  window.visualViewport?.addEventListener('resize',positionDrawer);
+  window.addEventListener('resize',positionOverlays);
+  window.visualViewport?.addEventListener('resize',positionOverlays);
   function editPriorities(){
     const dialog=$('filter-dialog');if(dialog?.open)dialog.close();
     window.cafeSetup.editPriorities(()=>{render();if(selectedId){const b=cafeModel.block(selectedId,cafeModel.defaults());if(b)mapExperience.inspect(b);}});
@@ -145,7 +168,10 @@
     const band=fields.querySelector('[name=band]')?.closest('fieldset')?.querySelector('small');if(band)band.textContent='For worksheet recommendations: within each comparable evidence group. Café-model context keeps its separate order.';
     $('filter-title').textContent='Filters & priorities';
   }
-  document.addEventListener('change',e=>{if(e.target.matches('[data-owner-recommendations]')){enabled=e.target.checked;drawLayer();}});
+  document.addEventListener('change',e=>{
+    if(e.target.matches('[data-owner-recommendations]')){enabled=e.target.checked;drawLayer();}
+    if(e.target.matches('[data-owner-model-context]')){modelEnabled=e.target.checked;drawLayer();}
+  });
   document.addEventListener('click',e=>{
     if(e.target.closest('[data-map-dismiss]')){selectedId=null;framedId=null;}
     if(e.target.closest('[data-owner-adjust]')){e.preventDefault();$('open-filters').click();filters();const section=document.querySelector('[data-owner-priority-section]');section?.scrollIntoView({block:'start'});section?.querySelector('button')?.focus();}
@@ -153,7 +179,7 @@
   });
   const dismiss=()=>{selectedId=null;framedId=null;};
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('block-visit-drawer'))dismiss();});
-  window.mapRecommendations={selection,afterRender:render,afterDrawer:()=>{if(!ended){refreshData();decorateDrawer();drawLayer();}},dismiss,filters,filterCount:c=>{
+  window.mapRecommendations={selection,drawComparison:drawLayer,afterRender:render,afterDrawer:()=>{if(!ended){refreshData();decorateDrawer();drawLayer();}},dismiss,filters,filterCount:c=>{
     const snap=window.cafeOpportunities.mapSnapshot();
     if(!snap)return 0;
     const eligible=areaExplorer.previewMapFilters({...c,band:'all',block:null},cafeModel.defaults());
@@ -162,6 +188,6 @@
   document.addEventListener('cafe-profile-change',render);
   document.addEventListener('cafe-opportunities-change',render);
   const previousEnd=window.endCafeSetupSession;
-  window.endCafeSetupSession=()=>{ended=true;snapshot=null;projection=null;dismiss();layer?.remove();layer=null;geometryObserver.disconnect();$('block-visit-drawer')?.remove();previousEnd?.();};
+  window.endCafeSetupSession=()=>{ended=true;snapshot=null;projection=null;dismiss();layer?.remove();layer=null;document.body.classList.remove('owner-model-hidden');geometryObserver.disconnect();$('block-visit-drawer')?.remove();previousEnd?.();};
   render();
 })();

@@ -1,6 +1,6 @@
 # Map recommendations · worksheet goals
 
-**Current status:** Angela accepted the local design and authorized integration with Plan A. Native implementation is based on Plan A A4 head `caedc82`; independent review and receiving-owner application are pending.
+**Current status:** Accepted map/card integration was applied and independently approved in Plan A at `572ebd7`. A separately scoped pan/zoom comparison repair (distinct purple for Both, chosen by Angela) is implemented locally and awaiting exact-head review/reconciliation.
 
 ## Outcome and non-goals
 Strategy: Brooklyn v1.0; HP-001. The owner can inspect recommended street stretches on the map, understand the evidence driving a comparison, see recorded café status and missing information, and edit the same priorities used in the worksheet. Continue the accepted map-first interface. No model refit, new priority weights, financial formula changes, new map provider, deployment or merge.
@@ -63,3 +63,21 @@ Angela / accepted / current chat: remove Suggested for your café label and addi
 Reviewer /root/map_integration_review independently inspected exact head339837cda60c993601998bbc37a57e1d61c12302 against caedc82d7df68b5bac92a283a9e8a8aaa38edb5b. Decision NEEDS-WORK at2026-12-10T20:18:30Z, high risk. All53 checks passed, but P2: the map used goal-based top-band membership while the worksheet still intersected with the café-model top band. No other blocking findings.
 
 Repair: the existing pure projection now also returns separate unassessed context groups. The map and worksheet both use mapRecommendations.selection with all eligible blocks and the selected fraction within each goal-evidence group; Show more uses those same groups. Financial/goal scores and no-evidence alternate path are retained. Added regression proving an assessed reviewed-profit location remains visible in the worksheet even when absent from the café-model shortlist, and a projection check that unassessed context never becomes a blue recommendation.54 focused checks pass; actual browser now shows the worksheet group as Showing3of818, matching the map's818 suggested stretches, with separate More places to explore context. Final exact-head review pending.
+
+## Stable comparison layer · December 10
+
+### Outcome and scope
+Angela reports uneven loading while moving the map and wants to see where worksheet recommendations agree with café-model blocks. Continue the accepted map-first UI in the same app/preview. No ranking, thresholds, financial formula, provider, account or profile changes. Root/Plan A owner reserved radius-map.js and the recommendation module/model/CSS for this isolated repair, explicitly excluding B2's host/form/style work; receiving walkthrough is unchanged pending review/reconciliation.
+
+### Decisions and authority
+- Angela / accepted / current chat asynchronous answer: **A separate color for “both”** (rather than a two-color stroke).
+- Agent / implementation choice: retain blue for personal-only and green for model-only; purple for intersection; one persistent three-item key. Each ranking toggles independently in existing Layers. Model markers hide with the model layer.
+- Angela retains visual/copy/physical-phone acceptance and release/merge authority. No publication or rollout authority inferred.
+
+### Implementation and evidence
+Previously model lines and personal lines used separate groups/redraw handlers and midpoint viewport culling; redraw order could cover one ranking with the other. Discovery now delegates model street drawing into one comparison renderer. One record per stretch ID is classified against both sets. Complete filtered geometry stays attached across pan/zoom; the map clips it. A membership/style key reuses the group on movement, and an updated search rebuilds both sets together. Replacement geometry is assembled before replacing the old group. Selection, filters and separate evidence groups retain their prior arithmetic. Model-only detail/older routes retain their renderer.
+
+58 focused tests pass in /tmp/map-comparison-tests.txt, including new classification/toggle/no-mutation cases, actual controller stable vector/group reuse across12 movement notifications, atomically reclassified toggles, scope-end cleanup, and changed-search membership refresh. Existing recommendation, setup/startup, map summary/discovery, navigation, Mapbox adapter and sign-out checks pass. Browser at390×844: three colors visibly distinct through cluster zoom, repeated pan, zoom in/out; personal-only leaves blue lines and hides model markers; model-only leaves green lines; re-enabling both restores purple overlap. Listing leads stay independent. No console errors. At320×568 the comparison key remains visible/readable. Evidence screenshots: /private/tmp/map-comparison-review/phone-comparison.jpg and narrow-comparison.jpg. Tests use synthetic fixtures; the app preview is visibly labelled synthetic. Actual-phone acceptance remains open.
+
+### Budget, gates and handoff
+Bounded local repair and verification; no numerical allocation supplied, no new paid services; two materially different attempts per blocker. Medium product risk, high Git risk for this coordination record. Fresh exact-head independent review and receiving-owner reconciliation remain required. No edits to receiving checkout, B2 hosts, index, accounts, or deployment. Current root base1fad4a9; root's reviewed receiving equivalent572ebd7 remains separate until handoff.
