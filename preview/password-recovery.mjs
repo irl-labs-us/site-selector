@@ -28,7 +28,9 @@ export function createPasswordRecovery({endpoint,apiKey,sharedEmail,body,onPassw
  async function handle(req,res,url){
   const path=url.pathname,callback=path==='/account'&&(url.searchParams.has('code')||url.searchParams.has('error'));
   if(!['/forgot-password','/reset-password'].includes(path)&&!callback)return false;
-  res.setHeader('Cache-Control','private, no-store');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('X-Frame-Options','DENY');
+  res.setHeader('Cache-Control','private, no-store');// Form POSTs under no-referrer send Origin:null in real browsers. Keep
+  // code-bearing callbacks private; clean form pages send only the site origin.
+  res.setHeader('Referrer-Policy',callback?'no-referrer':'origin');res.setHeader('X-Frame-Options','DENY');
   res.setHeader('Content-Security-Policy',"default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'");
   if(!['GET','POST'].includes(req.method)){send(res,405,unavailable());return true;}
   if(req.method==='POST'&&req.headers.origin!=='https://'+req.headers.host){send(res,403,unavailable());return true;}

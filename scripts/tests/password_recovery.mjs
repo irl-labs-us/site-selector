@@ -81,3 +81,13 @@ test('provider rejection has the same response and cookie shape as a successful 
  const h=harness(t),ok=await h.request();h.setProviderError(429);const rejected=await h.request('another@example.invalid');
  assert.equal(ok.status,rejected.status);assert.equal(ok.headers.location,rejected.headers.location);assert.equal(ok.headers['set-cookie'].split(';').slice(1).join(';'),rejected.headers['set-cookie'].split(';').slice(1).join(';'));
 });
+
+test('form documents preserve browser Origin while callback responses suppress code referrers',async t=>{
+ const h=harness(t);assert.equal((await h.route('/forgot-password')).headers['referrer-policy'],'origin');
+ const sent=await h.request(),cookie=h.cookie(sent);assert.equal(sent.headers['referrer-policy'],'origin');
+ assert.equal((await h.callback(cookie)).headers['referrer-policy'],'no-referrer');
+ assert.equal((await h.route('/reset-password',{cookie})).headers['referrer-policy'],'origin');
+ assert.equal((await h.route('/reset-password')).headers['referrer-policy'],'origin');
+ // Null-origin requests remain rejected; no CSRF exception is added.
+ assert.equal((await h.route('/forgot-password',{method:'POST',origin:'null',values:{email:'owner@example.invalid'}})).status,403);
+});
