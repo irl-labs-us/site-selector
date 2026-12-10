@@ -1,4 +1,5 @@
 import http from 'node:http';
+import {admitProfile} from './profile-registration.mjs';
 import {confirmationCandidates,confirmationRequest} from './cafe-confirmations.mjs';
 import {researchRequest} from './listing-research.mjs';
 import { mapboxScripts } from './mapbox.mjs';
@@ -100,9 +101,8 @@ async function handle(req, res) {
       const grant=guest ? session.token : (await passwordLogin(sharedEmail,values.get('invite')||''))?.access_token;
       if(!grant)return show(403,'Enter the shared preview password to create a profile.');
       if(password.length<10)return show(400,'Choose a password with at least ten characters.');
-      const admit=await fetch(endpoint+'/rest/v1/preview_profile_invitations',{method:'POST',
-        headers:{...authHeaders(grant),Prefer:'resolution=ignore-duplicates,return=minimal'},body:JSON.stringify({email:address})});
-      if(!admit.ok)return show(503,'Profile registration is unavailable. Try again later.');
+      const admitted=await admitProfile({endpoint,apiKey,token:grant,email:address});
+      if(!admitted)return show(503,'Profile registration is unavailable. Try again later.');
       const signupUrl=new URL('/auth/v1/signup',endpoint);
       signupUrl.searchParams.set('redirect_to','https://phone-preview-phone-preview-a71260df.up.railway.app/account');
       const signup=await fetch(signupUrl,{method:'POST',headers:{apikey:apiKey,'Content-Type':'application/json'},
