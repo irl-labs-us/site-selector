@@ -1,6 +1,6 @@
 # Plan B1 · Shared visual foundation
 
-**Current status, December 10, 2026:** A3 accepted, A4 complete and shared-layout handoff accepted/released. B1 implemented locally for visual and exact-revision independent review. B2 is not authorized; show B1 to Angela before advancing. No deployment, push or merge.
+**Current status, December 10, 2026:** B1 accepted by Angela after independent approval of 998e435. B2 is now authorized and tracked in SS-BK-PLAN-B2.md; B3 remains held. The B1 implementation/review evidence below is historical. No deployment, push or merge.
 
 ## Outcome and non-goals
 

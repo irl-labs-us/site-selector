@@ -20,6 +20,7 @@
   let info=null, futureTab=false, suggestions=[], loadedLegacy=null, settingsButton=null, startupPending=false;
   const backgrounds=new Map();
   function active(on){
+    if(on)window.areaExplorer?.closeCalculator();
     for(const node of document.body.children){
       if(node===shell || node.tagName==='SCRIPT')continue;
       if(on){if(!backgrounds.has(node))backgrounds.set(node,{inert:node.inert,hidden:node.getAttribute('aria-hidden')});node.inert=true;node.setAttribute('aria-hidden','true');}

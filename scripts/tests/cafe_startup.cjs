@@ -90,3 +90,10 @@ test('contextual hours editing returns to its caller and clears return context o
  const invalid=café();invalid.hours[0]=[true,600,500];const c=app({data:invalid});c.window.cafeSetup.editHours(()=>returns++);c.action('next');assert(!c.shell.hidden);assert.equal(returns,2);assert.match(c.get('#setup-error').textContent,/Closing time/);
  a.window.cafeSetup.editHours(()=>returns++);a.window.endCafeSetupSession();a.action('back');assert.equal(returns,2);assert.equal(a.window.cafeSetup.snapshot().address,'');
 });
+
+test('opening newer setup or hours directly clears the legacy calculator without changing saved figures',()=>{
+ const data=café();data.money.sales=30000;const a=app({data});let closes=0;
+ a.window.areaExplorer={closeCalculator:()=>closes++};
+ a.window.cafeSetup.open();assert.equal(closes,1);assert.equal(a.window.cafeSetup.snapshot().money.sales,30000);
+ a.window.cafeSetup.editHours(()=>{});assert.equal(closes,2);assert.equal(a.window.cafeSetup.snapshot().money.sales,30000);
+});

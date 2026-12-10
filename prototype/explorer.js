@@ -356,6 +356,7 @@ const areaExplorer = (() => {
     }else{
       if(mapLayer)mapLayer.remove();
       document.querySelector('.listing-preview')?.remove();
+      window.mapExperience?.afterRender();
     }
   }
   function refreshMapKey(){
@@ -858,6 +859,13 @@ const areaExplorer = (() => {
     $('edit').textContent='Space requirements';
     utilities.prepend($('edit'));
     bindFilters();
+    const heading=$('scenario-heading');
+    if(heading&&!heading.parentElement.classList.contains('calculator-heading')){
+      const bar=document.createElement('div');bar.className='calculator-heading';
+      const close=document.createElement('button');close.type='button';close.textContent='×';close.setAttribute('aria-label','Close rent calculator');
+      heading.before(bar);bar.append(heading,close);
+      close.onclick=()=>{calculator=false;document.body.classList.remove('calculator-open');navigate('Discovery');document.querySelector('.app-tools>summary')?.focus({preventScroll:true});};
+    }
     const saved=history.state?.siteSelector;
     if(saved)restoreNavigation(saved);else {render();saveNavigation(false);}
   }
