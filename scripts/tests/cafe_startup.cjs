@@ -1,18 +1,18 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
 const M=require('../../prototype/cafe-setup-model.js'),source=fs.readFileSync('prototype/cafe-setup.js','utf8');
 const key='site-selector-cafe-setup-session-v1',tick=()=>new Promise(resolve=>setImmediate(resolve));
-function app({data=null,savedScope='offline',dataset={},fetcher=async()=>({ok:true,status:204}),tools=true}={}){
+function app({data=null,savedScope='offline',dataset={},fetcher=async()=>({ok:true,status:204}),tools=true,prefs=new Map(),entrySeen}={}){
  const nodes=new Map(),handlers={},storage=new Map(),requests=[],routes=[];
- if(data)storage.set(key,JSON.stringify({scope:savedScope,data}));
+ if(data)storage.set(key,JSON.stringify({scope:savedScope,data,...(entrySeen===undefined?{}:{entrySeen})}));
  const get=selector=>{if(!nodes.has(selector))nodes.set(selector,{value:'',textContent:'',innerHTML:'',focus(){},querySelectorAll(){return []}});return nodes.get(selector)};
  const summary={textContent:'More'},buttons=[];
  const menu={prepend:b=>buttons.unshift(b),parentElement:{querySelector:()=>summary}};
  const shell={hidden:false,innerHTML:'Opening your workspace…',scrollTop:0,querySelector:get,replaceChildren(){this.innerHTML=''},addEventListener:(n,fn)=>{(handlers[n]??=[]).push(fn)}};
  const document={documentElement:{dataset},body:{children:[shell],style:{}},getElementById:id=>id==='cafe-setup'?shell:null,querySelector:()=>tools?menu:null,createElement:()=>({}),addEventListener(){}};
  const window={cafeSetupModel:M};
- const context={JSON,window,document,discoveryCorridors:[],sessionStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},requestAnimationFrame(){},navigate:r=>routes.push(r),setTimeout,clearTimeout,AbortController,fetch:async(...args)=>{requests.push(args);return fetcher(...args)},location:{replace:r=>routes.push(r)}};
+ const context={confirm:()=>true,localStorage:{getItem:k=>prefs.get(k),setItem:(k,v)=>prefs.set(k,v),removeItem:k=>prefs.delete(k)},JSON,window,document,discoveryCorridors:[],sessionStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},requestAnimationFrame(){},navigate:r=>routes.push(r),setTimeout,clearTimeout,AbortController,fetch:async(...args)=>{requests.push(args);return fetcher(...args)},location:{replace:r=>routes.push(r)}};
  vm.runInNewContext(source,context);
- return {window,shell,requests,routes,storage,summary,buttons,get};
+ return {window,shell,requests,routes,storage,prefs,summary,buttons,get,action(action){for(const fn of handlers.click||[])fn({preventDefault(){},target:{closest:selector=>selector==='button'?{dataset:{action}}:null}})}};
 }
 const café=()=>({...M.blank(),address:'Synthetic regression café'});
 test('a returning café skips entry even with unfinished worksheet; Settings edits preserve data',()=>{
@@ -43,4 +43,25 @@ test('late startup responses never overwrite an opened editor or restore a logge
  const a=app({dataset,fetcher:()=>new Promise(resolve=>finish=resolve)});a.window.cafeSetup.open();
  finish({ok:true,status:200,json:async()=>({scenario:{setup:café()}})});await tick();assert.equal(a.window.cafeSetup.snapshot().address,'');assert(!a.shell.hidden);assert(a.shell.innerHTML.includes('Do you have a current café location?'));
  let end;const b=app({dataset,fetcher:()=>new Promise(resolve=>end=resolve)});b.window.endCafeSetupSession();end({ok:true,status:200,json:async()=>({scenario:{setup:café()}})});await tick();assert.equal(b.window.cafeSetup.snapshot().address,'');assert.equal(b.shell.innerHTML,'');assert(!b.storage.has(key));
+});
+
+test('Explore remembers entry across fresh tabs without persisting café data',()=>{
+ const prefs=new Map(),first=app({prefs});first.action('explore');assert(first.shell.hidden);
+ assert.deepEqual([...prefs.values()],['1']);assert.equal(prefs.size,1);
+ const next=app({prefs});assert(next.shell.hidden);assert.equal(next.window.cafeSetup.snapshot().address,'');assert.equal(next.buttons[0].textContent,'Add my café');
+ next.buttons[0].onclick();assert(!next.shell.hidden);
+});
+test('legacy Explore drafts migrate; explicit Clear restores first-time entry',()=>{
+ const legacy=app({data:M.blank()});assert(legacy.shell.hidden);
+ legacy.window.cafeSetup.open();legacy.action('clear');assert(!legacy.shell.hidden);assert.equal(legacy.prefs.size,0);
+ const saved=JSON.parse(legacy.storage.get(key));assert.equal(saved.entrySeen,false);
+ const reset=app({data:saved.data,entrySeen:saved.entrySeen,prefs:legacy.prefs});assert(!reset.shell.hidden);assert(reset.shell.innerHTML.includes('Do you have a current café location?'));
+});
+test('entry preference is isolated by personal owner and guest session',async()=>{
+ const prefs=new Map(),dataset={scope:'one',owner:'alice',profileFigures:'enabled'};
+ const first=app({prefs,dataset});await tick();first.action('explore');
+ const same=app({prefs,dataset:{...dataset,scope:'two'}});await tick();assert(same.shell.hidden);
+ const other=app({prefs,dataset:{...dataset,owner:'bob'}});await tick();assert(!other.shell.hidden);
+ const guest=app({prefs,dataset:{scope:'guest-one',owner:'guest'}});assert(!guest.shell.hidden);guest.action('explore');
+ assert(!app({prefs,dataset:{scope:'guest-two',owner:'guest'}}).shell.hidden);
 });

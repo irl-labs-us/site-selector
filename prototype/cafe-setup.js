@@ -4,6 +4,9 @@
   const M=window.cafeSetupModel, root=document.documentElement.dataset;
   const scope=root.scope || 'offline', draftKey='site-selector-cafe-setup-session-v1';
   const personal=root.profileFigures==='enabled' && !!root.scope && root.owner!=='guest';
+  // A browser preference only: no café address, finances or worksheet contents.
+  const entryKey='site-selector-cafe-entry-seen-v1:'+(!root.scope?'offline':personal?'owner:'+root.owner:'session:'+scope);
+  let entrySeen=false;try{entrySeen=localStorage.getItem(entryKey)==='1';}catch{}
   const shell=document.getElementById('cafe-setup');
   const escape=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const currency=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:2}).format(n);
@@ -24,14 +27,14 @@
   }
   try {
     const saved=JSON.parse(sessionStorage.getItem(draftKey));
-    if(saved && (saved.scope===scope || saved.carry && saved.scope===root.carry) && M.validDraft(saved.data))data=saved.data;
+    if(saved && (saved.scope===scope || saved.carry && saved.scope===root.carry) && M.validDraft(saved.data)){data=saved.data;entrySeen=entrySeen||saved.entrySeen!==false;}
     else sessionStorage.removeItem(draftKey);
   } catch {storageError=true;}
   const copy=x=>JSON.parse(JSON.stringify(x));
   function remember() {
     revision++;
     if(settingsButton)settingsButton.textContent=data.address.trim()?'Edit my café':'Add my café';
-    try{sessionStorage.setItem(draftKey,JSON.stringify({scope,data}));storageError=false;}
+    try{sessionStorage.setItem(draftKey,JSON.stringify({scope,data,entrySeen}));storageError=false;}
     catch{storageError=true;status('Tab saving is unavailable. Keep this page open; your current entries are still here.');}
   }
   function status(text){message=text;const node=shell.querySelector('#setup-status');if(node)node.textContent=text;}
@@ -180,7 +183,7 @@
   function fail(text){shell.querySelector('#setup-error').textContent=text;return false;}
   function moveTo(next){step=next;message='';render();}
   function explore(){
-    startupPending=false;remember();shell.hidden=true;document.body.style.overflow='';active(false);
+    startupPending=false;entrySeen=true;try{localStorage.setItem(entryKey,'1');}catch{};remember();shell.hidden=true;document.body.style.overflow='';active(false);
     requestAnimationFrame(()=>{if(typeof browseMap!=='undefined'&&browseMap)browseMap.invalidateSize?.();});
   }
   function lookup(){
@@ -298,7 +301,7 @@
       remember();status('Existing sales, staffing and rent copied where available. Review them; the cost split and owner pay remain unanswered. Your selected location has not changed.');
     }else if(action==='save'||action==='load')profile(action);
     else if(action==='delete-profile')profile('delete');
-    else if(action==='clear'&&confirm('Clear this tab’s café setup and location scenarios? Your profile copy and saved places will remain.')){data=M.blank();window.cafeOpportunities?.clear();remember();moveTo('entry');}
+    else if(action==='clear'&&confirm('Clear this tab’s café setup and location scenarios? Your profile copy and saved places will remain.')){data=M.blank();entrySeen=false;try{localStorage.removeItem(entryKey);}catch{};window.cafeOpportunities?.clear();remember();moveTo('entry');}
     else if(action==='feedback'){
       const slot=shell.querySelector('#setup-feedback');
       slot.replaceChildren();const p=document.createElement('p');p.textContent=data.otherGoal||'Enter your goal first.';slot.append(p);
@@ -307,7 +310,7 @@
   });
   shell.addEventListener('click',event=>{
     if(event.target.closest('#setup-signin')){
-      try{sessionStorage.setItem(draftKey,JSON.stringify({scope,data,carry:true}));}catch{}
+      try{sessionStorage.setItem(draftKey,JSON.stringify({scope,data,entrySeen,carry:true}));}catch{}
     }
   });
   async function profile(action){
@@ -355,10 +358,11 @@
     explore();
     if(typeof navigate==='function'&&(typeof view==='undefined'||view!=='Discovery'))navigate('Discovery');
   }
+  function initialScreen(){if(entrySeen)enterExplore();else render(false);}
   async function start(){
     if(data.address.trim()){enterExplore();return;}
     // Preserve every local draft. Only an otherwise blank, personal session reads its saved profile.
-    if(!personal||JSON.stringify(data)!==JSON.stringify(M.blank())){render(false);return;}
+    if(!personal||JSON.stringify(data)!==JSON.stringify(M.blank())){initialScreen();return;}
     startupPending=true;active(true);
     const startRevision=revision,controller=new AbortController(),timer=setTimeout(()=>controller.abort(),8000);
     try{
@@ -372,9 +376,9 @@
         data=row.scenario.setup;remember();
         if(data.address.trim()){startupPending=false;enterExplore();return;}
       }
-      startupPending=false;render(false);
+      startupPending=false;initialScreen();
     }catch{
-      if(!ended&&startupPending&&revision===startRevision){startupPending=false;message='Could not open your saved café. You can retry with Open saved setup.';render(false);}
+      if(!ended&&startupPending&&revision===startRevision){startupPending=false;message='Could not open your saved café. You can retry with Open saved setup.';initialScreen();}
     }finally{clearTimeout(timer);}
   }
   start();
