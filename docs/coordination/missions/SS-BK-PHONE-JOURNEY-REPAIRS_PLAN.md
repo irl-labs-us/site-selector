@@ -1,6 +1,6 @@
 # Plan A · Finish the worksheet and explore locations
 
-**Status: plan accepted by Angela; A1–A2 accepted; A3 authorized and implemented for review. A4 awaits stage approval.** December 10, 2026. This plan is separate from [Plan B](SS-BK-APP-VISUAL-REPAIRS_PLAN.md). Existing source: `85e73b0a95006b38b990c85af5eee69f5b9d0b95`; planning/review documents are currently uncommitted. No product files changed during planning.
+**Status: plan accepted by Angela; A1–A3 accepted; A4 verified for independent handoff review.** December 10, 2026. This plan is separate from [Plan B](SS-BK-APP-VISUAL-REPAIRS_PLAN.md). Existing source: `85e73b0a95006b38b990c85af5eee69f5b9d0b95`; planning/review documents are currently uncommitted. No product files changed during planning.
 
 ## Outcome and scope
 
@@ -132,3 +132,60 @@ Verification:11map/navigationchecksPASS; syntax/diffcheckpass. Fullrelevantsuite
 A3 activation evidence:20relevantchecksPASS. Independent economics_contract APPROVE exacthead36daa61b7c4a27e8c0b218ac725d265ace4c8617 against67515b52b8ffe221d2155a203415525bf228edf6, highriskcoordinationpaths; independently9checksPASS, screenshotsreviewed, nofindings, GOexistingpreviewonly. Immutable90appfilearchive/private/tmp/site-selector-a3-deploy-36daa61; manifest/private/tmp/site-selector-a3-manifest.json file-byteSHA2565ef0664a851a403a62b88d2cf24f00db2b390e35f8d837516d16b00199c29bba. Deployment22f76818-97aa-43cb-b545-f03fcd9649ca SUCCESS; rollback6276b8e9-cc32-4ca6-a345-712f05c5a6f0 retained. Livehealthz/account200 andworksheet/confirmation401. NoDB/Auth/config/production/Gitremotechange. Readiness stillfails known local/remoteidentitymismatch36daa61/eabb980, notbypassed/noGitpush.
 
 Ownerreview: refresh phonepreview andopenFilters; comparecollapsedcontrols, expandSource/Details, change/apply/reopen, thenReset/Cancel. Localreviewtab18 remainsopenwithcompactfilters. Angela retainsphysicalphone/wordingacceptance; A4fulljourneyverification andfullTeamBhandoff remainhelduntilnextapproval. PlanB lead notifiedA2accepted/A3awaitingreview; sharedfilesnotreleased.
+
+## A4 full journey and shared-layout handoff · December 10
+
+### Authority and accountable team
+
+Angela accepted A3 and instructed: “Looks good. Let's move on to A4 and run through the full journey before handing it off to Plan B.” This accepts A1–A3 and authorizes A4 verification and the resulting Plan B handoff. Angela separately authorized the Plan B lead to start B1 once A3 is accepted and A4 complete, then show changes before B2; that conditional approval remains in force. Root is the sole evidence writer; economics_contract is the independent read-only reviewer. Zero new paid services and maximum three concurrent agents remain the limits. No production release, merge or governance change is authorized.
+
+### Verified revision and deployment
+
+- Verification baseline: `1f45c637850268b305d55b2a6898d0665cebcc6f`.
+- Product source deployed in the existing phone preview: `36daa61b7c4a27e8c0b218ac725d265ace4c8617`; baseline adds only its activation records.
+- Deployment: `22f76818-97aa-43cb-b545-f03fcd9649ca`. No product repair or new deployment was needed during A4.
+- Rollback: `6276b8e9-cc32-4ca6-a345-712f05c5a6f0`.
+
+### Journey evidence
+
+The actual app ran on a fresh localhost9001 origin with the existing public Mapbox browser token and synthetic figures. No seeding scripts or response transformations were used in that app. The existing localhost8996 review and its worksheet were left untouched.
+
+| Path | Observed result |
+|---|---|
+| New visitor → Explore first → reload | Explore opens again without the café-entry question; Settings offers Add my café. |
+| Add café → address map → confirm | Mapbox basemap loads; public example address resolves approximately; explicit map confirmation persists separately from selected modeled street evidence. |
+| Weekly schedule | Entered Monday 07:00–15:00, copied to Tue–Fri, marked weekends closed; all copied values persisted. Unknown future hours uses current hours. |
+| Sales/costs → profit target | Synthetic sales50000, variable15000, staffing18000, owner pay3000, other3000, rent4000 and extras500 yield6500 monthly business profit. Desired profit follows this estimate. |
+| Selected and ranked priorities | Selected Higher sales, More profit, Customers and Space; moved Higher sales up. Conditional customer/space pages appear; entered resident/worker groups and space requirement. |
+| Review → opportunities | Address confirmation, costs, unknown-hours intent, ordered goals and conditional details retained. Places to explore and supported Based on caption shown, with separate evidence coverage. |
+| Scenario → hours → same scenario | Changed hypothetical sales to80000 and extras500. Rent capacity21500 is accompanied by arithmetic. Changed Monday to08:30; returned to the same location with figures retained and reviewed checkbox reset. |
+| Asking-rent scenario | Entered10000 as My assumption; after review, profit21500, headroom11500, operating break-even49286 and target-sales63571 display as scenarios, not forecasts. |
+| Map → ranked list → Before you visit → Saved | Saved Water St and a synthetic visit note; drawer actions reachable, footer unchanged. At390×844, header y0–57, footer y783–844; drawer bottom630 and actions bottom617 remain clear. |
+| Layers and neighborhood filters | Listing layer shows lead markers; click outside closes Layers. Park Slope boundary filter returns22 top10% blocks; Reset restores947 for Brooklyn. No sources, goal weights or filtering rules changed. |
+| Reload → worksheet/scenario/Saved | Confirmed point, unknown-hours choice, changed schedule,80000/500/10000 reviewed scenario, bookmark and synthetic visit note retained. Reload lands in Explore. |
+| Personal profile and Sign out | Actual preview/server.mjs with mocked provider only, localhost9002, synthetic admitted identity. Saved partial worksheet through real private API/UI, signed out through the existing form/204 cleanup, signed back in and auto-opened Explore; Settings/Edit reopened saved address. Exactly one Sign out in Settings and zero in footer;390×844 menu y58–679, Sign out y546–590,44px height. |
+
+Personal fixture details: provider requests were intercepted in process, with no external provider writes. A local-only exact-origin translation represented the production TLS terminator; production origin/session checks were unchanged. This is integration evidence for application behavior, not real Supabase persistence or actual owner authentication. The fixture process/tab was stopped/closed and temporary token file removed. The fresh offline journey tab remains available for review at localhost9001, session58982; synthetic data is explicitly identified here.
+
+Automated checks: root61 setup/startup/location/map/navigation/Mapbox/profile/confirmation/client-signout checks passed, plus one HTTP sign-out test. Evidence `/private/tmp/site-selector-a4-tests.txt` and `/private/tmp/site-selector-a4-signout-http.txt`. Independent reviewer separately ran54 relevant checks and the HTTP test successfully. Screenshots `/private/tmp/site-selector-a4-review/worksheet.jpg`, `opportunities.jpg`, `scenario.jpg`, `drawer.jpg`, `saved.jpg`, `personal-settings.jpg`. Existing A2/A3 evidence covers narrow/landscape/desktop geometry and filter disclosure keyboard operation. Temporary viewport reset. No product changes or new blocking findings.
+
+### Accepted layout contract for Plan B
+
+Angela's successive approvals accept A1 opportunities/hours, A2 layout and A3 compact filters. Preserve:
+
+- `prototype/workspace-layout.css`: real header, content, status and footer rows; two equal full-width footer slots; safe-area padding and internal Saved scrolling. Header/menu/footer geometry must remain stable across map/list/Saved.
+- Settings: one bounded scrolling menu; full-width44px rows,8px gaps and consistent16px text; existing Sign out stays once in Settings with confirmed-server cleanup before clearing drafts.
+- Map: measured search/filter row, zoom/search-area below it, ranked-list/Layers above attribution; drawers do not cover these controls. Short-height drawers use available workspace with scrollable records.
+- Navigation: entry/history reset window scroll for workspace; restore Saved internal scroll separately; no reset on ordinary pan/filter refresh. Clear stale legacy calculator state on actual workspace entry/history; preserve intentional calculator access.
+- Filters: native per-filter Source/Details disclosures, unique accessible names, visible units/selected values/chart/average/median/8–9a.m.minimum/unknown-rent choice. Preserve Apply/Reset/Cancel and all inclusion/ranking semantics.
+- Worksheet/scenarios: unknown hours preserve the answer while using current entered schedule; no fabricated schedule, traffic-to-profit substitution or lost financial drafts. Changed inputs require scenario review again.
+
+### Scope release and concurrent integration
+
+A4 technical verification is complete; independent final exact-revision handoff review is pending below. Upon its approval, shared-layout handoff is ACCEPTED based on Angela's A1–A3 approvals and this verification, and the following B1 file-writing scope is RELEASED: shared visual-token/style CSS, existing account-page appearance, focus/selected/disabled styles and consistent font/spacing application, preserving the accepted geometry and behavior above. Root makes no further product edits in this scope. B1 must show Angela changes before B2.
+
+Concurrent human-authorized integration: Angela said in Improve map recommendations, “That looks good. Let's integrate these map recommendation and card changes with Plan A.” Root verified the actual user message in chat `01a26161-8c51-7602-b65a-a5bbd9d0c00b`. That isolated integration owns `prototype/index.html`, `cafe-setup.js`, `cafe-opportunities.js` and `map-experience.js`; those four files are NOT released to B1 until its handoff is reconciled. The integration is based on1f45c63 and must preserve A2/A3. B1 should use additive CSS or coordinate required includes with that owner; do not overwrite those files or import its temporary response-transformation preview. The final combined product will require regression/review after integration; this A4 record certifies the named baseline only. No automatic deployment, merge or B2 approval is granted.
+
+### Remaining limits
+
+Angela's physical-phone browser chrome, software keyboard and actual Supabase profile persistence remain human/live acceptance checks; emulated viewport and mocked provider evidence do not certify them. The new recommendation/card integration is not in this verified product baseline yet. The known Git readiness identity failure remains open, with no push or bypass. None of these limits is silently relabeled as completed. Plan B must carry them forward with the accepted layout contract.
