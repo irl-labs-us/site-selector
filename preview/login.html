@@ -6,7 +6,7 @@ if(location.hash.includes('access_token=')) history.replaceState(null,'',locatio
 <h1>Next Block</h1>
 <p role="status"><!--message--></p>
 <section id="guest-entry"<!--guest-hidden-->>
-<form action="/guest" method="post"><label for="guest-password">Preview password</label><input id="guest-password" type="password" name="password" autocomplete="off" required>
+<form action="/guest" method="post"><label for="guest-password">Preview password</label><input id="guest-password" type="password" name="password" autocomplete="current-password" required>
 <button>Open shared preview</button></form>
 <a href="/account">Sign in to a personal profile</a>
 </section>
@@ -22,4 +22,4 @@ if(location.hash.includes('access_token=')) history.replaceState(null,'',locatio
 <label for="new-email">Your email</label><input type="email" id="new-email" name="email" autocomplete="username" required>
 <label for="new-password">Choose a password</label><input type="password" id="new-password" name="password" minlength="10" autocomplete="new-password" required>
 <!--invite--><button>Create profile</button></form></details>
-</section></html>
+</section><!--password-controls--></html>

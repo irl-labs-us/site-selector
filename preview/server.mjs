@@ -1,4 +1,5 @@
 import http from 'node:http';
+import {passwordFieldEnhancement} from './password-fields.mjs';
 import {createPasswordRecovery} from './password-recovery.mjs';
 import {admitProfile} from './profile-registration.mjs';
 import {confirmationCandidates,confirmationRequest} from './cafe-confirmations.mjs';
@@ -33,7 +34,8 @@ function accountPage(message='',guest=false,entry='profile'){
     .replace('<!--guest-hidden-->',shared?'':' hidden')
     .replace('<!--profile-hidden-->',shared?' hidden':'')
     .replace('<!--message-->',message || (shared?'Enter the shared preview password to try Next Block.':'Sign in to your Next Block profile.'))
-    .replace('<!--invite-->',guest?'':invite);
+    .replace('<!--invite-->',guest?'':invite)
+    .replace('<!--password-controls-->',passwordFieldEnhancement);
 }
 async function passwordLogin(email,password){
   const response=await fetch(endpoint+'/auth/v1/token?grant_type=password',{method:'POST',

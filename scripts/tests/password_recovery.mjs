@@ -91,3 +91,14 @@ test('form documents preserve browser Origin while callback responses suppress c
  // Null-origin requests remain rejected; no CSRF exception is added.
  assert.equal((await h.route('/forgot-password',{method:'POST',origin:'null',values:{email:'owner@example.invalid'}})).status,403);
 });
+test('recovery cookie works before or after existing profile and browser cookies',async t=>{
+ for(const position of ['first','middle','last']){
+  const h=harness(t),sent=await h.request(),c=h.cookie(sent);
+  const extras=['preview='+'b'.repeat(64),'preference=fixture'];
+  const combined=position==='first'?[c,...extras].join('; '):position==='middle'?[extras[0],c,extras[1]].join('; '):[...extras,c].join('; ');
+  await h.callback(combined);const form=await h.route('/reset-password',{cookie:combined});assert.equal(form.status,200,position);
+  assert.match(form.body,/autocomplete="new-password"/);assert.match(form.body,/aria-pressed/);
+  assert.equal((await h.save(combined,h.csrf(form))).status,200,position);
+  assert.equal(h.calls.filter(c=>c.method==='PUT').length,1);
+ }
+});

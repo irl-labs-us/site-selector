@@ -1,8 +1,9 @@
+import {passwordFieldEnhancement,passwordFieldCsp} from './password-fields.mjs';
 import {randomBytes,createHash,createHmac,timingSafeEqual} from 'node:crypto';
 export const recoveryOrigin='https://phone-preview-phone-preview-a71260df.up.railway.app';
 const ttl=60*60*1000,readyTtl=10*60*1000,cookieName='__Host-nextblock-recovery';
 const escape=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function page(title,content){return '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+title+' · Next Block</title><style>*{box-sizing:border-box}body{max-width:30rem;margin:8vh auto;padding:1.5rem;background:#faf9f5;color:#153d39;font:1rem/1.5 system-ui}h1{font:2.2rem Georgia}label,input,button{display:block}input,button{width:100%;padding:.8rem;margin:.5rem 0 1rem;border:1px solid #aab8ae;border-radius:.5rem;font:inherit}button{background:#225849;color:white}a{color:inherit}.note{font-size:.9rem}</style><h1>'+title+'</h1>'+content+'</html>';}
+function page(title,content){return '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+title+' · Next Block</title><style>*{box-sizing:border-box}body{max-width:30rem;margin:8vh auto;padding:1.5rem;background:#faf9f5;color:#153d39;font:1rem/1.5 system-ui}h1{font:2.2rem Georgia}label,input,button{display:block}input,button{width:100%;padding:.8rem;margin:.5rem 0 1rem;border:1px solid #aab8ae;border-radius:.5rem;font:inherit}button{background:#225849;color:white}a{color:inherit}.note{font-size:.9rem}</style><h1>'+title+'</h1>'+content+passwordFieldEnhancement+'</html>';}
 const requestPage=(message='')=>page('Reset your password',(message?'<p role="status">'+escape(message)+'</p>':'')+'<p>Enter your personal profile email.</p><form method="post" action="/forgot-password"><label for="recovery-email">Profile email</label><input id="recovery-email" type="email" name="email" maxlength="254" autocomplete="username" required><button>Send reset link</button></form><p class="note">Open the email link in this browser. If your email app opens a different browser, copy the link back here. Use the newest link.</p><p><a href="/account">Back to personal sign-in</a></p>');
 const unavailable=()=>page('Reset link unavailable','<p>This link expired, was already used, or was opened in a different browser. Open the newest link in the browser that requested it, or request another.</p><p><a href="/forgot-password">Request another reset link</a></p><p><a href="/account">Back to personal sign-in</a></p>');
 function resetPage(flow,message=''){return page('Choose a new password',(message?'<p role="alert">'+escape(message)+'</p>':'')+'<form method="post" action="/reset-password"><input type="hidden" name="csrf" value="'+escape(flow.csrf)+'"><label for="new-password">New personal password</label><input id="new-password" type="password" name="password" minlength="10" maxlength="1024" autocomplete="new-password" required><label for="confirm-password">Confirm new password</label><input id="confirm-password" type="password" name="confirm" minlength="10" maxlength="1024" autocomplete="new-password" required><button>Save new password</button></form><p class="note">At least 10 characters. This link can change your personal password once.</p><p><a href="/forgot-password">Request another reset link</a></p>');}
@@ -10,7 +11,7 @@ export function createPasswordRecovery({endpoint,apiKey,sharedEmail,body,onPassw
  const flows=new Map(),cooldowns=new Map(),pepper=randomBytes(32);let windowStart=now(),windowCount=0;
  const hash=v=>createHmac('sha256',pepper).update(v).digest('hex');
  const cookie=(id,seconds)=>cookieName+'='+id+'; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age='+seconds;
- const readCookie=req=>new RegExp('(?:^|;\\s*)'+cookieName+'=([a-f0-9]{64})(?:;|$)').exec(req.headers.cookie||'')?.[1];
+ const readCookie=req=>/(?:^|;\s*)__Host-nextblock-recovery=([a-f0-9]{64})(?:;|$)/.exec(req.headers.cookie||'')?.[1];
  const auth=(path,options={})=>fetcher(endpoint+'/auth/v1'+path,{...options,headers:{apikey:apiKey,'Content-Type':'application/json',...options.headers},signal:AbortSignal.timeout(8000)});
  async function revoke(token,scope='local'){if(token)try{await auth('/logout?scope='+scope,{method:'POST',headers:{Authorization:'Bearer '+token}});}catch{}}
  function discard(id){const flow=flows.get(id);flows.delete(id);if(flow?.token)void revoke(flow.token);}
@@ -31,7 +32,7 @@ export function createPasswordRecovery({endpoint,apiKey,sharedEmail,body,onPassw
   res.setHeader('Cache-Control','private, no-store');// Form POSTs under no-referrer send Origin:null in real browsers. Keep
   // code-bearing callbacks private; clean form pages send only the site origin.
   res.setHeader('Referrer-Policy',callback?'no-referrer':'origin');res.setHeader('X-Frame-Options','DENY');
-  res.setHeader('Content-Security-Policy',"default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'");
+  res.setHeader('Content-Security-Policy',"default-src 'none'; style-src 'unsafe-inline'; script-src "+passwordFieldCsp+"; form-action 'self'; base-uri 'none'; frame-ancestors 'none'");
   if(!['GET','POST'].includes(req.method)){send(res,405,unavailable());return true;}
   if(req.method==='POST'&&req.headers.origin!=='https://'+req.headers.host){send(res,403,unavailable());return true;}
   prune();const id=readCookie(req),flow=flows.get(id);
