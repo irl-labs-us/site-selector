@@ -1,0 +1,46 @@
+const {test}=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
+const M=require('../../prototype/cafe-setup-model.js'),source=fs.readFileSync('prototype/cafe-setup.js','utf8');
+const key='site-selector-cafe-setup-session-v1',tick=()=>new Promise(resolve=>setImmediate(resolve));
+function app({data=null,savedScope='offline',dataset={},fetcher=async()=>({ok:true,status:204}),tools=true}={}){
+ const nodes=new Map(),handlers={},storage=new Map(),requests=[],routes=[];
+ if(data)storage.set(key,JSON.stringify({scope:savedScope,data}));
+ const get=selector=>{if(!nodes.has(selector))nodes.set(selector,{value:'',textContent:'',innerHTML:'',focus(){},querySelectorAll(){return []}});return nodes.get(selector)};
+ const summary={textContent:'More'},buttons=[];
+ const menu={prepend:b=>buttons.unshift(b),parentElement:{querySelector:()=>summary}};
+ const shell={hidden:false,innerHTML:'Opening your workspace…',scrollTop:0,querySelector:get,replaceChildren(){this.innerHTML=''},addEventListener:(n,fn)=>{(handlers[n]??=[]).push(fn)}};
+ const document={documentElement:{dataset},body:{children:[shell],style:{}},getElementById:id=>id==='cafe-setup'?shell:null,querySelector:()=>tools?menu:null,createElement:()=>({}),addEventListener(){}};
+ const window={cafeSetupModel:M};
+ const context={JSON,window,document,discoveryCorridors:[],sessionStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},requestAnimationFrame(){},navigate:r=>routes.push(r),setTimeout,clearTimeout,AbortController,fetch:async(...args)=>{requests.push(args);return fetcher(...args)},location:{replace:r=>routes.push(r)}};
+ vm.runInNewContext(source,context);
+ return {window,shell,requests,routes,storage,summary,buttons,get};
+}
+const café=()=>({...M.blank(),address:'Synthetic regression café'});
+test('a returning café skips entry even with unfinished worksheet; Settings edits preserve data',()=>{
+ const data=café();data.money.sales=30000;
+ const a=app({data});assert(a.shell.hidden);assert.equal(a.requests.length,0);assert.equal(a.summary.textContent,'Settings');assert.equal(a.buttons[0].textContent,'Edit my café');
+ a.buttons[0].onclick();assert(!a.shell.hidden);assert(a.shell.innerHTML.includes('Review your café'));assert(!a.shell.innerHTML.includes('Do you have a current café location?'));
+ assert.equal(a.window.cafeSetup.snapshot().money.sales,30000);
+ const restored=JSON.parse(a.storage.get(key)).data,b=app({data:restored});assert(b.shell.hidden);assert.equal(b.window.cafeSetup.snapshot().money.sales,30000);
+});
+test('first-time, foreign-scope and partial non-address drafts stay recoverable without profile overwrite',()=>{
+ const first=app();assert(!first.shell.hidden);assert(first.shell.innerHTML.includes('Do you have a current café location?'));assert.equal(first.buttons[0].textContent,'Add my café');
+ const foreign=app({data:café(),savedScope:'other',dataset:{scope:'current',owner:'guest'}});assert(!foreign.shell.hidden);assert.equal(foreign.window.cafeSetup.snapshot().address,'');assert.equal(foreign.storage.has(key),false);
+ const partial=M.blank();partial.money.sales=20000;
+ const a=app({data:partial,savedScope:'one',dataset:{scope:'one',owner:'owner',profileFigures:'enabled'}});assert.equal(a.requests.length,0);assert.equal(a.window.cafeSetup.snapshot().money.sales,20000);
+});
+test('blank personal startup reads a valid saved café once and enters Explore without showing entry',async()=>{
+ const saved=café(),a=app({dataset:{scope:'one',owner:'owner',profileFigures:'enabled'},fetcher:async()=>({ok:true,status:200,json:async()=>({scenario:{setup:saved}})})});
+ assert.equal(a.shell.innerHTML,'Opening your workspace…');assert.equal(a.requests.length,1);assert.equal(a.requests[0][0],'/api/worksheet');assert.equal(a.requests[0][1].method,'GET');assert.equal(a.requests[0][1].headers['X-Preview-Scope'],'one');
+ await tick();assert(a.shell.hidden);assert.equal(a.window.cafeSetup.snapshot().address,saved.address);assert.equal(a.buttons[0].textContent,'Edit my café');assert.deepEqual(a.routes,['Discovery']);
+});
+test('absent or failed saved profiles retain entry and a retry path',async()=>{
+ const personal={scope:'one',owner:'owner',profileFigures:'enabled'};
+ const absent=app({dataset:personal});await tick();assert(!absent.shell.hidden);assert(absent.shell.innerHTML.includes('Open saved setup'));
+ const failed=app({dataset:personal,fetcher:async()=>{throw Error('offline')}});await tick();assert(!failed.shell.hidden);assert(failed.shell.innerHTML.includes('Could not open your saved café'));assert(failed.shell.innerHTML.includes('Open saved setup'));
+});
+test('late startup responses never overwrite an opened editor or restore a logged-out café',async()=>{
+ const dataset={scope:'one',owner:'owner',profileFigures:'enabled'};let finish;
+ const a=app({dataset,fetcher:()=>new Promise(resolve=>finish=resolve)});a.window.cafeSetup.open();
+ finish({ok:true,status:200,json:async()=>({scenario:{setup:café()}})});await tick();assert.equal(a.window.cafeSetup.snapshot().address,'');assert(!a.shell.hidden);assert(a.shell.innerHTML.includes('Do you have a current café location?'));
+ let end;const b=app({dataset,fetcher:()=>new Promise(resolve=>end=resolve)});b.window.endCafeSetupSession();end({ok:true,status:200,json:async()=>({scenario:{setup:café()}})});await tick();assert.equal(b.window.cafeSetup.snapshot().address,'');assert.equal(b.shell.innerHTML,'');assert(!b.storage.has(key));
+});

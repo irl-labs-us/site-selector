@@ -43,8 +43,8 @@ test('live public-record queries retain exact BBL, dates, caps and pending inspe
  assert(calls[0].searchParams.get('$where').includes("bbl='3000260050'"));assert(calls[0].searchParams.get('$where').includes("1900-01-01"));
  assert(calls[1].searchParams.get('$where').includes('2024-12-09'));assert(calls[2].searchParams.get('$where').includes('2021-12-09'));assert.equal(calls[1].searchParams.get('$limit'),'6');
 });
-test('applied explorer filters and preview agree for disclosed rents, OR presence and real NTA scope',()=>{
- const ctx={assert,URL,console,window:{addEventListener(){},scrollY:0},document:{addEventListener(){}},localStorage:{setItem(){}},history:{state:{},replaceState(){}},$:()=>({textContent:''}),brooklynLocationSearch:{resolve:()=>[]}};vm.createContext(ctx);
+test('explorer filters agree, and listing-layer toggles and legacy history preserve map state',()=>{
+ const ctx={assert,URL,console,window:{handlers:{},addEventListener(n,f){this.handlers[n]=f},scrollY:0},document:{addEventListener(){},querySelector:()=>null},requestAnimationFrame(){},localStorage:{setItem(){}},history:{state:{},replaceState(){}},$:()=>({textContent:''}),brooklynLocationSearch:{resolve:()=>[]}};vm.createContext(ctx);
  for(const name of ['cafe-blocks','cafe-model','neighborhood-boundaries','map-discovery-model','curated-storefronts'])vm.runInContext(fs.readFileSync('prototype/'+name+'.js','utf8'),ctx);
  vm.runInContext(`
  const key='test',s={leads:[{id:'fixture',kind:'Storefronts',name:'Synthetic regression lead',monthly:4000,sf:800,pin:[-73.977235,40.68117]}],saved:[],watchedBlocks:[]},catalog=[];
@@ -52,9 +52,10 @@ test('applied explorer filters and preview agree for disclosed rents, OR presenc
  const compositeProfileVersion=1;const defaultCompositeWeights={};
  const corridorLabel=b=>b.name+' '+b.bounds.join(' to ');
  const curatedTitle=r=>r.address,curatedLabel=()=>'',base=l=>l.monthly,frontagePin=l=>({coords:l.pin}),propertyEvidencePin=()=>null;
- const refreshRadius=()=>{};const mapSelectedBlockId=null,view='Discovery',activeLeadId=null,activeBlockId=null,selectedCuratedId=null,selectedPrivateId=null,investigationBlock=null,pairIds=[];
+ const refreshRadius=()=>{},render=()=>{};const browseMap=null;let mapSelectedBlockId=null,view='Discovery',activeLeadId=null,activeBlockId=null,selectedCuratedId=null,selectedPrivateId=null,investigationBlock=null,pairIds=[];
+ function navigate(route){view=route}
  const pointAreas=mapDiscoveryModel.index(neighborhoodBoundaries.features);
- window.mapExperience={neighborhoodsFor:b=>pointAreas(b.pin),matchesNeighborhood:(p,ids)=>pointAreas(p).some(x=>ids.includes(x))};
+ window.mapExperience={afterRender(){},neighborhoodsFor:b=>pointAreas(b.pin),matchesNeighborhood:(p,ids)=>pointAreas(p).some(x=>ids.includes(x))};
  `,ctx);
  vm.runInContext(fs.readFileSync('prototype/explorer.js','utf8').replace('areaExplorer.init();',''),ctx);
  vm.runInContext(`{
@@ -68,5 +69,12 @@ test('applied explorer filters and preview agree for disclosed rents, OR presenc
  areaExplorer.applyMapFilters(config,cafeModel.defaults());
  const query=areaExplorer.listingQuery();assert.equal(query.geometry.type,'bounds');assert(query.geometry.north-query.geometry.south<.05);
  config.presence=['none','unclear'];assert(areaExplorer.previewMapFilters(config,cafeModel.defaults()).every(b=>['none','no_cafe','unclear'].includes(b.cafe.status)));
+ const before=areaExplorer.snapshot();areaExplorer.setLeadLayer(true);assert(areaExplorer.snapshot().settings.showLeads);
+ areaExplorer.setLeadLayer(false);assert.equal(areaExplorer.snapshot().settings.showLeads,false);
+ assert.deepEqual(areaExplorer.snapshot().settings.neighborhoods,before.settings.neighborhoods);assert.deepEqual(radiusSearch.cafeWeights,before.radius.cafeWeights);
+ view='Listing leads';areaExplorer.showListingLeads();assert.equal(view,'Discovery');assert.equal(areaExplorer.snapshot().settings.mode,'map');assert(areaExplorer.snapshot().settings.showLeads);
+ window.handlers.popstate({state:{siteSelector:{view:'Listing leads',settings:{mode:'list',showLeads:false}}}});
+ assert.equal(view,'Discovery');assert.equal(areaExplorer.snapshot().settings.mode,'map');assert(areaExplorer.snapshot().settings.showLeads);
+
  }`,ctx);
 });

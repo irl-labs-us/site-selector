@@ -22,8 +22,8 @@ const mapExperience = (() => {
       const persistentTabs=document.querySelector('.scout-tabs');if(persistentTabs&&persistentTabs.parentElement!==document.querySelector('main'))document.querySelector('main').append(persistentTabs);
       if(persistentTabs){persistentTabs.hidden=!(active||view==='Shortlist');persistentTabs.onclick=e=>handleJourney(e);}
       document.body.classList.toggle('map-list-open',active&&(view==='Listing leads'||config().mode==='list'));
-      if(!active){document.getElementById('block-visit-drawer')?.remove();return;}
-      if(view==='Discovery')document.querySelector('.explorer-listings')?.remove();
+      if(!active){document.getElementById('block-visit-drawer')?.remove();$('map-lead-dialog')?.close();return;}
+      if(view==='Discovery')document.querySelector('.block-list>.explorer-listings')?.remove();
       const menu=document.querySelector('.app-tools>div');
       if(menu&&!menu.querySelector('[data-map-tools]'))menu.insertAdjacentHTML('beforeend','<div data-map-tools><button data-route="Locations">Check an address</button><button data-new-storefront>Add a storefront</button><button data-reset-search="all">Reset map search</button></div>');
       if(selected)selected=radiusSearch.result?.blocks.find(b=>b.id===selected.id)||null;
@@ -36,13 +36,16 @@ const mapExperience = (() => {
       $('open-filters').setAttribute('aria-label','Filters and ranking'+(n?', '+n+' active':''));
       $('open-filters').onclick=openFilters;
       document.querySelectorAll('.explorer-map-key').forEach(x=>x.remove());
-      const tabs=document.querySelector('.scout-tabs');if(tabs&&!tabs.querySelector('[data-route="Shortlist"]'))tabs.insertAdjacentHTML('beforeend','<button data-route="Shortlist">Saved places</button>');
+      const tabs=document.querySelector('.scout-tabs');tabs?.querySelector('[data-route="Listing leads"]')?.remove();if(tabs&&!tabs.querySelector('[data-route="Shortlist"]'))tabs.insertAdjacentHTML('beforeend','<button data-route="Shortlist">Saved places</button>');
       tabs?.querySelector('[data-show-listing-leads]')?.replaceChildren(document.createTextNode('Listing leads'));
       const heading=document.querySelector('.block-list .list-heading');if(heading){heading.querySelector('h3').textContent=num(count)+' blocks';heading.querySelector('p').textContent=cafeModel.adjusted(radiusSearch.cafeWeights)?'Your adjusted order':'Café model order';}
       const leads=document.querySelector('.explorer-listings');if(leads){const n=leads.querySelector('.queue-counts')?.textContent.trim()||'';leads.querySelector('h3').textContent='Listing leads'+(n?' · '+n.replace(' matching',''):'');}
       drawAreas();
       const map=document.querySelector('.browse-map');
       if(map){
+        let layers=$('map-layers');if(!layers){layers=document.createElement('details');layers.id='map-layers';layers.innerHTML='<summary>Layers</summary><div><label><input type="checkbox" data-map-listing-layer> Listing leads</label><small>Recorded leads · availability unverified</small><button data-map-open-lead-list>View lead list</button></div>';map.append(layers);}
+        layers.querySelector('input').checked=!!c.showLeads;
+        if($('map-lead-dialog')?.open)renderLeadList();
         if(!map.querySelector('#ranked-list-toggle'))map.insertAdjacentHTML('beforeend','<button id="ranked-list-toggle" class="primary" data-map-list></button>');
         const toggle=$('ranked-list-toggle');toggle.textContent=c.mode==='list'?'Show map':'Ranked list · '+num(count);
         toggle.setAttribute('aria-expanded',String(c.mode==='list'));
@@ -52,6 +55,8 @@ const mapExperience = (() => {
       }
     } finally{busy=false;}
   }
+  function renderLeadList(){const d=$('map-lead-dialog'),focus=document.activeElement?.hasAttribute('data-show-research');d.querySelector('.map-lead-content').innerHTML=areaExplorer.listingsHTML();if(focus)d.querySelector('[data-show-research]')?.focus();}
+  function openLeadList(){let d=$('map-lead-dialog');if(!d){d=document.createElement('dialog');d.id='map-lead-dialog';d.setAttribute('aria-labelledby','map-lead-title');d.innerHTML='<div class="dialog-heading"><h3 id="map-lead-title">Listing leads</h3><button data-map-close-lead-list aria-label="Close listing leads">×</button></div><div class="map-lead-content"></div>';document.body.append(d);}renderLeadList();if(!d.open)d.showModal();}
   function drawAreas(){
     if(!browseMap)return;const ids=config().neighborhoods,key=ids.join('|');
     if(areaMap===browseMap&&areaKey===key)return;areaLayer?.remove();areaMap=browseMap;areaKey=key;
@@ -161,6 +166,9 @@ const mapExperience = (() => {
   }
   document.addEventListener('click',e=>{
     const t=e.target.closest('button');if(!t)return;
+    if(t.hasAttribute('data-map-open-lead-list')){openLeadList();return;}
+    if(t.hasAttribute('data-map-close-lead-list')){$('map-lead-dialog')?.close();return;}
+    if(t.dataset.explorerListing&&t.closest('#map-lead-dialog'))$('map-lead-dialog').close();
     if(t.closest('[data-map-tools]')&&(t.dataset.route||t.hasAttribute('data-new-storefront'))){e.preventDefault();e.stopImmediatePropagation();document.querySelector('.app-tools').open=false;handleJourney(e);return;}
     if(t.id==='choose-area'){e.preventDefault();e.stopImmediatePropagation();$('neighborhood-choices')?.remove();$('suggested-areas')?.replaceChildren();const suggested=$('suggested-areas');if(suggested){const p=suggested.previousElementSibling;if(p?.tagName==='P'){p.hidden=true;if(p.previousElementSibling?.tagName==='H4')p.previousElementSibling.hidden=true;}}const d=$('location-dialog');if(!d.querySelector('[data-map-neighborhood-search]'))d.insertAdjacentHTML('beforeend','<button data-map-neighborhood-search>Choose neighborhood boundaries</button><button data-map-all-brooklyn>Explore all Brooklyn</button>');d.showModal();return;}
     if(t.hasAttribute('data-map-neighborhood-search')){$('location-dialog').close();openFilters();return;}
@@ -184,8 +192,9 @@ const mapExperience = (() => {
     }catch(error){st.message=error.message;}
     if(selected?.id===b.id)drawDrawer();
   },true);
+  document.addEventListener('change',e=>{if(e.target.hasAttribute('data-map-listing-layer'))areaExplorer.setLeadLayer(e.target.checked);});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&selected&&!document.querySelector('dialog[open]')){selected=null;$('block-visit-drawer')?.remove();returnFocus?.isConnected&&returnFocus.focus();}});
-  return {afterRender,cards,inspect,neighborhoodsFor,matchesNeighborhood,traffic};
+  return {dismiss:()=>{selected=null;$('block-visit-drawer')?.remove();},afterRender,cards,inspect,neighborhoodsFor,matchesNeighborhood,traffic};
 })();
 window.mapExperience=mapExperience;
 areaExplorer.refresh();

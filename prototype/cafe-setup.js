@@ -13,7 +13,7 @@
   const streets=discoveryCorridors.map(([name,start,end,lon,lat])=>({id:[name,start,end,lon,lat].join('|'),name,bounds:[start,end],pin:[lon,lat]}));
   const streetsById=new Map(streets.map(c=>[c.id,c]));
   let data=M.blank(), step='entry', editing=false, revision=0, busy=false, ended=false, message='', storageError=false;
-  let info=null, futureTab=false, suggestions=[], loadedLegacy=null;
+  let info=null, futureTab=false, suggestions=[], loadedLegacy=null, settingsButton=null, startupPending=false;
   const backgrounds=new Map();
   function active(on){
     for(const node of document.body.children){
@@ -30,6 +30,7 @@
   const copy=x=>JSON.parse(JSON.stringify(x));
   function remember() {
     revision++;
+    if(settingsButton)settingsButton.textContent=data.address.trim()?'Edit my café':'Add my café';
     try{sessionStorage.setItem(draftKey,JSON.stringify({scope,data}));storageError=false;}
     catch{storageError=true;status('Tab saving is unavailable. Keep this page open; your current entries are still here.');}
   }
@@ -179,7 +180,7 @@
   function fail(text){shell.querySelector('#setup-error').textContent=text;return false;}
   function moveTo(next){step=next;message='';render();}
   function explore(){
-    remember();shell.hidden=true;document.body.style.overflow='';active(false);
+    startupPending=false;remember();shell.hidden=true;document.body.style.overflow='';active(false);
     requestAnimationFrame(()=>{if(typeof browseMap!=='undefined'&&browseMap)browseMap.invalidateSize?.();});
   }
   function lookup(){
@@ -341,14 +342,40 @@
   function endSession(){ended=true;data=M.blank();try{sessionStorage.removeItem(draftKey);}catch{};shell.replaceChildren();}
   const previousEnd=window.endCafeSetupSession;
   window.endCafeSetupSession=()=>{previousEnd?.();endSession();};
-  window.cafeSetup={open:()=>{if(!ended){step=data.complete?'review':'entry';editing=false;render();}},
+  window.cafeSetup={open:()=>{if(!ended){startupPending=false;step=data.address.trim()?'review':'entry';editing=false;render();}},
     snapshot:()=>copy(data),hasDraft:()=>!!data.address||M.moneyKeys.some(k=>data.money[k]!==null)};
   document.addEventListener('click',event=>{
     if(event.target.closest('form[action="/logout"] button'))endSession();
   },true);
   const tools=document.querySelector('.app-tools>div');
-  if(tools){const button=document.createElement('button');button.textContent='My café setup';button.onclick=()=>window.cafeSetup.open();tools.prepend(button);}
+  if(tools){settingsButton=document.createElement('button');settingsButton.type='button';settingsButton.textContent=data.address.trim()?'Edit my café':'Add my café';settingsButton.onclick=()=>window.cafeSetup.open();tools.prepend(settingsButton);tools.parentElement.querySelector('summary').textContent='Settings';}
   const oldEdit=document.getElementById('edit-shop');
   if(oldEdit){const button=document.createElement('button');button.textContent='Open new café setup';button.type='button';button.onclick=()=>window.cafeSetup.open();oldEdit.after(button);}
-  render(false);
+  function enterExplore(){
+    explore();
+    if(typeof navigate==='function'&&(typeof view==='undefined'||view!=='Discovery'))navigate('Discovery');
+  }
+  async function start(){
+    if(data.address.trim()){enterExplore();return;}
+    // Preserve every local draft. Only an otherwise blank, personal session reads its saved profile.
+    if(!personal||JSON.stringify(data)!==JSON.stringify(M.blank())){render(false);return;}
+    startupPending=true;active(true);
+    const startRevision=revision,controller=new AbortController(),timer=setTimeout(()=>controller.abort(),8000);
+    try{
+      const response=await fetch('/api/worksheet',{method:'GET',cache:'no-store',headers:{'X-Preview-Scope':scope},signal:controller.signal});
+      if(ended||!startupPending||revision!==startRevision)return;
+      if(response.status===401){endSession();location.replace('/');return;}
+      if(!response.ok)throw Error('Saved café unavailable');
+      const row=response.status===204?null:await response.json();
+      if(ended||!startupPending||revision!==startRevision)return;
+      if(M.valid(row?.scenario?.setup)){
+        data=row.scenario.setup;remember();
+        if(data.address.trim()){startupPending=false;enterExplore();return;}
+      }
+      startupPending=false;render(false);
+    }catch{
+      if(!ended&&startupPending&&revision===startRevision){startupPending=false;message='Could not open your saved café. You can retry with Open saved setup.';render(false);}
+    }finally{clearTimeout(timer);}
+  }
+  start();
 })();

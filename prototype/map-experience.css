@@ -168,3 +168,23 @@ body.map-first main{max-width:none;padding:0;height:calc(100dvh - 52px)}
 .map-first .map-result>small{display:block;line-height:1.3}
 .map-first .map-result .block-title{min-height:0!important;padding:0!important;line-height:1.2!important}
 .map-first .map-result button:not(.block-title){min-height:44px}
+/* Listing leads are an optional Blocks-map layer, sharing the same map/list controls. */
+.map-first .scout-tabs,.map-saved .scout-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+#map-layers{position:absolute;z-index:550;right:12px;bottom:22px;margin:0;border:1px solid var(--line);border-radius:20px;background:white;box-shadow:0 2px 8px #173f3920;font-size:12px}
+#map-layers>summary{min-height:44px;display:flex;align-items:center;padding:8px 14px;cursor:pointer;font-weight:600;list-style:none}
+#map-layers>div{position:absolute;bottom:52px;right:0;width:225px;padding:14px;background:white;border:1px solid var(--line);border-radius:12px;box-shadow:0 2px 12px #173f3920}
+#map-layers:not([open])>div{display:none}
+#map-layers label{display:flex;align-items:center;gap:6px;font-weight:600;font-size:14px;margin:0 0 6px}
+#map-layers input{width:18px;height:18px;accent-color:var(--green)}
+#map-layers small{color:var(--muted);font-size:11px;line-height:1.4}
+.map-first .listing-preview{position:absolute;z-index:670;left:12px;right:12px;bottom:12px;max-height:65%;overflow:auto;border:1px solid var(--line);border-radius:14px;padding:12px;background:white;box-shadow:0 3px 18px #173f3930}
+.listing-preview>[data-close-listing-preview]{display:block;margin:0 0 6px auto;min-width:40px;min-height:40px;padding:4px;font-size:22px;border:0;background:transparent}
+@media(min-width:751px){.map-first .listing-preview{left:auto;width:380px}}
+@media(max-width:430px){#ranked-list-toggle{left:14px;transform:none;padding:12px 16px}#map-layers{right:12px}}
+#map-layers [data-map-open-lead-list]{margin-top:10px;width:100%;min-height:40px;font-size:13px;padding:8px}
+#map-lead-dialog{width:min(520px,96vw);max-height:88dvh;padding:16px;border:1px solid var(--line);border-radius:16px}
+#map-lead-dialog>.dialog-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+#map-lead-title{font:600 20px Arial,sans-serif;margin:0}
+#map-lead-dialog>.dialog-heading button{min-width:40px;min-height:40px;font-size:22px;padding:4px}
+#map-lead-dialog .explorer-listings>h3{font-size:14px}
+#map-lead-dialog .listing-research{margin-top:12px;padding:12px;font-size:13px}
