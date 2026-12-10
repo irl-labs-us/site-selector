@@ -9,6 +9,7 @@ from pathlib import Path
 
 
 INSTALL_ROOT = Path(__file__).resolve().parents[2]
+# Existing adopters can retain the original example config. Prefer their bundle.
 BUNDLED_SOURCE = INSTALL_ROOT / ".agentic-org-scaffold"
 SOURCE_ROOT = BUNDLED_SOURCE if BUNDLED_SOURCE.is_dir() else INSTALL_ROOT
 sys.path.insert(0, str(SOURCE_ROOT / "scripts"))

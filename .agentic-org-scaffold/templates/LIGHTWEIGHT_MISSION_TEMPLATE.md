@@ -4,6 +4,8 @@ Use this packet for bounded work with one accountable operator. Move to the
 full `templates/MISSION_PACKET_TEMPLATE.md` when the work needs coordinated
 writers, broader organizational roles, or a more detailed production gate.
 
+**For a new app’s first interface**, record the target user task and device, first artifact, design reference, tool or model, and destination. Mark consequential choices with their source and whether they are proposed, accepted or delegated. Link the owner’s direction or name the next review before building out the UI. See “First interface for a new application” in `FRAMEWORK.md` §III.12.
+
 **For a client proposal:** What has the recipient already decided, and what decision should this document enable next? Use their original request and the “Proposal assignments” guidance in `FRAMEWORK.md` §III.5 to frame the offer and choose its length.
 
 ## Outcome and non-goals
@@ -47,6 +49,16 @@ advancing a stage does not authorize more spending or waive a gate.
 
 - **Required evidence:**
 - **Acceptance owner:**
+
+## Context and execution
+
+One sentence or an existing source reference may cover each item; use
+`FRAMEWORK.md` §III.14 and `OPERATIONS.md` when more detail is needed.
+
+- **Authorized context, excluded sources, tools/actions and freshness/as-of date:** Scope labels do not grant access
+- **Role boundaries, activation and participation/silence conditions:**
+- **Artifact writer, verifier and handoff owner:** One writer per scope; stop on conflict or circular handoff
+- **Simplest execution pattern and stop boundary:** Delegation preserves parent budget, attempts and human gates
 
 ## Risk and gates
 

@@ -3,6 +3,8 @@
 Use this packet for bounded work that benefits from durable scope and evidence.
 Routine fixes may use the same fields directly in the pull request.
 
+**For a new app’s first interface**, record the target user task and device, first artifact, design reference, tool or model, and destination. Mark consequential choices with their source and whether they are proposed, accepted or delegated. Link the owner’s direction or name the next review before building out the UI. See “First interface for a new application” in `FRAMEWORK.md` §III.12.
+
 **For a client proposal:** What has the recipient already decided, and what decision should this document enable next? Use their original request and the “Proposal assignments” guidance in `FRAMEWORK.md` §III.5 to frame the offer and choose its length.
 
 ## Outcome
@@ -41,6 +43,11 @@ When a simulation could change the decision, name the owner, compare current pra
 - **Stop or escalation condition:**
 
 ## Evidence plan
+
+- **Context scope, authorized/excluded sources, tools and freshness/as-of date:** Scope declarations grant no access; see `FRAMEWORK.md` §III.14 and `OPERATIONS.md`
+- **Role activation, responsibilities/non-responsibilities and participation/silence:**
+- **Artifact writer scope, verifier and handoff owner:** One writer per artifact; stop on overlap or circular handoff
+- **Execution pattern and simpler alternative:** Delegation preserves parent limits and human gates
 
 - **Acceptance criteria:**
 - **Tests and checks:**
