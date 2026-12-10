@@ -26,6 +26,8 @@ const mapExperience = (() => {
       if(view==='Discovery')document.querySelector('.explorer-listings')?.remove();
       const menu=document.querySelector('.app-tools>div');
       if(menu&&!menu.querySelector('[data-map-tools]'))menu.insertAdjacentHTML('beforeend','<div data-map-tools><button data-route="Locations">Check an address</button><button data-new-storefront>Add a storefront</button><button data-reset-search="all">Reset map search</button></div>');
+      if(selected)selected=radiusSearch.result?.blocks.find(b=>b.id===selected.id)||null;
+      if(!selected)$('block-visit-drawer')?.remove();
       const c=config(),count=radiusSearch.result?.count||0;
       const label=c.neighborhoods.length?areaNames(c.neighborhoods).join(' + '):c.mapBounds?'Selected map area':radiusSearch.center?.label||'Brooklyn';
       $('choose-area').innerHTML='<span aria-hidden="true">⌕</span><span><strong>'+h(label)+'</strong><small>'+(cafeModel.adjusted(radiusSearch.cafeWeights)?'Adjusted ranking':'Café model order')+' · '+num(count)+' blocks</small></span>';
