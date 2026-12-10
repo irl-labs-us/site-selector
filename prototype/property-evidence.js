@@ -140,8 +140,8 @@
       permits:{date:'issued_date',select:'issued_date,work_permit,work_type,permit_status,expired_date',where:'bbl='+Number(bbl),line:r=>[day(r.issued_date),r.work_permit,r.work_type,r.permit_status,r.expired_date?'Expiry '+day(r.expired_date):''],scope:'DOB NOW Build issued permits. Electrical, elevator, limited alterations and legacy BIS are separate collections.'}
     };
     if(key==='restaurants'){
-      const rows=await get(ids.restaurants,{select:'camis,dba,building,street,cuisine_description,max(inspection_date) as last_seen',where:'bbl='+literal(bbl)+' and '+sqlPeriod('inspection_date',start,today),group:'camis,dba,building,street,cuisine_description',order:'last_seen desc',limit:6});
-      return report(headings.restaurants,start+' through '+today+'. Up to six operator/address groups in the current inspection feed for this lot. Verify the unit and lease dates with the contact.',rows.map(r=>html([r.dba,[r.building,r.street].filter(Boolean).join(' '),r.cuisine_description,'last inspected '+day(r.last_seen)].filter(Boolean).join(' · '))),'No matching operators appeared in this feed. A former tenant may have left the published inspection inventory.');
+      const rows=await get(ids.restaurants,{select:'camis,dba,building,street,cuisine_description,max(inspection_date) as last_seen',where:'bbl='+literal(bbl)+" and ("+sqlPeriod('inspection_date',start,today)+" or inspection_date = '1900-01-01T00:00:00')",group:'camis,dba,building,street,cuisine_description',order:'last_seen desc',limit:6});
+      return report(headings.restaurants,start+' through '+today+'. Up to six operator/address groups in the current active-status inspection feed for this lot; pending inspections included. This is not a complete business or tenant history. Verify the unit and dates.',rows.map(r=>html([r.dba,[r.building,r.street].filter(Boolean).join(' '),r.cuisine_description,(day(r.last_seen)==='1900-01-01'?'Applied; not yet inspected':'last inspected '+day(r.last_seen))].filter(Boolean).join(' · '))),'No matching operators appeared in this feed. A former tenant may have left the published inspection inventory.');
     }
     const q=cfg[key];
     const rows=await get(ids[key],{select:q.select,where:q.where+' and '+sqlPeriod(q.date,start,today),order:q.date+' desc',limit:6});
@@ -286,6 +286,7 @@
     }catch(error){state.message='Lookup incomplete. '+(error.name==='AbortError'?'The public service took too long to respond. Try again or open the public sources below.':error.message==='Failed to fetch'?'Check your connection or open the public sources below.':error.message)}
     finally{state.busy=false;if(fresh())redraw(l)}
   });
+  window.blockParcelEvidence={get,detailReport,matchParcel,normalizeAddress,ids,buildingSources,ymdNY};
   window.propertyEvidencePanel=panel;
   window.propertyEvidencePin=coordinates;
 })();

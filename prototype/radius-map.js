@@ -154,6 +154,7 @@ function drawCafeLines(){
     L.polyline(focusedMapBlock.cafe.line.map(([lon,lat])=>[lat,lon]),{color:'#b4541f',weight:8,opacity:1,renderer,interactive:false}).addTo(cafeLineLayer);
 }
 function selectCafeMapBlock(block,index){
+  if(window.mapExperience){mapSelectedBlockId=block.id;syncRecommendationHighlights();mapExperience.inspect(block);return;}
   selectRecommendationFromMap(block);
   const content=document.createElement('div');
   const title=document.createElement('strong');title.textContent=corridorLabel(block);

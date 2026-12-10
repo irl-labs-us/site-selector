@@ -106,6 +106,7 @@ function cafeSentence(b){
   return lead+' '+status;
 }
 function radiusCards(result) {
+  if(window.mapExperience)return mapExperience.cards(result);
   return displayedRadiusRecommendations(result).map(b=>{
     const i=result.recommendations.indexOf(b);
     return '<article class="radius-card cafe-card" tabindex="0" data-block-id="'+esc(b.id)+'" data-group-id="'+esc(b.geoid||'')+'"><small>'+(i+1)+' in this search · '+cafeRankLine(b)+
@@ -129,10 +130,12 @@ function cafeCardActions(b){
     '<button type="button" class="secondary-save" aria-pressed="'+watched+'" data-watch="'+esc(savedId||b.id)+'">'+(watched?'Remove from saved blocks':'Save this block')+'</button></div>';
 }
 function cafeChips(){
+  if(window.mapExperience)return '';
   return '<div class="cafe-chips" role="group" aria-label="Café status">'+cafeModel.chips.map(([key,label])=>
     '<button type="button" data-cafe-chip="'+key+'" aria-pressed="'+(radiusSearch.cafeStatus===key)+'">'+esc(label)+'</button>').join('')+'</div>';
 }
 function cafeNotices(r){
+  if(window.mapExperience)return '';
   const a=radiusSearch;
   return (a.cafeResetNotice?'<div class="cafe-notice" role="status"><strong>Blocks now ranks by the café model</strong><span>Your earlier custom priorities were reset. Saved places, area, day and listing filters are unchanged.</span><button type="button" data-dismiss-cafe-notice>Dismiss</button></div>':'')+
     (r.adjusted?'<div class="cafe-notice cafe-adjusted" role="status"><strong>Adjusted ranking</strong><span>'+esc(cafeModel.adjustedSummary(a.cafeWeights))+'</span><button type="button" data-restore-cafe-order>Restore the café model’s order</button></div>':'');

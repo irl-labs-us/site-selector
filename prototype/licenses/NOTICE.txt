@@ -22,3 +22,12 @@ Commercial capacity uses NYC DCP PLUTO 26v3 (retail floor-area-positive tax lots
 https://data.cityofnewyork.us/d/64uk-42ks
 https://data.cityofnewyork.us/d/92iy-9c3n
 Minimal public snapshots, provenance and rebuild instructions: docs/research/COMMERCIAL_CAPACITY.md.
+
+Brooklyn neighborhood boundaries
+NYC Department of City Planning, 2020 Neighborhood Tabulation Areas (NTAs),
+NYC Open Data dataset 9nt8-h7nd, retrieved December 9, 2026.
+https://data.cityofnewyork.us/d/9nt8-h7nd
+NYC Open Data terms: https://opendata.cityofnewyork.us/overview/#termsofuse
+NTAs approximate recognized neighborhoods and are not definitive boundaries
+of every locally used name. Geometry rounded to seven decimal degrees.
+Refresh: python3 scripts/build_neighborhood_boundaries.py
