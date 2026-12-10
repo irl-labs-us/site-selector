@@ -16,7 +16,7 @@
   const streets=discoveryCorridors.map(([name,start,end,lon,lat])=>({id:[name,start,end,lon,lat].join('|'),name,bounds:[start,end],pin:[lon,lat]}));
   const streetsById=new Map(streets.map(c=>[c.id,c]));
   let data=M.blank(), step='entry', editing=false, revision=0, busy=false, ended=false, message='', storageError=false;
-  let hoursReturn=null;
+  let hoursReturn=null,locationMap=null,mapReady=false;
   let info=null, futureTab=false, suggestions=[], loadedLegacy=null, settingsButton=null, startupPending=false;
   const backgrounds=new Map();
   function active(on){
@@ -51,6 +51,7 @@
   function check(id,label,checked){return '<label class="setup-choice"><input type="checkbox" id="'+id+'" '+(checked?'checked':'')+'>'+escape(label)+'</label>';}
   function note(text){return '<p class="setup-note">'+escape(text)+'</p>';}
   function render(focus=true) {
+    locationMap?.destroy();locationMap=null;mapReady=false;
     const steps=M.steps(data), at=steps.indexOf(step);
     shell.hidden=false;document.body.style.overflow='hidden';active(true);
     shell.innerHTML='<div class="setup-bar">'+(step!=='entry'?'<button class="setup-back" data-action="back" aria-label="Previous screen">←</button>':'')+'<strong>Next Block</strong></div>'+
@@ -59,6 +60,7 @@
       '<p id="setup-error" class="setup-error" role="alert"></p><p id="setup-status" role="status">'+escape(message)+'</p>'+
       (step!=='entry'?'<div class="setup-footer"><button class="setup-primary" data-action="next">'+(hoursReturn?'Return to opportunities':editing?'Return to review':step==='review'?'Find opportunities':'Next')+'</button>'+
         '<button class="setup-secondary" data-action="explore">Explore without finishing</button><small>Unsaved entries stay in this tab. Save a private profile copy where available.</small></div>':'')+'</div>';
+    if(step==='location')mountLocationMap();
     if(storageError)status('Tab saving is unavailable. Keep this page open; your entries are still here.');
     if(focus){shell.scrollTop=0;shell.querySelector('h1').focus();}
   }
@@ -69,10 +71,13 @@
         '<button class="setup-secondary" data-action="explore">No, let me explore</button>'+
         (personal?'<button class="setup-secondary" data-action="load">Open saved setup</button>':'')+
         '<small>You can add your café later without losing your exploration.</small>';
-      case 'location':return '<p>Confirm the street stretch nearest your entrance. An address match is approximate; it does not verify the doorway.</p>'+
-        input('setup-address','Current café address or intersection',data.address,'Search stays in this browser; select the suggested stretch explicitly.')+
-        '<button class="setup-secondary" data-action="lookup">Find nearby street stretches</button><div id="setup-matches">'+
-        (data.origin?'<p>Selected: '+escape(originLabel())+'</p>':'<small>No street stretch selected yet. You can continue with the address and confirm it later.</small>')+'</div>'+
+      case 'location':return '<p>Find your street, then move the map pin onto your café.</p>'+
+        input('setup-address','Current café address or intersection',data.address)+
+        '<button class="setup-secondary" data-action="lookup">Find on map</button>'+
+        '<div class="setup-location-frame"><div id="setup-location-map" role="region" aria-label="Confirm current café location"></div><svg class="setup-location-pin" viewBox="0 0 24 32" aria-hidden="true"><path d="M12 31C10 26 1 18 1 12a11 11 0 0 1 22 0c0 6-9 14-11 19Z"/><circle cx="12" cy="12" r="4"/></svg></div>'+
+        '<p id="setup-location-status" role="status"></p><button class="setup-secondary" data-action="confirm-location" disabled>Confirm café location</button>'+
+        '<details class="setup-location-evidence"><summary>Nearby model evidence</summary><div id="setup-matches">'+
+        (data.origin?'<p>Selected: '+escape(originLabel())+'</p>':'<small>Choose a nearby street stretch for model comparisons. The map pin does not verify traffic at your door.</small>')+'</div></details>'+
         (Object.keys(rentScenario.shopValues()).length?'<button class="setup-secondary" data-action="import">Review existing calculator figures</button>':'');
       case 'hours':return hoursContent();
       case 'sales':return '<p>Use one month that represents your current café. Enter your actual figures; blank means unknown.</p>'+
@@ -97,6 +102,27 @@
       case 'review':return reviewContent();
       default:return '';
     }
+  }
+  function locationStatus(text){
+    const node=shell.querySelector('#setup-location-status'),button=shell.querySelector('[data-action="confirm-location"]');
+    if(!node||!button)return;
+    node.textContent=text||(data.location?.confirmed?'Location confirmed on map.':data.location?'Move the map to adjust the pin, then confirm.':'Search for your street or move the map to place the pin.');
+    button.disabled=!mapReady||!data.address.trim()||!data.location||data.location.confirmed;
+    button.textContent=data.location?.confirmed?'Location confirmed':'Confirm café location';
+  }
+  function mountLocationMap(){
+    const target=shell.querySelector('#setup-location-map');if(!target||!window.createCafeLocationMap)return;
+    const initial=data.location?.pin||streetsById.get(data.origin)?.pin||null;
+    locationMap=window.createCafeLocationMap({target,provider:window.mapboxgl,token:window.siteMapboxToken,point:initial,
+      onMove:pin=>{update({location:{pin,confirmed:false},origin:''});locationStatus();suggestions=nearbyStreets(pin).slice(0,5);showMatches();},
+      onReady:()=>{mapReady=true;if(!data.location&&initial)update({location:{pin:[...initial],confirmed:false}});locationStatus();},
+      onError:()=>{mapReady=false;locationStatus('Map unavailable. Your address is kept; you can continue and confirm on the map later.');}});
+  }
+  function nearbyStreets(point){return [...streets].sort((a,b)=>Math.hypot((a.pin[0]-point[0])*0.76,a.pin[1]-point[1])-Math.hypot((b.pin[0]-point[0])*0.76,b.pin[1]-point[1]));}
+  function showMatches(){
+    shell.querySelector('#setup-matches').innerHTML=suggestions.length?'<small>Nearby modeled stretches; choose the one relevant to your café.</small>'+
+      suggestions.map((c,i)=>'<div class="setup-result"><button data-origin="'+i+'">'+escape(c.name+' · '+c.bounds.join(' to '))+'</button></div>').join(''):
+      '<small>No modeled stretch selected. A confirmed map pin is kept separately.</small>';
   }
   function originLabel(){
     const c=streetsById.get(data.origin);
@@ -153,7 +179,7 @@
   }
   function reviewSection(key,text){return '<section class="setup-review"><div class="setup-review-head"><h2>'+titles[key]+'</h2><button data-edit="'+key+'">Edit</button></div><p>'+text+'</p></section>';}
   function reviewContent(){
-    return baselineContent()+reviewSection('location',escape(data.address)+(data.origin?'<br>'+escape(originLabel()):'<br>Street stretch not confirmed'))+
+    return baselineContent()+reviewSection('location',escape(data.address)+(data.location?.confirmed?'<br>Location confirmed on map':'<br>Map location not confirmed')+(data.origin?'<br>'+escape(originLabel()):'<br>Modeled street stretch not selected'))+
       reviewSection('hours',escape(data.futureMode==='unknown'?'New location: I don’t know yet':data.futureMode==='same'?'New location: same as current café':'New location: different hours'))+
       reviewSection('sales',ratioText())+reviewSection('costs','Current costs and owner pay, entered once.')+
       reviewSection('target',data.money.target===null?'Not entered':currency(data.money.target)+'/month after owner pay')+
@@ -184,7 +210,7 @@
   function fail(text){shell.querySelector('#setup-error').textContent=text;return false;}
   function moveTo(next){step=next;message='';render();}
   function explore(){
-    hoursReturn=null;startupPending=false;entrySeen=true;try{localStorage.setItem(entryKey,'1');}catch{};remember();shell.hidden=true;document.body.style.overflow='';active(false);
+    locationMap?.destroy();locationMap=null;mapReady=false;hoursReturn=null;startupPending=false;entrySeen=true;try{localStorage.setItem(entryKey,'1');}catch{};remember();shell.hidden=true;document.body.style.overflow='';active(false);
     requestAnimationFrame(()=>{if(typeof browseMap!=='undefined'&&browseMap)browseMap.invalidateSize?.();});
   }
   function returnFromHours(){const resume=hoursReturn;editing=false;explore();resume?.();}
@@ -192,12 +218,13 @@
     const q=data.address.trim();
     let rows=streets.filter(c=>(c.name+' '+c.bounds.join(' ')).toLowerCase().includes(q.toLowerCase()));
     const point=brooklynLocationSearch.resolve(q)[0]?.pin;
-    if(point && !rows.length)rows=[...streets].sort((a,b)=>Math.hypot((a.pin[0]-point[0])*0.76,a.pin[1]-point[1])-Math.hypot((b.pin[0]-point[0])*0.76,b.pin[1]-point[1]));
-    suggestions=rows.slice(0,5);
-    shell.querySelector('#setup-matches').innerHTML=suggestions.length?'<small>Approximate nearby stretches. Confirm the one by your entrance.</small>'+
-      suggestions.map((c,i)=>'<div class="setup-result"><button data-origin="'+i+'">'+escape(c.name+' · '+c.bounds.join(' to '))+'</button></div>').join(''):
-      '<p>No matching stretch. Try a street or intersection; the typed address can be kept without a confirmed match.</p>';
+    if(point && !rows.length)rows=nearbyStreets(point);
+    suggestions=rows.slice(0,5);showMatches();
+    const pin=point||suggestions[0]?.pin;
+    if(pin&&locationMap?.available){locationMap.show(pin);locationStatus(mapReady?undefined:'Map is loading. The nearby street suggestions remain available.');}
+    else if(!pin)locationStatus('No address match. Try a street or intersection, or place the pin on the map.');
   }
+
   function changeHours(i,open){
     const hours=copy(futureTab?data.futureHours:data.hours);hours[i][0]=open;
     update({[futureTab?'futureHours':'hours']:hours});render(false);
@@ -227,7 +254,7 @@
       data.money[name]=el.value===''?null:Number(el.value);data.complete=false;remember();
       const ratio=shell.querySelector('#setup-ratio');if(ratio)ratio.textContent=ratioText();
     }else if(el.id==='setup-address'){
-      update({address:el.value,origin:''});
+      update({address:el.value,origin:'',location:data.location?{pin:[...data.location.pin],confirmed:false}:null});locationStatus();
       shell.querySelector('#setup-matches').textContent='Address changed. Confirm its street stretch if needed.';
     }else if(el.id==='setup-other-goal')update({otherGoal:el.value});
     else if(el.id==='setup-area'){
@@ -256,7 +283,9 @@
     if(!button)return;
     event.preventDefault();
     if(button.dataset.origin!==undefined){
-      update({origin:suggestions[Number(button.dataset.origin)].id});render(false);return;
+      const street=suggestions[Number(button.dataset.origin)];if(!street)return;
+      if(!data.location?.confirmed)locationMap?.show(street.pin);
+      update({origin:street.id});shell.querySelector('#setup-matches').innerHTML='<p>Selected: '+escape(originLabel())+'</p>';return;
     }
     if(button.dataset.open!==undefined)return changeHours(Number(button.dataset.open),true);
     if(button.dataset.closed!==undefined)return changeHours(Number(button.dataset.closed),false);
@@ -287,6 +316,7 @@
     if(action==='start'){editing=false;moveTo(data.complete?'review':'location');}
     else if(action==='explore')explore();
     else if(action==='lookup')lookup();
+    else if(action==='confirm-location'){if(mapReady&&data.location&&data.address.trim()){update({location:{pin:[...data.location.pin],confirmed:true}});locationStatus();suggestions=nearbyStreets(data.location.pin).slice(0,5);showMatches();}}
     else if(action==='back'){
       if(hoursReturn){returnFromHours();return;}
       if(editing){editing=false;moveTo('review');}
@@ -346,7 +376,7 @@
     }catch(error){status(error instanceof TypeError?'Connection unavailable. Your setup remains in this tab.':error.message);}
     finally{busy=false;}
   }
-  function endSession(){hoursReturn=null;ended=true;data=M.blank();try{sessionStorage.removeItem(draftKey);}catch{};shell.replaceChildren();}
+  function endSession(){locationMap?.destroy();locationMap=null;mapReady=false;hoursReturn=null;ended=true;data=M.blank();try{sessionStorage.removeItem(draftKey);}catch{};shell.replaceChildren();}
   const previousEnd=window.endCafeSetupSession;
   window.endCafeSetupSession=()=>{previousEnd?.();endSession();};
   window.cafeSetup={open:()=>{if(!ended){hoursReturn=null;startupPending=false;step=data.address.trim()?'review':'entry';editing=false;render();}},

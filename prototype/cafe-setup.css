@@ -4,3 +4,6 @@
 
 /* A1: keep the provisional schedule visible beside its edit action. */
 .opportunity-app .op-hours{display:flex;align-items:center;flex-wrap:wrap;gap:8px;justify-content:space-between}.opportunity-app .op-hours span{flex:1;min-width:180px}.opportunity-app .op-hours button{font-size:14px;white-space:nowrap}
+
+/* Current-café location is confirmed visually, separately from model evidence. */
+.setup-location-frame{position:relative;height:250px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#edf0eb}.setup-app #setup-location-map{height:100%;width:100%}.setup-location-pin{position:absolute;left:50%;top:50%;width:25px;height:34px;transform:translate(-50%,-100%);pointer-events:none;fill:var(--green);stroke:white;stroke-width:1.5}.setup-location-pin circle{fill:white;stroke:none}.setup-app .setup-location-evidence{margin:16px 0}.setup-app #setup-location-status{font-size:14px;line-height:1.4;margin:10px 0}.setup-app #setup-location-map button{min-height:30px}.setup-app #setup-location-map .mapboxgl-ctrl-attrib-button{min-height:24px}
