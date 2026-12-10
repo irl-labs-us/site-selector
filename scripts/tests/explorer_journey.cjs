@@ -350,25 +350,25 @@ const results=[];
         await button('See saved entrance counts').click();
         assert(await page.locator('#morning-worksheet').isVisible());
       });
-      await test('Calculator, independent site costs and session-only pilot estimates',async()=>{
-        await list();
-        await estimateFirstBlock();
+      await test('Owner-entered calculator and preserved shop references',async()=>{
+        await tool('Estimate rent budget');
+        assert.equal(await page.locator('#estimate-source').inputValue(),'projection');
+        for(const [key,value] of Object.entries({orders:'2500',ticket:'8',labor:'9000',costs:'5000',profit:'3000'}))
+          await page.locator('[data-projection="'+key+'"]').fill(value);
+        assert((await page.locator('#scenario-results').innerText()).includes('$3,000.00/month base-rent capacity'));
+        await page.locator('[data-projection=costs]').fill('5500');
+        assert((await page.locator('#scenario-results').innerText()).includes('$2,500.00/month base-rent capacity'));
+        assert.equal(await page.locator('#traffic-response').count(),0);
+        await page.locator('#estimate-source').selectOption('shop');
+        assert((await page.locator('#scenario-results').innerText()).includes('retired'));
         await page.locator('#edit-shop').click();
-        const candidate=await page.locator('[name=candidate]').inputValue();
-        const streetLabel=await page.locator('[name=candidate] option:checked').innerText();
-        await page.locator('#origin-search').fill(streetLabel);
-        await button('Confirm location').click();
-        assert.equal(await page.locator('[name=origin]').inputValue(),candidate);
-        for(const [name,value] of Object.entries({ticket:'8',transactions:'2500',labor:'10500',costs:'4500'}))
-          await page.locator('[name="'+name+'"]').fill(value);
+        for(const [name,value] of Object.entries({ticket:'8',transactions:'2000',labor:'9000',costs:'5000',rent:'4000'}))
+          await page.locator('#shop-form [name="'+name+'"]').fill(value);
         await button('Save in this tab and return').click();
-        await page.locator('[name=profit]').fill('2000');
-        assert((await page.locator('#scenario-results').innerText()).includes('$3,000.00/month'));
-        await page.locator('#traffic-response').fill('50');
-        await page.locator('[name=newCosts]').evaluate(el=>el.closest('details').open=true);
-        await page.locator('[name=newCosts]').fill('5000');
-        assert((await page.locator('#scenario-results').innerText()).includes('$2,500.00/month'));
-        assert.equal(await button('Use as maximum rent filter').isVisible(),false);
+        assert.equal(await page.evaluate(()=>rentScenario.ceiling()),null);
+        await page.locator('#estimate-source').selectOption('projection');
+        assert((await page.locator('#scenario-results').innerText()).includes('$2,500.00/month base-rent capacity'));
+        assert.equal(await button('Use as maximum rent filter').count(),0);
         assert.equal(await page.evaluate(()=>areaExplorer.snapshot().settings.maxRent),'');
       });
       await test('Map pin preview and phone results navigation',async()=>{
@@ -432,11 +432,15 @@ const results=[];
         assert.equal(await page.locator('[data-pair]').count(),2);
         assert((await page.locator('#cards').innerText()).includes('1240 Prospect Avenue'));
       });
-      await test('Conservative sales response survives reload',async()=>{
+      await test('Explicit scenario survives reload without reviving traffic conversion',async()=>{
         await tool('Estimate rent budget');
-        await page.locator('#traffic-response').fill('50');
+        for(const [key,value] of Object.entries({orders:'2000',ticket:'8',labor:'7000',costs:'4500',profit:'2000'}))
+          await page.locator('[data-projection="'+key+'"]').fill(value);
         await page.reload();await tool('Estimate rent budget');
-        assert.equal(await page.locator('#traffic-response').inputValue(),'50');
+        assert.equal(await page.locator('#estimate-source').inputValue(),'projection');
+        assert.equal(await page.locator('[data-projection=orders]').inputValue(),'2000');
+        assert((await page.locator('#scenario-results').innerText()).includes('$2,500.00/month base-rent capacity'));
+        assert.equal(await page.locator('#traffic-response').count(),0);
       });
       await test('Filtered map polygons match reloaded search and interests',async()=>{
         await list();await page.locator('.radius-card [data-watch]').first().click();

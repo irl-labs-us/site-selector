@@ -1,4 +1,4 @@
-// Store catalog identifiers. The traffic values always come from the current map dataset.
+// Owner-entered scenarios; retained shop and location inputs are reference data only.
 const rentScenario = (() => {
   const form = $('scenario-form');
   const shopFields = form.querySelector('fieldset');
@@ -7,7 +7,7 @@ const rentScenario = (() => {
   setup.setAttribute('aria-labelledby','shop-setup-title');
   setup.innerHTML = `<form id="shop-form" autocomplete="off">
     <h1 id="shop-setup-title" tabindex="-1">My shop figures</h1>
-    <p>Use one month at your current shop as the starting point for rent estimates.</p>
+    <p>Review your saved current-shop inputs. New-location scenarios use assumptions you enter separately.</p>
     <p id="shop-return-block"></p>
     <div class="workspace-actions"><button class="primary" type="submit">Save in this tab and return</button>
     <button type="button" id="cancel-shop">Cancel</button></div>
@@ -21,14 +21,14 @@ const rentScenario = (() => {
   summary.innerHTML = '<h3>My shop figures</h3><p id="shop-summary"></p><button type="button" id="edit-shop">Set up my shop</button>';
   const choice=document.createElement('section');
   choice.innerHTML = `<label>Start your estimate<select id="estimate-source">
-    <option value="shop">Use my current shop</option><option value="projection">Enter projections</option>
-    <option value="example">Try an example</option></select></label>
+    <option value="projection">Enter location assumptions</option><option value="example">Try an example</option>
+    <option value="shop">Review saved shop and location inputs</option></select></label>
     <p>Use for this session. Your figures stay in this tab.</p>`;
   const source=choice.querySelector('select');
   const assumptions=document.createElement('fieldset');
   assumptions.hidden=true;
-  assumptions.innerHTML='<legend>Projected month</legend><p id="projection-context"></p>';
-  const projectionFields=[['orders','Transactions per month'],['ticket','Average sale ($)'],['labor','Monthly labor ($)'],['costs','Other monthly costs, excluding rent ($)'],['profit','Target monthly profit ($)']];
+  assumptions.innerHTML='<legend>One month at this location</legend><p id="projection-context"></p><p>Enter the costs you expect at this location, including supplies, staffing, your pay and occupancy extras. Count each cost once, and exclude base rent. Blank means unknown.</p>';
+  const projectionFields=[['orders','Transactions per month'],['ticket','Average sale ($)'],['labor','Monthly labor ($)'],['costs','Other monthly costs, excluding base rent ($)'],['profit','Target monthly profit ($)']];
   const example={orders:2000,ticket:8,labor:7000,costs:4500,profit:2000};
   let projections={};
   for(const [key,label] of projectionFields){
@@ -41,7 +41,7 @@ const rentScenario = (() => {
   }
   const candidateFields=form.querySelector('fieldset');
   const method=$('rent-scenario').querySelector('.rent-estimate > details');
-  $('scenario-heading').nextElementSibling.textContent='Explore a monthly rent budget using shop figures, your projections, or an example.';
+  $('scenario-heading').nextElementSibling.textContent='Estimate base-rent capacity from sales and costs you enter. Foot traffic does not predict sales in this calculator.';
   function projectionDraft(){
     const key=JSON.stringify([activeSite,source.value]);
     return projections[key] ||= source.value==='example'?{...example}:{};
@@ -50,12 +50,12 @@ const rentScenario = (() => {
     const projecting=source.value!=='shop';
     candidateFields.hidden=projecting;candidateFields.disabled=projecting;
     summary.hidden=projecting;assumptions.hidden=!projecting;
-    if(method)method.hidden=projecting;
+    if(method)method.hidden=!projecting;
     if(projecting){
       const draft=projectionDraft();
       for(const input of assumptions.querySelectorAll('input'))input.value=draft[input.dataset.projection]??'';
-      $('projection-context').textContent=(source.value==='example'?'Fictional example · edits stay in this example. ':'Your projections. ')+
-        (byId.get(fields.candidate.value)?.label || 'Estimate without a shop address')+'. Use a typical month at the proposed location.';
+      $('projection-context').textContent=(source.value==='example'?'Fictional example · edits stay in this example. ':'Your assumptions. ')+
+        (byId.get(fields.candidate.value)?.label || 'A location can be assessed without a modeled street match')+'. These are editable assumptions, not a revenue forecast.';
     }
   }
   source.onchange=()=>{displaySource();render();};
@@ -66,15 +66,6 @@ const rentScenario = (() => {
   const siteNames = ['area','profit','newTicket','newLabor','newCosts'];
   let beforeSetup = null;
   let currentCeiling = null;
-  const responseKey='site-selector-sales-response-'+(document.documentElement.dataset.scope||'offline');
-  const responseLabel=document.createElement('label');
-  responseLabel.innerHTML='Sales response to traffic change (%)<input id="traffic-response" type="number" min="0" max="100" step="any" value="100"><small>100% assumes sales change in proportion to modeled traffic. Lower this for sales less dependent on passersby.</small>';
-  candidateFields.append(responseLabel);
-  const responseInput=responseLabel.querySelector('input');
-  try {
-    const saved=sessionStorage.getItem(responseKey);
-    if(saved!==null && saved.trim()!=='' && Number.isFinite(Number(saved)) && Number(saved)>=0 && Number(saved)<=100)responseInput.value=saved;
-  } catch {}
   let siteDrafts = new Map();
   const groups = new Map(censusHeatmap.features.map(({properties:p})=>[p.geoid,p]));
   const streets = discoveryCorridors.map((row,index)=>({
@@ -261,62 +252,30 @@ const rentScenario = (() => {
   }
   function render() {
     currentCeiling=null;
-    if(responseInput.value!==''&&responseInput.validity.valid){
-      try {sessionStorage.setItem(responseKey,responseInput.value);} catch {}
-    }
     window.storeRentDraft?.();
     renderOrigin();
     displaySource();
-    if(source.value!=='shop'){
-      const out=$('scenario-results');
-      const inputs=Array.from(assumptions.querySelectorAll('input'));
-      if(inputs.some(input=>!input.value||!input.validity.valid)){out.textContent='Enter the five monthly assumptions. Use 0 for a cost or profit target when appropriate.';return;}
-      const [orders,ticket,labor,costs,profit]=inputs.map(input=>input.valueAsNumber);
-      const ceiling=Math.round((orders*ticket-labor-costs-profit)*100)/100;
-      if(!Number.isFinite(ceiling)){out.textContent='Enter figures within a usable range.';return;}
-      currentCeiling=ceiling;
-      out.textContent=(source.value==='example'?'Example · ':'Projection · ')+(ceiling<0?'No affordable rent. Shortfall before rent: '+cash(-ceiling):cash(ceiling)+'/month')+
-        '. '+count(orders)+' transactions × '+cash(ticket)+' − '+cash(labor)+' labor − '+cash(costs)+' costs − '+cash(profit)+' profit. Assumes the sales you entered.';
-      return;
-    }
-    const origin=traffic('origin'), candidate=traffic('candidate');
+    traffic('origin');traffic('candidate');
     const ticket=number('ticket'), sales=number('transactions'), rent=number('rent'), labor=number('labor'), costs=number('costs');
     const revenue=ticket!==null && sales!==null?ticket*sales:null;
     $('base-results').textContent=revenue===null?'':cash(revenue)+' monthly revenue'+
-      ([rent,labor,costs].every(n=>n!==null)?' · '+cash(revenue-rent-labor-costs)+' after rent, labor and other costs.':'.');
-    const out=$('scenario-results');
-    if (!form.checkValidity()) {out.textContent='Check the highlighted inputs for a valid number.';return;}
+      ([rent,labor,costs].every(n=>n!==null)?' · '+cash(revenue-rent-labor-costs)+' after rent, labor and other entered costs.':'.');
     const shop=byId.get(fields.origin.value);
-    $('shop-summary').textContent=[shop?.label,sales!==null?count(sales)+' transactions/month':'',ticket!==null?cash(ticket)+' average sale':''].filter(Boolean).join(' · ') || 'Add your current figures whenever you want to estimate rent.';
-    $('edit-shop').textContent=Object.keys(shopValues()).length?'Edit shop figures':'Set up my shop';
-    if (!fields.origin.value) {out.textContent='Add your current shop to estimate rent for this location.';return;}
-    if (origin===null || candidate===null) {out.textContent='Choose two street stretches with MIT traffic estimates.';return;}
-    if (origin<=0) {out.textContent='The starting location has zero modeled traffic, so a sales ratio is unavailable.';return;}
-    if (revenue===null) {out.textContent='Enter your average sale and monthly transaction count.';return;}
-    const trafficRatio=candidate/origin, response=Number(responseInput.value)/100;
-    if(responseInput.value===''){out.textContent='Enter a sales response between 0 and 100%.';return;}
-    const ratio=Math.max(0,1+(trafficRatio-1)*response), orders=sales*ratio, projected=orders*(number('newTicket')??ticket);
-    try {sessionStorage.setItem(responseKey,responseInput.value);} catch {}
-    const newLabor=number('newLabor')??labor, newCosts=number('newCosts')??costs, profit=number('profit'), area=number('area');
-    out.textContent=count(orders)+' estimated transactions/month × '+cash(number('newTicket')??ticket)+' average sale = '+cash(projected)+' projected monthly revenue. Traffic ratio: '+count(candidate)+' ÷ '+count(origin)+' = '+trafficRatio.toFixed(2)+'×. Sales response: '+responseInput.value+'%.';
-    const detail=document.createElement('p');out.append(detail);
-    if ([newLabor,newCosts,profit].some(n=>n===null)) {detail.textContent='Enter labor, other costs and desired profit to calculate affordable rent.';return;}
-    const ceiling=Math.round((projected-newLabor-newCosts-profit)*100)/100;
-    currentCeiling=ceiling;
-    detail.textContent=cash(projected)+' revenue − '+cash(newLabor)+' labor − '+cash(newCosts)+' other costs − '+cash(profit)+' desired profit.';
-    const result=document.createElement('strong');out.prepend(result);
-    if (ceiling<0) result.textContent='No affordable rent at this profit target. Monthly shortfall before rent: '+cash(-ceiling)+'.';
-    else {
-      result.textContent=cash(ceiling)+'/month';
-      const apply=document.createElement('button');apply.type='button';apply.dataset.applyRentFilter='';
-      apply.textContent='Use as maximum rent filter';
-      if(document.documentElement.dataset.profileFigures==='enabled')out.append(apply);
-      if(area!==null){
-        const annualRate=document.createElement('p');
-        annualRate.textContent=cash(ceiling*12/area)+'/sq ft/year';
-        result.after(annualRate);
-      }
+    $('shop-summary').textContent=[shop?.label,sales!==null?count(sales)+' transactions/month':'',ticket!==null?cash(ticket)+' average sale':''].filter(Boolean).join(' · ') || 'No saved current-shop inputs. You can enter a new-location scenario without them.';
+    $('edit-shop').textContent=Object.keys(shopValues()).length?'Review shop figures':'Set up my shop';
+    const out=$('scenario-results');
+    if(source.value==='shop'){
+      out.textContent='Automatic traffic-to-sales projections have been retired. Your saved shop and location inputs are retained for reference. Choose Enter location assumptions to calculate base-rent capacity; no saved amounts are copied or converted automatically.';
+      return;
     }
+    const inputs=Array.from(assumptions.querySelectorAll('input'));
+    if(inputs.some(input=>!input.value||!input.validity.valid)){out.textContent='Enter the five monthly assumptions. Use 0 for a cost or profit target when appropriate.';return;}
+    const [orders,averageSale,monthlyLabor,otherCosts,profit]=inputs.map(input=>input.valueAsNumber);
+    const ceiling=Math.round((orders*averageSale-monthlyLabor-otherCosts-profit)*100)/100;
+    if(!Number.isFinite(ceiling)){out.textContent='Enter figures within a usable range.';return;}
+    currentCeiling=ceiling;
+    out.textContent=(source.value==='example'?'Fictional example · ':'Your scenario · ')+(ceiling<0?'Monthly shortfall before base rent: '+cash(-ceiling):cash(ceiling)+'/month base-rent capacity')+
+      '. '+count(orders)+' transactions × '+cash(averageSale)+' − '+cash(monthlyLabor)+' labor − '+cash(otherCosts)+' other costs − '+cash(profit)+' profit target. Assumes the sales and costs you entered; this is not an asking rent.';
   }
   $('candidate-search').oninput=event=>{
     options('candidate',matches(event.target.value.trim()));
@@ -360,13 +319,11 @@ const rentScenario = (() => {
   form.onsubmit=event=>event.preventDefault();
   function restore(data={},savedSites={},savedSite='',savedProjection={}) {
     projections=savedProjection.drafts||{};
-    const mode=['projection','example'].includes(savedProjection.mode)?savedProjection.mode:'shop';
+    const mode=['shop','projection','example'].includes(savedProjection.mode)?savedProjection.mode:'projection';
     siteDrafts=new Map(Object.entries(savedSites || {}).filter(([id])=>byId.has(id)||id.startsWith('lead:')));
     activeSite=savedSite.startsWith('lead:')?savedSite:(byId.has(data?.candidate)?data.candidate:'');
-    const response=responseInput.value;
     form.reset();
     source.value=mode;
-    responseInput.value=response;
     shopForm.reset();
     resetOriginSearch();
     for (const name of places) {
