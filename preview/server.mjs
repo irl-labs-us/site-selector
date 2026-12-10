@@ -1,4 +1,5 @@
 import http from 'node:http';
+import {createPasswordRecovery} from './password-recovery.mjs';
 import {admitProfile} from './profile-registration.mjs';
 import {confirmationCandidates,confirmationRequest} from './cafe-confirmations.mjs';
 import {researchRequest} from './listing-research.mjs';
@@ -24,6 +25,7 @@ const email = process.env.PREVIEW_OWNER_EMAIL;
 if (!email) throw new Error('Configure PREVIEW_OWNER_EMAIL');
 const sessions = new Map();
 const sharedEmail=email.trim().toLowerCase();
+const recovery=createPasswordRecovery({endpoint,apiKey,sharedEmail,body:req=>body(req,32768),onPasswordReset:owner=>{for(const [id,session] of sessions)if(session.owner===owner)sessions.delete(id);}});
 function accountPage(message='',guest=false,entry='profile'){
   const invite='<label for="invite">Shared preview password</label><input id="invite" type="password" name="invite" autocomplete="off" required>';
   const shared=entry==='shared';
@@ -54,12 +56,12 @@ setInterval(() => {
   for (const [id, value] of sessions) if (Date.now() >= value.until) sessions.delete(id);
 }, 60000).unref();
 
-async function body(req) {
+async function body(req,limit=2048) {
   const chunks = [];
   let size = 0;
   for await (const chunk of req) {
     size += chunk.length;
-    if (size > 2048) throw new Error('Input too long');
+    if (size > limit) throw new Error('Input too long');
     chunks.push(chunk);
   }
   return Buffer.concat(chunks).toString();
@@ -74,6 +76,7 @@ async function handle(req, res) {
   res.setHeader('Referrer-Policy','strict-origin-when-cross-origin');
   res.setHeader('X-Content-Type-Options','nosniff');
   res.setHeader('X-Frame-Options','DENY');
+  if(await recovery.handle(req,res,new URL(req.url,'https://'+req.headers.host)))return;
   if (path === '/healthz') return reply(res,200,'OK');
   if (!['GET','HEAD'].includes(req.method) && req.headers.origin !== 'https://' + req.headers.host)
     return reply(res,403);
