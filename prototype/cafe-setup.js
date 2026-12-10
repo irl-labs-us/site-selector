@@ -99,7 +99,7 @@
       case 'goals':return goalsContent();
       case 'customers':return '<p>Choose the groups you want to serve. Their presence does not establish café demand.</p>'+
         Object.entries(customers).map(([k,v])=>check('setup-customer-'+k,v,data.customers.includes(k))).join('')+
-        note('Your opportunities use supported customer evidence. Commuters remain unassessed; the map’s café-model rank stays separate.');
+        note('The café model sets the shortlist. Your priorities order it using supported customer evidence; commuters remain unassessed.');
       case 'space':return '<p>These needs will become questions to check against actual storefront facts. Unknown details are not assumed to match.</p>'+
         input('setup-area','Minimum usable indoor area (sq ft)',data.space.area,'Optional; this is a requirement, not a verified listing size.','number')+
         check('setup-space-kitchen','Kitchen ventilation',data.space.kitchen)+check('setup-space-restroom','Customer restroom',data.space.restroom)+check('setup-space-stepFree','Step-free entrance',data.space.stepFree);
@@ -179,7 +179,7 @@
       '<details '+(data.otherGoal?'open':'')+'><summary>Something else matters?</summary><label for="setup-other-goal">Your own goal</label>'+
       '<textarea id="setup-other-goal" maxlength="240" rows="3">'+escape(data.otherGoal)+'</textarea><small>Kept privately with this setup. It does not affect recommendations yet.</small>'+
       '<button data-action="feedback">Preview a separate feedback note</button><div id="setup-feedback"></div></details>'+
-      note('Your opportunities balance the priorities with supported evidence. Missing goals stay unassessed; the blue map recommendations use these same goals. Café-model context stays separate.');
+      note('The café model sets the shortlist; your priorities order it using supported evidence. The map and list show the same recommendations. Missing goals stay unassessed.');
   }
   function reviewSection(key,html){return '<section class="setup-review"><div class="setup-review-head"><h2>'+titles[key]+'</h2><button data-edit="'+key+'" aria-label="Edit '+titles[key]+'">Edit</button></div>'+html+'</section>';}
   function reviewRows(rows){return '<dl class="setup-values">'+rows.map(([label,value])=>'<div><dt>'+escape(label)+'</dt><dd>'+escape(value)+'</dd></div>').join('')+'</dl>';}

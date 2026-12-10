@@ -125,7 +125,7 @@ const mapExperience = (() => {
     function weights(){return Object.fromEntries([...form.querySelectorAll('[data-map-weight]')].map(x=>[x.dataset.mapWeight,Number(x.value)]));}
     function preview(){
       try{const c=draft(),n=areaExplorer.previewMapFilters(c,weights()).length;
-        $('map-filter-count').textContent=window.mapRecommendations?num(mapRecommendations.filterCount(c))+' recommended':num(n)+' café-model blocks';$('map-filter-error').textContent='';
+        $('map-filter-count').textContent=window.mapRecommendations?num(mapRecommendations.filterCount(c,weights()))+' recommended':num(n)+' café-model blocks';$('map-filter-error').textContent='';
       }catch(e){$('map-filter-error').textContent=e.message;$('map-filter-count').textContent='Check filters';}
     }
     form.onsubmit=e=>{e.preventDefault();if(!form.reportValidity())return;try{const c=draft();selected=null;const fit=c.neighborhoods.join('|')!==original.neighborhoods.join('|');if(c.neighborhoods.length){radiusSearch.center=null;if(fit)c.mapView=null;}dialog.close();areaExplorer.applyMapFilters(c,weights());if(fit&&c.neighborhoods.length){const coords=areas.filter(a=>c.neighborhoods.includes(a.id)).flatMap(a=>a.geometry.coordinates.flat(2)).map(p=>[p[1],p[0]]);browseMap?.fitBounds(coords,{padding:[80,30],animate:false});areaExplorer.captureViewport();areaExplorer.save();requestAnimationFrame(()=>{if($('search-map-area'))$('search-map-area').hidden=true;});}}catch(error){$('map-filter-error').textContent=error.message;}};

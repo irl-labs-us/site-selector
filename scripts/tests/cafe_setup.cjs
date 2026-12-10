@@ -260,7 +260,7 @@ test('opportunity controller retains separate tab drafts, invalidates review aft
     const document={documentElement:{dataset:{scope}},body,createElement:()=>shell,
       querySelector:s=>s==='button[data-explorer-mode]'?{click(){toggled=true;body.dataset.explorerMode='map';}}:null,addEventListener(){}};
     let resumeHours;const window={cafeSetupModel:M,cafeSetup:{snapshot:()=>structuredClone(profile),editHours:fn=>{resumeHours=fn;}}};
-    if(nativeSelection)window.mapRecommendations={selection:result=>require('../../prototype/map-recommendations-model.js').project(result,['one','two','three','four','five','six'].map(block),'top10')};
+    if(nativeSelection)window.mapRecommendations={selection:result=>require('../../prototype/map-recommendations-model.js').shortlist(result,['two'].map(block))};
     vm.runInNewContext(fs.readFileSync(require.resolve('../../prototype/cafe-opportunities.js'),'utf8'),{window,document,
       cafeModel:{search:()=>({blocks:['one','two','three','four','five','six'].map(block)}),defaults:()=>({})},radiusRanking:()=>({blocks:(nativeSelection?['two']:['one','two','three','four','five','six']).map(block)}),
       discoveryEvidence:{lookup:()=>null},requestAnimationFrame(){},navigate:value=>{route=value;},
@@ -281,7 +281,8 @@ test('opportunity controller retains separate tab drafts, invalidates review aft
   app.field('extras','500');app.field('askingRent','5200');app.review();
   assert.equal(app.window.cafeOpportunities.mapSnapshot().result.rows.find(r=>r.candidate.id==='one').raw.profit,6100);
   const consistent=controller('alpha',true);consistent.window.cafeOpportunities.open();
-  assert.match(consistent.shell.innerHTML,/data-op-scenario="one"/); // Model shortlist contains only 'two'; goal evidence must retain 'one'.
+  assert.doesNotMatch(consistent.shell.innerHTML,/data-op-scenario="one"/); // Reviewed profit cannot admit a location outside the model shortlist.
+  assert.match(consistent.shell.innerHTML,/data-op-scenario="two"/);
   assert.match(consistent.shell.innerHTML,/More places to explore/); // Unassessed locations remain separate context.
   assert.match(app.node('#op-results').innerHTML,/\$6,300/);assert.match(app.node('#op-results').innerHTML,/\$6,100/);
   app.click({op:'list'});assert.match(app.shell.innerHTML,/Places to explore/);assert.match(app.shell.innerHTML,/Based on: More profit/);assert(!app.shell.innerHTML.includes('Partial evidence order'));assert.match(app.shell.innerHTML,/<details><summary>Evidence and priority details<\/summary><p>Still to check:/);assert.equal((app.shell.innerHTML.match(/data-op-scenario=/g)||[]).length,4);

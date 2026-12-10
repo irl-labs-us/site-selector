@@ -92,12 +92,12 @@
   function listContent(){
     const {result,groups,count}=scopedRanking();
     const chosen=profile.order.filter(g=>profile.goals.includes(g)),total=Object.values(result.weights).reduce((a,b)=>a+b,0);
-    return '<h1 tabindex="-1">Your opportunities</h1><p>Look for improvements on your current café. Your address is a reference, not a similarity target.</p>'+
+    return '<h1 tabindex="-1">Your recommendations</h1><p>Look for improvements on your current café. Your address is a reference, not a similarity target.</p>'+
       scheduleAssumption()+
       '<div class="setup-actions"><button data-op="worksheet">Edit café worksheet</button></div>'+
       '<details><summary>How your priorities affect this list</summary><ol>'+chosen.map(g=>'<li>'+esc(M.goals[g][0])+' · '+Math.round(100*result.weights[g]/total)+'% preference</li>').join('')+'</ol>'+
       '<p>Provisional descending weights, not a calibrated business-success model. Scores use tied evidence percentiles among the '+number(universe.length)+' café-model block faces, where data exists. Missing evidence is never replaced with an average.</p>'+
-      '<p>Only locations with the same assessed priorities are ordered together. Within a partial group, weights are redistributed over its assessed priorities. Groups are separate comparisons, not a single overall rank. Your selected share is shown within each evidence group. Scenario percentiles use only reviewed scenarios.</p><p>'+esc(coverageText())+'</p>'+
+      '<p>Only locations with the same assessed priorities are ordered together. Within a partial group, weights are redistributed over its assessed priorities. Groups are separate comparisons, not a single overall rank. The café model selects the shortlist; your priorities order stretches with comparable evidence. Scenario percentiles use only reviewed scenarios.</p><p>'+esc(coverageText())+'</p>'+
       '<p>Selected customer groups have equal influence. Weekend traffic is a proxy, not an identified visitor count. Commuters, staffing feasibility and storefront fit stay unassessed without evidence. Household income is context, never automatically “better”.</p></details>'+
       (profile.otherGoal?'<p class="setup-note">Your Other goal is saved privately in the worksheet and does not affect this order.</p>':'')+
       '<p class="muted">'+number(count)+' eligible block '+(count===1?'face':'faces')+' in the current map area and filters. No setup rent ceiling is applied.</p>'+
