@@ -97,3 +97,32 @@ test('opening newer setup or hours directly clears the legacy calculator without
  a.window.cafeSetup.open();assert.equal(closes,1);assert.equal(a.window.cafeSetup.snapshot().money.sales,30000);
  a.window.cafeSetup.editHours(()=>{});assert.equal(closes,2);assert.equal(a.window.cafeSetup.snapshot().money.sales,30000);
 });
+test('review shows entered money, cents and included owner pay without mutating the financial baseline',()=>{
+ const data=café();data.money={sales:30000.5,variable:9000.15,staffing:9000,ownerPay:1234.56,other:3000,rent:4000,extras:500,target:5000.75};data.ownerInStaffing=true;
+ data.hours=data.hours.map((_,i)=>i<5?[true,420,900]:[false,null,null]);data.futureMode='unknown';data.otherGoal='<script>synthetic</script>';
+ const before=JSON.stringify(data),profit=M.baseline(data).profit,a=app({data});a.window.cafeSetup.open();
+ for(const amount of ['$30,000.50/month','$9,000.15/month','$9,000/month','$3,000/month','$4,000/month','$500/month','$5,000.75/month'])assert(a.shell.innerHTML.includes(amount),amount);
+ assert(a.shell.innerHTML.includes('Included in staffing'));assert(!a.shell.innerHTML.includes('$1,234.56'));
+ assert(a.shell.innerHTML.includes('30.0% · derived'));assert(a.shell.innerHTML.includes('07:00–15:00'));assert(a.shell.innerHTML.includes('Closed'));
+ assert(a.shell.innerHTML.includes('Unknown · using current café hours for now'));assert(a.shell.innerHTML.includes('&lt;script&gt;synthetic&lt;/script&gt;'));assert(!a.shell.innerHTML.includes('<script>synthetic</script>'));
+ assert(a.shell.innerHTML.includes('not assessed'));assert.equal(JSON.stringify(a.window.cafeSetup.snapshot()),before);assert.equal(M.baseline(a.window.cafeSetup.snapshot()).profit,profit);
+});
+test('review distinguishes zero, unknown and separate owner pay; explicit future hours stay distinct',()=>{
+ const data=café();data.ownerInStaffing=false;data.money.ownerPay=0;data.money.rent=0;data.money.extras=null;data.futureMode='different';data.hours[0]=[true,420,900];data.futureHours[0]=[true,600,1080];
+ data.goals=['space'];data.space={area:0,kitchen:true,restroom:false,stepFree:true};
+ const a=app({data});a.window.cafeSetup.open();
+ assert.match(a.shell.innerHTML,/<dt>Your own pay<\/dt><dd>\$0\/month<\/dd>/);assert.match(a.shell.innerHTML,/<dt>Current base rent<\/dt><dd>\$0\/month<\/dd>/);assert.match(a.shell.innerHTML,/<dt>Current occupancy extras<\/dt><dd>Unknown<\/dd>/);
+ assert(a.shell.innerHTML.includes('07:00–15:00'));assert(a.shell.innerHTML.includes('10:00–18:00'));assert(a.shell.innerHTML.includes('Different hours'));assert(a.shell.innerHTML.includes('0 sq ft'));assert(a.shell.innerHTML.includes('Not selected'));
+ assert.equal(a.window.cafeSetup.snapshot().ownerInStaffing,false);assert.equal(a.window.cafeSetup.snapshot().futureMode,'different');
+});
+test('legacy combined-cost warning stays on review and is not silently allocated or counted twice',async()=>{
+ const legacy={transactions:2000,ticket:8,labor:7000,rent:4000,costs:4567.89};
+ const a=app({data:café(),savedScope:'one',dataset:{scope:'one',owner:'owner',profileFigures:'enabled'},fetcher:async()=>({ok:true,status:200,json:async()=>({scenario:legacy})})});
+ a.action('load');await tick();
+ assert(a.shell.innerHTML.includes('Existing combined non-rent costs: $4,567.89'));assert(a.shell.innerHTML.includes('Split this between variable and other operating costs yourself'));
+ assert(a.shell.innerHTML.includes('Older calculator figures opened'));assert.equal(a.window.cafeSetup.snapshot().money.variable,null);assert.equal(a.window.cafeSetup.snapshot().money.other,null);assert.equal(M.baseline(a.window.cafeSetup.snapshot()).profit,null);
+});
+test('an unknown legacy combined cost stays Unknown in review rather than displaying a zero',async()=>{
+ const a=app({data:café(),savedScope:'one',dataset:{scope:'one',owner:'owner',profileFigures:'enabled'},fetcher:async()=>({ok:true,status:200,json:async()=>({scenario:{transactions:2000,ticket:8,labor:7000,rent:4000,costs:null}})})});
+ a.action('load');await tick();assert(a.shell.innerHTML.includes('Existing combined non-rent costs: Unknown'));assert(!a.shell.innerHTML.includes('Existing combined non-rent costs: $0'));assert.equal(a.window.cafeSetup.snapshot().money.variable,null);assert.equal(a.window.cafeSetup.snapshot().money.other,null);
+});

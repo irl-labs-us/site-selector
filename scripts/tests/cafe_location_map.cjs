@@ -34,7 +34,7 @@ test('confirmation retains a separate point across navigation/reload; edits inva
  const a=controller(data);a.window.cafeSetup.open();a.click({edit:'location'});const map=a.maps.at(-1);assert.deepEqual(Array.from(map.options.point),[-73.99,40.68]);
  map.options.onReady();assert.equal(a.snapshot().origin,data.origin);assert.equal(a.snapshot().location.confirmed,false);
  a.click({action:'confirm-location'});assert(a.snapshot().location.confirmed);assert.match(a.get('#setup-location-status').textContent,/confirmed/);
- a.click({action:'next'});assert(map.removed);assert.match(a.shell.innerHTML,/Location confirmed on map/);assert.equal(a.snapshot().money.sales,30000);
+ a.click({action:'next'});assert(map.removed);assert.match(a.shell.innerHTML,/<dt>Map location<\/dt><dd>Confirmed<\/dd>/);assert.equal(a.snapshot().money.sales,30000);
  const restored=controller(a.snapshot());restored.window.cafeSetup.open();restored.click({edit:'location'});assert.deepEqual(Array.from(restored.maps.at(-1).options.point),[-73.99,40.68]);
  restored.maps.at(-1).options.onReady();restored.changeAddress('Different fixture café');assert(!restored.snapshot().location.confirmed);assert.equal(restored.snapshot().origin,'');
  restored.maps.at(-1).options.onMove([-73.991,40.681]);assert(!restored.snapshot().location.confirmed);restored.click({action:'confirm-location'});assert(restored.snapshot().location.confirmed);

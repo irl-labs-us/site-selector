@@ -88,7 +88,7 @@ function layoutJourney(){
   window.positionWorksheetControls?.();
   $('add').hidden=!['Storefronts','Blocks'].includes(view);
   $('add').textContent=view==='Blocks'?'Add a block':'Add a storefront lead';
-  $('heading').textContent=({Discovery:'Find a block',Storefronts:'Your storefronts',Assessment:'Assess a storefront',Shortlist:'Saved places','Block detail':'Explore a block'})[view]||view;
+  $('heading').textContent=({Discovery:'Find a block',Storefronts:'Your storefronts',Assessment:'Assess a storefront',Shortlist:'Saved places','Block detail':'Explore a block',Compare:'Compare storefronts'})[view]||view;
   $('home-panel').hidden=!home;
   $('block-search-toolbar').hidden=!home;
   if(home){

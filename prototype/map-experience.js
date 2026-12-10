@@ -59,7 +59,7 @@ const mapExperience = (() => {
       const tabs=document.querySelector('.scout-tabs');tabs?.querySelector('[data-route="Listing leads"]')?.remove();if(tabs&&!tabs.querySelector('[data-route="Shortlist"]'))tabs.insertAdjacentHTML('beforeend','<button data-route="Shortlist">Saved places</button>');
       tabs?.querySelector('[data-show-listing-leads]')?.replaceChildren(document.createTextNode('Listing leads'));
       const heading=document.querySelector('.block-list .list-heading');if(heading){heading.querySelector('h3').textContent=num(count)+' blocks';heading.querySelector('p').textContent=cafeModel.adjusted(radiusSearch.cafeWeights)?'Your adjusted order':'Café model order';}
-      const leads=document.querySelector('.explorer-listings');if(leads){const n=leads.querySelector('.queue-counts')?.textContent.trim()||'';leads.querySelector('h3').textContent='Listing leads'+(n?' · '+n.replace(' matching',''):'');}
+      const leads=document.querySelector('.explorer-listings'),leadTitle=leads?.querySelector(':scope>h3');if(leadTitle){const n=leads.querySelector('.queue-counts')?.textContent.trim()||'';leadTitle.textContent='Listing leads'+(n?' · '+n.replace(' matching',''):'');}
       drawAreas();
       const map=document.querySelector('.browse-map');
       if(map){
@@ -76,7 +76,7 @@ const mapExperience = (() => {
       window.mapRecommendations?.afterRender();
     } finally{busy=false;}
   }
-  function renderLeadList(){const d=$('map-lead-dialog'),focus=document.activeElement?.hasAttribute('data-show-research');d.querySelector('.map-lead-content').innerHTML=areaExplorer.listingsHTML();if(focus)d.querySelector('[data-show-research]')?.focus();}
+  function renderLeadList(){const d=$('map-lead-dialog'),focus=document.activeElement?.hasAttribute('data-show-research');d.querySelector('.map-lead-content').innerHTML=areaExplorer.listingsHTML({heading:false});if(focus)d.querySelector('[data-show-research]')?.focus();}
   function openLeadList(){let d=$('map-lead-dialog');if(!d){d=document.createElement('dialog');d.id='map-lead-dialog';d.setAttribute('aria-labelledby','map-lead-title');d.innerHTML='<div class="dialog-heading"><h3 id="map-lead-title">Listing leads</h3><button data-map-close-lead-list aria-label="Close listing leads">×</button></div><div class="map-lead-content"></div>';document.body.append(d);}renderLeadList();if(!d.open)d.showModal();}
   function drawAreas(){
     if(!browseMap)return;const ids=config().neighborhoods,key=ids.join('|');

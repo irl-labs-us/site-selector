@@ -9,7 +9,7 @@
   let entrySeen=false;try{entrySeen=localStorage.getItem(entryKey)==='1';}catch{}
   const shell=document.getElementById('cafe-setup');
   const escape=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const currency=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:2}).format(n);
+  const currency=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',minimumFractionDigits:Math.round(Math.abs(Number(n))*100)%100===0?0:2,maximumFractionDigits:2}).format(n);
   const labels={sales:'Monthly sales',variable:'Variable costs',staffing:'Staffing',ownerPay:'Your own pay',other:'Other operating costs',rent:'Current base rent',extras:'Current occupancy extras',target:'Desired monthly business profit',ownerPayIncluded:'Whether your pay is included in staffing'};
   const titles={location:'Your café',hours:'Opening hours',sales:'Monthly sales',costs:'Monthly costs',target:'Profit target',goals:'Your priorities',customers:'Customers you want',space:'Space you need',review:'Review your café'};
   const customers={residents:'Nearby residents',workers:'Nearby workers',commuters:'Commuters',weekend:'Weekend visitors'};
@@ -42,12 +42,15 @@
   function status(text){message=text;const node=shell.querySelector('#setup-status');if(node)node.textContent=text;}
   function update(patch){Object.assign(data,patch);data.complete=false;remember();}
   function selected(){return data.order.filter(g=>data.goals.includes(g));}
-  function input(id,label,value,hint='',type='text') {
-    return '<label for="'+id+'">'+escape(label)+'</label><input id="'+id+'" type="'+type+'" value="'+escape(value??'')+'" '+
-      (type==='number'?'min="0" max="1000000000" step="0.01" inputmode="decimal"':'maxlength="160"')+'>'+
-      (hint?'<small>'+escape(hint)+'</small>':'');
+  function input(id,label,value,hint='',type='text',unit='') {
+    const description=[unit?id+'-unit':'',hint?id+'-hint':''].filter(Boolean).join(' ');
+    const control='<input id="'+id+'" type="'+type+'" value="'+escape(value??'')+'" '+
+      (description?'aria-describedby="'+description+'" ':'')+
+      (type==='number'?'min="0" max="1000000000" step="0.01" inputmode="decimal"':'maxlength="160"')+'>';
+    return '<label for="'+id+'">'+escape(label)+'</label>'+(unit?'<div class="money-input"><span id="'+id+'-unit">'+escape(unit)+'</span>'+control+'</div>':control)+
+      (hint?'<small id="'+id+'-hint">'+escape(hint)+'</small>':'');
   }
-  function cash(k,hint=''){return input('setup-money-'+k,labels[k],data.money[k],hint,'number');}
+  function cash(k,hint=''){return input('setup-money-'+k,labels[k],data.money[k],hint,'number','$/month');}
   function radio(name,value,label,checked){return '<label class="setup-choice"><input type="radio" name="'+name+'" value="'+value+'" '+(checked?'checked':'')+'>'+escape(label)+'</label>';}
   function check(id,label,checked){return '<label class="setup-choice"><input type="checkbox" id="'+id+'" '+(checked?'checked':'')+'>'+escape(label)+'</label>';}
   function note(text){return '<p class="setup-note">'+escape(text)+'</p>';}
@@ -133,7 +136,7 @@
     'Variable costs are '+(100*data.money.variable/data.money.sales).toFixed(1)+'% of sales. This is derived, not an additional cost.':
     'Enter positive sales and variable costs to calculate their share of sales.';}
   function legacyNote(){return loadedLegacy?.costs!==undefined ?
-    note('Existing combined non-rent costs: '+currency(loadedLegacy.costs)+'. Split this between variable and other operating costs yourself; it has not been entered twice.') : '';}
+    note('Existing combined non-rent costs: '+monthly(loadedLegacy.costs)+'. Split this between variable and other operating costs yourself; it has not been entered twice.') : '';}
   function hoursContent(){
     const active=futureTab?data.futureHours:data.hours;
     return '<p>Set each day separately. Not entered is different from closed.</p>'+
@@ -178,23 +181,33 @@
       '<button data-action="feedback">Preview a separate feedback note</button><div id="setup-feedback"></div></details>'+
       note('Your opportunities balance the priorities with supported evidence. Missing goals stay unassessed; the blue map recommendations use these same goals. Café-model context stays separate.');
   }
-  function reviewSection(key,text){return '<section class="setup-review"><div class="setup-review-head"><h2>'+titles[key]+'</h2><button data-edit="'+key+'">Edit</button></div><p>'+text+'</p></section>';}
+  function reviewSection(key,html){return '<section class="setup-review"><div class="setup-review-head"><h2>'+titles[key]+'</h2><button data-edit="'+key+'" aria-label="Edit '+titles[key]+'">Edit</button></div>'+html+'</section>';}
+  function reviewRows(rows){return '<dl class="setup-values">'+rows.map(([label,value])=>'<div><dt>'+escape(label)+'</dt><dd>'+escape(value)+'</dd></div>').join('')+'</dl>';}
+  function monthly(value){return value===null?'Unknown':currency(value)+'/month';}
+  function reviewHours(hours){
+    const groups=new Map();hours.forEach(([open,from,to],i)=>{
+      const text=open===null?'Unknown':!open?'Closed':(from===null?'Opening unknown':time(from))+'–'+(to===null?'closing unknown':time(to));
+      groups.set(text,[...(groups.get(text)||[]),M.days[i].slice(0,3)]);
+    });return reviewRows([...groups].map(([text,days])=>[days.join(', '),text]));
+  }
   function reviewContent(){
-    return baselineContent()+reviewSection('location',escape(data.address)+(data.location?.confirmed?'<br>Location confirmed on map':'<br>Map location not confirmed')+(data.origin?'<br>'+escape(originLabel()):'<br>Modeled street stretch not selected'))+
-      reviewSection('hours',escape(data.futureMode==='unknown'?'New location: I don’t know yet':data.futureMode==='same'?'New location: same as current café':'New location: different hours'))+
-      reviewSection('sales',ratioText())+reviewSection('costs','Current costs and owner pay, entered once.')+
-      reviewSection('target',data.money.target===null?'Not entered':currency(data.money.target)+'/month after owner pay')+
-      reviewSection('goals',selected().map((g,i)=>(i+1)+'. '+escape(M.goals[g][0])).join('<br>')+(data.otherGoal?'<br>Other: '+escape(data.otherGoal):''))+
-      (data.goals.includes('customers')?reviewSection('customers',data.customers.map(k=>customers[k]).join(', ')||'None selected'):'')+
-      (data.goals.includes('space')?reviewSection('space','Requirements saved; storefront facts still need confirmation.'):'')+
+    const m=data.money,ratio=m.sales>0&&m.variable!==null?(100*m.variable/m.sales).toFixed(1)+'% · derived':'Unknown';
+    const ownPay=data.ownerInStaffing===true?'Included in staffing':data.ownerInStaffing===false?monthly(m.ownerPay):'Inclusion not specified'+(m.ownerPay===null?'':' · separate entry '+monthly(m.ownerPay));
+    return baselineContent()+reviewSection('location',reviewRows([['Address',data.address||'Unknown'],['Map location',data.location?.confirmed?'Confirmed':'Not confirmed'],['Modeled stretch',data.origin?originLabel():'Not selected']]))+
+      reviewSection('hours','<p class="review-caption">Current café</p>'+reviewHours(data.hours)+'<p>New location: '+(data.futureMode==='unknown'?'Unknown · using current café hours for now':data.futureMode==='same'?'Same as current café':'Different hours')+'</p>'+(data.futureMode==='different'?reviewHours(data.futureHours):''))+
+      reviewSection('sales',reviewRows([['Sales',monthly(m.sales)],['Variable costs',monthly(m.variable)],['Share of sales',ratio]]))+
+      reviewSection('costs',reviewRows([['Staffing',monthly(m.staffing)],['Your own pay',ownPay],['Other operating costs',monthly(m.other)],['Current base rent',monthly(m.rent)],['Current occupancy extras',monthly(m.extras)]]))+
+      reviewSection('target',reviewRows([['After owner pay',monthly(m.target)]]))+
+      reviewSection('goals','<ol>'+selected().map(g=>'<li>'+escape(M.goals[g][0])+'</li>').join('')+'</ol>'+(data.otherGoal?'<p>Other: '+escape(data.otherGoal)+'</p><small>This goal is saved privately and is not assessed.</small>':''))+
+      (data.goals.includes('customers')?reviewSection('customers','<p>'+escape(data.customers.map(k=>customers[k]).join(', ')||'None selected')+'</p>'):'')+
+      (data.goals.includes('space')?reviewSection('space',reviewRows([['Usable indoor area',data.space.area===null?'Unknown':data.space.area.toLocaleString('en-US')+' sq ft'],['Kitchen ventilation',data.space.kitchen?'Requested':'Not selected'],['Customer restroom',data.space.restroom?'Requested':'Not selected'],['Step-free entrance',data.space.stepFree?'Requested':'Not selected']])+'<small>Requirements only; storefront facts still need confirmation.</small>'):'')+
       '<fieldset><legend>At the new location</legend>'+radio('setup-format','same','Another café like my current one',data.format==='same')+
       radio('setup-format','change','Change the format',data.format==='change')+'</fieldset>'+
       (data.format==='change'?note('Review sales, staffing and operating costs for the changed format before relying on a location scenario.'):'')+
-      coverageContent()+'<div class="setup-actions">'+(personal?'<button data-action="save">Save setup to my private profile</button><button data-action="load">Open saved setup</button>':
+      '<details class="review-coverage"><summary>Modeled 8–9 a.m. coverage</summary>'+coverageContent()+'</details>'+legacyNote()+'<div class="setup-actions">'+(personal?'<button data-action="save">Save setup to my private profile</button><button data-action="load">Open saved setup</button>':
       root.scope && root.profileFigures==='enabled'?'<a id="setup-signin" href="/account">Sign in to save to a private profile</a>':'<small>Private profile saving is not enabled here. Entries remain in this tab.</small>')+
       '</div>'+(personal?'<button class="setup-secondary" data-action="delete-profile">'+M.profileRemoval.label+'</button>':'')+
-      '<button data-action="clear">Clear this tab’s setup and scenarios</button>'+
-      note('Use this baseline to compare location evidence and editable sales and rent scenarios.');
+      '<details class="setup-data"><summary>Tab data</summary><button data-action="clear">Clear this tab’s setup and scenarios</button></details>';
   }
   function validateStep(){
     const form=shell.querySelector('.setup-content');

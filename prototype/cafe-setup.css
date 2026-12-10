@@ -9,3 +9,19 @@
 .setup-location-frame{position:relative;height:250px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#edf0eb}.setup-app #setup-location-map{height:100%;width:100%}.setup-location-pin{position:absolute;left:50%;top:50%;width:25px;height:34px;transform:translate(-50%,-100%);pointer-events:none;fill:var(--green);stroke:white;stroke-width:1.5}.setup-location-pin circle{fill:white;stroke:none}.setup-app .setup-location-evidence{margin:16px 0}.setup-app #setup-location-status{font-size:14px;line-height:1.4;margin:10px 0}.setup-app #setup-location-map button{min-height:30px}.setup-app #setup-location-map .mapboxgl-ctrl-attrib-button{min-height:24px}
 /* B2: long labels keep their own input directly below them on phones. */
 @media(max-width:500px){.setup-app .setup-pair{grid-template-columns:minmax(0,1fr);gap:0}}
+/* B3: review actual values and units without reopening each worksheet step. */
+.setup-values{margin:10px 0;font-size:15px}
+.setup-values>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:12px;padding:5px 0;border-bottom:1px solid var(--line)}
+.setup-values dt{font-weight:400;color:var(--muted)}
+.setup-values dd{margin:0;text-align:right;font-weight:600;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.setup-app .review-caption{font-weight:600;font-size:14px;margin:8px 0 0}
+.setup-app .setup-review-head{gap:12px;align-items:flex-start}
+.setup-app .setup-review-head button{flex:none;min-height:44px}
+.setup-app .setup-review-head h2{padding-top:8px}
+.setup-app .setup-review ol{padding-left:22px;margin:8px 0}
+.setup-app .review-coverage>summary,.setup-app .setup-data>summary{min-height:44px;padding:10px 0}
+.setup-app .money-input{display:flex;align-items:center;gap:8px;min-width:0}
+.setup-app .money-input>span{flex:none;color:var(--muted);font-size:14px;white-space:nowrap}
+.setup-app .money-input>input{min-width:0;flex:1}
+.setup-app .setup-actions .primary{background:var(--green);color:white;border-color:var(--green)}
+.setup-app fieldset{border:1px solid var(--line);border-radius:var(--control-radius)}

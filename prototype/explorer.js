@@ -217,13 +217,13 @@ const areaExplorer = (() => {
       (item.origin==='research'?(item.pin?'Approximate parcel point; entrance unverified.':'Location not mapped. Confirm this address before comparing blocks.'):item.record?(item.record.precision==='entrance'?'Entrance pin recorded.':'Approximate address pin. Confirm the specific entrance.'):'Confirm the unit and pin before a visit.')+
       '</p><div class="actions"><button class="primary" data-explorer-listing="'+esc(item.id)+'">View listing</button>'+saveButton(item.id,item.name)+'</div></article>';
   }
-  function listingsHTML() {
+  function listingsHTML({heading=true}={}) {
     const unplaced=unplacedResearch();
     const listings=matchingListings(),selectedIds=new Set(listings.map(item=>item.id));
     const selectedBlock=settings.block&&lookupBrooklynBlock(settings.block,journeyOptions());
     const others=settings.block?matchingListings(searchBlocks,{blockScope:true}).filter(item=>!selectedIds.has(item.id)):[];
-    return '<section class="explorer-listings" aria-labelledby="listing-leads-title"><h3 id="listing-leads-title" tabindex="-1">'+
-      (settings.block?'Listing leads near this block':'Listing leads in your search')+'</h3>'+
+    return '<section class="explorer-listings" '+(heading?'aria-labelledby="listing-leads-title"':'aria-label="Listing leads"')+'>'+(heading?'<h3 id="listing-leads-title" tabindex="-1">'+
+      (settings.block?'Listing leads near this block':'Listing leads in your search')+'</h3>':'')+
       '<label class="research-queue-filter"><input type="checkbox" data-show-research'+(settings.showResearch?' checked':'')+'> Show leads to research</label>'+
       '<p class="queue-counts"><strong>'+listings.length+' matching'+(unplaced.length?' · '+unplaced.length+' need location matching':'')+'</strong></p>'+
       (selectedBlock?'<p class="meta">Selected · '+esc(corridorLabel(selectedBlock))+'</p>':'')+'<details class="queue-source-summary"><summary>Sources and filters</summary><p class="meta">'+
@@ -252,7 +252,7 @@ const areaExplorer = (() => {
     const watched=(s.watchedBlocks||[]).includes(block.id),count=matchingListings([block],{blockScope:true}).length;
     const action=count?'<button class="primary" data-listings-block="'+esc(block.id)+'">View listing leads ('+count+')</button>':
       '<p>No matching storefront leads recorded here. Check for lease signs when you walk this stretch.</p>'+
-      '<button data-capture-on-block="'+esc(block.id)+'">Add a storefront here</button> <button data-other-leads>Explore other leads</button> <button data-listings-block="'+esc(block.id)+'">View block results</button>';
+      '<button class="primary" data-capture-on-block="'+esc(block.id)+'">Add a storefront here</button> <button data-other-leads>Explore other leads</button> <button data-listings-block="'+esc(block.id)+'">View block results</button>';
     return '<div class="workspace-actions">'+action+'<button class="secondary-save" aria-pressed="'+watched+'" data-watch="'+esc(block.id)+'">'+
       (watched?'Remove from saved blocks':'Save this block')+'</button></div>'+(window.visitPlanner?.blockStep(block)||'');
   }
@@ -434,7 +434,7 @@ const areaExplorer = (() => {
   function renderListingDetail() {
     const item=inventory({includeStale:true}).find(l=>l.id===selection);
     if(!item){
-      $('cards').innerHTML='<section class="listing-detail"><button data-explorer-back>← Back to map and results</button>'+
+      $('cards').innerHTML='<section class="listing-detail"><button data-explorer-back>← Back to map</button>'+
         '<p>This listing is no longer available in the recorded inventory. Return to exploration to review current leads.</p></section>';return;
     }
     const lead=item.record?{
@@ -450,7 +450,7 @@ const areaExplorer = (() => {
       if(['http:','https:'].includes(url.protocol)&&!url.username&&!url.password)source=url.href;
     }catch{}
     const unit=lead.leaseDetails?.unit||lead.unit||'';
-    $('cards').innerHTML='<section class="listing-detail"><button data-explorer-back>← Back to map and results</button>'+
+    $('cards').innerHTML='<section class="listing-detail"><button data-explorer-back>← Back to map</button>'+
       '<section class="card"><h2 tabindex="-1" id="listing-title">'+esc(item.name)+'</h2>'+saveButton(item.id,item.name)+(item.origin==='research'?'<p class="research-queue-tag">Lead to research</p>':'')+'<p>'+esc(item.evidence)+'</p><p>'+
       (unit?esc(unit)+' · ':'')+
       (item.monthly==null?'Rent unknown':money(item.monthly)+'/month base')+' · '+
