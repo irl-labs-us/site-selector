@@ -16,7 +16,7 @@
   const streets=discoveryCorridors.map(([name,start,end,lon,lat])=>({id:[name,start,end,lon,lat].join('|'),name,bounds:[start,end],pin:[lon,lat]}));
   const streetsById=new Map(streets.map(c=>[c.id,c]));
   let data=M.blank(), step='entry', editing=false, revision=0, busy=false, ended=false, message='', storageError=false;
-  let hoursReturn=null,locationMap=null,mapReady=false;
+  let hoursReturn=null,priorityReturn=null,locationMap=null,mapReady=false;
   let info=null, futureTab=false, suggestions=[], loadedLegacy=null, settingsButton=null, startupPending=false;
   const backgrounds=new Map();
   function active(on){
@@ -58,7 +58,7 @@
       '<div class="setup-content">'+(at>=0?'<div class="setup-progress" aria-label="Step '+(at+1)+' of '+steps.length+'">'+steps.map((_,i)=>'<i class="'+(i<=at?'done':'')+'"></i>').join('')+'</div>':'')+
       '<h1 tabindex="-1">'+escape(titles[step] || 'Do you have a current café location?')+'</h1>'+content()+
       '<p id="setup-error" class="setup-error" role="alert"></p><p id="setup-status" role="status">'+escape(message)+'</p>'+
-      (step!=='entry'?'<div class="setup-footer"><button class="setup-primary" data-action="next">'+(hoursReturn?'Return to opportunities':editing?'Return to review':step==='review'?'Find opportunities':'Next')+'</button>'+
+      (step!=='entry'?'<div class="setup-footer"><button class="setup-primary" data-action="next">'+(priorityReturn?(step===prioritySteps().at(-1)?'Apply priorities & return to map':'Next'):hoursReturn?'Return to opportunities':editing?'Return to review':step==='review'?'Find opportunities':'Next')+'</button>'+
         '<button class="setup-secondary" data-action="explore">Explore without finishing</button><small>Unsaved entries stay in this tab. Save a private profile copy where available.</small></div>':'')+'</div>';
     if(step==='location')mountLocationMap();
     if(storageError)status('Tab saving is unavailable. Keep this page open; your entries are still here.');
@@ -175,7 +175,7 @@
       '<details '+(data.otherGoal?'open':'')+'><summary>Something else matters?</summary><label for="setup-other-goal">Your own goal</label>'+
       '<textarea id="setup-other-goal" maxlength="240" rows="3">'+escape(data.otherGoal)+'</textarea><small>Kept privately with this setup. It does not affect recommendations yet.</small>'+
       '<button data-action="feedback">Preview a separate feedback note</button><div id="setup-feedback"></div></details>'+
-      note('Your opportunities balance the priorities with supported evidence. Missing goals stay unassessed; the map keeps its separate café-model ranking.');
+      note('Your opportunities balance the priorities with supported evidence. Missing goals stay unassessed; the blue map recommendations use these same goals. Café-model context stays separate.');
   }
   function reviewSection(key,text){return '<section class="setup-review"><div class="setup-review-head"><h2>'+titles[key]+'</h2><button data-edit="'+key+'">Edit</button></div><p>'+text+'</p></section>';}
   function reviewContent(){
@@ -210,9 +210,13 @@
   function fail(text){shell.querySelector('#setup-error').textContent=text;return false;}
   function moveTo(next){step=next;message='';render();}
   function explore(){
+    priorityReturn=null;
     locationMap?.destroy();locationMap=null;mapReady=false;hoursReturn=null;startupPending=false;entrySeen=true;try{localStorage.setItem(entryKey,'1');}catch{};remember();shell.hidden=true;document.body.style.overflow='';active(false);
     requestAnimationFrame(()=>{if(typeof browseMap!=='undefined'&&browseMap)browseMap.invalidateSize?.();});
+    document.dispatchEvent?.(new Event('cafe-profile-change'));
   }
+  const prioritySteps=()=>['goals',...(data.goals.includes('customers')?['customers']:[]),...(data.goals.includes('space')?['space']:[])];
+  function returnFromPriorities(){const resume=priorityReturn;editing=false;explore();resume?.();}
   function returnFromHours(){const resume=hoursReturn;editing=false;explore();resume?.();}
   function lookup(){
     const q=data.address.trim();
@@ -318,11 +322,13 @@
     else if(action==='lookup')lookup();
     else if(action==='confirm-location'){if(mapReady&&data.location&&data.address.trim()){update({location:{pin:[...data.location.pin],confirmed:true}});locationStatus();suggestions=nearbyStreets(data.location.pin).slice(0,5);showMatches();}}
     else if(action==='back'){
+      if(priorityReturn){const flow=prioritySteps(),index=flow.indexOf(step);if(index>0)moveTo(flow[index-1]);else returnFromPriorities();return;}
       if(hoursReturn){returnFromHours();return;}
       if(editing){editing=false;moveTo('review');}
       else{const steps=M.steps(data),i=steps.indexOf(step);moveTo(i>0?steps[i-1]:'entry');}
     }else if(action==='next'){
       if(!validateStep())return;
+      if(priorityReturn){const flow=prioritySteps(),index=flow.indexOf(step);if(index<flow.length-1)moveTo(flow[index+1]);else returnFromPriorities();return;}
       if(hoursReturn){returnFromHours();return;}
       if(step==='review'){data.complete=true;remember();explore();window.cafeOpportunities?.open();return;}
       if(editing){editing=false;moveTo('review');}
@@ -335,7 +341,7 @@
       remember();status('Existing sales, staffing and rent copied where available. Review them; the cost split and owner pay remain unanswered. Your selected location has not changed.');
     }else if(action==='save'||action==='load')profile(action);
     else if(action==='delete-profile')profile('delete');
-    else if(action==='clear'&&confirm('Clear this tab’s café setup and location scenarios? Your profile copy and saved places will remain.')){hoursReturn=null;data=M.blank();entrySeen=false;try{localStorage.removeItem(entryKey);}catch{};window.cafeOpportunities?.clear();remember();moveTo('entry');}
+    else if(action==='clear'&&confirm('Clear this tab’s café setup and location scenarios? Your profile copy and saved places will remain.')){hoursReturn=null;priorityReturn=null;data=M.blank();entrySeen=false;try{localStorage.removeItem(entryKey);}catch{};window.cafeOpportunities?.clear();remember();moveTo('entry');}
     else if(action==='feedback'){
       const slot=shell.querySelector('#setup-feedback');
       slot.replaceChildren();const p=document.createElement('p');p.textContent=data.otherGoal||'Enter your goal first.';slot.append(p);
@@ -376,11 +382,12 @@
     }catch(error){status(error instanceof TypeError?'Connection unavailable. Your setup remains in this tab.':error.message);}
     finally{busy=false;}
   }
-  function endSession(){locationMap?.destroy();locationMap=null;mapReady=false;hoursReturn=null;ended=true;data=M.blank();try{sessionStorage.removeItem(draftKey);}catch{};shell.replaceChildren();}
+  function endSession(){locationMap?.destroy();locationMap=null;mapReady=false;hoursReturn=null;priorityReturn=null;ended=true;data=M.blank();try{sessionStorage.removeItem(draftKey);}catch{};shell.replaceChildren();}
   const previousEnd=window.endCafeSetupSession;
   window.endCafeSetupSession=()=>{previousEnd?.();endSession();};
-  window.cafeSetup={open:()=>{if(!ended){hoursReturn=null;startupPending=false;step=data.address.trim()?'review':'entry';editing=false;render();}},
-    editHours:onReturn=>{if(!ended){startupPending=false;step='hours';editing=true;futureTab=false;hoursReturn=typeof onReturn==='function'?onReturn:null;render();}},
+  window.cafeSetup={open:()=>{if(!ended){hoursReturn=null;priorityReturn=null;startupPending=false;step=data.address.trim()?'review':'entry';editing=false;render();}},
+    editPriorities:onReturn=>{if(!ended){hoursReturn=null;priorityReturn=typeof onReturn==='function'?onReturn:null;startupPending=false;step='goals';editing=true;render();}},
+    editHours:onReturn=>{if(!ended){priorityReturn=null;startupPending=false;step='hours';editing=true;futureTab=false;hoursReturn=typeof onReturn==='function'?onReturn:null;render();}},
     snapshot:()=>copy(data),hasDraft:()=>!!data.address||M.moneyKeys.some(k=>data.money[k]!==null)};
   const tools=document.querySelector('.app-tools>div');
   if(tools){settingsButton=document.createElement('button');settingsButton.type='button';settingsButton.textContent=data.address.trim()?'Edit my café':'Add my café';settingsButton.onclick=()=>window.cafeSetup.open();tools.prepend(settingsButton);tools.parentElement.querySelector('summary').textContent='Settings';}

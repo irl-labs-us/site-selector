@@ -276,7 +276,9 @@ test('opportunity controller retains separate tab drafts, invalidates review aft
   assert.match(app.shell.innerHTML,/Using your current café hours for now/);
   app.click({op:'hours'});assert(app.shell.hidden);assert.equal(typeof app.resumeHours,'function');app.resumeHours();assert.match(app.shell.innerHTML,/Sales &amp; rent scenario|Sales & rent scenario/);
 
+  assert.equal(app.window.cafeOpportunities.mapSnapshot().result.rows.find(r=>r.candidate.id==='one').raw.profit,null);
   app.field('extras','500');app.field('askingRent','5200');app.review();
+  assert.equal(app.window.cafeOpportunities.mapSnapshot().result.rows.find(r=>r.candidate.id==='one').raw.profit,6100);
   assert.match(app.node('#op-results').innerHTML,/\$6,300/);assert.match(app.node('#op-results').innerHTML,/\$6,100/);
   app.click({op:'list'});assert.match(app.shell.innerHTML,/Places to explore/);assert.match(app.shell.innerHTML,/Based on: More profit/);assert(!app.shell.innerHTML.includes('Partial evidence order'));assert.match(app.shell.innerHTML,/<details><summary>Evidence and priority details<\/summary><p>Still to check:/);assert.equal((app.shell.innerHTML.match(/data-op-scenario=/g)||[]).length,4);
   app.click({opMore:'1'});assert.equal((app.shell.innerHTML.match(/data-op-scenario=/g)||[]).length,6);
@@ -284,16 +286,19 @@ test('opportunity controller retains separate tab drafts, invalidates review aft
   app.window.cafeOpportunities.open('one');assert.match(app.shell.innerHTML,/id="op-extras"[^>]*value="500"/);
   app=controller('alpha');app.window.cafeOpportunities.open('one');
   assert.match(app.shell.innerHTML,/\$6,300/); // Same-tab reload restores reviewed scenario.
-  profile.hours[0]=[false,null,null];app.window.cafeOpportunities.open('one');assert.match(app.shell.innerHTML,/Review the assumptions above/);assert.match(app.shell.innerHTML,/id="op-extras"[^>]*value="500"/);
+  profile.hours[0]=[false,null,null];
+  assert.equal(app.window.cafeOpportunities.mapSnapshot().result.rows.find(r=>r.candidate.id==='one').raw.profit,null);
+  app.window.cafeOpportunities.open('one');assert.match(app.shell.innerHTML,/Review the assumptions above/);assert.match(app.shell.innerHTML,/id="op-extras"[^>]*value="500"/);
   profile.money.staffing=15000;app.window.cafeOpportunities.open('one');
   assert.match(app.shell.innerHTML,/Review the assumptions above/);
   assert.match(app.shell.innerHTML,/id="op-staffing"[^>]*value="14000"/); // Preserve deliberate site edits.
   app.click({op:'map'});assert.equal(app.route,'Discovery');assert(app.toggled);
   const other=controller('beta');other.window.cafeOpportunities.open('one');
+  assert.equal(other.window.cafeOpportunities.mapSnapshot().result.rows.find(r=>r.candidate.id==='one').raw.profit,null);
   assert.match(other.shell.innerHTML,/id="op-extras"[^>]*value=""/); // No cross-scope financial restore.
   app.window.cafeOpportunities.clear();assert.equal(storage.has('site-selector-opportunity-session-v1'),false);
   app.window.cafeOpportunities.open('one');assert.match(app.shell.innerHTML,/id="op-extras"[^>]*value=""/);
-  app.window.endCafeSetupSession();assert.equal(storage.has('site-selector-opportunity-session-v1'),false);assert.equal(app.shell.hidden,true);
+  app.window.endCafeSetupSession();assert.equal(app.window.cafeOpportunities.mapSnapshot(),null);assert.equal(storage.has('site-selector-opportunity-session-v1'),false);assert.equal(app.shell.hidden,true);
 });
 
 test('unknown future hours reuse current hours without rewriting the profile or inventing evidence',()=>{

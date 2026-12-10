@@ -42,7 +42,7 @@ const mapExperience = (() => {
       const persistentTabs=document.querySelector('.scout-tabs');if(persistentTabs&&persistentTabs.parentElement!==document.querySelector('main'))document.querySelector('main').append(persistentTabs);
       if(persistentTabs){persistentTabs.hidden=!(active||view==='Shortlist');persistentTabs.onclick=e=>handleJourney(e);}
       document.body.classList.toggle('map-list-open',active&&(view==='Listing leads'||config().mode==='list'));
-      if(!active){document.getElementById('block-visit-drawer')?.remove();$('map-lead-dialog')?.close();return;}
+      if(!active){document.getElementById('block-visit-drawer')?.remove();$('map-lead-dialog')?.close();window.mapRecommendations?.afterRender();return;}
       if(view==='Discovery')document.querySelector('.block-list>.explorer-listings')?.remove();
       const menu=document.querySelector('.app-tools>div');
       if(menu&&!menu.querySelector('[data-map-tools]'))menu.insertAdjacentHTML('beforeend','<div data-map-tools><button data-route="Locations">Check an address</button><button data-new-storefront>Add a storefront</button><button data-reset-search="all">Reset map search</button></div>');
@@ -64,7 +64,7 @@ const mapExperience = (() => {
       const map=document.querySelector('.browse-map');
       if(map){
         let layers=$('map-layers');if(!layers){layers=document.createElement('details');layers.id='map-layers';layers.innerHTML='<summary>Layers</summary><div><label><input type="checkbox" data-map-listing-layer> Listing leads</label><small>Recorded leads · availability unverified</small><button data-map-open-lead-list>View lead list</button></div>';map.append(layers);}
-        layers.querySelector('input').checked=!!c.showLeads;
+        layers.querySelector('[data-map-listing-layer]').checked=!!c.showLeads;
         if($('map-lead-dialog')?.open)renderLeadList();
         if(!map.querySelector('#ranked-list-toggle'))map.insertAdjacentHTML('beforeend','<button id="ranked-list-toggle" class="primary" data-map-list></button>');
         const toggle=$('ranked-list-toggle');toggle.textContent=c.mode==='list'?'Show map':'Ranked list · '+num(count);
@@ -73,6 +73,7 @@ const mapExperience = (() => {
         if(list&&!list.querySelector('[data-map-list-close]'))list.insertAdjacentHTML('afterbegin','<button class="map-list-close" data-map-list-close>Show map ↓</button>');
         if(selected&&view==='Discovery')drawDrawer();
       }
+      window.mapRecommendations?.afterRender();
     } finally{busy=false;}
   }
   function renderLeadList(){const d=$('map-lead-dialog'),focus=document.activeElement?.hasAttribute('data-show-research');d.querySelector('.map-lead-content').innerHTML=areaExplorer.listingsHTML();if(focus)d.querySelector('[data-show-research]')?.focus();}
@@ -102,8 +103,8 @@ const mapExperience = (() => {
   }
   function openFilters(){
     const dialog=$('filter-dialog'),form=$('filter-form');let original=config();
-    $('filter-title').textContent='Filters & ranking';
-    const fill=(c,w)=>{$('filter-fields').innerHTML=filterHTML(c,w);$('filter-fields').dataset.panel='';};
+    $('filter-title').textContent='Filters & priorities';
+    const fill=(c,w)=>{$('filter-fields').innerHTML=filterHTML(c,w);$('filter-fields').dataset.panel='';window.mapRecommendations?.filters();};
     fill(original,radiusSearch.cafeWeights);
     form.querySelector('.filter-footer').innerHTML='<button type="button" id="map-reset">Reset</button><output id="map-filter-count" aria-live="polite"></output><button class="primary">Show blocks</button>';
     form.oninput=form.onchange=()=>{
@@ -124,7 +125,7 @@ const mapExperience = (() => {
     function weights(){return Object.fromEntries([...form.querySelectorAll('[data-map-weight]')].map(x=>[x.dataset.mapWeight,Number(x.value)]));}
     function preview(){
       try{const c=draft(),n=areaExplorer.previewMapFilters(c,weights()).length;
-        $('map-filter-count').textContent=num(n)+' blocks';$('map-filter-error').textContent='';
+        $('map-filter-count').textContent=window.mapRecommendations?num(mapRecommendations.filterCount(c))+' recommended':num(n)+' café-model blocks';$('map-filter-error').textContent='';
       }catch(e){$('map-filter-error').textContent=e.message;$('map-filter-count').textContent='Check filters';}
     }
     form.onsubmit=e=>{e.preventDefault();if(!form.reportValidity())return;try{const c=draft();selected=null;const fit=c.neighborhoods.join('|')!==original.neighborhoods.join('|');if(c.neighborhoods.length){radiusSearch.center=null;if(fit)c.mapView=null;}dialog.close();areaExplorer.applyMapFilters(c,weights());if(fit&&c.neighborhoods.length){const coords=areas.filter(a=>c.neighborhoods.includes(a.id)).flatMap(a=>a.geometry.coordinates.flat(2)).map(p=>[p[1],p[0]]);browseMap?.fitBounds(coords,{padding:[80,30],animate:false});areaExplorer.captureViewport();areaExplorer.save();requestAnimationFrame(()=>{if($('search-map-area'))$('search-map-area').hidden=true;});}}catch(error){$('map-filter-error').textContent=error.message;}};
@@ -148,6 +149,7 @@ const mapExperience = (() => {
     drawer.innerHTML='<div class="visit-heading"><div><small>'+'Brooklyn '+(radiusSearch.result?.adjusted?'adjusted':'model')+' rank '+num(b.cafe.rank)+' · '+h(cafeBandLabel(b))+'</small><h2>'+h(b.name)+'</h2><p>'+h(b.bounds.join(' to '))+'</p></div><button data-map-dismiss aria-label="Close block preview">×</button></div>'+
       (expanded?'<div class="visit-scroll"><h3 tabindex="-1">Before you visit</h3>'+visitHTML(b,st)+'</div>':'<p class="block-summary-neighborhood">'+h(areaNames(neighborhoodsFor(b)).join(' / '))+'</p>'+summaryMetrics(b))+
       '<div class="visit-actions"><button class="primary" data-map-expand>'+(expanded?'Collapse':'Before you visit')+'</button><button data-watch="'+h(saved||b.id)+'" aria-pressed="'+!!saved+'">'+(saved?'Saved':'Save')+'</button></div>';
+    window.mapRecommendations?.afterDrawer();
     if(prior){const scroll=drawer.querySelector('.visit-scroll');if(scroll)scroll.scrollTop=prior.scroll;const address=drawer.querySelector('#visit-address');if(address)address.value=prior.address;drawer.querySelectorAll('.visit-scroll details').forEach(d=>{const key=d.querySelector('summary')?.textContent;if(prior.details.has(key))d.open=prior.details.get(key);});}
   }
   function visitHTML(b,st){
@@ -221,7 +223,7 @@ const mapExperience = (() => {
   },true);
   document.addEventListener('change',e=>{if(e.target.hasAttribute('data-map-listing-layer'))areaExplorer.setLeadLayer(e.target.checked);});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('map-layers')?.open){$('map-layers').open=false;$('map-layers').querySelector('summary')?.focus();return;}if(e.key==='Escape'&&selected&&!document.querySelector('dialog[open]')){selected=null;$('block-visit-drawer')?.remove();returnFocus?.isConnected&&returnFocus.focus();}});
-  return {dismiss:()=>{selected=null;$('block-visit-drawer')?.remove();},afterRender,cards,inspect,neighborhoodsFor,matchesNeighborhood,traffic};
+  return {dismiss:()=>{selected=null;window.mapRecommendations?.dismiss();$('block-visit-drawer')?.remove();},afterRender,cards,inspect,neighborhoodsFor,matchesNeighborhood,traffic};
 })();
 window.mapExperience=mapExperience;
 areaExplorer.refresh();

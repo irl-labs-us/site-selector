@@ -54,7 +54,7 @@
   }
   const ready=d=>!!d?.reviewed && d.reviewStamp===stamp();
   const ranked=()=>M.rankOpportunities(profile,universe,Object.fromEntries(Object.entries(drafts).map(([id,d])=>[id,{...d,reviewed:ready(d)}])));
-  function close(){shell.hidden=true;document.body.style.overflow='';lock(false);requestAnimationFrame(()=>{if(typeof browseMap!=='undefined'&&browseMap)browseMap.invalidateSize?.();});}
+  function close(){shell.hidden=true;document.body.style.overflow='';lock(false);requestAnimationFrame(()=>{if(typeof browseMap!=='undefined'&&browseMap)browseMap.invalidateSize?.();});document.dispatchEvent?.(new Event('cafe-opportunities-change'));}
   function open(id){
     if(ended)return;
     profile=window.cafeSetup.snapshot();
@@ -216,5 +216,8 @@
   if(tools){const button=document.createElement('button');button.textContent='My opportunities';button.onclick=()=>open();tools.prepend(button);}
   const previousEnd=window.endCafeSetupSession;
   window.endCafeSetupSession=()=>{ended=true;drafts={};try{sessionStorage.removeItem(storageKey);}catch{}close();shell.replaceChildren();previousEnd?.();};
-  window.cafeOpportunities={open,clear:()=>{drafts={};try{sessionStorage.removeItem(storageKey);}catch{}if(!shell.hidden){page='list';render();}}};
+  // Read the same reviewed scenarios and evidence groups as the opportunities view.
+  // Consumers get a fresh profile/result; no second ranking or financial store.
+  function mapSnapshot(){if(ended)return null;profile=window.cafeSetup.snapshot();catalog();return {profile,result:ranked()};}
+  window.cafeOpportunities={open,mapSnapshot,clear:()=>{drafts={};try{sessionStorage.removeItem(storageKey);}catch{}if(!shell.hidden){page='list';render();}document.dispatchEvent?.(new Event('cafe-opportunities-change'));}};
 })();

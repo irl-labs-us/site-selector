@@ -15,6 +15,18 @@ function app({data=null,savedScope='offline',dataset={},fetcher=async()=>({ok:tr
  return {window,shell,requests,routes,storage,prefs,summary,buttons,get,action(action){for(const fn of handlers.click||[])fn({preventDefault(){},target:{closest:selector=>selector==='button'?{dataset:{action}}:null}})}};
 }
 const café=()=>({...M.blank(),address:'Synthetic regression café'});
+test('map priority editing uses worksheet goals and their follow-up screens, then returns without changing figures',()=>{
+ const data=café();data.money.sales=30000;data.goals=['sales','customers','space'];data.customers=['residents'];
+ const a=app({data});let returns=0;
+ a.window.cafeSetup.editPriorities(()=>returns++);
+ assert.match(a.shell.innerHTML,/Your priorities/);assert(!a.shell.innerHTML.includes('Return to opportunities'));
+ a.action('next');assert.match(a.shell.innerHTML,/Customers you want/);assert(!a.shell.hidden);
+ a.action('next');assert.match(a.shell.innerHTML,/Space you need/);assert.match(a.shell.innerHTML,/Apply priorities &amp; return to map|Apply priorities & return to map/);
+ a.action('next');assert(a.shell.hidden);assert.equal(returns,1);assert.equal(a.window.cafeSetup.snapshot().money.sales,30000);
+ a.window.cafeSetup.editPriorities(()=>returns++);a.action('explore');a.window.cafeSetup.open();
+ assert(!a.shell.innerHTML.includes('Apply priorities'));assert.equal(returns,1);
+ a.window.endCafeSetupSession();a.window.cafeSetup.editPriorities(()=>returns++);assert.equal(returns,1);
+});
 test('a returning café skips entry even with unfinished worksheet; Settings edits preserve data',()=>{
  const data=café();data.money.sales=30000;
  const a=app({data});assert(a.shell.hidden);assert.equal(a.requests.length,0);assert.equal(a.summary.textContent,'Settings');assert.equal(a.buttons[0].textContent,'Edit my café');
