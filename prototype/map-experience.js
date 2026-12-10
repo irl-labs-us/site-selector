@@ -10,8 +10,13 @@ const mapExperience = (() => {
   const matchesNeighborhood=(pin,ids=config().neighborhoods)=>!ids.length||locate(pin).some(id=>ids.includes(id));
   const state=b=>{if(!records.has(b.id))records.set(b.id,{parcels:[],selected:new Map(),message:'',queried:false});return records.get(b.id)};
   const h=esc;
+  function summaryMetrics(b){
+    const values=b.cafe.inputs,at=name=>values[cafeModel.input[name]];
+    const metrics=[['Weekday ped/hr','weekdayTrafficContext','count'],['Weekend ped/hr','weekendTrafficContext','count'],['Area median income','incomeMedianD5','money'],['Subway walk','transitWalkMinutesContext','minutes']];
+    return '<dl class="block-summary-metrics">'+metrics.map(([label,name,kind])=>'<div><dt>'+label+'</dt><dd>'+h(cafeInputValue(at(name),kind))+'</dd></div>').join('')+'</dl><small class="block-summary-context">Traffic modeled · 8–9 a.m.</small>';
+  }
   function cards(r){
-    return displayedRadiusRecommendations(r).map(b=>'<article class="radius-card map-result" data-block-id="'+h(b.id)+'"><small>#'+num(r.recommendations.indexOf(b)+1)+(r.adjusted?' · Adjusted':'')+'</small><h4><button class="block-title" data-open-block="'+h(b.id)+'">'+h(b.name)+'</button></h4><p>'+h(b.bounds.join(' to '))+'</p><small>'+cafeInputValue(b.cafe.inputs[cafeModel.input.weekdayTrafficContext],'count')+' weekday ped/hr</small><div class="workspace-actions"><button class="primary" data-open-block="'+h(b.id)+'">Before you visit</button><button data-watch="'+h(savedBlockId(b)||b.id)+'" aria-pressed="'+!!savedBlockId(b)+'">'+(savedBlockId(b)?'Saved':'Save')+'</button></div></article>').join('');
+    return displayedRadiusRecommendations(r).map(b=>'<article class="radius-card map-result" data-block-id="'+h(b.id)+'"><small>#'+num(r.recommendations.indexOf(b)+1)+(r.adjusted?' · Adjusted':'')+'</small><h4><button class="block-title" data-open-block="'+h(b.id)+'">'+h(b.name)+'</button></h4><p>'+h(b.bounds.join(' to '))+'</p>'+summaryMetrics(b)+'<div class="workspace-actions"><button class="primary" data-open-block="'+h(b.id)+'">Before you visit</button><button data-watch="'+h(savedBlockId(b)||b.id)+'" aria-pressed="'+!!savedBlockId(b)+'">'+(savedBlockId(b)?'Saved':'Save')+'</button></div></article>').join('');
   }
   function afterRender(){
     if(busy)return;busy=true;
@@ -122,7 +127,7 @@ const mapExperience = (() => {
     const prior=drawer.dataset.block===b.id?{scroll:drawer.querySelector('.visit-scroll')?.scrollTop||0,address:drawer.querySelector('#visit-address')?.value||'',details:new Map([...drawer.querySelectorAll('.visit-scroll details')].map(d=>[d.querySelector('summary')?.textContent,d.open]))}:null;drawer.dataset.block=b.id;
     drawer.className=expanded?'visit-drawer expanded':'visit-drawer';drawer.setAttribute('aria-label','Block preview: '+b.name);
     drawer.innerHTML='<div class="visit-heading"><div><small>'+'Brooklyn '+(radiusSearch.result?.adjusted?'adjusted':'model')+' rank '+num(b.cafe.rank)+' · '+h(cafeBandLabel(b))+'</small><h2>'+h(b.name)+'</h2><p>'+h(b.bounds.join(' to '))+'</p></div><button data-map-dismiss aria-label="Close block preview">×</button></div>'+
-      (expanded?'<div class="visit-scroll"><h3 tabindex="-1">Before you visit</h3>'+visitHTML(b,st)+'</div>':'<p class="meta">'+h(areaNames(neighborhoodsFor(b)).join(' / '))+' · '+cafeInputValue(b.cafe.inputs[cafeModel.input.weekdayTrafficContext],'count')+' modeled weekday pedestrians/hr</p>')+
+      (expanded?'<div class="visit-scroll"><h3 tabindex="-1">Before you visit</h3>'+visitHTML(b,st)+'</div>':'<p class="block-summary-neighborhood">'+h(areaNames(neighborhoodsFor(b)).join(' / '))+'</p>'+summaryMetrics(b))+
       '<div class="visit-actions"><button class="primary" data-map-expand>'+(expanded?'Collapse':'Before you visit')+'</button><button data-watch="'+h(saved||b.id)+'" aria-pressed="'+!!saved+'">'+(saved?'Saved':'Save')+'</button></div>';
     if(prior){const scroll=drawer.querySelector('.visit-scroll');if(scroll)scroll.scrollTop=prior.scroll;const address=drawer.querySelector('#visit-address');if(address)address.value=prior.address;drawer.querySelectorAll('.visit-scroll details').forEach(d=>{const key=d.querySelector('summary')?.textContent;if(prior.details.has(key))d.open=prior.details.get(key);});}
   }
@@ -164,6 +169,9 @@ const mapExperience = (() => {
     await Promise.all([worker(),worker()]);item.loading=false;item.checked=new Date().toISOString();item.message=item.failures.length?item.failures.length+' sources unavailable.':'Five source queries responded; limited records shown, not an exhaustive history.';
     if(selected?.id===b.id&&st.selected.get(id)===item&&expanded)drawDrawer();
   }
+  document.addEventListener('pointerdown',e=>{
+    const layers=$('map-layers');if(layers?.open&&!e.target.closest('#map-layers'))layers.open=false;
+  },true);
   document.addEventListener('click',e=>{
     const t=e.target.closest('button');if(!t)return;
     if(t.hasAttribute('data-map-open-lead-list')){openLeadList();return;}
@@ -193,7 +201,7 @@ const mapExperience = (() => {
     if(selected?.id===b.id)drawDrawer();
   },true);
   document.addEventListener('change',e=>{if(e.target.hasAttribute('data-map-listing-layer'))areaExplorer.setLeadLayer(e.target.checked);});
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&selected&&!document.querySelector('dialog[open]')){selected=null;$('block-visit-drawer')?.remove();returnFocus?.isConnected&&returnFocus.focus();}});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('map-layers')?.open){$('map-layers').open=false;$('map-layers').querySelector('summary')?.focus();return;}if(e.key==='Escape'&&selected&&!document.querySelector('dialog[open]')){selected=null;$('block-visit-drawer')?.remove();returnFocus?.isConnected&&returnFocus.focus();}});
   return {dismiss:()=>{selected=null;$('block-visit-drawer')?.remove();},afterRender,cards,inspect,neighborhoodsFor,matchesNeighborhood,traffic};
 })();
 window.mapExperience=mapExperience;

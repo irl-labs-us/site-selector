@@ -1,4 +1,5 @@
 import http from 'node:http';
+import {confirmationCandidates,confirmationRequest} from './cafe-confirmations.mjs';
 import {researchRequest} from './listing-research.mjs';
 import { mapboxScripts } from './mapbox.mjs';
 import { worksheetRequest } from './worksheet.mjs';
@@ -15,6 +16,7 @@ const catalog = await readFile(resolve(root, 'discovery-data.js'), 'utf8');
 const ids = new Set(runInNewContext(catalog + '\ndiscoveryCorridors.map(row => row.slice(0,5).join("|"))'));
 // SS-BK-17: café-model block faces can be saved too.
 for (const id of runInNewContext(await readFile(resolve(root, 'cafe-blocks.js'), 'utf8') + '\ncafeBlocks.rows.map(row => row[0])')) ids.add(id);
+const cafeCandidates=confirmationCandidates(runInNewContext(await readFile(resolve(root,'cafe-blocks.js'),'utf8')+';cafeBlocks'));
 const endpoint = 'https://litjpqnsbwnkwswdzfil.supabase.co';
 const apiKey = 'sb_publishable_pVU2G_MnrqF4ySokee-dwg_8-rA1h96';
 const email = process.env.PREVIEW_OWNER_EMAIL;
@@ -126,6 +128,7 @@ async function handle(req, res) {
   if (path === '/api/listing-research') {
     return researchRequest({req,res,body,reply,session});
   }
+  if(path==='/api/cafe-confirmations')return confirmationRequest({req,res,body,reply,candidates:cafeCandidates,token:session.token,personal:session.personal});
   if (path === '/api/worksheet') {
     if(!session.personal || process.env.NEXT_BLOCK_PROFILE_FIGURES!=='enabled')return reply(res,403);
     return worksheetRequest({req,res,body,reply,endpoint,apiKey,ids,owner:session.owner,token:session.token});

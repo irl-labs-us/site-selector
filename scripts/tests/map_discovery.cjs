@@ -44,7 +44,7 @@ test('live public-record queries retain exact BBL, dates, caps and pending inspe
  assert(calls[1].searchParams.get('$where').includes('2024-12-09'));assert(calls[2].searchParams.get('$where').includes('2021-12-09'));assert.equal(calls[1].searchParams.get('$limit'),'6');
 });
 test('explorer filters agree, and listing-layer toggles and legacy history preserve map state',()=>{
- const ctx={assert,URL,console,window:{handlers:{},addEventListener(n,f){this.handlers[n]=f},scrollY:0},document:{addEventListener(){},querySelector:()=>null},requestAnimationFrame(){},localStorage:{setItem(){}},history:{state:{},replaceState(){}},$:()=>({textContent:''}),brooklynLocationSearch:{resolve:()=>[]}};vm.createContext(ctx);
+ const ctx={assert,URL,console,window:{handlers:{},addEventListener(n,f){this.handlers[n]=f},scrollY:0},document:{handlers:{},addEventListener(n,f){this.handlers[n]=f},querySelector:selector=>selector==='.listing-preview'?ctx.preview:null},requestAnimationFrame(){},localStorage:{setItem(){}},history:{state:{},replaceState(){}},$:()=>({textContent:''}),brooklynLocationSearch:{resolve:()=>[]}};vm.createContext(ctx);
  for(const name of ['cafe-blocks','cafe-model','neighborhood-boundaries','map-discovery-model','curated-storefronts'])vm.runInContext(fs.readFileSync('prototype/'+name+'.js','utf8'),ctx);
  vm.runInContext(`
  const key='test',s={leads:[{id:'fixture',kind:'Storefronts',name:'Synthetic regression lead',monthly:4000,sf:800,pin:[-73.977235,40.68117]}],saved:[],watchedBlocks:[]},catalog=[];
@@ -60,6 +60,16 @@ test('explorer filters agree, and listing-layer toggles and legacy history prese
  `,ctx);
  vm.runInContext(fs.readFileSync('prototype/explorer.js','utf8').replace('areaExplorer.init();',''),ctx);
  vm.runInContext(`{
+ let popupRemoved=false;
+ document.querySelector=selector=>selector==='.listing-preview'?{remove(){popupRemoved=true}}:null;
+ document.handlers.pointerdown({target:{closest:()=>({})}});assert(!popupRemoved);
+ document.handlers.pointerdown({target:{closest:()=>null}});assert(popupRemoved);
+ document.querySelector=()=>null;
+ const sourceBlock=cafeModel.search({status:'unclear'}).blocks[0],baselineRank=sourceBlock.cafe.rank,baselineScore=sourceBlock.score;
+ window.cafeConfirmations={hasBlock:id=>id===sourceBlock.id};
+ const confirmed=cafeModel.block(sourceBlock.id);assert.equal(confirmed.cafe.status,'confirmed');assert.equal(confirmed.cafe.catalogueStatus,'unclear');assert.equal(confirmed.cafe.rank,baselineRank);assert.equal(confirmed.score,baselineScore);
+ assert(mapDiscoveryModel.matchesPresence(confirmed.cafe.status,['listed']));assert(!mapDiscoveryModel.matchesPresence(confirmed.cafe.status,['unclear']));
+ assert(cafeModel.search({status:'listed'}).blocks.some(b=>b.id===sourceBlock.id));assert(!cafeModel.search({status:'unclear'}).blocks.some(b=>b.id===sourceBlock.id));delete window.cafeConfirmations;
  assert.equal(areaExplorer.snapshot().settings.band,'top10');
  const defaults=areaExplorer.snapshot().settings;
  const all=areaExplorer.previewMapFilters({...defaults,band:'all'},cafeModel.defaults());

@@ -1,5 +1,7 @@
 // Local prototype entry point. Browser credentials come from the environment, never source.
 import http from 'node:http';
+import {runInNewContext} from 'node:vm';
+import {confirmationCandidates,confirmationRequest} from './cafe-confirmations.mjs';
 import { readFile, realpath } from 'node:fs/promises';
 import { resolve, sep, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -13,6 +15,7 @@ const port = Number(process.env.PORT || 8977);
 const researchEnabled=process.env.LOCAL_RESEARCH_ENABLED==='true' && root===integrationRoot;
 const researchPath=fileURLToPath(new URL('../.inventory-local/storefront-inventory.json',import.meta.url));
 const types = {'.ttf':'font/ttf','.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.png':'image/png','.svg':'image/svg+xml','.ico':'image/x-icon','.txt':'text/plain','.md':'text/plain','.wasm':'application/wasm','.gz':'application/gzip'};
+const cafeCandidates=confirmationCandidates(runInNewContext(await readFile(resolve(integrationRoot,'cafe-blocks.js'),'utf8')+';cafeBlocks'));
 const server = http.createServer(async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
@@ -20,6 +23,7 @@ const server = http.createServer(async (req, res) => {
   if (!['GET','HEAD'].includes(req.method)) { res.writeHead(405); return res.end(); }
   try {
     const pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
+    if(pathname==='/api/cafe-confirmations'){return await confirmationRequest({req,res,reply:(r,status,value='',type='text/plain')=>{r.writeHead(status,{'Content-Type':type});r.end(value)},candidates:cafeCandidates});}
     if(pathname==='/api/local-research'){
       if(!researchEnabled){res.writeHead(404);return res.end('Not found');}
       const host=req.headers.host;

@@ -88,7 +88,7 @@ function cafeStatusChip(b){
 // are explained in the block detail. Unclear blocks name what makes them unclear.
 function cafeNames(b,limit=2){
   const onBlock=b.cafe.cafes.filter(c=>c.kind==='assigned'&&c.class!=='chain');
-  const names=(['listed','cafe'].includes(b.cafe.status)&&onBlock.length?onBlock:b.cafe.cafes).map(c=>c.name);
+  const names=(['listed','cafe','confirmed'].includes(b.cafe.status)&&onBlock.length?onBlock:b.cafe.cafes).map(c=>c.name);
   return names.slice(0,limit).map(esc).join(', ')+(names.length>limit?' and '+(names.length-limit)+' more':'');
 }
 // One sentence: resemblance first, then what the catalogues say. Never a forecast.
@@ -97,6 +97,7 @@ function cafeSentence(b){
     b.cafe.band===2?'Looks like a café street: it is in the top 20% for resembling blocks with an independent café.':
     'Below the top 20% for resembling blocks with an independent café.';
   const status={
+    confirmed:'A user confirmed a café on this block. See its dated observation in the block records.',
     none:'Neither Overture places nor city inspection records list a café on it.',
     no_cafe:'Checked by hand for the model’s training data: no independent café.',
     cafe:'Checked by hand for the model’s training data: an independent café is here'+(b.cafe.cafes.length?' ('+cafeNames(b)+')':'')+'.',

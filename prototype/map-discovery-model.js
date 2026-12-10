@@ -27,7 +27,7 @@ const mapDiscoveryModel = (() => {
   }
   const cleanPresence = values => [...new Set((Array.isArray(values)?values:[]).filter(x=>['none','unclear','listed'].includes(x)))];
   function matchesPresence(status,selected){
-    return !selected.length || selected.some(x=>({none:['none','no_cafe'],unclear:['unclear'],listed:['listed','cafe']}[x]||[]).includes(status));
+    return !selected.length || selected.some(x=>({none:['none','no_cafe'],unclear:['unclear'],listed:['listed','cafe','confirmed']}[x]||[]).includes(status));
   }
   function histogram(values,width=50){
     const valid=values.filter(Number.isFinite),max=Math.max(width,Math.ceil(Math.max(0,...valid)/width)*width);

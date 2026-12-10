@@ -730,6 +730,14 @@ const areaExplorer = (() => {
     }catch{if(generation===requestGeneration&&dialog.open)$('research-feedback').textContent='Could not load request status. Try again; known listings remain available.';}
     finally{clearTimeout(timeout);}
   }
+  function closeListingPreview(){
+    const preview=document.querySelector('.listing-preview');
+    if(preview){preview.remove();selection=null;saveNavigation(false);}
+  }
+  // Capture before map handlers stop propagation; leave clicks inside the popup usable.
+  document.addEventListener('pointerdown',event=>{
+    if(!event.target.closest('.listing-preview'))closeListingPreview();
+  },true);
   document.addEventListener('keydown',event=>{
     const menu=document.querySelector('.search-reset[open]');
     if(event.key==='Escape'&&menu){menu.open=false;menu.querySelector('summary').focus();event.preventDefault();}
@@ -746,7 +754,7 @@ const areaExplorer = (() => {
     const resetMenu=document.querySelector('.search-reset');
     if(resetMenu&&(!event.target.closest('.search-reset')||target))resetMenu.open=false;
     if(!target)return;
-    if(target.hasAttribute('data-close-listing-preview')){document.querySelector('.listing-preview')?.remove();selection=null;saveNavigation(false);return;}
+    if(target.hasAttribute('data-close-listing-preview')){closeListingPreview();return;}
     if(target.hasAttribute('data-save-listing')){toggleSaved(target.dataset.saveListing,target.dataset.saveName);return;}
     if(target.dataset.retryBlock){const retry=document.createElement('button');retry.dataset.watch=target.dataset.retryBlock;handleJourney({target:retry});return;}
     if(target.hasAttribute('data-research-prepare')){prepareResearch();return;}
