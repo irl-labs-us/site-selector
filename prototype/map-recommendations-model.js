@@ -32,6 +32,7 @@
   }
   function cafeStatus(block){
     const c=block.cafe, names=[...new Set(c.cafes.filter(p=>p.kind==='assigned'&&p.class!=='chain').map(p=>p.name))];
+    if(c.status==='confirmed')return {label:'User-confirmed café',detail:'An app user confirmed a café on this block. Check current opening status before visiting.'};
     if(c.status==='cafe')return {label:'Independent café recorded',detail:names.join(', ')||'Recorded during model labelling. Check whether it is open today.'};
     if(c.status==='listed')return {label:'Café listed',detail:names.join(', ')||'A source lists a café.'};
     if(c.status==='unclear')return {label:'Café status unclear',detail:names.join(', ')||'Records need checking.'};

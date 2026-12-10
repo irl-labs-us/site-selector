@@ -30,6 +30,15 @@ test('catalogue absence and unclear records never become verified café absence'
  assert.equal(R.cafeStatus({cafe:{status:'unclear',cafes:[{name:'Corner Coffee'}]}}).label,'Café status unclear');
  assert.equal(R.cafeStatus({cafe:{status:'listed',cafes:[{name:'Coffee',kind:'assigned'},{name:'Coffee',kind:'assigned'},{name:'Corner',kind:'ambiguous'},{name:'Chain',kind:'assigned',class:'chain'}]}}).detail,'Coffee');
 });
+test('shared café confirmation reaches recommendation status without becoming absence or verified operation',()=>{
+ const fs=require('node:fs'),vm=require('node:vm'),ctx=vm.createContext({window:{cafeConfirmations:{hasBlock:()=>true}}});
+ for(const name of ['cafe-blocks','cafe-model'])vm.runInContext(fs.readFileSync('prototype/'+name+'.js','utf8'),ctx);
+ const block=vm.runInContext('cafeModel.block(cafeBlocks.rows[0][cafeModel.field.stretch_id])',ctx);
+ assert.equal(block.cafe.status,'confirmed');
+ const before=JSON.stringify(block),status=R.cafeStatus(block);
+ assert.equal(status.label,'User-confirmed café');assert.match(status.detail,/app user/);assert.match(status.detail,/Check current opening status/);
+ assert(!status.label.includes('No café'));assert.equal(JSON.stringify(block),before);
+});
 test('empty worksheet goals produce no invented recommendations',()=>{
  const p=M.blank(),out=R.project(M.rankOpportunities(p,candidates),candidates,'all');
  assert.equal(out.rows.length,0);assert.equal(out.unassessed,3);
