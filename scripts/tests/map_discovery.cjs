@@ -54,11 +54,37 @@ test('explorer filters agree, and listing-layer toggles and legacy history prese
  const curatedTitle=r=>r.address,curatedLabel=()=>'',base=l=>l.monthly,frontagePin=l=>({coords:l.pin}),propertyEvidencePin=()=>null;
  const refreshRadius=()=>{},render=()=>{};const browseMap=null;let mapSelectedBlockId=null,view='Discovery',activeLeadId=null,activeBlockId=null,selectedCuratedId=null,selectedPrivateId=null,investigationBlock=null,pairIds=[];
  function navigate(route){view=route}
+ const lookupBrooklynBlock=id=>cafeModel.block(id),journeyOptions=()=>({});
  const pointAreas=mapDiscoveryModel.index(neighborhoodBoundaries.features);
  window.mapExperience={afterRender(){},neighborhoodsFor:b=>pointAreas(b.pin),matchesNeighborhood:(p,ids)=>pointAreas(p).some(x=>ids.includes(x))};
  `,ctx);
  vm.runInContext(fs.readFileSync('prototype/explorer.js','utf8').replace('areaExplorer.init();',''),ctx);
  vm.runInContext(`{
+ assert.equal(areaExplorer.snapshot().settings.band,'top10');
+ const defaults=areaExplorer.snapshot().settings;
+ const all=areaExplorer.previewMapFilters({...defaults,band:'all'},cafeModel.defaults());
+ assert.equal(areaExplorer.previewMapFilters(defaults,cafeModel.defaults()).length,Math.ceil(all.length*.1));
+ const slopeId=neighborhoodBoundaries.features.find(f=>f.name==='Park Slope').id;
+ const local={...defaults,neighborhoods:[slopeId],band:'all'};
+ const localAll=areaExplorer.previewMapFilters(local,cafeModel.defaults());
+ for(const [band,fraction] of [['top10',.1],['top20',.2],['top50',.5]]){
+   const subset=areaExplorer.previewMapFilters({...local,band},cafeModel.defaults());
+   assert.deepEqual(subset.map(b=>b.id),localAll.slice(0,Math.ceil(localAll.length*fraction)).map(b=>b.id));
+ }
+ const filtered={...local,minTraffic:'200',presence:['none','unclear']};
+ const filteredAll=areaExplorer.previewMapFilters(filtered,cafeModel.defaults());
+ assert.deepEqual(areaExplorer.previewMapFilters({...filtered,band:'top10'},cafeModel.defaults()).map(b=>b.id),filteredAll.slice(0,Math.ceil(filteredAll.length*.1)).map(b=>b.id));
+ const weights={...cafeModel.defaults(),foot_traffic:2};
+ const reordered=areaExplorer.previewMapFilters(local,weights);assert.notDeepEqual(reordered.map(b=>b.id),localAll.map(b=>b.id));
+ assert.deepEqual(areaExplorer.previewMapFilters({...local,band:'top10'},weights).map(b=>b.id),reordered.slice(0,Math.ceil(reordered.length*.1)).map(b=>b.id));
+ const one={...defaults,band:'top10',mapBounds:{type:'bounds',west:all[0].pin[0]-.00000001,east:all[0].pin[0]+.00000001,south:all[0].pin[1]-.00000001,north:all[0].pin[1]+.00000001}};
+ assert.equal(areaExplorer.previewMapFilters(one,cafeModel.defaults()).length,1);
+ assert.equal(areaExplorer.previewMapFilters({...one,minTraffic:'9999999'},cafeModel.defaults()).length,0);
+ const focused={...local,band:'top10',block:localAll.at(-1).id};
+ areaExplorer.applyMapFilters(focused,cafeModel.defaults());
+ areaExplorer.focusBlock(focused.block);
+ const inspection=areaExplorer.filterRanking(cafeModel.search({}));assert.equal(inspection.count,1);assert.equal(inspection.blocks[0].id,focused.block);assert.equal(areaExplorer.snapshot().settings.band,'top10');
+ areaExplorer.applyMapFilters(defaults,cafeModel.defaults());
  const config={...areaExplorer.snapshot().settings,maxRent:'5000',includeUnknownRent:false};
  const preview=areaExplorer.previewMapFilters(config,cafeModel.defaults());assert(preview.length>0);
  areaExplorer.applyMapFilters(config,cafeModel.defaults());
@@ -75,6 +101,8 @@ test('explorer filters agree, and listing-layer toggles and legacy history prese
  view='Listing leads';areaExplorer.showListingLeads();assert.equal(view,'Discovery');assert.equal(areaExplorer.snapshot().settings.mode,'map');assert(areaExplorer.snapshot().settings.showLeads);
  window.handlers.popstate({state:{siteSelector:{view:'Listing leads',settings:{mode:'list',showLeads:false}}}});
  assert.equal(view,'Discovery');assert.equal(areaExplorer.snapshot().settings.mode,'map');assert(areaExplorer.snapshot().settings.showLeads);
+ assert.equal(areaExplorer.snapshot().settings.band,'top10');
+ window.handlers.popstate({state:{siteSelector:{view:'Discovery',settings:{...defaults,band:'all',bandScopeVersion:2}}}});assert.equal(areaExplorer.snapshot().settings.band,'all');
 
  }`,ctx);
 });

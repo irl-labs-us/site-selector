@@ -1,7 +1,7 @@
 // Search and navigation state is browser-local. Financial drafts retain their existing tab/profile contract.
 const areaExplorer = (() => {
   const storageKey = key + '-exploration-v1';
-  const defaults = {areas:[],neighborhoods:[],presence:[],band:'all',minTraffic:'',minIncome:'',maxRent:'',minArea:'',maxArea:'',includeUnknownRent:true,includeUnknownArea:true,showResearch:true,showLeads:false,evidence:'any',mapBounds:null,mapView:null,interestsOnly:false,withLead:false,block:null,mode:'map'};
+  const defaults = {areas:[],neighborhoods:[],presence:[],band:'top10',bandScopeVersion:2,minTraffic:'',minIncome:'',maxRent:'',minArea:'',maxArea:'',includeUnknownRent:true,includeUnknownArea:true,showResearch:true,showLeads:false,evidence:'any',mapBounds:null,mapView:null,interestsOnly:false,withLead:false,block:null,mode:'map'};
   let settings = {...defaults}, selection = null, restoring = false, calculator = false;
   let filtersTab = 'filters', mapLayer = null, listingMap = null;
   let matchingGroups = new Set(), searchBlocks = [];
@@ -22,7 +22,7 @@ const areaExplorer = (() => {
       // Validate optional/new saved fields before changing the live workspace.
       const restoredBounds=config.mapBounds?listingSearch.geometry(config.mapBounds):null;
       listingSearch.filters({...config,maxArea:validNumber(config.maxArea)?config.maxArea:''});
-      settings={...defaults,...config,neighborhoods:(config.neighborhoods||[]).filter(id=>neighborhoodBoundaries.features.some(f=>f.id===id)),presence:mapDiscoveryModel.cleanPresence(config.presence),band:['all','top10','top20'].includes(config.band)?config.band:'all',block:typeof config.block==='string'?config.block:null};
+      settings={...defaults,...config,neighborhoods:(config.neighborhoods||[]).filter(id=>neighborhoodBoundaries.features.some(f=>f.id===id)),presence:mapDiscoveryModel.cleanPresence(config.presence),band:config.bandScopeVersion===2&&['all','top10','top20','top50'].includes(config.band)?config.band:'top10',bandScopeVersion:2,block:typeof config.block==='string'?config.block:null};
       settings.maxArea=validNumber(config.maxArea)?config.maxArea:'';
       settings.includeUnknownRent=config.includeUnknownRent!==false;
       settings.includeUnknownArea=config.includeUnknownArea!==false;
@@ -79,8 +79,6 @@ const areaExplorer = (() => {
   function matchesBlock(block, includeSelection=true, config=settings, miles=radiusSearch.miles) {
     if(config.neighborhoods?.length && !config.neighborhoods.some(id=>window.mapExperience?.neighborhoodsFor(block).includes(id)))return false;
     if(block.cafe && !mapDiscoveryModel.matchesPresence(block.cafe.status,config.presence||[]))return false;
-    if(config.band==='top10'&&block.cafe?.rank>cafeModel.meta.k10)return false;
-    if(config.band==='top20'&&block.cafe?.rank>cafeModel.meta.k20)return false;
     if(config.mapBounds&&!listingSearch.contains(config.mapBounds,block.pin))return false;
     if(config.areas.length && !config.areas.some(name=>{
       const center=neighborhoodCenters.get(name);
@@ -102,9 +100,12 @@ const areaExplorer = (() => {
       .filter(item=>(item.origin!=='research'||config.showResearch)&&(!config.neighborhoods?.length||(item.pin&&window.mapExperience?.matchesNeighborhood(item.pin,config.neighborhoods))));
   }
   function eligibleBlocks(result,config,miles,candidates) {
-    return result.blocks.filter(block=>matchesBlock(block,false,config,miles) &&
+    const matches=result.blocks.filter(block=>matchesBlock(block,false,config,miles) &&
       (!config.withLead||candidates.some(item=>leadMatchesBlock(item,block))) &&
       (config.maxRent==='' || config.includeUnknownRent || candidates.some(item=>Number.isFinite(item.monthly)&&leadMatchesBlock(item,block))));
+    const fraction={top10:.1,top20:.2,top50:.5}[config.band];
+    // An explicit block inspection must remain reachable outside the shortlist.
+    return fraction&&!config.block?matches.slice(0,Math.ceil(matches.length*fraction)):matches;
   }
   function filterRanking(result) {
     let leads=[];
@@ -270,7 +271,7 @@ const areaExplorer = (() => {
     saveNavigation(false);
     if(part==='filters'||part==='all'){
       for(const name of ['minTraffic','minIncome','maxRent','minArea','maxArea'])settings[name]='';
-      settings.presence=[];settings.band='all';settings.includeUnknownRent=true;settings.includeUnknownArea=true;settings.evidence='any';settings.showResearch=true;
+      settings.presence=[];settings.band='top10';settings.bandScopeVersion=2;settings.includeUnknownRent=true;settings.includeUnknownArea=true;settings.evidence='any';settings.showResearch=true;
       settings.withLead=false;settings.interestsOnly=false;radiusSearch.requireCommercial=false;
     }
     if(part==='priorities'||part==='all'){
@@ -501,7 +502,7 @@ const areaExplorer = (() => {
   function restoreNavigation(entry) {
     if(!entry)return;
     restoring=true;
-    if(entry.settings && ['map','list'].includes(entry.settings.mode))settings={...settings,...entry.settings};
+    if(entry.settings && ['map','list'].includes(entry.settings.mode))settings={...settings,...entry.settings,band:entry.settings.bandScopeVersion===2&&['all','top10','top20','top50'].includes(entry.settings.band)?entry.settings.band:'top10',bandScopeVersion:2};
     if(entry.radius){Object.assign(radiusSearch,entry.radius,restoredCompositeSettings(entry.radius),{cafeResetNotice:radiusSearch.cafeResetNotice,
       heatmap:entry.radius.heatmap==='compositeScore'?'off':entry.radius.heatmap,
       cafeStatus:cafeModel.chips.some(([k])=>k===entry.radius.cafeStatus)?entry.radius.cafeStatus:'all'});++radiusSearch.request;disposeBrowseMap();}
