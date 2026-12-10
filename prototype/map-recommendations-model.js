@@ -10,11 +10,17 @@
     const ids=new Set(eligible.map(b=>b.id)), fraction=fractions[band]??.1;
     // Filter before taking the requested fraction, separately within each evidence group.
     // Keep the worksheet's full-universe percentiles and group order intact.
-    const groups=result.groups.map(group=>group.filter(r=>ids.has(r.candidate.id)))
+    const eligibleGroups=result.groups.map(group=>group.filter(r=>ids.has(r.candidate.id))).filter(group=>group.length);
+    const groups=eligibleGroups
       .filter(group=>group.length&&group[0].assessed.length)
       .map(group=>({signature:group[0].signature,total:group.length,
         rows:group.slice(0,Math.max(1,Math.ceil(group.length*fraction)))}));
-    return {groups,rows:groups.flatMap(g=>g.rows),unassessed:result.rows.filter(r=>ids.has(r.candidate.id)&&!r.assessed.length).length};
+    // Keep the worksheet's no-evidence alternate path, explicitly as context.
+    // These rows never become blue recommendations or mix with assessed groups.
+    const contextGroups=eligibleGroups.filter(group=>!group[0].assessed.length)
+      .map(group=>group.slice(0,Math.max(1,Math.ceil(group.length*fraction))));
+    return {groups,contextGroups,rows:groups.flatMap(g=>g.rows),eligibleCount:eligible.length,
+      unassessed:result.rows.filter(r=>ids.has(r.candidate.id)&&!r.assessed.length).length};
   }
   function explain(row,profile,labels){
     const ordered=profile.order.filter(g=>profile.goals.includes(g));

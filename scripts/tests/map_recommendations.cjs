@@ -33,6 +33,14 @@ test('catalogue absence and unclear records never become verified café absence'
 test('empty worksheet goals produce no invented recommendations',()=>{
  const p=M.blank(),out=R.project(M.rankOpportunities(p,candidates),candidates,'all');
  assert.equal(out.rows.length,0);assert.equal(out.unassessed,3);
+ assert.deepEqual(out.contextGroups[0].map(r=>r.candidate.id),['b','c','a']);
+});
+test('goal-based map and worksheet share assessed membership while no-evidence rows remain separate context',()=>{
+ const result=M.rankOpportunities(profile(),candidates),p=R.project(result,candidates,'top10');
+ const worksheetGroups=[...p.groups.map(g=>g.rows),...p.contextGroups];
+ assert.deepEqual(worksheetGroups.filter(g=>g[0].assessed.length).flat().map(r=>r.candidate.id),p.rows.map(r=>r.candidate.id));
+ assert.deepEqual(p.contextGroups.flat().map(r=>r.candidate.id),['c']);
+ assert(!p.rows.some(r=>r.candidate.id==='c'));
 });
 test('native app includes recommendation assets once and host scripts compile without response rewriting',()=>{
  const fs=require('node:fs'),vm=require('node:vm'),html=fs.readFileSync('prototype/index.html','utf8');

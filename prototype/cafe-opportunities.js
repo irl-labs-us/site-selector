@@ -54,6 +54,13 @@
   }
   const ready=d=>!!d?.reviewed && d.reviewStamp===stamp();
   const ranked=()=>M.rankOpportunities(profile,universe,Object.fromEntries(Object.entries(drafts).map(([id,d])=>[id,{...d,reviewed:ready(d)}])));
+  function scopedRanking(){
+    const result=ranked(),selection=window.mapRecommendations?.selection(result);
+    if(selection)return {result,groups:[...selection.groups.map(g=>g.rows),...selection.contextGroups],count:selection.eligibleCount};
+    // Standalone/older hosts can still open the worksheet without the map module.
+    const visible=new Set((radiusRanking().blocks||[]).map(b=>b.id));
+    return {result,groups:result.groups.map(g=>g.filter(r=>visible.has(r.candidate.id))).filter(g=>g.length),count:visible.size};
+  }
   function close(){shell.hidden=true;document.body.style.overflow='';lock(false);requestAnimationFrame(()=>{if(typeof browseMap!=='undefined'&&browseMap)browseMap.invalidateSize?.();});document.dispatchEvent?.(new Event('cafe-opportunities-change'));}
   function open(id){
     if(ended)return;
@@ -83,8 +90,7 @@
       '</span><button data-op="hours">Edit hours</button></div>';
   }
   function listContent(){
-    const result=ranked(),visible=new Set((radiusRanking().blocks||[]).map(b=>b.id));
-    const groups=result.groups.map(g=>g.filter(r=>visible.has(r.candidate.id))).filter(g=>g.length);
+    const {result,groups,count}=scopedRanking();
     const chosen=profile.order.filter(g=>profile.goals.includes(g)),total=Object.values(result.weights).reduce((a,b)=>a+b,0);
     return '<h1 tabindex="-1">Your opportunities</h1><p>Look for improvements on your current café. Your address is a reference, not a similarity target.</p>'+
       scheduleAssumption()+
@@ -94,7 +100,7 @@
       '<p>Only locations with the same assessed priorities are ordered together. Within a partial group, weights are redistributed over its assessed priorities. Groups are separate comparisons, not a single overall rank. Scenario percentiles use only reviewed scenarios.</p><p>'+esc(coverageText())+'</p>'+
       '<p>Selected customer groups have equal influence. Weekend traffic is a proxy, not an identified visitor count. Commuters, staffing feasibility and storefront fit stay unassessed without evidence. Household income is context, never automatically “better”.</p></details>'+
       (profile.otherGoal?'<p class="setup-note">Your Other goal is saved privately in the worksheet and does not affect this order.</p>':'')+
-      '<p class="muted">Using your current map area and filters. '+number(visible.size)+' block '+(visible.size===1?'face':'faces')+'. No setup rent ceiling is applied.</p>'+
+      '<p class="muted">Using your current map area and filters. '+number(count)+' eligible block '+(count===1?'face':'faces')+'. Your selected share is shown within each evidence group. No setup rent ceiling is applied.</p>'+
       (!groups.length?'<p>No locations match the current filters. Open the map to adjust them.</p>':groups.map((group,i)=>{
         const first=group[0],label=!first.assessed.length?'More places to explore':'Places to explore';
         return '<section><h2>'+label+'</h2><p class="muted">'+(first.assessed.length?'Based on: '+first.assessed.map(g=>esc(M.goals[g][0])).join(', ')+'.':'Café-model order; your priorities still need checking.')+'</p>'+
@@ -202,7 +208,7 @@
   });
   shell.addEventListener('click',event=>{
     const button=event.target.closest('button');if(!button)return;event.preventDefault();
-    if(button.dataset.opMore!==undefined){const visible=new Set(radiusRanking().blocks.map(b=>b.id)),group=ranked().groups.map(g=>g.filter(r=>visible.has(r.candidate.id))).filter(g=>g.length)[Number(button.dataset.opMore)];if(group){limits.set(group[0].signature,(limits.get(group[0].signature)||3)+3);render(false);}return;}
+    if(button.dataset.opMore!==undefined){const group=scopedRanking().groups[Number(button.dataset.opMore)];if(group){limits.set(group[0].signature,(limits.get(group[0].signature)||3)+3);render(false);}return;}
     if(button.dataset.opScenario){active=button.dataset.opScenario;page='scenario';render();return;}
     if(button.dataset.opBlock){const id=button.dataset.opBlock;close();activeBlockId=id;navigate('Block detail');return;}
     if(button.dataset.op==='worksheet'){close();window.cafeSetup.open();return;}

@@ -4,18 +4,19 @@
   const M=window.mapRecommendationsModel,h=esc;
   let enabled=true,layer=null,attachedMap=null,selectedId=null,snapshot=null,projection=null,listClosePending=false,framedId=null,ended=false;
   const settings=()=>areaExplorer.snapshot().settings;
+  function selection(result){
+    const c=settings(),eligible=areaExplorer.previewMapFilters({...c,band:'all',block:null},cafeModel.defaults());
+    return M.project(result,eligible,c.band);
+  }
   function refreshData(){
     snapshot=window.cafeOpportunities.mapSnapshot();
     if(!snapshot){projection={groups:[],rows:[],unassessed:0};return [];}
-    const c=settings();
-    const eligible=areaExplorer.previewMapFilters({...c,band:'all',block:null},cafeModel.defaults());
-    projection=M.project(snapshot.result,eligible,c.band);
-    return eligible;
+    projection=selection(snapshot.result);
   }
   function render(){
     if(ended)return;
     if(view!=='Discovery'){layer?.remove();layer=null;return;}
-    const eligible=refreshData();
+    refreshData();
     const caption=document.querySelector('#choose-area small');if(caption)caption.textContent=projection.rows.length+' suggested stretches';
     $('open-filters')?.setAttribute('aria-label','Filters & priorities');
     const listLabel=document.querySelector('.block-list .list-heading p');if(listLabel)listLabel.textContent='Café-model context · separate from worksheet recommendations';
@@ -31,7 +32,7 @@
       !projection.rows.length?'No assessed recommendations here. Your priorities still need evidence.':
       projection.rows.length+' stretches across '+projection.groups.length+' evidence '+(projection.groups.length===1?'group':'groups')+'. Compared within each group.';
     if(browseMap!==attachedMap){attachedMap?.off?.('moveend zoomend',drawLayer);attachedMap=browseMap;attachedMap?.on('moveend zoomend',drawLayer);}
-    drawLayer(eligible);
+    drawLayer();
     decorateDrawer();
   }
   function drawLayer(){
@@ -152,7 +153,7 @@
   });
   const dismiss=()=>{selectedId=null;framedId=null;};
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('block-visit-drawer'))dismiss();});
-  window.mapRecommendations={afterRender:render,afterDrawer:()=>{if(!ended){refreshData();decorateDrawer();drawLayer();}},dismiss,filters,filterCount:c=>{
+  window.mapRecommendations={selection,afterRender:render,afterDrawer:()=>{if(!ended){refreshData();decorateDrawer();drawLayer();}},dismiss,filters,filterCount:c=>{
     const snap=window.cafeOpportunities.mapSnapshot();
     if(!snap)return 0;
     const eligible=areaExplorer.previewMapFilters({...c,band:'all',block:null},cafeModel.defaults());
