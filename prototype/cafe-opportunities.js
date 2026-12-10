@@ -1,0 +1,211 @@
+// Owner-led comparisons. Financial assumptions stay in scoped tab storage, never the map score.
+(() => {
+  'use strict';
+  const M=window.cafeSetupModel,scope=document.documentElement.dataset.scope||'offline';
+  const storageKey='site-selector-opportunity-session-v1';
+  const shell=document.createElement('section');shell.className='setup-app opportunity-app';shell.hidden=true;
+  shell.setAttribute('aria-label','Your location opportunities');document.body.append(shell);
+  const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const cash=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0}).format(n);
+  const number=n=>Number.isFinite(n)?new Intl.NumberFormat('en-US',{maximumFractionDigits:0}).format(n):'Unknown';
+  const names={sales:'Monthly sales',variableRate:'Variable costs (% of sales)',staffing:'Monthly staffing costs',ownerPay:'Owner pay, separate from staffing',other:'Other monthly operating costs',target:'Desired monthly business profit',extras:'Monthly occupancy extras',askingRent:'Monthly asking base rent',lowerSales:'Lower-sales scenario',higherSales:'Higher-sales scenario'};
+  let profile,universe=null,byId=new Map(),drafts={},active=null,page='list',ended=false,storageError=false;
+  const backgrounds=new Map(),limits=new Map();
+  const stamp=()=>JSON.stringify([profile.money,profile.ownerInStaffing,profile.format,profile.futureMode,profile.hours,profile.futureHours]);
+  function lock(on){
+    for(const node of document.body.children){if(node===shell||node.tagName==='SCRIPT')continue;
+      if(on){if(!backgrounds.has(node))backgrounds.set(node,{inert:node.inert,hidden:node.getAttribute('aria-hidden')});node.inert=true;node.setAttribute('aria-hidden','true');}
+      else if(backgrounds.has(node)){const before=backgrounds.get(node);node.inert=before.inert;if(before.hidden===null)node.removeAttribute('aria-hidden');else node.setAttribute('aria-hidden',before.hidden);}
+    }
+    if(!on)backgrounds.clear();
+  }
+  function catalog(){
+    if(universe)return;
+    universe=cafeModel.search({weights:cafeModel.defaults()}).blocks.map(b=>{
+      const link=b.cafe.link,mit=link?.mit;
+      return {id:b.id,label:b.name+' · '+b.bounds.join(' to '),pin:b.pin,modelRank:b.cafe.modelRank,
+        weekday:mit?.am??null,weekend:mit?.weekend??null,households:mit?.signals.households??null,jobs:mit?.signals.jobs??null,
+        income:mit?.signals.medianIncome??null,incomeMoe:mit?.signals.incomeMoe??null,link};
+    });
+    byId=new Map(universe.map(c=>[c.id,c]));
+    try{
+      const stored=JSON.parse(sessionStorage.getItem(storageKey));
+      if(stored?.scope===scope && stored.drafts && typeof stored.drafts==='object' && !Array.isArray(stored.drafts)){
+        for(const [id,d] of Object.entries(stored.drafts).slice(0,100))if(byId.has(id)&&validDraft(d))drafts[id]=d;
+      }
+    }catch{storageError=true;}
+  }
+  function validDraft(d){
+    return d && typeof d==='object' && Object.keys(M.scenarioDefaults(M.blank())).every(k=>d[k]===null || typeof d[k]==='number'&&Number.isFinite(d[k])&&d[k]>=0&&d[k]<=1e9) &&
+      typeof d.reviewed==='boolean' && typeof d.reviewStamp==='string' && ['unknown','assumption','quote'].includes(d.rentSource);
+  }
+  function remember(){
+    try{sessionStorage.setItem(storageKey,JSON.stringify({scope,drafts}));storageError=false;}
+    catch{storageError=true;}
+  }
+  function draft(id){
+    if(!drafts[id]){
+      if(Object.keys(drafts).length>=100)return null;
+      drafts[id]={...M.scenarioDefaults(profile),reviewed:false,reviewStamp:'',rentSource:'unknown'};
+      remember();
+    }
+    return drafts[id];
+  }
+  const ready=d=>!!d?.reviewed && d.reviewStamp===stamp();
+  const ranked=()=>M.rankOpportunities(profile,universe,Object.fromEntries(Object.entries(drafts).map(([id,d])=>[id,{...d,reviewed:ready(d)}])));
+  function close(){shell.hidden=true;document.body.style.overflow='';lock(false);requestAnimationFrame(()=>{if(typeof browseMap!=='undefined'&&browseMap)browseMap.invalidateSize?.();});}
+  function open(id){
+    if(ended)return;
+    profile=window.cafeSetup.snapshot();
+    if(!profile.address.trim()){window.cafeSetup.open();return;}
+    catalog();page=id&&byId.has(id)?'scenario':'list';active=page==='scenario'?id:null;
+    shell.hidden=false;document.body.style.overflow='hidden';lock(true);render();
+  }
+  function render(focus=true){
+    shell.innerHTML='<div class="setup-bar"><button data-op="back" aria-label="Back">←</button><strong>Next Block</strong><button data-op="map">Map</button></div><div class="setup-content">'+
+      (page==='list'?listContent():scenarioContent())+'<p id="op-status" role="status">'+(storageError?'Tab saving is unavailable. Keep this page open to retain your edits.':'')+'</p></div>';
+    if(focus){shell.scrollTop=0;shell.querySelector('h1').focus();}
+  }
+  function coverageText(){
+    const c=M.coverage(profile),weights=M.morningWeights(profile);
+    if(c.status==='unknown')return 'New-location hours are unknown. Morning traffic is not used for the sales-opportunity order.';
+    if(c.unentered.length)return 'Finish entering the new-location schedule to assess morning evidence. Blank days are not treated as closed.';
+    if(!weights)return 'The 8–9 a.m. model does not cover a full open hour in this schedule. Sales opportunity is not assessed.';
+    return weights.weekday+' weekday and '+weights.weekend+' weekend mornings cover 8–9 a.m. These set the traffic shares.'+
+      (c.partial.length?' Partial mornings are shown as gaps and excluded from this calculation.':'')+' All other hours are unmeasured.';
+  }
+  function listContent(){
+    const result=ranked(),visible=new Set((radiusRanking().blocks||[]).map(b=>b.id));
+    const groups=result.groups.map(g=>g.filter(r=>visible.has(r.candidate.id))).filter(g=>g.length);
+    const chosen=profile.order.filter(g=>profile.goals.includes(g)),total=Object.values(result.weights).reduce((a,b)=>a+b,0);
+    return '<h1 tabindex="-1">Your opportunities</h1><p>Look for improvements on your current café. Your address is a reference, not a similarity target.</p>'+
+      '<div class="setup-actions"><button data-op="worksheet">Edit café worksheet</button><button data-op="map">Explore map</button></div>'+
+      '<details><summary>How your priorities affect this list</summary><ol>'+chosen.map(g=>'<li>'+esc(M.goals[g][0])+' · '+Math.round(100*result.weights[g]/total)+'% preference</li>').join('')+'</ol>'+
+      '<p>Provisional descending weights, not a calibrated business-success model. Scores use tied evidence percentiles among the '+number(universe.length)+' café-model block faces, where data exists. Missing evidence is never replaced with an average.</p>'+
+      '<p>Only locations with the same assessed priorities are ordered together. Within a partial group, weights are redistributed over its assessed priorities. Groups are separate comparisons, not a single overall rank. Scenario percentiles use only reviewed scenarios.</p><p>'+esc(coverageText())+'</p>'+
+      '<p>Selected customer groups have equal influence. Weekend traffic is a proxy, not an identified visitor count. Commuters, staffing feasibility and storefront fit stay unassessed without evidence. Household income is context, never automatically “better”.</p></details>'+
+      (profile.otherGoal?'<p class="setup-note">Your Other goal is saved privately in the worksheet and does not affect this order.</p>':'')+
+      '<p class="muted">Using your current map area and filters. '+number(visible.size)+' block '+(visible.size===1?'face':'faces')+'. No setup rent ceiling is applied.</p>'+
+      (!groups.length?'<p>No locations match the current filters. Open the map to adjust them.</p>':groups.map((group,i)=>{
+        const first=group[0],label=!first.assessed.length?'Not personalized yet':first.partial?'Partial evidence order':'Priorities assessed';
+        return '<section><h2>'+label+'</h2><p class="muted">'+(first.assessed.length?'Ordered by '+first.assessed.map(g=>esc(M.goals[g][0])).join(', ')+'.':'Existing café-model exploration order; add evidence or scenarios to compare your goals.')+'</p>'+
+          group.slice(0,limits.get(first.signature)||3).map(row=>card(row)).join('')+(group.length>(limits.get(first.signature)||3)?'<button data-op-more="'+i+'">Show 3 more in this evidence group</button><p class="muted">Showing '+(limits.get(first.signature)||3)+' of '+number(group.length)+'.</p>':'')+'</section>';
+      }).join(''));
+  }
+  function card(row){
+    const c=row.candidate,first=row.assessed[0],f=row.financial;
+    const reason=first==='profit'?'Scenario profit '+cash(f.central.profit)+'/month after owner pay.':
+      first==='risk'?'Operating break-even sales cushion: '+Math.round(row.raw.risk*100)+'%.':
+      first==='sales'?'Modeled morning activity: '+number(row.raw.sales)+'/hour across your fully covered mornings.':
+      first==='customers'?'Compare evidence for '+profile.customers.filter(k=>k!=='commuters').join(', ')+'.':
+      'Add evidence or a reviewed scenario to assess your priorities.';
+    const pending=profile.order.filter(g=>profile.goals.includes(g)&&row.states[g]!=='assessed');
+    return '<article class="op-card"><h3>'+esc(c.label)+'</h3><p>'+esc(reason)+'</p>'+
+      (pending.length?'<small>Still to assess: '+pending.map(g=>esc(M.goals[g][0])).join(', ')+'.</small>':'')+
+      '<div class="setup-actions"><button data-op-scenario="'+esc(c.id)+'">Sales & rent scenario</button><button data-op-block="'+esc(c.id)+'">Inspect block</button></div>'+
+      '<details><summary>Evidence and priority details</summary>'+goalLines(row)+'</details></article>';
+  }
+  function goalLines(row){
+    const c=row.candidate,origin=discoveryEvidence.lookup(profile.origin,{});
+    const compare=(value,base,unit)=>!Number.isFinite(value)?'Unknown':number(value)+unit+(Number.isFinite(base)?' vs '+number(base)+unit+' at your selected stretch':' · current-stretch evidence unknown');
+    return '<ul class="op-goals">'+profile.order.filter(g=>profile.goals.includes(g)).map(g=>{
+      let text='';
+      if(g==='sales')text='Modeled 8–9 a.m.: weekday '+compare(c.weekday,origin?.am,'/hr')+'; weekend '+compare(c.weekend,origin?.weekend,'/hr')+'.';
+      if(g==='customers')text=profile.customers.length?profile.customers.map(k=>k==='residents'?'Nearby households: '+compare(c.households,origin?.signals.households,''):
+        k==='workers'?'Nearby jobs: '+compare(c.jobs,origin?.signals.jobs,''):k==='weekend'?'Weekend traffic proxy: '+compare(c.weekend,origin?.weekend,'/hr'):'Commuters: no identifying evidence').join('; '):'Choose customer groups in your worksheet.';
+      if(g==='profit')text=row.financial?.central?.profit!==null && row.financial?.central?.profit!==undefined?'Scenario profit '+cash(row.financial.central.profit)+'/month after owner pay.':'Needs a reviewed sales/cost scenario, asking rent and extras.';
+      if(g==='risk')text=row.raw.risk!==null?'Operating break-even sales cushion: '+Math.round(row.raw.risk*100)+'%. A larger cushion means sales can fall further before an operating loss.':'Needs a reviewed scenario and asking rent with a positive contribution margin.';
+      if(g==='staffing')text='Staffing feasibility not established. '+coverageText();
+      if(g==='space')text='Storefront facts not confirmed. '+spaceText();
+      const state=row.states[g],share=row.shares[g];
+      return '<li><strong>'+esc(M.goals[g][0])+'</strong> <small>'+esc(state)+(share!==undefined?' · '+Math.round(share*100)+'% of this group’s score':'')+'</small>'+esc(text)+'</li>';
+    }).join('')+'</ul>';
+  }
+  function spaceText(){
+    const s=profile.space;
+    return [s.area!==null?number(s.area)+' sq ft usable indoor area':null,s.kitchen?'Kitchen/build-out':null,s.restroom?'Restroom':null,s.stepFree?'Step-free entrance':null].filter(Boolean).join('; ')+' — confirm at an actual unit.';
+  }
+  function field(key,d){
+    const val=d[key]===null?'':key==='variableRate'?d[key]*100:d[key];
+    return '<label for="op-'+key+'">'+esc(names[key])+'</label><input id="op-'+key+'" data-op-field="'+key+'" type="number" min="0" max="1000000000" step="'+(key==='variableRate'?'any':'0.01')+'" inputmode="decimal" value="'+esc(val)+'">';
+  }
+  function scenarioContent(){
+    const c=byId.get(active),d=draft(active);
+    if(!d)return '<h1 tabindex="-1">Scenario limit reached</h1><p>This tab holds up to 100 location drafts. Existing drafts are preserved.</p><button data-op="list">Back to opportunities</button>';
+    const origin=discoveryEvidence.lookup(profile.origin,{}),income=c.income===null?'Unknown':cash(c.income)+(Number.isFinite(c.incomeMoe)?' ± '+cash(c.incomeMoe)+' (90% margin of error)':'');
+    return '<h1 tabindex="-1">Sales & rent scenario</h1><p>'+esc(c.label)+'</p><p class="setup-note">An editable what-if, not a revenue forecast. Starting figures repeat your current café as an assumption. No sales uplift is inferred from traffic or household income.</p>'+
+      '<details><summary>Compare location evidence</summary><p>'+esc(coverageText())+'</p>'+goalLines(ranked().rows.find(r=>r.candidate.id===active))+
+      '<p>Median household income: '+esc(income)+'. Resident income is not café spending.</p>'+evidenceSource(c)+
+      '<p>Actual rent, availability, usable space and build-out remain unverified. '+esc(spaceText())+'</p></details>'+
+      field('sales',d)+field('variableRate',d)+
+      '<details class="op-costs"><summary>Review operating costs and profit target</summary>'+['staffing','ownerPay','other','target'].map(k=>field(k,d)).join('')+
+      '<small>Owner pay is separate here. If included in staffing, its starting separate amount is zero; do not count it twice. Current rent is used only for the current-café baseline.</small></details>'+
+      field('extras',d)+'<small>Unknown until entered. Enter 0 only if you expect no charges beyond base rent.</small>'+
+      '<details><summary>Compare an asking rent (optional)</summary>'+field('askingRent',d)+
+      '<label for="op-rent-source">Where did this rent come from?</label><select id="op-rent-source"><option value="unknown" '+(d.rentSource==='unknown'?'selected':'')+'>Not specified</option><option value="assumption" '+(d.rentSource==='assumption'?'selected':'')+'>My assumption</option><option value="quote" '+(d.rentSource==='quote'?'selected':'')+'>A listing or quote I have</option></select><small>This source is owner-reported; the app has not verified the quote.</small></details>'+
+      '<label class="setup-choice"><input id="op-reviewed" type="checkbox" '+(ready(d)?'checked':'')+'>I reviewed sales, costs and owner pay for this location, format and schedule.</label>'+
+      '<div id="op-results" aria-live="polite">'+results(d)+'</div>'+
+      '<details><summary>Try lower and higher sales</summary><p>Enter your own what-ifs. These are not confidence bounds; no percentage range is assumed.</p>'+field('lowerSales',d)+field('higherSales',d)+'<div id="op-range">'+rangeResults(d)+'</div></details>'+
+      '<p class="muted">Scenario edits stay in this tab, including on reload. They are not included in the private café-profile save. Taxes, debt, reserves and fit-out recovery are excluded unless entered in costs.</p>'+
+      '<div class="setup-actions"><button data-op="list">Compare opportunities</button><button data-op-block="'+esc(c.id)+'">Inspect block</button></div>';
+  }
+  function evidenceSource(c){return '<p class="muted">'+(c.link?'Same-street modeled stretch, approximately '+number(c.link.metres)+' m from the café-model face; it is not an entrance count. Catchments describe that stretch midpoint.':'No linked same-street traffic stretch; evidence not assessed.')+
+    ' Traffic: MIT NYCWalks model, 2018–19, 8–9 a.m. Households: ACS 2020–24, area allocation within 400 straight-line meters. Jobs: LODES 2023 primary jobs within 400 m, not people present at a given hour. Income: ACS 2020–24 containing block group, 2024 dollars. Café-presence rank is not a business-success forecast.</p>';}
+  function results(d){
+    const f=M.financialScenario(profile,d);
+    if(!ready(d))return '<p class="setup-note">Review the assumptions above before using these results. Changed café figures, format or hours require another review.</p>';
+    if(f.missing.length)return '<p class="setup-note">Still needed: '+f.missing.map(k=>esc(names[k])).join(', ')+'. Blank means unknown.</p>';
+    const c=f.central,base=M.baseline(profile).profit;
+    return '<div class="setup-summary">'+(c.capacity<0?'Monthly shortfall before base rent':'Scenario base-rent capacity')+'<strong>'+cash(Math.abs(c.capacity))+'/month</strong><small>Preserves the desired profit after owner pay under the entered assumptions. This is not an asking rent.</small></div>'+
+      '<p>Sales '+cash(c.sales)+' − variable costs '+cash(c.variable)+' − staffing, owner pay, other costs and extras '+cash(c.fixed)+' − target '+cash(d.target)+'.</p>'+
+      (d.askingRent===null?'<p>Enter an asking rent to compare profit, rent headroom and operating break-even.</p>':
+        '<p>Asking base rent: '+cash(d.askingRent)+' ('+esc(d.rentSource==='quote'?'owner-reported listing/quote':d.rentSource==='assumption'?'your assumption':'source unspecified')+'). Scenario business profit after owner pay: <strong>'+cash(c.profit)+'/month</strong>.'+
+        (base===null?' Current-café profit is incomplete.':' Current café: '+cash(base)+'/month; change '+cash(c.changeFromCurrent)+'.')+'</p><p>Above/below desired profit: '+cash(c.targetGap)+'. Rent headroom: '+cash(f.rentHeadroom)+'.</p>'+
+        (f.noFiniteBreakEven?'<p class="setup-note">No finite operating break-even with this nonpositive contribution margin. More sales do not cover fixed costs under these assumptions.</p>':
+          '<p>Operating break-even sales: '+cash(f.breakEven)+'/month. '+(f.targetSales===null?'No sales level meets the positive profit target with this contribution margin.':'Sales needed to also meet your profit target: '+cash(f.targetSales)+'/month.')+(f.margin<=0?' With no fixed costs, zero sales breaks even; positive sales do not generate a contribution toward profit.':'')+'</p>'));
+  }
+  function rangeResults(d){
+    if(!ready(d))return '<p>Review the location assumptions first.</p>';
+    const f=M.financialScenario(profile,d);
+    if(!f.central)return '<p>Complete the central scenario first.</p>';
+    let out='';
+    for(const [key,label] of [['lower','Lower sales'],['higher','Higher sales']]){
+      const row=f[key];
+      if(!row)continue;
+      const invalid=key==='lower'?row.sales>f.central.sales:row.sales<f.central.sales;
+      out+='<p>'+label+': '+(invalid?'Check that this is '+(key==='lower'?'below':'above')+' the central sales assumption.':cash(row.sales)+' sales; '+(row.capacity<0?'shortfall before base rent ':'base-rent capacity ')+cash(Math.abs(row.capacity))+(row.profit===null?'':'; profit at entered rent '+cash(row.profit)))+'</p>';
+    }
+    return out||'<p>No lower/higher sales assumptions entered.</p>';
+  }
+  shell.addEventListener('input',event=>{
+    const key=event.target.dataset.opField;if(!key)return;
+    const el=event.target;if(!el.checkValidity()){shell.querySelector('#op-status').textContent='Check this amount. The last valid value is retained.';return;}
+    const d=draft(active);d[key]=el.value===''?null:Number(el.value)/(key==='variableRate'?100:1);
+    // A changed central assumption needs explicit review again; range edits are already labeled what-ifs.
+    if(!['lowerSales','higherSales'].includes(key)){d.reviewed=false;shell.querySelector('#op-reviewed').checked=false;}
+    remember();shell.querySelector('#op-results').innerHTML=results(d);shell.querySelector('#op-range').innerHTML=rangeResults(d);
+    shell.querySelector('#op-status').textContent=storageError?'Tab saving is unavailable; keep this page open.':'Edits kept in this tab.';
+  });
+  shell.addEventListener('change',event=>{
+    if(event.target.id==='op-reviewed'){
+      const invalid=shell.querySelector('input:invalid');if(invalid){event.target.checked=false;invalid.reportValidity();return;}
+      const d=draft(active);d.reviewed=event.target.checked;d.reviewStamp=stamp();remember();shell.querySelector('#op-results').innerHTML=results(d);shell.querySelector('#op-range').innerHTML=rangeResults(d);
+    }else if(event.target.id==='op-rent-source'){draft(active).rentSource=event.target.value;remember();shell.querySelector('#op-results').innerHTML=results(draft(active));}
+  });
+  shell.addEventListener('click',event=>{
+    const button=event.target.closest('button');if(!button)return;event.preventDefault();
+    if(button.dataset.opMore!==undefined){const visible=new Set(radiusRanking().blocks.map(b=>b.id)),group=ranked().groups.map(g=>g.filter(r=>visible.has(r.candidate.id))).filter(g=>g.length)[Number(button.dataset.opMore)];if(group){limits.set(group[0].signature,(limits.get(group[0].signature)||3)+3);render(false);}return;}
+    if(button.dataset.opScenario){active=button.dataset.opScenario;page='scenario';render();return;}
+    if(button.dataset.opBlock){const id=button.dataset.opBlock;close();activeBlockId=id;navigate('Block detail');return;}
+    if(button.dataset.op==='worksheet'){close();window.cafeSetup.open();return;}
+    if(button.dataset.op==='map'){close();navigate('Discovery');if(document.body.dataset.explorerMode!=='map')document.querySelector('button[data-explorer-mode]')?.click();return;}
+    if(button.dataset.op==='list'||button.dataset.op==='back'&&page==='scenario'){page='list';render();return;}
+    if(button.dataset.op==='back')close();
+  });
+  document.addEventListener('click',event=>{const button=event.target.closest('[data-owner-scenario]');if(button){event.preventDefault();open(button.dataset.ownerScenario);}});
+  const tools=document.querySelector('.app-tools>div');
+  if(tools){const button=document.createElement('button');button.textContent='My opportunities';button.onclick=()=>open();tools.prepend(button);}
+  const previousEnd=window.endCafeSetupSession;
+  window.endCafeSetupSession=()=>{ended=true;drafts={};try{sessionStorage.removeItem(storageKey);}catch{}close();shell.replaceChildren();previousEnd?.();};
+  window.cafeOpportunities={open,clear:()=>{drafts={};try{sessionStorage.removeItem(storageKey);}catch{}if(!shell.hidden){page='list';render();}}};
+})();

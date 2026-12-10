@@ -49,14 +49,14 @@ function cafeListHTML(b){
 }
 // The same actions as the block overview before SS-BK-17. Rent needs a linked MIT stretch.
 function cafeBlockActions(b){
-  const savedId=savedBlockId(b),watched=!!savedId,linked=b.cafe.link;
+  const savedId=savedBlockId(b),watched=!!savedId,linked=b.cafe.link,owner=!!window.cafeSetup?.snapshot().address;
   const count=window.areaExplorer?areaExplorer.matchingListings([b],{blockScope:true}).length:0;
-  return '<div class="workspace-actions"><button class="primary" data-listings-block="'+esc(b.id)+'">View listing leads</button>'+
-    (linked?'<button data-rent-block="'+esc(b.id)+'">Estimate rent here</button>':'')+
+  return '<div class="workspace-actions">'+(owner?'<button data-owner-scenario="'+esc(b.id)+'">Compare with my café worksheet</button>':'')+'<button class="primary" data-listings-block="'+esc(b.id)+'">View listing leads</button>'+
+    (linked&&!owner?'<button data-rent-block="'+esc(b.id)+'">Estimate rent here</button>':'')+
     '<button type="button" data-investigate-block="'+esc(b.id)+'">Investigate a location</button>'+
     '<button data-watch="'+esc(savedId||b.id)+'" aria-pressed="'+watched+'">'+(watched?'Remove from saved blocks':'Save this block')+'</button></div>'+
     '<p class="meta">'+(count?count+' recorded listing '+(count===1?'lead':'leads')+' near this block.':'No storefront leads recorded near this block. Check for lease signs when you walk it.')+
-    (linked?'':' Rent estimates need a modeled foot-traffic stretch on the same street; none is close to this block.')+'</p>'+
+    (linked?'':owner?' No linked morning-traffic evidence; your financial what-if can still use your own sales assumptions.':' Rent estimates need a modeled foot-traffic stretch on the same street; none is close to this block.')+'</p>'+
     (window.visitPlanner?.blockStep(b)||'');
 }
 function cafeBlockPage(b){
