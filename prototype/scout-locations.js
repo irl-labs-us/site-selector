@@ -97,6 +97,11 @@ function showCuratedOffer(record){
 function showLocationReview(lead,heading,pin=null){
   const target=$('location-selection');
   target.innerHTML=heading+(lead.googlePlaceId?'<p class="meta">No listing details recorded for this location.</p><button data-new-storefront>Add listing details</button>':leaseReviewPanel(lead))+propertyEvidencePanel(lead);
+  if(lead.id&&!lead.googlePlaceId){
+    const scenario=document.createElement('button');scenario.textContent='Sales & rent scenario';
+    scenario.onclick=()=>{if(!window.cafeOpportunities?.openStorefront(lead))$('status').textContent='This tab cannot add another storefront scenario. Existing drafts are preserved.';};
+    target.append(scenario);
+  }
   const record=lead.curatedId&&curatedStorefronts.active().find(item=>item.id===lead.curatedId);
   const map=$('browse-map');
   let host=map?.parentElement.querySelector('.listing-snapshot-host');
