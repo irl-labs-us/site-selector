@@ -35,7 +35,7 @@ MANDATORY_HIGH_RISK_PATHS = (
     "scripts/create_release_pr.py", "scripts/sync_pr_manifest.py",
     "scripts/framework_doctor.py", "scripts/scaffold_framework.py",
     "scripts/operating_records.py", "scripts/operating_review.py",
-    "scripts/run_evaluations.py", "docs/governance/", "docs/strategy/",
+    "scripts/run_evaluations.py", "scripts/check_evidence_gate.py", "docs/governance/", "docs/strategy/",
     "docs/operations/", "docs/coordination/GIT_OPERATIONS_COVENANT.md",
     "docs/coordination/GIT_WORK_REGISTRY.md", ".github/",
 )
@@ -79,6 +79,9 @@ class ModulesConfig:
     ai_output_discipline: bool
     manifest_sync: bool
     agent_governance: bool
+    evidence_gate: bool = True
+    operating_records: bool = False
+    conformance: bool = False
 
 
 @dataclass(frozen=True)
@@ -155,6 +158,7 @@ def default_config() -> FrameworkConfig:
             ai_output_discipline=False,
             manifest_sync=False,
             agent_governance=True,
+            evidence_gate=True,
         ),
     )
 
@@ -348,7 +352,8 @@ def parse_framework_config(raw: Any, *, source_path: Path | None = None) -> Fram
     modules_raw = _object(root.get("modules"), "modules")
     _keys(
         modules_raw,
-        {"customer_feedback", "ai_output_discipline", "manifest_sync", "agent_governance"},
+        {"customer_feedback", "ai_output_discipline", "manifest_sync", "agent_governance", "evidence_gate",
+         "operating_records", "conformance"},
         "modules",
     )
     modules = ModulesConfig(
@@ -368,6 +373,12 @@ def parse_framework_config(raw: Any, *, source_path: Path | None = None) -> Fram
             modules_raw.get("agent_governance", True) if profile == "lightweight" else modules_raw.get("agent_governance"),
             "modules.agent_governance",
         ),
+        evidence_gate=_boolean(
+            modules_raw.get("evidence_gate", True),
+            "modules.evidence_gate",
+        ),
+        operating_records=_boolean(modules_raw.get("operating_records", False), "modules.operating_records"),
+        conformance=_boolean(modules_raw.get("conformance", False), "modules.conformance"),
     )
     if not modules.agent_governance:
         raise FrameworkConfigError("modules.agent_governance must remain true")
