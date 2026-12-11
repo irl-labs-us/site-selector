@@ -16,7 +16,7 @@
   const streets=discoveryCorridors.map(([name,start,end,lon,lat])=>({id:[name,start,end,lon,lat].join('|'),name,bounds:[start,end],pin:[lon,lat]}));
   const streetsById=new Map(streets.map(c=>[c.id,c]));
   let data=M.blank(), step='entry', editing=false, revision=0, busy=false, ended=false, message='', storageError=false;
-  let hoursReturn=null,priorityReturn=null,locationMap=null,mapReady=false;
+  let hoursReturn=null,priorityReturn=null,worksheetReturn=null,locationMap=null,mapReady=false;
   let info=null, futureTab=false, suggestions=[], loadedLegacy=null, settingsButton=null, startupPending=false;
   const backgrounds=new Map();
   function active(on){
@@ -62,8 +62,8 @@
       '<div class="setup-content">'+(at>=0?'<div class="setup-progress" aria-label="Step '+(at+1)+' of '+steps.length+'">'+steps.map((_,i)=>'<i class="'+(i<=at?'done':'')+'"></i>').join('')+'</div>':'')+
       '<h1 tabindex="-1">'+escape(titles[step] || 'Do you have a current café location?')+'</h1>'+content()+
       '<p id="setup-error" class="setup-error" role="alert"></p><p id="setup-status" role="status">'+escape(message)+'</p>'+
-      (step!=='entry'?'<div class="setup-footer"><button class="setup-primary" data-action="next">'+(priorityReturn?(step===prioritySteps().at(-1)?'Apply priorities & return to map':'Next'):hoursReturn?'Return to opportunities':editing?'Return to review':step==='review'?'Find opportunities':'Next')+'</button>'+
-        '<button class="setup-secondary" data-action="explore">Explore without finishing</button><small>Unsaved entries stay in this tab. Save a private profile copy where available.</small></div>':'')+'</div>';
+      (step!=='entry'?'<div class="setup-footer"><button class="setup-primary" data-action="next">'+(priorityReturn?(step===prioritySteps().at(-1)?'Apply priorities & return to map':'Next'):hoursReturn?'Return to opportunities':worksheetReturn&&step==='review'?'Return to scenario':editing?'Return to review':step==='review'?'Find opportunities':'Next')+'</button>'+
+        '<button class="setup-secondary" data-action="explore">'+(worksheetReturn?'Return without finishing':'Explore without finishing')+'</button><small>Unsaved entries stay in this tab. Save a private profile copy where available.</small></div>':'')+'</div>';
     if(step==='location')mountLocationMap();
     if(storageError)status('Tab saving is unavailable. Keep this page open; your entries are still here.');
     if(focus){shell.scrollTop=0;shell.querySelector('h1').focus();}
@@ -72,7 +72,7 @@
     switch(step){
       case 'entry':return '<p>Use your current café as a starting point, or look around first.</p>'+
         '<button class="setup-primary" data-action="start">'+(data.address?'Review my café':'Yes, I have a café')+'</button>'+
-        '<button class="setup-secondary" data-action="explore">No, let me explore</button>'+
+        '<button class="setup-secondary" data-action="explore">'+(worksheetReturn?'Return to scenario':'No, let me explore')+'</button>'+
         (personal?'<button class="setup-secondary" data-action="load">Open saved setup</button>':'')+
         '<small>You can add your café later without losing your exploration.</small>';
       case 'location':return '<p>Find your street, then move the map pin onto your café.</p>'+
@@ -224,6 +224,7 @@
   function fail(text){shell.querySelector('#setup-error').textContent=text;return false;}
   function moveTo(next){step=next;message='';render();}
   function explore(){
+    worksheetReturn=null;
     priorityReturn=null;
     locationMap?.destroy();locationMap=null;mapReady=false;hoursReturn=null;startupPending=false;entrySeen=true;try{localStorage.setItem(entryKey,'1');}catch{};remember();shell.hidden=true;document.body.style.overflow='';active(false);
     requestAnimationFrame(()=>{if(typeof browseMap!=='undefined'&&browseMap)browseMap.invalidateSize?.();});
@@ -232,6 +233,7 @@
   const prioritySteps=()=>['goals',...(data.goals.includes('customers')?['customers']:[]),...(data.goals.includes('space')?['space']:[])];
   function returnFromPriorities(){const resume=priorityReturn;editing=false;explore();resume?.();}
   function returnFromHours(){const resume=hoursReturn;editing=false;explore();resume?.();}
+  function returnFromWorksheet(){const resume=worksheetReturn;editing=false;explore();resume?.();}
   function lookup(){
     const q=data.address.trim();
     let rows=streets.filter(c=>(c.name+' '+c.bounds.join(' ')).toLowerCase().includes(q.toLowerCase()));
@@ -332,19 +334,20 @@
     if(button.dataset.edit){editing=true;moveTo(button.dataset.edit);return;}
     const action=button.dataset.action;
     if(action==='start'){editing=false;moveTo(data.complete?'review':'location');}
-    else if(action==='explore')explore();
+    else if(action==='explore'){if(worksheetReturn)returnFromWorksheet();else explore();}
     else if(action==='lookup')lookup();
     else if(action==='confirm-location'){if(mapReady&&data.location&&data.address.trim()){update({location:{pin:[...data.location.pin],confirmed:true}});locationStatus();suggestions=nearbyStreets(data.location.pin).slice(0,5);showMatches();}}
     else if(action==='back'){
       if(priorityReturn){const flow=prioritySteps(),index=flow.indexOf(step);if(index>0)moveTo(flow[index-1]);else returnFromPriorities();return;}
       if(hoursReturn){returnFromHours();return;}
+      if(worksheetReturn&&step==='review'){returnFromWorksheet();return;}
       if(editing){editing=false;moveTo('review');}
       else{const steps=M.steps(data),i=steps.indexOf(step);moveTo(i>0?steps[i-1]:'entry');}
     }else if(action==='next'){
       if(!validateStep())return;
       if(priorityReturn){const flow=prioritySteps(),index=flow.indexOf(step);if(index<flow.length-1)moveTo(flow[index+1]);else returnFromPriorities();return;}
       if(hoursReturn){returnFromHours();return;}
-      if(step==='review'){data.complete=true;remember();explore();window.cafeOpportunities?.open();return;}
+      if(step==='review'){data.complete=true;remember();if(worksheetReturn)returnFromWorksheet();else{explore();window.cafeOpportunities?.open();}return;}
       if(editing){editing=false;moveTo('review');}
       else{const steps=M.steps(data);moveTo(steps[steps.indexOf(step)+1]||'review');}
     }else if(action==='current-hours'){futureTab=false;render(false);}
@@ -355,7 +358,7 @@
       remember();status('Existing sales, staffing and rent copied where available. Review them; the cost split and owner pay remain unanswered. Your selected location has not changed.');
     }else if(action==='save'||action==='load')profile(action);
     else if(action==='delete-profile')profile('delete');
-    else if(action==='clear'&&confirm('Clear this tab’s café setup and location scenarios? Your profile copy and saved places will remain.')){hoursReturn=null;priorityReturn=null;data=M.blank();entrySeen=false;try{localStorage.removeItem(entryKey);}catch{};window.cafeOpportunities?.clear();remember();moveTo('entry');}
+    else if(action==='clear'&&confirm('Clear this tab’s café setup and location scenarios? Your profile copy and saved places will remain.')){hoursReturn=null;priorityReturn=null;worksheetReturn=null;data=M.blank();entrySeen=false;try{localStorage.removeItem(entryKey);}catch{};window.cafeOpportunities?.clear();remember();moveTo('entry');}
     else if(action==='feedback'){
       const slot=shell.querySelector('#setup-feedback');
       slot.replaceChildren();const p=document.createElement('p');p.textContent=data.otherGoal||'Enter your goal first.';slot.append(p);
@@ -396,12 +399,13 @@
     }catch(error){status(error instanceof TypeError?'Connection unavailable. Your setup remains in this tab.':error.message);}
     finally{busy=false;}
   }
-  function endSession(){locationMap?.destroy();locationMap=null;mapReady=false;hoursReturn=null;priorityReturn=null;ended=true;data=M.blank();try{sessionStorage.removeItem(draftKey);}catch{};shell.replaceChildren();}
+  function endSession(){locationMap?.destroy();locationMap=null;mapReady=false;hoursReturn=null;priorityReturn=null;worksheetReturn=null;ended=true;data=M.blank();try{sessionStorage.removeItem(draftKey);}catch{};shell.replaceChildren();}
   const previousEnd=window.endCafeSetupSession;
   window.endCafeSetupSession=()=>{previousEnd?.();endSession();};
-  window.cafeSetup={open:()=>{if(!ended){hoursReturn=null;priorityReturn=null;startupPending=false;step=data.address.trim()?'review':'entry';editing=false;render();}},
-    editPriorities:onReturn=>{if(!ended){hoursReturn=null;priorityReturn=typeof onReturn==='function'?onReturn:null;startupPending=false;step='goals';editing=true;render();}},
-    editHours:onReturn=>{if(!ended){priorityReturn=null;startupPending=false;step='hours';editing=true;futureTab=false;hoursReturn=typeof onReturn==='function'?onReturn:null;render();}},
+  window.cafeSetup={open:()=>{if(!ended){hoursReturn=null;priorityReturn=null;worksheetReturn=null;startupPending=false;step=data.address.trim()?'review':'entry';editing=false;render();}},
+    editPriorities:onReturn=>{if(!ended){hoursReturn=null;worksheetReturn=null;priorityReturn=typeof onReturn==='function'?onReturn:null;startupPending=false;step='goals';editing=true;render();}},
+    editHours:onReturn=>{if(!ended){worksheetReturn=null;priorityReturn=null;startupPending=false;step='hours';editing=true;futureTab=false;hoursReturn=typeof onReturn==='function'?onReturn:null;render();}},
+    editWorksheet:onReturn=>{if(!ended){hoursReturn=null;priorityReturn=null;worksheetReturn=typeof onReturn==='function'?onReturn:null;startupPending=false;step=data.address.trim()?'review':'entry';editing=false;render();}},
     snapshot:()=>copy(data),hasDraft:()=>!!data.address||M.moneyKeys.some(k=>data.money[k]!==null)};
   const tools=document.querySelector('.app-tools>div');
   if(tools){settingsButton=document.createElement('button');settingsButton.type='button';settingsButton.textContent=data.address.trim()?'Edit my café':'Add my café';settingsButton.onclick=()=>window.cafeSetup.open();tools.prepend(settingsButton);tools.parentElement.querySelector('summary').textContent='Settings';}

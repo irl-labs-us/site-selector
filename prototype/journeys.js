@@ -73,7 +73,7 @@ function assessmentPage(l){
     ''+'</section>'+
     window.visitPlanner.detail({id:l.id,name:l.name,lead:l},[])+leaseReviewPanel(l)+records+'<section class="card"><h3>Neighborhood and foot traffic</h3><div id="lead-block-context">'+blockContext(l)+'</div><div class="workspace-actions"><button data-model-pin="'+esc(l.id)+'">Set entrance pin</button>'+countButton(l)+'</div></section>'+
     '<section class="card"><h3>Does this space work financially?</h3><p>'+ (base(l)==null?'Asking rent is unknown. Confirm the base rent and additional charges.':'Monthly base rent '+money(base(l))+'. Confirm the terms before touring.')+'</p>'+
-    '<div class="workspace-actions">'+'<button data-compare-from="'+esc(l.id)+'">Compare with another storefront</button>'+routeButton('See saved entrance counts','Field counts')+'</div></section>';
+    '<div class="workspace-actions"><button class="primary" data-storefront-scenario="'+esc(l.id)+'">Sales & rent scenario</button><button data-compare-from="'+esc(l.id)+'">Compare with another storefront</button>'+routeButton('See saved entrance counts','Field counts')+'</div></section>';
 }
 function afterStorefrontLeadSaved(lead){activeLeadId=lead.id;navigate('Assessment')}
 function layoutJourney(){
@@ -102,6 +102,11 @@ function layoutJourney(){
 }
 function handleJourney(e){
   const t=e.target.closest('button');if(!t)return false;
+  if(t.dataset.storefrontScenario){
+    const lead=[...all(),...catalog].find(lead=>lead.id===t.dataset.storefrontScenario);
+    if(!window.cafeOpportunities?.openStorefront(lead))$('status').textContent='This tab cannot add another storefront scenario. Existing drafts are preserved.';
+    return true;
+  }
   if(t.hasAttribute('data-save') && window.areaExplorer?.toggleSaved){
     const lead=[...all(),...catalog,...scoutBlocks].find(lead=>lead.id===t.dataset.save);
     areaExplorer.toggleSaved(t.dataset.save,lead?.name||'this place');return true;

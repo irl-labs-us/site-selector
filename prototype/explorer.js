@@ -467,22 +467,15 @@ const areaExplorer = (() => {
       (block?'<section class="card"><h3>Block context</h3><p>'+esc(corridorLabel(block))+'</p>'+
         '<button data-listings-block="'+esc(block.id)+'">Explore block and listings</button></section>':'')+
       (item.origin==='research'?'<section class="card"><h3>Next research step</h3><p>Confirm availability, asking rent, usable area and the entrance before a financial comparison.</p></section>':
-        '<section class="card listing-tools"><h3>Financial and field checks</h3><button data-listing-estimate="'+esc(item.id)+'">Estimate rent for this location</button>'+
+        '<section class="card listing-tools"><h3>Financial and field checks</h3><button data-listing-estimate="'+esc(item.id)+'">Sales & rent scenario</button>'+
         (item.lead?'<button data-assess="'+esc(item.id)+'">Full assessment and field counts</button>':'')+'</section>')+'</section>';
     window.googleLocationTools?.addSnapshot($('cards').querySelector('.listing-detail-snapshot'),item.pin,lead,{autoLoad:true});
   }
   function estimateListing(id) {
     const item=inventory({includeStale:true}).find(l=>l.id===id);
     if(!item)return;
-    const block=item.pin&&nearestBrooklynBlock(item.pin,journeyOptions());
-    if(!block){$('status').textContent='Confirm a location pin to compare its traffic.';return;}
-    navigate('Discovery');
-    calculator=true;
-    rentScenario.chooseCandidate(block.id,item.id);
-    if(item.sf!=null)$('scenario-form').elements.area.value=item.sf;
-    document.body.classList.add('calculator-open');
-    $('rent-panel').scrollIntoView({block:'start'});
-    rentScenario.recalculate();
+    const lead=item.record?{id:item.id,name:item.name,address:item.record.address,leaseDetails:{unit:item.record.unit}}:item.lead;
+    if(!window.cafeOpportunities?.openStorefront(lead))$('status').textContent='This tab cannot add another storefront scenario. Existing drafts are preserved.';
   }
   function searchSnapshot() {
     const {center,miles,day,weights,cafePreference,requireCommercial,showPlaces,heatmap,heatOpacity,limit,moveCenter,rememberedWeights,cafeWeights,cafeStatus}=radiusSearch;
