@@ -1,5 +1,8 @@
 # Agent instructions
 
+Use the installed `agentic-org` skills for framework guidance by task. Installation
+and external framework maintenance are documented in [README.md](README.md#contributors).
+
 Before substantive work, read:
 
 - `.agentic-org.json`

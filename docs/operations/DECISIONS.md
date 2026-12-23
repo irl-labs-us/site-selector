@@ -7,3 +7,4 @@ produced them.
 
 | Date | Decision | Requested by | Reason or evidence | Revisit by |
 | --- | --- | --- | --- | --- |
+| 2026-12-23 | Replace remaining copied framework source with external plugin/skills; preserve existing safeguards and policy baseline. | Angela Orthmeyer | Explicit cleanup request and clarification; see [migration mission](../coordination/missions/FRAMEWORK_PLUGIN_MIGRATION.md). | At PR acceptance |

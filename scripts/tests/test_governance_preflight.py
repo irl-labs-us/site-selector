@@ -50,7 +50,7 @@ def env(tmp_path):
                      ".github/workflows/git-governance.yml"):
         (repo / relative).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(ROOT / relative, repo / relative)
-    shutil.copy(ROOT / ".agentic-org.example.json", repo / ".agentic-org.json")
+    shutil.copy(ROOT / "scripts/tests/fixtures/framework-config.json", repo / ".agentic-org.json")
     (repo / "README.md").write_text("base\n")
     git(repo, "add", ".")
     git(repo, "commit", "-qm", "base")
@@ -76,7 +76,7 @@ def commit(repo, path, text="change\n"):
 
 
 def body(paths, *, risk="ordinary", scope=None, drop=None):
-    policy = policy_revision(load_framework_config(path=ROOT / ".agentic-org.example.json", required=True))
+    policy = policy_revision(load_framework_config(path=ROOT / "scripts/tests/fixtures/framework-config.json", required=True))
     approved = "\n".join(f"- Approved path: `{p}`" for p in (scope if scope is not None else paths))
     listed = "\n".join(f"- `{p}`" for p in paths)
     text = dedent("""\
