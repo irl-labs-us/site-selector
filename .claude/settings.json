@@ -21,5 +21,16 @@
         ]
       }
     ]
+  },
+  "extraKnownMarketplaces": {
+    "irl-labs": {
+      "source": {
+        "source": "github",
+        "repo": "irl-labs-us/agentic-org-framework"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "agentic-org@irl-labs": true
   }
 }

@@ -18,7 +18,7 @@ from framework_config import (  # noqa: E402
 
 
 def example() -> dict:
-    return json.loads((ROOT / ".agentic-org.example.json").read_text(encoding="utf-8"))
+    return json.loads((ROOT / "scripts/tests/fixtures/framework-config.json").read_text(encoding="utf-8"))
 
 
 @pytest.mark.parametrize("profile", ["lightweight", "solo"])

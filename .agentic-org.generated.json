@@ -18,11 +18,16 @@
   },
   "preserved": [
     ".github/pull_request_template.md",
+    ".github/workflows/product-checks.yml",
     "AGENTS.md",
     "docs/customer-feedback/HAPPY_PATHS.md",
     "docs/design/AI_OUTPUT_DISCIPLINE.md",
     "docs/governance/AGENT_GOVERNANCE.md",
+    "docs/governance/AGENT_GOVERNANCE_SUMMARY.md",
     "docs/operations/CURRENT_CONTEXT.md",
+    "docs/operations/DECISIONS.md",
+    "docs/operations/EVIDENCE_LEDGER.md",
+    "docs/operations/NOW.md",
     "docs/strategy/STRATEGY.md"
   ],
   "seed_once": [

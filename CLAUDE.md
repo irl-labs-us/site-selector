@@ -1,11 +1,8 @@
-# Claude instructions for this repo
+# Claude instructions for Site Selector
 
-If the user asks to set up, adopt, or configure the Agentic Organization Framework for their project — or opens this repo after using it as a GitHub template — read `SETUP.md` and follow it exactly: interview the user one section at a time, don't skip ahead, and write the resulting files to the paths it specifies.
+Read [AGENTS.md](AGENTS.md) and [agent startup](docs/coordination/AGENT_STARTUP.md).
+They contain the project controls, prototype design decisions and required Git review procedure.
 
-For everything else (questions about the framework itself, editing `FRAMEWORK.md`, reviewing the governance scripts), `README.md` is the map of what's in this repo.
-
-## Design decisions during the prototype
-
-Follow the project-specific design guidance in [AGENTS.md](AGENTS.md#design-decisions-during-the-prototype) at the next unresolved interface decision or handoff.
-
-After creating a feature PR or pushing new commits, follow “After every agent push to a feature PR” in `AGENTS.md` through independent review and hosted checks.
+Use the installed `agentic-org@irl-labs` plugin for framework guidance by task.
+The framework setup and specification live in the [framework repository](https://github.com/irl-labs-us/agentic-org-framework), not in this product repository.
+Carry forward the approved strategy and design choices; do not restart the setup interview for ordinary product work.

@@ -11,7 +11,38 @@ The prototype uses the same business profile for both searches. Owners can chang
 
 ## Contributors
 
-See the [framework guide](FRAMEWORK.md).
+Start with [AGENTS.md](AGENTS.md) and the [startup index](docs/coordination/AGENT_STARTUP.md).
+Site Selector uses the framework’s on-demand skills; its specification, installer,
+examples and reusable templates live in the
+[Agentic Organization Framework repository](https://github.com/irl-labs-us/agentic-org-framework).
+
+For Claude Code, this project enables `agentic-org@irl-labs`. Install it once:
+
+```text
+/plugin marketplace add irl-labs-us/agentic-org-framework
+/plugin install agentic-org@irl-labs
+```
+
+For Codex, clone the framework outside this project and run its documented skills
+installer. Use the revision recorded in `.agentic-org.generated.json` to reproduce
+this project’s baseline:
+
+```sh
+git clone https://github.com/irl-labs-us/agentic-org-framework ~/agentic-org-framework
+cd ~/agentic-org-framework
+git checkout ba5993f6ec8935d1d929ffb8c05836c019659b0a
+python3 scripts/install_skills.py
+```
+
+Restart the agent session after installation. Use one installation route per agent.
+To maintain this project’s generated controls, run `scripts/scaffold_framework.py`
+and `scripts/framework_doctor.py` from that external framework clone with
+`--target <site-selector checkout>` and `--repo <site-selector checkout>`, respectively.
+Local configuration, project records and the scripts used by CI remain here.
+Framework upgrades are separate, reviewed changes.
+
+Run the Python checks with `python3 -m pytest` after installing `pytest`, `numpy`,
+`scipy`, `shapely` and `scikit-learn`, as in the Product checks workflow.
 
 ## Run the local Google prototype
 
